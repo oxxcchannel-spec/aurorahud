@@ -1,0 +1,118 @@
+package kz.alish.aurorahud;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import kz.alish.aurorahud.gui.ConfigScreen;
+import kz.alish.aurorahud.gui.EditorScreen;
+import kz.alish.aurorahud.hud.HudManager;
+import kz.alish.aurorahud.hud.HudModule;
+import kz.alish.aurorahud.hud.modules.AirModule;
+import kz.alish.aurorahud.hud.modules.ArmorModule;
+import kz.alish.aurorahud.hud.modules.BiomeTitleModule;
+import kz.alish.aurorahud.hud.modules.CompassModule;
+import kz.alish.aurorahud.hud.modules.CrosshairModule;
+import kz.alish.aurorahud.hud.modules.DamageDirectionModule;
+import kz.alish.aurorahud.hud.modules.EffectsModule;
+import kz.alish.aurorahud.hud.modules.EquipmentModule;
+import kz.alish.aurorahud.hud.modules.FlightModule;
+import kz.alish.aurorahud.hud.modules.FoodModule;
+import kz.alish.aurorahud.hud.modules.HealthModule;
+import kz.alish.aurorahud.hud.modules.HotbarModule;
+import kz.alish.aurorahud.hud.modules.InfoModule;
+import kz.alish.aurorahud.hud.modules.MountModule;
+import kz.alish.aurorahud.hud.modules.PickupFeedModule;
+import kz.alish.aurorahud.hud.modules.ScreenFxModule;
+import kz.alish.aurorahud.hud.modules.TargetModule;
+import kz.alish.aurorahud.hud.modules.XpModule;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class AuroraHud implements ClientModInitializer {
+	public static final String MOD_ID = "aurorahud";
+	public static final Logger LOGGER = LoggerFactory.getLogger("Aurora HUD");
+
+	private static KeyMapping openConfig, openEditor, toggleHud;
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	@Override
+	public void onInitializeClient() {
+		HudManager hud = HudManager.get();
+		// Порядок = порядок отрисовки (нижние — поверх верхних)
+		hud.register(new ScreenFxModule());
+		hud.register(new CompassModule());
+		hud.register(new InfoModule());
+		hud.register(new BiomeTitleModule());
+		hud.register(new EffectsModule());
+		hud.register(new EquipmentModule());
+		hud.register(new PickupFeedModule());
+		hud.register(new TargetModule());
+		hud.register(new FlightModule());
+		hud.register(new DamageDirectionModule());
+		hud.register(new CrosshairModule());
+		hud.register(new XpModule());
+		hud.register(new ArmorModule());
+		hud.register(new AirModule());
+		hud.register(new MountModule());
+		hud.register(new HealthModule());
+		hud.register(new FoodModule());
+		hud.register(new HotbarModule());
+		hud.load();
+
+		// Наш HUD рисуется перед чатом, чтобы чат оставался сверху
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), hud::render);
+
+		// Ванильные элементы прячутся только если соответствующий модуль включён и «скрывать ванильный» = да
+		Map<Identifier, List<HudModule>> owners = new HashMap<>();
+		for (HudModule m : hud.modules()) {
+			for (Identifier v : m.replacedVanilla()) owners.computeIfAbsent(v, k -> new ArrayList<>()).add(m);
+		}
+		for (Map.Entry<Identifier, List<HudModule>> e : owners.entrySet()) {
+			List<HudModule> ms = e.getValue();
+			HudElementRegistry.replaceElement(e.getKey(), original -> (graphics, tracker) -> {
+				for (HudModule m : ms) {
+					if (m.suppressesVanilla()) return;
+				}
+				original.render(graphics, tracker);
+			});
+		}
+
+		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
+		openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+		openEditor = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
+		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			hud.tick(mc);
+			while (openConfig.consumeClick()) {
+				if (mc.screen == null) mc.setScreen(new ConfigScreen(null));
+			}
+			while (openEditor.consumeClick()) {
+				if (mc.screen == null) mc.setScreen(new EditorScreen(null));
+			}
+			while (toggleHud.consumeClick()) {
+				hud.general.master.toggle();
+				hud.save();
+				if (mc.player != null) {
+					mc.gui.setOverlayMessage(Component.literal(hud.masterOn() ? "Aurora HUD включён" : "Aurora HUD выключен"), false);
+				}
+			}
+		});
+		LOGGER.info("Aurora HUD: {} модулей загружено", hud.modules().size());
+	}
+}

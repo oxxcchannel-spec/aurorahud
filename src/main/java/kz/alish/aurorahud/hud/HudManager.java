@@ -1,0 +1,262 @@
+package kz.alish.aurorahud.hud;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import kz.alish.aurorahud.AuroraHud;
+import kz.alish.aurorahud.render.Anim;
+import kz.alish.aurorahud.render.Draw;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Сердце мода: список модулей, их отрисовка, тик, сохранение. */
+public final class HudManager {
+	private static final HudManager INSTANCE = new HudManager();
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	public static final int PROFILE_SLOTS = 6;
+
+	public final GeneralSettings general = new GeneralSettings();
+	public final ThemeSettings theme = new ThemeSettings();
+	private final List<HudModule> modules = new ArrayList<>();
+	public final HudContext ctx = new HudContext();
+
+	private long lastFrame = -1;
+	private float clock;
+	private float lastActivity;
+	private float combatUntil = -1;
+	public boolean editing;
+
+	public static HudManager get() {
+		return INSTANCE;
+	}
+
+	public void register(HudModule m) {
+		modules.add(m);
+	}
+
+	public List<HudModule> modules() {
+		return Collections.unmodifiableList(modules);
+	}
+
+	/** Все группы настроек для экрана конфигурации. */
+	public List<SettingsGroup> groups() {
+		List<SettingsGroup> l = new ArrayList<>();
+		l.add(general);
+		l.add(theme);
+		l.addAll(modules);
+		return l;
+	}
+
+	public boolean masterOn() {
+		return general.master.on();
+	}
+
+	// ---------------- события ----------------
+
+	public void activity(HudContext c) {
+		lastActivity = c.time;
+	}
+
+	public void combat(HudContext c) {
+		combatUntil = c.time + general.combatTime.i();
+		activity(c);
+	}
+
+	public boolean inCombat() {
+		return clock < combatUntil;
+	}
+
+	// ---------------- тик ----------------
+
+	public void tick(Minecraft mc) {
+		if (mc.player == null) return;
+		ctx.mc = mc;
+		ctx.player = mc.player;
+		ctx.time = clock;
+		for (HudModule m : modules) {
+			if (m.enabled.on()) m.tick(mc, ctx);
+		}
+	}
+
+	// ---------------- отрисовка ----------------
+
+	public void render(GuiGraphics g, DeltaTracker tracker) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		if (!masterOn() && !editing) return;
+
+		long now = System.nanoTime();
+		float dt = lastFrame < 0 ? 0 : (now - lastFrame) / 1_000_000_000f;
+		lastFrame = now;
+		dt = Math.min(dt, 0.1f);
+		clock += dt;
+
+		ctx.mc = mc;
+		ctx.player = mc.player;
+		ctx.dt = dt;
+		ctx.time = clock;
+		ctx.animSpeed = general.animSpeed.f();
+		ctx.editing = editing;
+		ctx.screenW = g.guiWidth();
+		ctx.screenH = g.guiHeight();
+		general.applyToDraw();
+
+		boolean idle = clock - lastActivity > general.idleDelay.i();
+		for (HudModule m : modules) {
+			if (!m.enabled.on()) {
+				m.shown = 0;
+				continue;
+			}
+			float target;
+			if (editing) target = 1f;
+			else if (!m.isActive(ctx)) target = 0f;
+			else target = switch (m.visibility.e()) {
+				case ALWAYS -> 1f;
+				case FADE_IDLE -> idle ? general.idleOpacity.f() : 1f;
+				case COMBAT -> inCombat() ? 1f : 0f;
+				case NOT_COMBAT -> inCombat() ? 0f : 1f;
+				case CHANGES -> clock - m.lastChange < general.changesTime.i() ? 1f : 0f;
+			};
+			m.shown = Anim.approach(m.shown, target, 8f * ctx.animSpeed, dt);
+			if (m.shown < 0.01f) continue;
+
+			m.layout(ctx);
+			float s = m.scale.f();
+			g.pose().pushMatrix();
+			if (m.positionable()) {
+				g.pose().translate(m.screenX, m.screenY);
+				g.pose().scale(s, s);
+			}
+			Draw.alpha = Math.max(0f, Math.min(1f, m.shown * m.opacity.f()));
+			try {
+				m.render(g, ctx);
+			} catch (Exception e) {
+				AuroraHud.LOGGER.error("Модуль {} упал при отрисовке", m.id, e);
+				m.enabled.set(false);
+			}
+			g.pose().popMatrix();
+		}
+		Draw.alpha = 1f;
+	}
+
+	// ---------------- сохранение ----------------
+
+	private Path dir() {
+		return FabricLoader.getInstance().getConfigDir().resolve("aurorahud");
+	}
+
+	private Path mainFile() {
+		return FabricLoader.getInstance().getConfigDir().resolve("aurorahud.json");
+	}
+
+	public Path profileFile(int slot) {
+		return dir().resolve("profiles").resolve("slot_" + slot + ".json");
+	}
+
+	public Path dataDir() {
+		return dir();
+	}
+
+	public JsonObject toJson() {
+		JsonObject root = new JsonObject();
+		root.addProperty("format", 1);
+		JsonObject gs = new JsonObject();
+		for (SettingsGroup g : groups()) gs.add(g.id, g.toJson());
+		root.add("groups", gs);
+		return root;
+	}
+
+	public void fromJson(JsonObject root) {
+		if (root.has("groups")) {
+			JsonObject gs = root.getAsJsonObject("groups");
+			for (SettingsGroup g : groups()) {
+				if (gs.has(g.id) && gs.get(g.id).isJsonObject()) g.fromJson(gs.getAsJsonObject(g.id));
+			}
+		}
+		for (SettingsGroup g : groups()) g.afterLoad();
+	}
+
+	public String exportString() {
+		return GSON.toJson(toJson());
+	}
+
+	/** @return true, если строку удалось разобрать. */
+	public boolean importString(String s) {
+		JsonObject o;
+		try {
+			o = JsonParser.parseString(s).getAsJsonObject();
+		} catch (Exception e) {
+			return false;
+		}
+		if (!o.has("groups")) return false;
+		fromJson(o);
+		try {
+			save();
+		} catch (Exception e) {
+			AuroraHud.LOGGER.error("Не удалось сохранить импортированные настройки", e);
+		}
+		return true;
+	}
+
+	public void load() {
+		Path f = mainFile();
+		if (Files.exists(f)) {
+			try {
+				fromJson(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
+				return;
+			} catch (Exception e) {
+				AuroraHud.LOGGER.warn("Не удалось прочитать конфиг, будут настройки по умолчанию", e);
+			}
+		}
+		theme.applyPreset();
+		for (SettingsGroup g : groups()) g.afterLoad();
+	}
+
+	public void save() {
+		try {
+			Files.createDirectories(mainFile().getParent());
+			Files.writeString(mainFile(), exportString(), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			AuroraHud.LOGGER.error("Не удалось сохранить конфиг", e);
+		}
+	}
+
+	public boolean saveProfile(int slot) {
+		try {
+			Path p = profileFile(slot);
+			Files.createDirectories(p.getParent());
+			Files.writeString(p, exportString(), StandardCharsets.UTF_8);
+			return true;
+		} catch (IOException e) {
+			AuroraHud.LOGGER.error("Не удалось сохранить профиль", e);
+			return false;
+		}
+	}
+
+	public boolean loadProfile(int slot) {
+		Path p = profileFile(slot);
+		if (!Files.exists(p)) return false;
+		try {
+			return importString(Files.readString(p, StandardCharsets.UTF_8));
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
+	public void resetEverything() {
+		for (SettingsGroup g : groups()) g.resetAll();
+		for (SettingsGroup g : groups()) g.afterLoad();
+		save();
+	}
+}

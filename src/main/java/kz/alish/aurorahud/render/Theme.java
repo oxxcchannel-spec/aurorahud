@@ -1,0 +1,80 @@
+package kz.alish.aurorahud.render;
+
+import kz.alish.aurorahud.config.Labeled;
+
+/** Палитра. Все цвета, «следующие теме», читаются отсюда. */
+public final class Theme {
+	public enum Slot implements Labeled {
+		PANEL("Фон панелей", 0x99101A18),
+		BORDER("Рамка панелей", 0x665DCAA5),
+		ACCENT("Акцент", 0xFF5DCAA5),
+		TEXT("Текст", 0xFFE1F5EE),
+		TEXT_DIM("Приглушённый текст", 0xFF8FB8AA),
+		HEALTH("Здоровье", 0xFFE24B4A),
+		HEALTH_LOW("Здоровье (мало)", 0xFFFF2A2A),
+		GHOST("След урона", 0xFFFCEBEB),
+		ABSORB("Поглощение", 0xFFFAC775),
+		FOOD("Голод", 0xFFBA7517),
+		SATURATION("Насыщение", 0xFFFAC775),
+		ARMOR("Броня", 0xFF85B7EB),
+		AIR("Воздух", 0xFF9FE1FF),
+		XP("Опыт", 0xFF97C459),
+		GOOD("Позитив", 0xFF5DCAA5),
+		BAD("Негатив", 0xFFE24B4A),
+		WARN("Предупреждение", 0xFFEF9F27);
+
+		public final String label;
+		public final int fallback;
+
+		Slot(String label, int fallback) {
+			this.label = label;
+			this.fallback = fallback;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public enum Preset implements Labeled {
+		AURORA("Аврора (стекло)", new int[]{0x99101A18, 0x665DCAA5, 0xFF5DCAA5, 0xFFE1F5EE, 0xFF8FB8AA, 0xFFE24B4A, 0xFFFF2A2A, 0xFFFCEBEB, 0xFFFAC775, 0xFFBA7517, 0xFFFAC775, 0xFF85B7EB, 0xFF9FE1FF, 0xFF97C459, 0xFF5DCAA5, 0xFFE24B4A, 0xFFEF9F27}),
+		NEON("Неон", new int[]{0xB0090014, 0xAAFF2BD6, 0xFF00F0FF, 0xFFF5F0FF, 0xFFB08ACF, 0xFFFF2B6B, 0xFFFF0040, 0xFFFFFFFF, 0xFFFFE600, 0xFFFF9F1C, 0xFFFFE066, 0xFF00F0FF, 0xFF7DF9FF, 0xFFB6FF00, 0xFF00FFA3, 0xFFFF2B6B, 0xFFFFE600}),
+		PARCHMENT("Пергамент", new int[]{0xC02A1E12, 0xCCC9A227, 0xFFE8C766, 0xFFF3E6C4, 0xFFB8A27A, 0xFFB3261E, 0xFFE0301E, 0xFFF3E6C4, 0xFFE8C766, 0xFFA0632A, 0xFFE8C766, 0xFF9DB4C0, 0xFFA8D5E2, 0xFF7FB800, 0xFF8FBF4F, 0xFFB3261E, 0xFFE8A33D}),
+		SAKURA("Сакура", new int[]{0x99201018, 0x88ED93B1, 0xFFF4C0D1, 0xFFFFF0F5, 0xFFD4A5B5, 0xFFE85D8A, 0xFFFF3366, 0xFFFFE4EE, 0xFFFFD9A0, 0xFFF0997B, 0xFFFAD4C0, 0xFFCECBF6, 0xFFB5E3F4, 0xFFC0DD97, 0xFF9FE1CB, 0xFFE24B4A, 0xFFFAC775}),
+		MINIMAL("Минимал", new int[]{0x66000000, 0x00000000, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFAAAAAA, 0xFFEF5350, 0xFFFF1744, 0xFFFFFFFF, 0xFFFFD54F, 0xFFFFB74D, 0xFFFFE082, 0xFF90CAF9, 0xFF81D4FA, 0xFFAED581, 0xFF81C784, 0xFFEF5350, 0xFFFFB74D}),
+		MONO("Монохром", new int[]{0x88000000, 0x55FFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF9A9A9A, 0xFFEEEEEE, 0xFFFFFFFF, 0xFF777777, 0xFFCCCCCC, 0xFFBBBBBB, 0xFFFFFFFF, 0xFFDDDDDD, 0xFFDDDDDD, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFAAAAAA, 0xFFFFFFFF}),
+		EMBER("Угли", new int[]{0xA0140A06, 0x88FF6A2B, 0xFFFF8A3D, 0xFFFFEBD9, 0xFFC09070, 0xFFFF3D2E, 0xFFFF0000, 0xFFFFD0B0, 0xFFFFC14D, 0xFFE0782A, 0xFFFFC98A, 0xFFB0B8C8, 0xFF8ED8F0, 0xFFFFD23F, 0xFFFFB347, 0xFFFF3D2E, 0xFFFFC14D}),
+		DEEP_SEA("Глубина", new int[]{0xA0021626, 0x8840A9FF, 0xFF40A9FF, 0xFFE0F2FF, 0xFF7FA7C4, 0xFFFF5470, 0xFFFF2050, 0xFFDDEEFF, 0xFFFFD166, 0xFFF4A261, 0xFFFFE0A3, 0xFF8AB4F8, 0xFF7FE7FF, 0xFF72EFDD, 0xFF4CC9F0, 0xFFFF5470, 0xFFFFD166});
+
+		public final String label;
+		public final int[] colors;
+
+		Preset(String label, int[] colors) {
+			this.label = label;
+			this.colors = colors;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	private static final int[] PALETTE = new int[Slot.values().length];
+
+	static {
+		for (Slot s : Slot.values()) PALETTE[s.ordinal()] = s.fallback;
+	}
+
+	private Theme() {
+	}
+
+	public static int get(Slot s) {
+		return PALETTE[s.ordinal()];
+	}
+
+	public static void set(Slot s, int argb) {
+		PALETTE[s.ordinal()] = argb;
+	}
+}

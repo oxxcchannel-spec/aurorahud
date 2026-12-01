@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "aurorahud",
+	"version": "${version}",
+	"name": "Aurora HUD",
+	"description": "Полностью настраиваемый HUD: хотбар, здоровье, прицел, компас, эффекты, титулы биомов и многое другое.",
+	"authors": ["Alisher Bexeitov"],
+	"license": "MIT",
+	"icon": "assets/aurorahud/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["kz.alish.aurorahud.AuroraHud"],
+		"modmenu": ["kz.alish.aurorahud.gui.ModMenuIntegration"]
+	},
+	"depends": {
+		"fabricloader": ">=0.17.0",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

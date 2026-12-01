@@ -1,0 +1,233 @@
+package kz.alish.aurorahud.render;
+
+import kz.alish.aurorahud.config.Labeled;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Примитивы рисования поверх GuiGraphics. Все цвета проходят через {@link #alpha},
+ * поэтому прозрачность модуля и затухание HUD работают для всего сразу.
+ */
+public final class Draw {
+	public enum PanelStyle implements Labeled {
+		GLASS("Стекло"), SOLID("Сплошной"), OUTLINE("Только рамка"), UNDERLINE("Подчёркивание"), NONE("Без фона");
+
+		private final String label;
+
+		PanelStyle(String l) {
+			this.label = l;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	/** Множитель прозрачности текущего модуля (0..1). */
+	public static float alpha = 1f;
+	public static boolean textShadow = true;
+	public static PanelStyle panelStyle = PanelStyle.GLASS;
+	public static int radius = 2;
+
+	private Draw() {
+	}
+
+	public static Font font() {
+		return Minecraft.getInstance().font;
+	}
+
+	public static int col(int c) {
+		return alpha >= 0.999f ? c : Colors.mulAlpha(c, alpha);
+	}
+
+	// ---------- прямоугольники ----------
+
+	public static void rect(GuiGraphics g, int x1, int y1, int x2, int y2, int c) {
+		if (x2 <= x1 || y2 <= y1 || Colors.a(c) == 0) return;
+		g.fill(x1, y1, x2, y2, col(c));
+	}
+
+	public static void rectWH(GuiGraphics g, int x, int y, int w, int h, int c) {
+		rect(g, x, y, x + w, y + h, c);
+	}
+
+	public static void gradientV(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
+		if (x2 <= x1 || y2 <= y1) return;
+		g.fillGradient(x1, y1, x2, y2, col(top), col(bottom));
+	}
+
+	/** Горизонтальный градиент полосками по 1px. */
+	public static void gradientH(GuiGraphics g, int x1, int y1, int x2, int y2, int left, int right) {
+		int w = x2 - x1;
+		if (w <= 0 || y2 <= y1) return;
+		for (int i = 0; i < w; i++) {
+			float t = w == 1 ? 0 : i / (float) (w - 1);
+			rect(g, x1 + i, y1, x1 + i + 1, y2, Colors.lerp(left, right, t));
+		}
+	}
+
+	/** Прямоугольник со скруглёнными углами (радиус в пикселях GUI). */
+	public static void round(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+		int w = x2 - x1, h = y2 - y1;
+		if (w <= 0 || h <= 0) return;
+		r = Math.min(r, Math.min(w, h) / 2);
+		if (r <= 0) {
+			rect(g, x1, y1, x2, y2, c);
+			return;
+		}
+		rect(g, x1, y1 + r, x2, y2 - r, c);
+		for (int i = 0; i < r; i++) {
+			int inset = inset(r, i);
+			rect(g, x1 + inset, y1 + i, x2 - inset, y1 + i + 1, c);
+			rect(g, x1 + inset, y2 - i - 1, x2 - inset, y2 - i, c);
+		}
+	}
+
+	private static int inset(int r, int row) {
+		double dy = r - row - 0.5;
+		return (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
+	}
+
+	/** Контур 1px со срезанными углами. */
+	public static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+		if (x2 - x1 < 2 || y2 - y1 < 2) return;
+		int k = Math.min(r, 2);
+		rect(g, x1 + k, y1, x2 - k, y1 + 1, c);
+		rect(g, x1 + k, y2 - 1, x2 - k, y2, c);
+		rect(g, x1, y1 + k, x1 + 1, y2 - k, c);
+		rect(g, x2 - 1, y1 + k, x2, y2 - k, c);
+		if (k == 2) {
+			rect(g, x1 + 1, y1 + 1, x1 + 2, y1 + 2, c);
+			rect(g, x2 - 2, y1 + 1, x2 - 1, y1 + 2, c);
+			rect(g, x1 + 1, y2 - 2, x1 + 2, y2 - 1, c);
+			rect(g, x2 - 2, y2 - 2, x2 - 1, y2 - 1, c);
+		}
+	}
+
+	/** Панель в глобальном стиле (стекло / сплошная / рамка / подчёркивание / нет). */
+	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2) {
+		panel(g, x1, y1, x2, y2, Theme.get(Theme.Slot.PANEL), Theme.get(Theme.Slot.BORDER));
+	}
+
+	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2, int bg, int border) {
+		switch (panelStyle) {
+			case GLASS -> {
+				round(g, x1, y1, x2, y2, radius, bg);
+				// блик сверху — ощущение стекла
+				rect(g, x1 + Math.max(1, radius), y1 + 1, x2 - Math.max(1, radius), y1 + 2, Colors.withAlpha(0xFFFFFF, 18));
+				outline(g, x1, y1, x2, y2, radius, border);
+			}
+			case SOLID -> round(g, x1, y1, x2, y2, radius, Colors.withAlpha(bg, Math.max(Colors.a(bg), 0xE0)));
+			case OUTLINE -> outline(g, x1, y1, x2, y2, radius, Colors.a(border) == 0 ? Colors.withAlpha(0xFFFFFF, 90) : border);
+			case UNDERLINE -> rect(g, x1, y2 - 1, x2, y2, Colors.a(border) == 0 ? Theme.get(Theme.Slot.ACCENT) : Colors.withAlpha(border, 255));
+			case NONE -> {
+			}
+		}
+	}
+
+	// ---------- окружности ----------
+
+	/**
+	 * Кольцо (или его часть). start — угол начала в долях оборота (0 = верх, по часовой),
+	 * sweep — доля окружности 0..1. Рисуется строками, поэтому дешёвое.
+	 */
+	public static void ring(GuiGraphics g, float cx, float cy, float radius, float thickness, float start, float sweep, int c) {
+		if (sweep <= 0 || Colors.a(c) == 0) return;
+		sweep = Math.min(1f, sweep);
+		float rOut = radius, rIn = Math.max(0, radius - thickness);
+		int y0 = (int) Math.floor(cy - rOut), y1 = (int) Math.ceil(cy + rOut);
+		int x0 = (int) Math.floor(cx - rOut), x1 = (int) Math.ceil(cx + rOut);
+		boolean full = sweep >= 0.999f;
+		for (int y = y0; y < y1; y++) {
+			int runStart = Integer.MIN_VALUE;
+			for (int x = x0; x <= x1; x++) {
+				boolean inside = false;
+				if (x < x1) {
+					float dx = x + 0.5f - cx, dy = y + 0.5f - cy;
+					float d = (float) Math.sqrt(dx * dx + dy * dy);
+					if (d <= rOut && d >= rIn) {
+						if (full) inside = true;
+						else {
+							// угол от верха по часовой: atan2(dx, -dy)
+							float ang = (float) (Math.atan2(dx, -dy) / (Math.PI * 2));
+							if (ang < 0) ang += 1;
+							float rel = ang - start;
+							rel -= (float) Math.floor(rel);
+							inside = rel <= sweep;
+						}
+					}
+				}
+				if (inside && runStart == Integer.MIN_VALUE) runStart = x;
+				else if (!inside && runStart != Integer.MIN_VALUE) {
+					rect(g, runStart, y, x, y + 1, c);
+					runStart = Integer.MIN_VALUE;
+				}
+			}
+		}
+	}
+
+	public static void disc(GuiGraphics g, float cx, float cy, float radius, int c) {
+		ring(g, cx, cy, radius, radius + 1, 0, 1, c);
+	}
+
+	// ---------- текст ----------
+
+	public static void text(GuiGraphics g, String s, int x, int y, int c) {
+		int cc = col(c);
+		if (Colors.a(cc) < 4) return; // почти прозрачный текст не рисуем
+		g.drawString(font(), s, x, y, cc, textShadow);
+	}
+
+	public static void textCentered(GuiGraphics g, String s, int cx, int y, int c) {
+		text(g, s, cx - font().width(s) / 2, y, c);
+	}
+
+	public static void textRight(GuiGraphics g, String s, int rightX, int y, int c) {
+		text(g, s, rightX - font().width(s), y, c);
+	}
+
+	/** Текст с масштабом (для крупных заголовков и мелких подписей). */
+	public static void textScaled(GuiGraphics g, String s, float x, float y, float scale, int c, boolean centered) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(scale, scale);
+		int w = font().width(s);
+		text(g, s, centered ? -w / 2 : 0, 0, c);
+		g.pose().popMatrix();
+	}
+
+	public static int width(String s) {
+		return font().width(s);
+	}
+
+	// ---------- предметы и спрайты ----------
+
+	public static void item(GuiGraphics g, ItemStack stack, int x, int y) {
+		if (stack == null || stack.isEmpty()) return;
+		g.renderItem(stack, x, y);
+	}
+
+	public static void sprite(GuiGraphics g, Identifier sprite, int x, int y, int w, int h) {
+		int c = col(0xFFFFFFFF);
+		if (Colors.a(c) < 4) return;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, c);
+	}
+
+	/** Короткая запись чисел: 12.5 → «12.5», 12.0 → «12». */
+	public static String num(float v) {
+		float r = Math.round(v * 10) / 10f;
+		if (Math.abs(r - Math.round(r)) < 0.05f) return Integer.toString(Math.round(r));
+		return String.format(java.util.Locale.ROOT, "%.1f", r);
+	}
+
+	public static String time(int ticks) {
+		int s = Math.max(0, ticks / 20);
+		if (s >= 3600) return (s / 3600) + "ч";
+		return (s / 60) + ":" + String.format("%02d", s % 60);
+	}
+}
