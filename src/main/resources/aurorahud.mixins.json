@@ -7,7 +7,9 @@
 		"GameModeAccessor",
 		"ContainerScreenAccessor",
 		"MinecraftGlowMixin",
-		"EntityTeamColorMixin"
+		"EntityTeamColorMixin",
+		"GameRendererFovMixin",
+		"MouseScrollMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

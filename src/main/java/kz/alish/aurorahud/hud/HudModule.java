@@ -92,12 +92,17 @@ public abstract class HudModule extends SettingsGroup {
 		HudManager.get().activity(ctx);
 	}
 
+	/** Масштаб модуля с учётом общего масштаба HUD. */
+	public float effScale() {
+		return scale.f() * HudManager.get().general.globalScale.f();
+	}
+
 	public float scaledW(HudContext ctx) {
-		return width(ctx) * scale.f();
+		return width(ctx) * effScale();
 	}
 
 	public float scaledH(HudContext ctx) {
-		return height(ctx) * scale.f();
+		return height(ctx) * effScale();
 	}
 
 	/** Пересчитать screenX/screenY из якоря и сдвига. */

@@ -56,6 +56,9 @@ public abstract class BarModule extends HudModule {
 	protected final FloatSetting smooth;
 	protected final IntSetting segments;
 	protected final BoolSetting frame;
+	protected final BoolSetting colorByValue;
+	protected final IntSetting tickEvery;
+	protected final BoolSetting flashOnChange;
 
 	private float shownFrac = -1, ghostFrac = -1, lastValue = -1, ghostHoldUntil, healFlashAt = -99;
 
@@ -79,6 +82,11 @@ public abstract class BarModule extends HudModule {
 		ghostDelay = add(new IntSetting("ghost_delay", "Задержка следа", 12, 0, 60).suffix(" тиков"));
 		smooth = add(new FloatSetting("smooth", "Плавность изменения", 0.5f, 0f, 1f, 0.05f).percent());
 		segments = add(new IntSetting("segments", "Число сегментов", 10, 2, 40));
+		colorByValue = add(new BoolSetting("color_by_value", "Цвет по уровню (красный → свой)", false)
+				.hint("Чем меньше значение, тем ближе цвет к «негативному» цвету темы."));
+		tickEvery = add(new IntSetting("tick_every", "Деления на полоске каждые", 0, 0, 20).suffix(" ед.")
+				.hint("0 — без делений. Например, 2 для здоровья = деление на каждое сердце."));
+		flashOnChange = add(new BoolSetting("flash", "Мигнуть при изменении", true));
 		textPos.showIf(() -> !textMode.is(TextMode.NONE));
 		textColor.showIf(() -> !textMode.is(TextMode.NONE));
 		ghostColor.showIf(ghost::on);
@@ -240,7 +248,22 @@ public abstract class BarModule extends HudModule {
 			else Draw.disc(g, ox + 4.5f, iy + 4.5f, 3.5f, fill.c());
 		}
 
-		drawBar(g, ctx, bx, by, w, h, shownFrac, ghostFrac, fillColor(ctx, target));
+		int fc = fillColor(ctx, target);
+		if (colorByValue.on()) fc = Colors.lerp(kz.alish.aurorahud.render.Theme.get(kz.alish.aurorahud.render.Theme.Slot.BAD), fc, Math.min(1f, target * 1.6f));
+		drawBar(g, ctx, bx, by, w, h, shownFrac, ghostFrac, fc);
+		if (tickEvery.i() > 0) {
+			float step = tickEvery.i() / max;
+			if (step > 0.02f) {
+				for (float f = step; f < 0.999f; f += step) {
+					int tx = bx + Math.round(w * (reverse.on() ? 1 - f : f));
+					Draw.rect(g, tx, by, tx + 1, by + h, 0x55000000);
+				}
+			}
+		}
+		if (flashOnChange.on() && ctx.time - lastChange < 0.25f) {
+			float k = 1f - (ctx.time - lastChange) / 0.25f;
+			Draw.outline(g, bx - 1, by - 1, bx + w + 1, by + h + 1, 0, Colors.withAlpha(0xFFFFFF, Math.round(160 * k)));
+		}
 
 		// текст
 		if (!textMode.is(TextMode.NONE)) {

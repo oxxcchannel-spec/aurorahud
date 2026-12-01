@@ -42,6 +42,7 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 	final ColorSetting outlineColor = add(new ColorSetting("outline_color", "Цвет обводки", 0xAA000000));
 	final BoolSetting entityTint = add(new BoolSetting("entity_tint", "Менять цвет на существе", true));
 	final ColorSetting entityColor = add(new ColorSetting("entity_color", "Цвет на враге", Theme.Slot.BAD));
+	final BoolSetting healthTint = add(new BoolSetting("health_tint", "Краснеть при малом здоровье", false));
 	final BoolSetting dynamic = add(new BoolSetting("dynamic", "Раскрываться при движении", true)
 			.hint("Зазор растёт при беге, прыжке и полёте — чисто визуально."));
 	final EnumSetting<Cooldown> cooldown = add(new EnumSetting<>("cooldown", "Индикатор силы удара", Cooldown.RING));
@@ -96,6 +97,10 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 		int c0 = half();
 		Entity target = ctx.mc.crosshairPickEntity;
 		int col = color.c();
+		if (healthTint.on()) {
+			float hp = ctx.player.getHealth() / Math.max(1f, ctx.player.getMaxHealth());
+			if (hp < 0.5f) col = Colors.lerp(Theme.get(Theme.Slot.BAD), col, hp * 2);
+		}
 		if (entityTint.on() && target instanceof LivingEntity && target.isAlive()) col = entityColor.c();
 
 		float targetSpread = 0;

@@ -62,6 +62,11 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new EquipmentModule());
 		hud.register(new PickupFeedModule());
 		hud.register(new TargetModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.ConsumablesModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.KeystrokesModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.ClockModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.SessionStatsModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.BlockInfoModule());
 		hud.register(new FlightModule());
 		hud.register(new DamageDirectionModule());
@@ -75,6 +80,8 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new HotbarModule());
 		kz.alish.aurorahud.world.WorldFx.settings = hud.registerGroup(new kz.alish.aurorahud.world.WorldSettings());
 		kz.alish.aurorahud.inventory.InventoryFx.settings = hud.registerGroup(new kz.alish.aurorahud.inventory.InventorySettings());
+		kz.alish.aurorahud.fx.AlertFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.AlertSettings());
+		kz.alish.aurorahud.fx.ZoomFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.ZoomSettings());
 		hud.load();
 		kz.alish.aurorahud.inventory.InventoryFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
@@ -100,10 +107,13 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
 		openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 		openEditor = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
+		kz.alish.aurorahud.fx.ZoomFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			hud.tick(mc);
+			kz.alish.aurorahud.fx.AlertFx.tick(mc);
+			kz.alish.aurorahud.fx.ZoomFx.tick(mc);
 			while (openConfig.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new ConfigScreen(null));
 			}

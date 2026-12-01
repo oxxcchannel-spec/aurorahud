@@ -121,6 +121,9 @@ public final class HudManager {
 		general.applyToDraw();
 
 		boolean idle = clock - lastActivity > general.idleDelay.i();
+		boolean screenHide = !editing && general.hideInScreens.on() && mc.screen != null
+				&& !(mc.screen instanceof kz.alish.aurorahud.gui.UiScreen);
+		boolean f3Hide = !editing && general.hideInF3.on() && mc.getDebugOverlay().showDebugScreen();
 		for (HudModule m : modules) {
 			if (!m.enabled.on()) {
 				m.shown = 0;
@@ -128,6 +131,8 @@ public final class HudManager {
 			}
 			float target;
 			if (editing) target = 1f;
+			else if (screenHide || (f3Hide && m.positionable())) target = 0f;
+			else if (kz.alish.aurorahud.fx.ZoomFx.hidesHud()) target = 0f;
 			else if (!m.isActive(ctx)) target = 0f;
 			else target = switch (m.visibility.e()) {
 				case ALWAYS -> 1f;
@@ -140,13 +145,31 @@ public final class HudManager {
 			if (m.shown < 0.01f) continue;
 
 			m.layout(ctx);
-			float s = m.scale.f();
+			float s = m.effScale();
 			g.pose().pushMatrix();
 			if (m.positionable()) {
 				g.pose().translate(m.screenX, m.screenY);
+				float k = m.shown;
+				switch (general.appear.e()) {
+					case SLIDE -> {
+						// модули у нижнего края выезжают снизу, остальные — сверху
+						float dir = m.anchor.e().fy > 0.6f ? 1f : -1f;
+						g.pose().translate(0, (1f - kz.alish.aurorahud.render.Anim.easeOutCubic(k)) * 12f * dir);
+					}
+					case SCALE -> {
+						float sc = 0.8f + 0.2f * kz.alish.aurorahud.render.Anim.easeOutBack(k);
+						float w = m.scaledW(ctx), h = m.scaledH(ctx);
+						g.pose().translate(w / 2f, h / 2f);
+						g.pose().scale(sc, sc);
+						g.pose().translate(-w / 2f, -h / 2f);
+					}
+					default -> {
+					}
+				}
 				g.pose().scale(s, s);
 			}
-			Draw.alpha = Math.max(0f, Math.min(1f, m.shown * m.opacity.f()));
+			float vis = general.appear.is(GeneralSettings.Appear.NONE) ? (m.shown > 0.5f ? 1f : 0f) : m.shown;
+			Draw.alpha = Math.max(0f, Math.min(1f, vis * m.opacity.f()));
 			try {
 				m.render(g, ctx);
 			} catch (Exception e) {
@@ -156,6 +179,7 @@ public final class HudManager {
 			g.pose().popMatrix();
 		}
 		Draw.alpha = 1f;
+		kz.alish.aurorahud.fx.ZoomFx.renderOverlay(g);
 	}
 
 	// ---------------- сохранение ----------------

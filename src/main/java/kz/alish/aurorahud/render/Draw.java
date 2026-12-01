@@ -33,6 +33,7 @@ public final class Draw {
 	public static boolean textShadow = true;
 	public static PanelStyle panelStyle = PanelStyle.GLASS;
 	public static int radius = 2;
+	public static boolean panelShadow = true;
 
 	private Draw() {
 	}
@@ -115,6 +116,9 @@ public final class Draw {
 	}
 
 	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2, int bg, int border) {
+		if (panelShadow && panelStyle != PanelStyle.NONE && panelStyle != PanelStyle.UNDERLINE) {
+			round(g, x1 + 1, y1 + 2, x2 + 1, y2 + 2, radius, 0x33000000);
+		}
 		switch (panelStyle) {
 			case GLASS -> {
 				round(g, x1, y1, x2, y2, radius, bg);

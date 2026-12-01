@@ -75,6 +75,9 @@ public class HotbarModule extends HudModule {
 	final IntSetting warnBelow = add(new IntSetting("warn_below", "Мигать при прочности ниже", 10, 0, 50).suffix("%"));
 	final BoolSetting cooldown = add(new BoolSetting("cooldown", "Показывать перезарядку", true));
 	final BoolSetting countPop = add(new BoolSetting("count_pop", "«Подпрыгивание» при подборе", true));
+	final BoolSetting totalCount = add(new BoolSetting("total_count", "Количество во всём инвентаре", false)
+			.hint("Вместо размера стака показывает, сколько таких предметов у тебя всего — удобно для блоков и стрел."));
+	final BoolSetting hideEmptySlots = add(new BoolSetting("hide_empty", "Прятать фон пустых слотов", false));
 	final ColorSetting countColor = add(new ColorSetting("count_color", "Цвет количества", Theme.Slot.TEXT));
 	final EnumSetting<Numbers> numbers = add(new EnumSetting<>("numbers", "Номера слотов", Numbers.NONE));
 	final ColorSetting numberColor = add(new ColorSetting("number_color", "Цвет номеров", Theme.Slot.TEXT_DIM));
@@ -283,7 +286,7 @@ public class HotbarModule extends HudModule {
 	}
 
 	private void drawSlot(GuiGraphics g, HudContext ctx, ItemStack st, int x, int y, int size, int idx, boolean selected) {
-		if (Colors.a(slotColor.c()) > 0) Draw.round(g, x, y, x + size, y + size, Math.min(2, Draw.radius), slotColor.c());
+		if (Colors.a(slotColor.c()) > 0 && !(hideEmptySlots.on() && st.isEmpty())) Draw.round(g, x, y, x + size, y + size, Math.min(2, Draw.radius), slotColor.c());
 		if (st.isEmpty()) return;
 
 		int ix = x + (size - 16) / 2, iy = y + (size - 16) / 2;
@@ -344,8 +347,17 @@ public class HotbarModule extends HudModule {
 		}
 
 		// количество
-		if (st.getCount() > 1) {
-			String s = Integer.toString(st.getCount());
+		int count = st.getCount();
+		if (totalCount.on() && idx >= 0) {
+			count = 0;
+			var inv = ctx.player.getInventory();
+			for (int i = 0; i < 36; i++) {
+				ItemStack o = inv.getItem(i);
+				if (ItemStack.isSameItemSameComponents(o, st)) count += o.getCount();
+			}
+		}
+		if (count > 1) {
+			String s = count >= 1000 ? (count / 1000) + "k" : Integer.toString(count);
 			Draw.textRight(g, s, x + size - 1 + (size > 18 ? 0 : 1), y + size - 8, countColor.c());
 		}
 	}

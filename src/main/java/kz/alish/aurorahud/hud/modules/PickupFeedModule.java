@@ -84,7 +84,10 @@ public class PickupFeedModule extends HudModule {
 		if (last != null && !frozen) {
 			for (Map.Entry<Item, Integer> e : now.entrySet()) {
 				int d = e.getValue() - last.getOrDefault(e.getKey(), 0);
-				if (d > 0) push(icon.get(e.getKey()), d, ctx);
+				if (d > 0) {
+					push(icon.get(e.getKey()), d, ctx);
+					SessionStatsModule.picked(d);
+				}
 			}
 			if (losses.on()) {
 				for (Map.Entry<Item, Integer> e : last.entrySet()) {

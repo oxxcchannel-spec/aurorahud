@@ -72,7 +72,14 @@ public final class Theme {
 	private Theme() {
 	}
 
+	public static boolean rainbow;
+	public static float rainbowSpeed = 0.1f;
+
 	public static int get(Slot s) {
+		if (rainbow && s == Slot.ACCENT) {
+			float h = (System.nanoTime() / 1_000_000_000f * rainbowSpeed) % 1f;
+			return (PALETTE[s.ordinal()] & 0xFF000000) | Colors.hsv(h, 0.55f, 1f);
+		}
 		return PALETTE[s.ordinal()];
 	}
 

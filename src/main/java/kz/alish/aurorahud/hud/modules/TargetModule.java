@@ -87,6 +87,9 @@ public class TargetModule extends BarModule {
 				boolean kill = hp <= 0 || !target.isAlive();
 				if (damageNumbers.on()) numbers.add(new float[]{dmg, ctx.time, (float) (Math.random() * 30 - 15)});
 				CrosshairModule.hit(ctx, kill);
+				ComboModule.hit(ctx, dmg);
+				SessionStatsModule.dealt(dmg);
+				if (kill) SessionStatsModule.kill();
 				HudManager.get().combat(ctx);
 				holdGhost(ctx);
 				changed(ctx);
