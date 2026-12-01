@@ -325,7 +325,11 @@ public class HotbarModule extends HudModule {
 						Draw.rect(g, x + 2, y + size - 2, x + size - 2, y + size - 1, 0xAA000000);
 						Draw.rect(g, x + 2, y + size - 2, x + 2 + Math.round((size - 4) * frac), y + size - 1, c);
 					}
-					case VANILLA -> g.renderItemBar(st, ix, iy);
+					case VANILLA -> {
+						// как ванильная полоска: 13px, цвет и длина от самого предмета
+						Draw.rect(g, ix + 2, iy + 13, ix + 15, iy + 15, 0xFF000000);
+						Draw.rect(g, ix + 2, iy + 13, ix + 2 + st.getBarWidth(), iy + 14, 0xFF000000 | st.getBarColor());
+					}
 					default -> {
 					}
 				}
