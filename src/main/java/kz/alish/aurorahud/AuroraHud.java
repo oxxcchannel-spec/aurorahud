@@ -62,6 +62,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new EquipmentModule());
 		hud.register(new PickupFeedModule());
 		hud.register(new TargetModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.BlockInfoModule());
 		hud.register(new FlightModule());
 		hud.register(new DamageDirectionModule());
 		hud.register(new CrosshairModule());
@@ -72,7 +73,11 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new HealthModule());
 		hud.register(new FoodModule());
 		hud.register(new HotbarModule());
+		kz.alish.aurorahud.world.WorldFx.settings = hud.registerGroup(new kz.alish.aurorahud.world.WorldSettings());
+		kz.alish.aurorahud.inventory.InventoryFx.settings = hud.registerGroup(new kz.alish.aurorahud.inventory.InventorySettings());
 		hud.load();
+		kz.alish.aurorahud.inventory.InventoryFx.register();
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
 
 		// Наш HUD рисуется перед чатом, чтобы чат оставался сверху
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), hud::render);
@@ -86,7 +91,7 @@ public class AuroraHud implements ClientModInitializer {
 			List<HudModule> ms = e.getValue();
 			HudElementRegistry.replaceElement(e.getKey(), original -> (graphics, tracker) -> {
 				for (HudModule m : ms) {
-					if (m.suppressesVanilla()) return;
+					if (m.suppressesVanilla(e.getKey())) return;
 				}
 				original.render(graphics, tracker);
 			});

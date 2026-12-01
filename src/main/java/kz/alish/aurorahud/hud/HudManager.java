@@ -29,6 +29,7 @@ public final class HudManager {
 	public final GeneralSettings general = new GeneralSettings();
 	public final ThemeSettings theme = new ThemeSettings();
 	private final List<HudModule> modules = new ArrayList<>();
+	private final List<SettingsGroup> extraGroups = new ArrayList<>();
 	public final HudContext ctx = new HudContext();
 
 	private long lastFrame = -1;
@@ -45,6 +46,12 @@ public final class HudManager {
 		modules.add(m);
 	}
 
+	/** Группа настроек без отрисовки на HUD (мир, инвентарь). */
+	public <G extends SettingsGroup> G registerGroup(G g) {
+		extraGroups.add(g);
+		return g;
+	}
+
 	public List<HudModule> modules() {
 		return Collections.unmodifiableList(modules);
 	}
@@ -54,6 +61,7 @@ public final class HudManager {
 		List<SettingsGroup> l = new ArrayList<>();
 		l.add(general);
 		l.add(theme);
+		l.addAll(extraGroups);
 		l.addAll(modules);
 		return l;
 	}
@@ -170,7 +178,7 @@ public final class HudManager {
 
 	public JsonObject toJson() {
 		JsonObject root = new JsonObject();
-		root.addProperty("format", 1);
+		root.addProperty("format", 2);
 		JsonObject gs = new JsonObject();
 		for (SettingsGroup g : groups()) gs.add(g.id, g.toJson());
 		root.add("groups", gs);
@@ -185,6 +193,12 @@ public final class HudManager {
 			}
 		}
 		for (SettingsGroup g : groups()) g.afterLoad();
+		// формат 1 → 2: переход на фиолетовую тему по умолчанию
+		int format = root.has("format") ? root.get("format").getAsInt() : 1;
+		if (format < 2) {
+			theme.preset.set(kz.alish.aurorahud.render.Theme.Preset.AMETHYST);
+			theme.applyPreset();
+		}
 	}
 
 	public String exportString() {

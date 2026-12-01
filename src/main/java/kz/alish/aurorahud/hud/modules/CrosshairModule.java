@@ -48,6 +48,7 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 	final ColorSetting cooldownColor = add(new ColorSetting("cooldown_color", "Цвет индикатора удара", Theme.Slot.ACCENT));
 	final BoolSetting hitMarker = add(new BoolSetting("hit_marker", "Хитмаркер при попадании", true));
 	final ColorSetting hitColor = add(new ColorSetting("hit_color", "Цвет хитмаркера", 0xFFFFFFFF));
+	final BoolSetting breakRing = add(new BoolSetting("break_ring", "Кольцо прогресса ломания блока", true));
 	final BoolSetting firstPersonOnly = add(new BoolSetting("first_person_only", "Только от первого лица", true));
 
 	private float spread;
@@ -71,7 +72,7 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 	}
 
 	private int half() {
-		return size.i() + gap.i() + 8;
+		return size.i() + gap.i() + 11;
 	}
 
 	@Override
@@ -135,6 +136,17 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 				}
 				default -> {
 				}
+			}
+		}
+
+		// прогресс ломания блока
+		if (breakRing.on()) {
+			float bp = ctx.editing ? -1 : kz.alish.aurorahud.compat.Access.breakProgress();
+			if (bp > 0) {
+				float r = gp + len + 6;
+				int bc = Colors.lerp(cooldownColor.c(), Theme.get(Theme.Slot.BAD), bp);
+				Draw.ring(g, c0 + 0.5f, c0 + 0.5f, r, 1.5f, 0, 1, 0x40000000);
+				Draw.ring(g, c0 + 0.5f, c0 + 0.5f, r, 1.5f, 0, Math.min(1f, bp), bc);
 			}
 		}
 

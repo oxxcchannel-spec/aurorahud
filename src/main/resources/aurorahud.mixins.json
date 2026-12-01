@@ -1,0 +1,15 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "kz.alish.aurorahud.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"GameModeAccessor",
+		"ContainerScreenAccessor",
+		"MinecraftGlowMixin",
+		"EntityTeamColorMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

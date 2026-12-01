@@ -55,6 +55,11 @@ public abstract class HudModule extends SettingsGroup {
 		return replaces;
 	}
 
+	/** Прятать ли конкретный ванильный элемент (по умолчанию — все объявленные). */
+	public boolean suppressesVanilla(Identifier id) {
+		return suppressesVanilla();
+	}
+
 	/** Нужно ли сейчас прятать ванильный аналог. */
 	public boolean suppressesVanilla() {
 		return hideVanilla != null && hideVanilla.on() && enabled.on() && HudManager.get().masterOn();

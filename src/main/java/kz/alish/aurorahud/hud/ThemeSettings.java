@@ -15,7 +15,7 @@ public final class ThemeSettings extends SettingsGroup {
 
 	public ThemeSettings() {
 		super("theme", "Тема", "Палитра всего HUD. Выбери пресет и подкрути любой цвет. Цвета модулей с пометкой «из темы» меняются вместе с ней.");
-		preset = add(new EnumSetting<>("preset", "Пресет", Theme.Preset.AURORA)
+		preset = add(new EnumSetting<>("preset", "Пресет", Theme.Preset.AMETHYST)
 				.hint("Смена пресета перезаписывает палитру ниже."));
 		preset.onChange = this::applyPreset;
 		for (Theme.Slot s : Theme.Slot.values()) {

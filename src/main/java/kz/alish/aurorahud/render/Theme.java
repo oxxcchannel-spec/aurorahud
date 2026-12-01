@@ -5,23 +5,23 @@ import kz.alish.aurorahud.config.Labeled;
 /** Палитра. Все цвета, «следующие теме», читаются отсюда. */
 public final class Theme {
 	public enum Slot implements Labeled {
-		PANEL("Фон панелей", 0x99101A18),
-		BORDER("Рамка панелей", 0x665DCAA5),
-		ACCENT("Акцент", 0xFF5DCAA5),
-		TEXT("Текст", 0xFFE1F5EE),
-		TEXT_DIM("Приглушённый текст", 0xFF8FB8AA),
-		HEALTH("Здоровье", 0xFFE24B4A),
-		HEALTH_LOW("Здоровье (мало)", 0xFFFF2A2A),
-		GHOST("След урона", 0xFFFCEBEB),
-		ABSORB("Поглощение", 0xFFFAC775),
-		FOOD("Голод", 0xFFBA7517),
-		SATURATION("Насыщение", 0xFFFAC775),
-		ARMOR("Броня", 0xFF85B7EB),
-		AIR("Воздух", 0xFF9FE1FF),
-		XP("Опыт", 0xFF97C459),
-		GOOD("Позитив", 0xFF5DCAA5),
-		BAD("Негатив", 0xFFE24B4A),
-		WARN("Предупреждение", 0xFFEF9F27);
+		PANEL("Фон панелей", 0xA6140A24),
+		BORDER("Рамка панелей", 0x99A78BFA),
+		ACCENT("Акцент", 0xFFB388FF),
+		TEXT("Текст", 0xFFF3EDFF),
+		TEXT_DIM("Приглушённый текст", 0xFFA898C8),
+		HEALTH("Здоровье", 0xFFE0457B),
+		HEALTH_LOW("Здоровье (мало)", 0xFFFF2060),
+		GHOST("След урона", 0xFFF5E6FF),
+		ABSORB("Поглощение", 0xFFFFD36E),
+		FOOD("Голод", 0xFFE79B5A),
+		SATURATION("Насыщение", 0xFFFFD6A0),
+		ARMOR("Броня", 0xFF9FA8FF),
+		AIR("Воздух", 0xFF8EC5FF),
+		XP("Опыт", 0xFFD08CFF),
+		GOOD("Позитив", 0xFF8BE9C7),
+		BAD("Негатив", 0xFFFF5C8A),
+		WARN("Предупреждение", 0xFFFFC46B);
 
 		public final String label;
 		public final int fallback;
@@ -38,6 +38,8 @@ public final class Theme {
 	}
 
 	public enum Preset implements Labeled {
+		AMETHYST("Аметист (фиолетовая)", new int[]{0xA6140A24, 0x99A78BFA, 0xFFB388FF, 0xFFF3EDFF, 0xFFA898C8, 0xFFE0457B, 0xFFFF2060, 0xFFF5E6FF, 0xFFFFD36E, 0xFFE79B5A, 0xFFFFD6A0, 0xFF9FA8FF, 0xFF8EC5FF, 0xFFD08CFF, 0xFF8BE9C7, 0xFFFF5C8A, 0xFFFFC46B}),
+		VIOLET_NIGHT("Фиолетовая ночь", new int[]{0xC00B0618, 0xCC7C3AED, 0xFF8B5CF6, 0xFFEDE9FE, 0xFF9F8FD0, 0xFFF43F5E, 0xFFFF1F4B, 0xFFFDE2FF, 0xFFFCD34D, 0xFFF59E0B, 0xFFFDE68A, 0xFFA5B4FC, 0xFF7DD3FC, 0xFFC084FC, 0xFF34D399, 0xFFF43F5E, 0xFFFBBF24}),
 		AURORA("Аврора (стекло)", new int[]{0x99101A18, 0x665DCAA5, 0xFF5DCAA5, 0xFFE1F5EE, 0xFF8FB8AA, 0xFFE24B4A, 0xFFFF2A2A, 0xFFFCEBEB, 0xFFFAC775, 0xFFBA7517, 0xFFFAC775, 0xFF85B7EB, 0xFF9FE1FF, 0xFF97C459, 0xFF5DCAA5, 0xFFE24B4A, 0xFFEF9F27}),
 		NEON("Неон", new int[]{0xB0090014, 0xAAFF2BD6, 0xFF00F0FF, 0xFFF5F0FF, 0xFFB08ACF, 0xFFFF2B6B, 0xFFFF0040, 0xFFFFFFFF, 0xFFFFE600, 0xFFFF9F1C, 0xFFFFE066, 0xFF00F0FF, 0xFF7DF9FF, 0xFFB6FF00, 0xFF00FFA3, 0xFFFF2B6B, 0xFFFFE600}),
 		PARCHMENT("Пергамент", new int[]{0xC02A1E12, 0xCCC9A227, 0xFFE8C766, 0xFFF3E6C4, 0xFFB8A27A, 0xFFB3261E, 0xFFE0301E, 0xFFF3E6C4, 0xFFE8C766, 0xFFA0632A, 0xFFE8C766, 0xFF9DB4C0, 0xFFA8D5E2, 0xFF7FB800, 0xFF8FBF4F, 0xFFB3261E, 0xFFE8A33D}),

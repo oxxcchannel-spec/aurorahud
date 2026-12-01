@@ -81,7 +81,7 @@ public class HotbarModule extends HudModule {
 	final EnumSetting<Offhand> offhand = add(new EnumSetting<>("offhand", "Вторая рука", Offhand.AUTO));
 	final BoolSetting itemName = add(new BoolSetting("item_name", "Название предмета при смене", true));
 	final IntSetting itemNameTime = add(new IntSetting("item_name_time", "Название видно", 2, 1, 10).suffix(" сек"));
-	final IntSetting itemNameHeight = add(new IntSetting("item_name_height", "Высота названия над хотбаром", 36, 0, 120).suffix("px"));
+	final IntSetting itemNameHeight = add(new IntSetting("item_name_height", "Высота названия над хотбаром", 46, 0, 160).suffix("px"));
 
 	private final Anim.Spring sel = new Anim.Spring();
 	private final int[] lastCount = new int[9];
@@ -93,7 +93,7 @@ public class HotbarModule extends HudModule {
 	public HotbarModule() {
 		super("hotbar", "Хотбар", "Панель быстрого доступа: размер слотов, выделение, прочность, перезарядка, вторая рука.",
 				true, Anchor.BOTTOM_CENTER, 0, -2);
-		replaces(VanillaHudElements.HOTBAR);
+		replaces(VanillaHudElements.HOTBAR, VanillaHudElements.HELD_ITEM_TOOLTIP);
 		slotColor.hint = "По умолчанию свой цвет, а не из темы.";
 		panelColor.showIf(panel::on);
 		bounce.showIf(slide::on);
@@ -101,6 +101,12 @@ public class HotbarModule extends HudModule {
 		numberColor.showIf(() -> !numbers.is(Numbers.NONE));
 		itemNameTime.showIf(itemName::on);
 		itemNameHeight.showIf(itemName::on);
+	}
+
+	@Override
+	public boolean suppressesVanilla(net.minecraft.resources.Identifier id) {
+		if (id.equals(VanillaHudElements.HELD_ITEM_TOOLTIP)) return suppressesVanilla() && itemName.on();
+		return suppressesVanilla();
 	}
 
 	private boolean vertical() {
