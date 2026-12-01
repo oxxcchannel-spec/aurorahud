@@ -1,5 +1,10 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,3 +20,16 @@ jobs:
         with:
           name: aurorahud-jar
           path: build/libs/aurorahud-*.jar
+      # готовый jar дополнительно кладётся в ветку dist — оттуда его удобно скачать
+      - name: Publish jar to dist branch
+        run: |
+          mkdir -p /tmp/dist
+          cp build/libs/aurorahud-*.jar /tmp/dist/
+          rm -f /tmp/dist/*-sources.jar
+          cd /tmp/dist
+          git init -q -b dist
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Сборка ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" dist
