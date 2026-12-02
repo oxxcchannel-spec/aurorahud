@@ -213,7 +213,7 @@ public class MarkEditScreen extends Screen {
 			Draw.text(g, "Z", bz.getX(), y, Theme.get(Theme.Slot.TEXT_DIM));
 		}
 		Draw.textScaled(g, "Enter — сохранить", panelX + panelW / 2f, panelY + panelH + 4, 0.7f, acc, true);
-		for (var r : renderables) r.render(g, mx, my, pt);
+		super.render(g, mx, my, pt);
 	}
 
 	@Override
