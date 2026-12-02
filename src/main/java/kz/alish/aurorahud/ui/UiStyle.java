@@ -94,6 +94,93 @@ public final class UiStyle {
 		g.drawCenteredString(font, msg, x + w / 2, y + (h - 8) / 2, color);
 	}
 
+	// ------------------------------------------------------------------ спрайты
+
+	private enum Kind {FIELD, FIELD_HL, TAB, TAB_SEL, RECIPE_OK, RECIPE_OK_MANY, RECIPE_NO, RECIPE_NO_MANY, SCROLLER, SCROLLER_BG, MENU_TAB, MENU_TAB_SEL, MENU_TAB_HL}
+
+	private static final java.util.Map<net.minecraft.resources.Identifier, Kind> SPRITES = new java.util.HashMap<>();
+
+	static {
+		sp("widget/text_field", Kind.FIELD);
+		sp("widget/text_field_highlighted", Kind.FIELD_HL);
+		sp("recipe_book/tab", Kind.TAB);
+		sp("recipe_book/tab_selected", Kind.TAB_SEL);
+		sp("recipe_book/slot_craftable", Kind.RECIPE_OK);
+		sp("recipe_book/slot_many_craftable", Kind.RECIPE_OK_MANY);
+		sp("recipe_book/slot_uncraftable", Kind.RECIPE_NO);
+		sp("recipe_book/slot_many_uncraftable", Kind.RECIPE_NO_MANY);
+		sp("widget/scroller", Kind.SCROLLER);
+		sp("widget/scroller_background", Kind.SCROLLER_BG);
+		sp("widget/tab", Kind.MENU_TAB);
+		sp("widget/tab_selected", Kind.MENU_TAB_SEL);
+		sp("widget/tab_highlighted", Kind.MENU_TAB_HL);
+		sp("widget/tab_selected_highlighted", Kind.MENU_TAB_SEL);
+	}
+
+	private static void sp(String path, Kind k) {
+		SPRITES.put(net.minecraft.resources.Identifier.withDefaultNamespace(path), k);
+	}
+
+	/** true — спрайт нарисован в стиле темы, ванильный пропускаем. */
+	public static boolean sprite(GuiGraphics g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
+		Kind k = SPRITES.get(id);
+		if (k == null || !on()) return false;
+		boolean menus = settings.buttons.on(), cont = settings.containers.on();
+		int acc = accent();
+		float old = Draw.alpha;
+		Draw.alpha = 1f;
+		int rad = Math.min(r(), 3);
+		int dark = Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), -0.55f), 0xF0);
+		switch (k) {
+			case FIELD, FIELD_HL -> {
+				if (!menus) return restore(old);
+				Draw.round(g, x, y, x + w, y + h, rad, dark);
+				Draw.outline(g, x, y, x + w, y + h, rad, k == Kind.FIELD_HL ? acc : Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 150));
+				if (k == Kind.FIELD_HL) Draw.rect(g, x + rad, y + h - 1, x + w - rad, y + h, acc);
+			}
+			case TAB, TAB_SEL -> {
+				if (!cont) return restore(old);
+				boolean sel = k == Kind.TAB_SEL;
+				Draw.round(g, x, y, x + w, y + h, rad, sel ? panelBg() : Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), -0.3f), 0xE0));
+				Draw.outline(g, x, y, x + w, y + h, rad, sel ? acc : Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 140));
+				if (sel) Draw.rect(g, x + 1, y + 2, x + 3, y + h - 2, acc);
+			}
+			case RECIPE_OK, RECIPE_OK_MANY, RECIPE_NO, RECIPE_NO_MANY -> {
+				if (!cont) return restore(old);
+				boolean ok = k == Kind.RECIPE_OK || k == Kind.RECIPE_OK_MANY;
+				int c = ok ? Theme.get(Theme.Slot.GOOD) : 0xFFE0457B;
+				Draw.round(g, x, y, x + w, y + h, rad, dark);
+				Draw.gradientV(g, x + 1, y + h / 2, x + w - 1, y + h - 1, Colors.withAlpha(c, 0), Colors.withAlpha(c, ok ? 50 : 35));
+				Draw.outline(g, x, y, x + w, y + h, rad, Colors.withAlpha(c, ok ? 200 : 120));
+				if (k == Kind.RECIPE_OK_MANY || k == Kind.RECIPE_NO_MANY) {
+					Draw.rect(g, x + w - 6, y + 2, x + w - 2, y + 3, Colors.withAlpha(c, 200));
+					Draw.rect(g, x + w - 6, y + 4, x + w - 2, y + 5, Colors.withAlpha(c, 200));
+				}
+			}
+			case SCROLLER_BG -> {
+				if (!menus) return restore(old);
+				Draw.round(g, x, y, x + w, y + h, Math.min(rad, w / 2), 0x50000000);
+			}
+			case SCROLLER -> {
+				if (!menus) return restore(old);
+				Draw.round(g, x + 1, y, x + w - 1, y + h, Math.min(3, (w - 2) / 2), Colors.withAlpha(acc, 200));
+			}
+			case MENU_TAB, MENU_TAB_SEL, MENU_TAB_HL -> {
+				if (!menus) return restore(old);
+				boolean sel = k == Kind.MENU_TAB_SEL;
+				Draw.rect(g, x, y, x + w, y + h, sel ? Colors.withAlpha(acc, 40) : k == Kind.MENU_TAB_HL ? 0x30FFFFFF : 0x50000000);
+				Draw.rect(g, x, y + h - (sel ? 2 : 1), x + w, y + h, sel ? acc : 0x40FFFFFF);
+			}
+		}
+		Draw.alpha = old;
+		return true;
+	}
+
+	private static boolean restore(float old) {
+		Draw.alpha = old;
+		return false;
+	}
+
 	// ------------------------------------------------------------------ подсказки
 
 	public static void tooltip(GuiGraphics g, int x, int y, int w, int h) {

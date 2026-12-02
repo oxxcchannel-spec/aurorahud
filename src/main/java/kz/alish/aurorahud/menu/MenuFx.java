@@ -131,6 +131,29 @@ public final class MenuFx {
 		return 0xFF000000 | r << 16 | gg << 8 | bl;
 	}
 
+	/** Вызывается вместо панорамы. true — нарисовали свою сцену. */
+	public static boolean replacePanorama(GuiGraphics g, int w, int h) {
+		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return false;
+		switch (settings.titleBg.e()) {
+			case SCENE -> {
+				scene(g, w, h);
+				return true;
+			}
+			case PANORAMA -> {
+				return false;
+			}
+			default -> {
+				return false;
+			}
+		}
+	}
+
+	/** После ванильной панорамы — сияние и звёзды поверх (режим «Панорама + сияние»). */
+	public static void afterPanorama(GuiGraphics g, int w, int h) {
+		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return;
+		if (settings.titleBg.e() == MenuSettings.TitleBg.PANORAMA) background(g, w, h, false);
+	}
+
 	/** Вызывается из mixin'а в конце Screen.renderBackground — поверх панорамы, под кнопками. */
 	public static void screenBackground(Screen s, GuiGraphics g) {
 		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return;
@@ -138,19 +161,8 @@ public final class MenuFx {
 		if (s instanceof kz.alish.aurorahud.gui.UiScreen || s instanceof net.minecraft.client.gui.screens.ChatScreen) return;
 		boolean inWorld = Minecraft.getInstance().level != null;
 		if (s instanceof PauseScreen && !settings.pause.on()) return;
-		if (s instanceof TitleScreen) {
-			switch (settings.titleBg.e()) {
-				case VANILLA -> {
-					return;
-				}
-				case SCENE -> {
-					scene(g, s.width, s.height);
-					return;
-				}
-				default -> {
-				}
-			}
-		}
+		// до входа в мир фон рисуется вместе с панорамой (replacePanorama / afterPanorama)
+		if (!inWorld) return;
 		background(g, s.width, s.height, inWorld);
 	}
 
