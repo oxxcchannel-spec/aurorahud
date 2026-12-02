@@ -1,0 +1,23 @@
+package kz.alish.aurorahud.menu;
+
+import kz.alish.aurorahud.config.BoolSetting;
+import kz.alish.aurorahud.config.FloatSetting;
+import kz.alish.aurorahud.config.TextSetting;
+import kz.alish.aurorahud.hud.SettingsGroup;
+
+public final class MenuSettings extends SettingsGroup {
+	public final BoolSetting enabled = add(new BoolSetting("enabled", "Оформление меню", true)
+			.hint("Главное меню, список серверов, пауза: северное сияние, звёзды, карточка приветствия в цветах темы."));
+	public final BoolSetting aurora = add(new BoolSetting("aurora", "Северное сияние", true));
+	public final BoolSetting stars = add(new BoolSetting("stars", "Мерцающие звёзды", true));
+	public final FloatSetting tint = add(new FloatSetting("tint", "Затемнение фона", 0.45f, 0f, 0.9f, 0.05f).percent());
+	public final BoolSetting card = add(new BoolSetting("card", "Карточка приветствия", true));
+	public final BoolSetting quickJoin = add(new BoolSetting("quick_join", "Кнопка «Продолжить» — вход на последний сервер", true));
+	public final BoolSetting pause = add(new BoolSetting("pause", "Оформлять и меню паузы", true));
+	public final TextSetting lastName = add(new TextSetting("last_name", "Последний сервер", "", 64).hide());
+	public final TextSetting lastIp = add(new TextSetting("last_ip", "Адрес последнего сервера", "", 128).hide());
+
+	public MenuSettings() {
+		super("menu", "Меню", "Оформление главного меню, списка серверов и паузы + быстрый вход на последний сервер.");
+	}
+}

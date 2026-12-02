@@ -123,7 +123,9 @@ public final class InventoryFx {
 			}
 		}
 
-		if (settings.summary.on()) summary(s, g, left, top, box[2]);
+		// сводку прячем, пока открыта подсказка предмета — иначе панель наезжает на неё
+		boolean tooltip = hovered != null && hovered.hasItem();
+		if (settings.summary.on() && !tooltip) summary(s, g, left, top, box[2]);
 	}
 
 	private static void infoBar(GuiGraphics g, int x, int y, int w, String a, String b, float pa, float pb) {

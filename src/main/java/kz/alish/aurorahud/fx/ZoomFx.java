@@ -53,6 +53,11 @@ public final class ZoomFx {
 		return Math.max(1f, current);
 	}
 
+	/** Текущий делитель FOV без обновления анимации. */
+	public static float currentDivisor() {
+		return Math.max(1f, current);
+	}
+
 	/** @return true — прокрутка съедена зумом. */
 	public static boolean onScroll(double amount) {
 		if (!active() || !settings.scroll.on() || amount == 0) return false;

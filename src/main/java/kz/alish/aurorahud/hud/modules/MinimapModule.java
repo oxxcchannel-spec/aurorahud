@@ -97,14 +97,7 @@ public class MinimapModule extends HudModule {
 				Draw.textScaled(g, "☠", mx, mz - 3, 0.8f, Theme.get(Theme.Slot.WARN), true);
 			}
 		}
-		if (MapScanner.settings != null && MapScanner.settings.players.on() && ctx.mc.level != null) {
-			for (Player o : ctx.mc.level.players()) {
-				if (o == p) continue;
-				float mx = c + (float) ((o.getX() - px) * sc), mz = c + (float) ((o.getZ() - pz) * sc);
-				if (mx < 0 || mz < 0 || mx > s || mz > s) continue;
-				Draw.rect(g, Math.round(mx) - 1, Math.round(mz) - 1, Math.round(mx) + 2, Math.round(mz) + 2, 0xFF55FFFF);
-			}
-		}
+		kz.alish.aurorahud.map.MapRadar.draw(g, c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, false, -1, -1);
 		g.pose().popMatrix();
 		g.disableScissor();
 

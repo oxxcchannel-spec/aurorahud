@@ -123,6 +123,16 @@ public class MapScreen extends UiScreen {
 			BlockPos bp = death.get().pos();
 			Draw.textScaled(g, "☠", screenX(bp.getX() + 0.5), screenY(bp.getZ() + 0.5) - 4, 1.2f, Theme.get(Theme.Slot.WARN), true);
 		}
+		// радар
+		net.minecraft.world.entity.player.Player hp = kz.alish.aurorahud.map.MapRadar.draw(g, width / 2f, height / 2f, camX, camZ, scale,
+				0, 18, width, height - 14, true, mouseX, mouseY);
+		if (hp != null) {
+			float hx = screenX(hp.getX()), hy = screenY(hp.getZ());
+			String info = hp.getName().getString() + "  " + hp.getBlockX() + " " + hp.getBlockY() + " " + hp.getBlockZ();
+			int tw = Draw.width(info) + 8;
+			Draw.rect(g, Math.round(hx) + 8, Math.round(hy) - 6, Math.round(hx) + 8 + tw, Math.round(hy) + 6, 0xDD000000);
+			Draw.text(g, info, Math.round(hx) + 12, Math.round(hy) - 4, 0xFFFFFFFF);
+		}
 		// игрок
 		MapDraw.arrow(g, screenX(minecraft.player.getX()), screenY(minecraft.player.getZ()), minecraft.player.getYRot() + 180, 5, 0xFFFFFFFF, 0xE0000000);
 		g.disableScissor();

@@ -180,6 +180,7 @@ public final class HudManager {
 		}
 		Draw.alpha = 1f;
 		kz.alish.aurorahud.fx.ZoomFx.renderOverlay(g);
+		if (!editing) kz.alish.aurorahud.map.Markers.renderHud(g);
 	}
 
 	// ---------------- сохранение ----------------
