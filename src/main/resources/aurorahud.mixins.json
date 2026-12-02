@@ -9,7 +9,10 @@
 		"MinecraftGlowMixin",
 		"EntityTeamColorMixin",
 		"GameRendererFovMixin",
-		"MouseScrollMixin"
+		"MouseScrollMixin",
+		"FpsLimitMixin",
+		"ParticleLimitMixin",
+		"EntityCullMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

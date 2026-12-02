@@ -60,7 +60,7 @@ public class XpModule extends BarModule {
 	@Override
 	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
 		int fw = Math.round(w * frac);
-		if (sparks.on() && fw > 4) {
+		if (sparks.on() && fw > 4 && !kz.alish.aurorahud.perf.PerfFx.eco()) {
 			for (int i = 0; i < 5; i++) {
 				float ph = (ctx.time * (0.25f + i * 0.07f) + i * 0.21f) % 1f;
 				int sx = x + Math.round(ph * fw);

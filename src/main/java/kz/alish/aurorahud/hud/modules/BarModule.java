@@ -292,6 +292,7 @@ public abstract class BarModule extends HudModule {
 	protected void drawBar(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac, float ghostF, int color) {
 		int bg = back.c();
 		Style st = style.e();
+		if (st == Style.LIQUID && kz.alish.aurorahud.perf.PerfFx.eco()) st = Style.GRADIENT;
 		int r = st == Style.THIN ? 0 : Math.min(Draw.radius, h / 2);
 		Draw.round(g, x, y, x + w, y + h, r, bg);
 

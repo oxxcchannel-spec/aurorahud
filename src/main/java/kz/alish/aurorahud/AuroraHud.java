@@ -62,6 +62,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new EquipmentModule());
 		hud.register(new PickupFeedModule());
 		hud.register(new TargetModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ConsumablesModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.KeystrokesModule());
@@ -82,6 +83,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.inventory.InventoryFx.settings = hud.registerGroup(new kz.alish.aurorahud.inventory.InventorySettings());
 		kz.alish.aurorahud.fx.AlertFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.AlertSettings());
 		kz.alish.aurorahud.fx.ZoomFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.ZoomSettings());
+		kz.alish.aurorahud.perf.PerfFx.settings = hud.registerGroup(new kz.alish.aurorahud.perf.PerfSettings());
 		hud.load();
 		kz.alish.aurorahud.inventory.InventoryFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
