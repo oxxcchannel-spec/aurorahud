@@ -291,6 +291,12 @@ public class ConfigScreen extends UiScreen {
 				region(ax, y, ax + 12, y + h, () -> es.cycle(-1), () -> es.cycle(1));
 				region(ax + 12, y, x + w, y + h, () -> es.cycle(1), () -> es.cycle(-1));
 			}
+		} else if (s instanceof kz.alish.aurorahud.config.TextSetting ts) {
+			String v = ts.s().isEmpty() ? "—" : ts.s().replace('&', '§');
+			int bw = Math.min(cw, Draw.width(ts.s()) + 16);
+			Draw.round(g, x + w - bw, cy - 6, x + w, cy + 6, 2, hov ? 0x33FFFFFF : 0x1AFFFFFF);
+			g.drawString(font, v + "§r", x + w - bw + 4, cy - 4, UI_TEXT, false);
+			if (visible) region(x, y, x + w, y + h, () -> minecraft.setScreen(new TextInputScreen(this, ts)), null);
 		} else if (s instanceof ColorSetting cs) {
 			int col = cs.c();
 			int sx = x + w - 36;

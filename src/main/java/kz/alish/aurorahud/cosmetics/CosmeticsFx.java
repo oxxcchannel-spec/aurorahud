@@ -20,6 +20,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.InputStream;
@@ -122,39 +128,6 @@ public final class CosmeticsFx {
 			}
 		}
 
-		boolean third = !mc.options.getCameraType().isFirstPerson();
-		if (settings.thirdPersonOnly.on() && !third) return;
-		double bodyYaw = Math.toRadians(p.yBodyRot);
-
-		if (settings.halo.on() && tick % 2 == 0) {
-			double y = p.getY() + p.getBbHeight() + 0.35;
-			for (int i = 0; i < 3; i++) {
-				double a = (tick * 0.15 + i * (Math.PI * 2 / 3));
-				level.addParticle(dust(settings.haloColor.c(), 0.6f), p.getX() + Math.cos(a) * 0.3, y, p.getZ() + Math.sin(a) * 0.3, 0, 0, 0);
-			}
-		}
-		if (settings.aura.on() && tick % 2 == 0) {
-			for (int i = 0; i < 4; i++) {
-				double a = (tick * 0.1 + i * (Math.PI / 2));
-				level.addParticle(dust(settings.auraColor.c(), 0.7f), p.getX() + Math.cos(a) * 0.7, p.getY() + 0.05, p.getZ() + Math.sin(a) * 0.7, 0, 0.02, 0);
-			}
-		}
-		if (settings.wings.on() && tick % 3 == 0) {
-			// контур крыла: несколько точек по дуге, взмах — синусом
-			double flap = 0.35 + 0.25 * Math.sin(tick * 0.25);
-			double backX = Math.sin(bodyYaw) * 0.3, backZ = -Math.cos(bodyYaw) * 0.3;
-			double cy = p.getY() + p.getBbHeight() * 0.72;
-			for (int side = -1; side <= 1; side += 2) {
-				for (int k = 0; k < 6; k++) {
-					double t = k / 5.0;
-					double span = t * 1.1;
-					double up = Math.sin(t * Math.PI) * 0.45 - t * 0.15;
-					double ang = bodyYaw + side * (Math.PI / 2 - flap * t);
-					double ox = Math.cos(ang) * span * side * -1, oz = Math.sin(ang) * span * side * -1;
-					level.addParticle(dust(settings.wingsColor.c(), 0.55f), p.getX() + backX + ox, cy + up, p.getZ() + backZ + oz, 0, 0, 0);
-				}
-			}
-		}
 	}
 
 	private static ParticleOptions trailParticle(CosmeticsSettings.Trail t, ThreadLocalRandom rnd) {
@@ -191,9 +164,63 @@ public final class CosmeticsFx {
 			case VEX -> EntityType.VEX;
 			case BAT -> EntityType.BAT;
 			case PARROT -> EntityType.PARROT;
-			case PHANTOM_MINI -> EntityType.PHANTOM;
+			case PHANTOM -> EntityType.PHANTOM;
+			case AXOLOTL -> EntityType.AXOLOTL;
+			case FOX -> EntityType.FOX;
+			case CAT -> EntityType.CAT;
+			case WOLF -> EntityType.WOLF;
+			case SHEEP -> EntityType.SHEEP;
+			case CHICKEN -> EntityType.CHICKEN;
+			case RABBIT -> EntityType.RABBIT;
+			case FROG -> EntityType.FROG;
+			case SLIME -> EntityType.SLIME;
+			case SNOW_GOLEM -> EntityType.SNOW_GOLEM;
+			case HAPPY_GHAST -> EntityType.HAPPY_GHAST;
 			default -> null;
 		};
+	}
+
+	/** Имя питомца: один цвет, градиент, радуга или &-коды. */
+	public static Component petName(String raw) {
+		CosmeticsSettings s = settings;
+		String name = raw == null || raw.isBlank() ? "Питомец" : raw;
+		boolean bold = s.petNameBold.on();
+		switch (s.petNameStyle.e()) {
+			case CODES -> {
+				return Component.literal((bold ? "§l" : "") + name.replace('&', '§'));
+			}
+			case SOLID -> {
+				MutableComponent c = Component.literal(name).withColor(s.petNameColor.c() & 0xFFFFFF);
+				return bold ? c.withStyle(ChatFormatting.BOLD) : c;
+			}
+			default -> {
+				MutableComponent out = Component.empty();
+				int n = name.codePointCount(0, name.length());
+				int i = 0;
+				for (int off = 0; off < name.length(); ) {
+					int cp = name.codePointAt(off);
+					float k = n <= 1 ? 0 : i / (float) (n - 1);
+					int rgb;
+					if (s.petNameStyle.is(CosmeticsSettings.NameStyle.RAINBOW)) {
+						rgb = Colors.hsv((k * 0.8f + tick * 0.01f) % 1f, 0.6f, 1f);
+					} else {
+						rgb = Colors.lerp(s.petNameColor.c(), s.petNameColor2.c(), k) & 0xFFFFFF;
+					}
+					MutableComponent ch = Component.literal(new String(Character.toChars(cp))).withColor(rgb);
+					if (bold) ch = ch.withStyle(ChatFormatting.BOLD);
+					out.append(ch);
+					off += Character.charCount(cp);
+					i++;
+				}
+				return out;
+			}
+		}
+	}
+
+	/** Цвет контура свечения питомца или -1. */
+	public static int petGlowColor(Entity e) {
+		if (e == null || e != pet || settings == null || !settings.petGlow.on()) return -1;
+		return settings.petGlowColor.c() & 0xFFFFFF;
 	}
 
 	private static void updatePet(Minecraft mc, LocalPlayer p, ClientLevel level) {
@@ -214,6 +241,7 @@ public final class CosmeticsFx {
 			e.setSilent(true);
 			e.setInvulnerable(true);
 			if (e instanceof Mob m) m.setNoAi(true);
+			lastSize = -1;
 			Vec3 t = petTarget(p);
 			e.setPos(t.x, t.y, t.z);
 			level.addEntity(e);
@@ -241,21 +269,50 @@ public final class CosmeticsFx {
 			le.yHeadRot = yaw;
 		}
 		pet.setGlowingTag(settings.petGlow.on());
-		if (settings.petName.on()) {
-			pet.setCustomName(Component.literal("✦ Питомец " + p.getName().getString()));
+		if (settings.petShowName.on()) {
+			pet.setCustomName(petName(settings.petName.s()));
 			pet.setCustomNameVisible(true);
 		} else {
 			pet.setCustomNameVisible(false);
+		}
+		applyLook();
+	}
+
+	private static float lastSize = -1;
+	private static boolean lastBaby;
+	private static CosmeticsSettings.WoolColor lastWool;
+
+	/** Размер, детёныш, цвет шерсти — применяем только при изменении. */
+	private static void applyLook() {
+		float size = settings.petSize.f();
+		if (pet instanceof LivingEntity le && size != lastSize) {
+			try {
+				var attr = le.getAttribute(Attributes.SCALE);
+				if (attr != null) attr.setBaseValue(size);
+			} catch (Throwable ignored) {
+			}
+			lastSize = size;
+		}
+		boolean baby = settings.petBaby.on();
+		if (pet instanceof AgeableMob am && (baby != lastBaby || am.isBaby() != baby)) {
+			am.setBaby(baby);
+			lastBaby = baby;
+		}
+		if (pet instanceof Sheep sh && settings.petWool.e() != lastWool) {
+			sh.setColor(DyeColor.valueOf(settings.petWool.e().name()));
+			lastWool = settings.petWool.e();
 		}
 	}
 
 	private static Vec3 petTarget(LocalPlayer p) {
 		double yaw = Math.toRadians(p.yBodyRot);
 		double side = settings.petLeft.on() ? 1 : -1;
-		// вправо/влево от игрока и чуть позади
-		double sx = Math.cos(yaw) * 0.95 * side, sz = Math.sin(yaw) * 0.95 * side;
-		double bx = Math.sin(yaw) * 0.35, bz = -Math.cos(yaw) * 0.35;
-		return new Vec3(p.getX() + sx + bx, p.getY() + p.getBbHeight() * 0.85, p.getZ() + sz + bz);
+		double d = settings.petDistance.f();
+		// сбоку от игрока, чуть позади и на уровне головы
+		double sx = Math.cos(yaw) * d * side, sz = Math.sin(yaw) * d * side;
+		double bx = Math.sin(yaw) * 0.45, bz = -Math.cos(yaw) * 0.45;
+		float h = pet == null ? 0.5f : pet.getBbHeight();
+		return new Vec3(p.getX() + sx + bx, p.getY() + p.getBbHeight() + 0.1 - h * 0.5, p.getZ() + sz + bz);
 	}
 
 	public static void removePet() {

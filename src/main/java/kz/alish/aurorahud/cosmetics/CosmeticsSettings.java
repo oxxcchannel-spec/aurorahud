@@ -5,9 +5,10 @@ import kz.alish.aurorahud.config.ColorSetting;
 import kz.alish.aurorahud.config.EnumSetting;
 import kz.alish.aurorahud.config.FloatSetting;
 import kz.alish.aurorahud.config.Labeled;
+import kz.alish.aurorahud.config.TextSetting;
 import kz.alish.aurorahud.hud.SettingsGroup;
 
-/** Косметика: плащ, питомец, частицы. Видна только тебе — сервер о ней не знает. */
+/** Косметика: плащ, объёмные аксессуары, питомец, частицы. Видна только тебе. */
 public final class CosmeticsSettings extends SettingsGroup {
 	public enum Cape implements Labeled {
 		NONE("Нет (как у скина)", null), AMETHYST("Аметист", "amethyst"), AURORA("Аврора", "aurora"), NEBULA("Туманность", "nebula"),
@@ -16,6 +17,35 @@ public final class CosmeticsSettings extends SettingsGroup {
 		private final String l;
 		public final String file;
 		Cape(String l, String file) { this.l = l; this.file = file; }
+		@Override public String label() { return l; }
+	}
+
+	public enum Wings implements Labeled {
+		NONE("Нет"), ANGEL("Ангельские"), DEMON("Демонические"), DRAGON("Драконьи"), BUTTERFLY("Бабочка"), FAIRY("Фея"), BAT("Летучая мышь");
+		private final String l;
+		Wings(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
+	public enum Head implements Labeled {
+		NONE("Нет"), HALO("Нимб"), CROWN("Корона"), CAT_EARS("Кошачьи ушки"), BUNNY_EARS("Заячьи ушки"), HORNS("Рога"),
+		TOP_HAT("Цилиндр"), WITCH_HAT("Шляпа ведьмы"), HEADPHONES("Наушники"), PROPELLER("Кепка с пропеллером");
+		private final String l;
+		Head(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
+	public enum Back implements Labeled {
+		NONE("Нет"), FOX_TAIL("Лисий хвост"), CAT_TAIL("Кошачий хвост"), BACKPACK("Рюкзак"), JETPACK("Джетпак");
+		private final String l;
+		Back(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
+	public enum Orbit implements Labeled {
+		NONE("Нет"), CRYSTALS("Кристаллы"), CUBES("Кубики"), RING("Кольцо у ног"), PLANETS("Планеты");
+		private final String l;
+		Orbit(String l) { this.l = l; }
 		@Override public String label() { return l; }
 	}
 
@@ -29,9 +59,27 @@ public final class CosmeticsSettings extends SettingsGroup {
 	}
 
 	public enum Pet implements Labeled {
-		NONE("Нет"), ALLAY("Тихоня (Allay)"), BEE("Пчела"), VEX("Векс"), BAT("Летучая мышь"), PARROT("Попугай"), PHANTOM_MINI("Фантом");
+		NONE("Нет"), ALLAY("Тихоня"), BEE("Пчела"), VEX("Векс"), BAT("Летучая мышь"), PARROT("Попугай"), PHANTOM("Фантом"),
+		AXOLOTL("Аксолотль"), FOX("Лиса"), CAT("Кошка"), WOLF("Волк"), SHEEP("Овца"), CHICKEN("Курица"), RABBIT("Кролик"),
+		FROG("Лягушка"), SLIME("Слизень"), SNOW_GOLEM("Снеговик"), HAPPY_GHAST("Мини-гаст");
 		private final String l;
 		Pet(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
+	public enum NameStyle implements Labeled {
+		SOLID("Один цвет"), GRADIENT("Градиент"), RAINBOW("Радуга (переливается)"), CODES("Коды &-цветов как в чате");
+		private final String l;
+		NameStyle(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
+	public enum WoolColor implements Labeled {
+		WHITE("Белый"), ORANGE("Оранжевый"), MAGENTA("Пурпурный"), LIGHT_BLUE("Голубой"), YELLOW("Жёлтый"), LIME("Лаймовый"),
+		PINK("Розовый"), GRAY("Серый"), LIGHT_GRAY("Светло-серый"), CYAN("Бирюзовый"), PURPLE("Фиолетовый"), BLUE("Синий"),
+		BROWN("Коричневый"), GREEN("Зелёный"), RED("Красный"), BLACK("Чёрный");
+		private final String l;
+		WoolColor(String l) { this.l = l; }
 		@Override public String label() { return l; }
 	}
 
@@ -40,36 +88,76 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public final EnumSetting<Cape> cape = add(new EnumSetting<>("cape", "Плащ", Cape.AMETHYST)
 			.hint("Работает и на элитрах. «Свой» — положи картинку 64×32 в config/aurorahud/capes/cape.png."));
 
-	public final EnumSetting<Trail> trail = add(new EnumSetting<>("trail", "След из частиц", Trail.NONE));
-	public final FloatSetting trailDensity = add(new FloatSetting("trail_density", "Плотность следа", 0.5f, 0.1f, 2f, 0.1f).suffix("×"));
-	public final BoolSetting trailMoving = add(new BoolSetting("trail_moving", "Только когда двигаешься", true));
-	public final ColorSetting trailColor = add(new ColorSetting("trail_color", "Цвет пыльцы", 0xFFB388FF));
+	public final EnumSetting<Wings> wings = add(new EnumSetting<>("wings3d", "Крылья", Wings.NONE));
+	public final ColorSetting wingsColor = add(new ColorSetting("wings_color", "Крылья: основной цвет", 0xFFF2EEFF));
+	public final ColorSetting wingsColor2 = add(new ColorSetting("wings_color2", "Крылья: второй цвет", 0xFFB388FF));
+	public final FloatSetting wingsFlap = add(new FloatSetting("wings_flap", "Крылья: взмахи", 1f, 0f, 3f, 0.1f).suffix("×"));
+	public final FloatSetting wingsSize = add(new FloatSetting("wings_size", "Крылья: размер", 1f, 0.5f, 1.6f, 0.05f).suffix("×"));
 
-	public final BoolSetting halo = add(new BoolSetting("halo", "Нимб над головой", false));
-	public final ColorSetting haloColor = add(new ColorSetting("halo_color", "Цвет нимба", 0xFFFFE680));
-	public final BoolSetting wings = add(new BoolSetting("wings", "Крылья из частиц", false));
-	public final ColorSetting wingsColor = add(new ColorSetting("wings_color", "Цвет крыльев", 0xFFB388FF));
-	public final BoolSetting aura = add(new BoolSetting("aura", "Аура у ног", false));
-	public final ColorSetting auraColor = add(new ColorSetting("aura_color", "Цвет ауры", 0xFF8BE9C7));
-	public final BoolSetting thirdPersonOnly = add(new BoolSetting("third_person_only", "Нимб, крылья и аура — только от 3-го лица", true)
-			.hint("От первого лица частицы у лица мешают обзору."));
+	public final EnumSetting<Head> head = add(new EnumSetting<>("head", "На голове", Head.NONE));
+	public final ColorSetting headColor = add(new ColorSetting("head_color", "Голова: основной цвет", 0xFFFFD36E));
+	public final ColorSetting headColor2 = add(new ColorSetting("head_color2", "Голова: акцент", 0xFFB388FF));
+
+	public final EnumSetting<Back> back = add(new EnumSetting<>("back", "На спине", Back.NONE));
+	public final ColorSetting backColor = add(new ColorSetting("back_color", "Спина: основной цвет", 0xFFE79B5A));
+	public final ColorSetting backColor2 = add(new ColorSetting("back_color2", "Спина: второй цвет", 0xFFFFFFFF));
+
+	public final EnumSetting<Orbit> orbit = add(new EnumSetting<>("orbit", "Вокруг тебя", Orbit.NONE));
+	public final ColorSetting orbitColor = add(new ColorSetting("orbit_color", "Вокруг: цвет", 0xFFB388FF));
+	public final FloatSetting orbitSpeed = add(new FloatSetting("orbit_speed", "Вокруг: скорость", 1f, 0.2f, 3f, 0.1f).suffix("×"));
+	public final BoolSetting firstPerson = add(new BoolSetting("first_person", "Показывать аксессуары от 1-го лица", false)
+			.hint("Обычно они видны только в F5 — от первого лица кубики загораживают обзор."));
+
+	public final EnumSetting<Trail> trail = add(new EnumSetting<>("trail", "След из частиц", Trail.NONE));
+	public final FloatSetting trailDensity = add(new FloatSetting("trail_density", "След: плотность", 0.5f, 0.1f, 2f, 0.1f).suffix("×"));
+	public final BoolSetting trailMoving = add(new BoolSetting("trail_moving", "След: только в движении", true));
+	public final ColorSetting trailColor = add(new ColorSetting("trail_color", "След: цвет пыльцы", 0xFFB388FF));
 
 	public final EnumSetting<Pet> pet = add(new EnumSetting<>("pet", "Питомец", Pet.NONE)
-			.hint("Летает у плеча и следует за тобой. Существует только у тебя в игре, на сервере его нет."));
-	public final BoolSetting petName = add(new BoolSetting("pet_name", "Имя над питомцем", true));
-	public final BoolSetting petGlow = add(new BoolSetting("pet_glow", "Свечение питомца", false));
-	public final BoolSetting petLeft = add(new BoolSetting("pet_left", "Питомец слева (иначе справа)", false));
+			.hint("Летает рядом и следует за тобой. Существует только у тебя в игре."));
+	public final TextSetting petName = add(new TextSetting("pet_name_text", "Имя питомца", "Аметист", 32));
+	public final BoolSetting petShowName = add(new BoolSetting("pet_name", "Показывать имя", true));
+	public final EnumSetting<NameStyle> petNameStyle = add(new EnumSetting<>("pet_name_style", "Стиль имени", NameStyle.GRADIENT));
+	public final ColorSetting petNameColor = add(new ColorSetting("pet_name_color", "Цвет имени", 0xFFD08CFF));
+	public final ColorSetting petNameColor2 = add(new ColorSetting("pet_name_color2", "Второй цвет градиента", 0xFF8EC5FF));
+	public final BoolSetting petNameBold = add(new BoolSetting("pet_name_bold", "Жирное имя", true));
+	public final FloatSetting petSize = add(new FloatSetting("pet_size", "Размер питомца", 0.7f, 0.2f, 1.5f, 0.05f).suffix("×"));
+	public final BoolSetting petBaby = add(new BoolSetting("pet_baby", "Детёныш (если бывает)", true));
+	public final EnumSetting<WoolColor> petWool = add(new EnumSetting<>("pet_wool", "Цвет шерсти овцы", WoolColor.PURPLE));
+	public final BoolSetting petGlow = add(new BoolSetting("pet_glow", "Свечение (контур)", false));
+	public final ColorSetting petGlowColor = add(new ColorSetting("pet_glow_color", "Цвет свечения", 0xFFB388FF));
+	public final BoolSetting petLeft = add(new BoolSetting("pet_left", "Летает слева (иначе справа)", false));
+	public final FloatSetting petDistance = add(new FloatSetting("pet_distance", "Расстояние до тебя", 1.4f, 0.8f, 3f, 0.1f).suffix(" бл"));
 
 	public CosmeticsSettings() {
-		super("cosmetics", "Косметика", "Плащ, питомец, след из частиц, нимб, крылья и аура. Видно только тебе.");
+		super("cosmetics", "Косметика", "Плащ, объёмные крылья, шапки, хвосты, орбиты, питомец с именем и частицы. Видно только тебе.");
+		java.util.function.BooleanSupplier w = () -> !wings.is(Wings.NONE);
+		wingsColor.showIf(w);
+		wingsColor2.showIf(w);
+		wingsFlap.showIf(w);
+		wingsSize.showIf(w);
+		headColor.showIf(() -> !head.is(Head.NONE));
+		headColor2.showIf(() -> !head.is(Head.NONE));
+		backColor.showIf(() -> !back.is(Back.NONE));
+		backColor2.showIf(() -> !back.is(Back.NONE));
+		orbitColor.showIf(() -> !orbit.is(Orbit.NONE));
+		orbitSpeed.showIf(() -> !orbit.is(Orbit.NONE));
 		trailDensity.showIf(() -> !trail.is(Trail.NONE));
 		trailMoving.showIf(() -> !trail.is(Trail.NONE));
 		trailColor.showIf(() -> trail.is(Trail.DUST));
-		haloColor.showIf(halo::on);
-		wingsColor.showIf(wings::on);
-		auraColor.showIf(aura::on);
-		petName.showIf(() -> !pet.is(Pet.NONE));
-		petGlow.showIf(() -> !pet.is(Pet.NONE));
-		petLeft.showIf(() -> !pet.is(Pet.NONE));
+		java.util.function.BooleanSupplier p = () -> !pet.is(Pet.NONE);
+		petName.showIf(p);
+		petShowName.showIf(p);
+		petNameStyle.showIf(() -> !pet.is(Pet.NONE) && petShowName.on());
+		petNameColor.showIf(() -> !pet.is(Pet.NONE) && petShowName.on() && !petNameStyle.is(NameStyle.RAINBOW) && !petNameStyle.is(NameStyle.CODES));
+		petNameColor2.showIf(() -> !pet.is(Pet.NONE) && petShowName.on() && petNameStyle.is(NameStyle.GRADIENT));
+		petNameBold.showIf(() -> !pet.is(Pet.NONE) && petShowName.on());
+		petSize.showIf(p);
+		petBaby.showIf(p);
+		petWool.showIf(() -> pet.is(Pet.SHEEP));
+		petGlow.showIf(p);
+		petGlowColor.showIf(() -> !pet.is(Pet.NONE) && petGlow.on());
+		petLeft.showIf(p);
+		petDistance.showIf(p);
 	}
 }

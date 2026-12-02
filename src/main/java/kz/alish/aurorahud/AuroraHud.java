@@ -90,7 +90,9 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.map.MapScanner.settings = hud.registerGroup(new kz.alish.aurorahud.map.MapSettings());
 		kz.alish.aurorahud.vanilla.VanillaElementsSettings vanillaUi = hud.registerGroup(new kz.alish.aurorahud.vanilla.VanillaElementsSettings());
 		kz.alish.aurorahud.cosmetics.CosmeticsFx.settings = hud.registerGroup(new kz.alish.aurorahud.cosmetics.CosmeticsSettings());
+		kz.alish.aurorahud.fx.FreelookFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.FreelookSettings());
 		hud.load();
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
 				if (!hud.masterOn() || !el.changed()) {
@@ -140,12 +142,14 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.fx.ZoomFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
 		mapKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.map", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, category));
 		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.waypoint", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
+		kz.alish.aurorahud.fx.FreelookFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, category));
 		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			hud.tick(mc);
 			kz.alish.aurorahud.map.MapScanner.tick(mc);
 			kz.alish.aurorahud.cosmetics.CosmeticsFx.tick(mc);
+			kz.alish.aurorahud.fx.FreelookFx.tick(mc);
 			while (mapKey.consumeClick()) {
 				if (mc.screen == null && mc.player != null) mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
 			}

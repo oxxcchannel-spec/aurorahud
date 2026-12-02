@@ -5,5 +5,6 @@
   "key.aurorahud.toggle": "Toggle HUD",
   "key.aurorahud.zoom": "Zoom",
   "key.aurorahud.map": "World map",
-  "key.aurorahud.waypoint": "Add waypoint"
+  "key.aurorahud.waypoint": "Add waypoint",
+  "key.aurorahud.freelook": "Freelook"
 }

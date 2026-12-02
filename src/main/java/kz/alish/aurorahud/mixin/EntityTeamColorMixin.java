@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EntityTeamColorMixin {
 	@Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
 	private void aurora$color(CallbackInfoReturnable<Integer> cir) {
-		int c = WorldFx.glowColor((Entity) (Object) this);
+		int c = kz.alish.aurorahud.cosmetics.CosmeticsFx.petGlowColor((Entity) (Object) this);
+		if (c == -1) c = WorldFx.glowColor((Entity) (Object) this);
 		if (c != -1) cir.setReturnValue(c);
 	}
 }

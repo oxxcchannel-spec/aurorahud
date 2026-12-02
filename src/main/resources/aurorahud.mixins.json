@@ -16,7 +16,9 @@
 		"HurtCamMixin",
 		"FireOverlayMixin",
 		"PlayerInfoSkinMixin",
-		"EntityPickMixin"
+		"EntityPickMixin",
+		"FreelookTurnMixin",
+		"FreelookCameraMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

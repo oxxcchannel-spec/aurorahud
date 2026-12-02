@@ -1,0 +1,50 @@
+package kz.alish.aurorahud.gui;
+
+import kz.alish.aurorahud.config.TextSetting;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/** Окно ввода текста для настроек-строк. */
+public class TextInputScreen extends Screen {
+	private final Screen parent;
+	private final TextSetting setting;
+	private EditBox box;
+
+	public TextInputScreen(Screen parent, TextSetting setting) {
+		super(Component.literal(setting.label));
+		this.parent = parent;
+		this.setting = setting;
+	}
+
+	@Override
+	protected void init() {
+		int w = 240, x = (width - w) / 2, y = height / 2 - 20;
+		box = new EditBox(font, x, y, w, 20, Component.literal(setting.label));
+		box.setMaxLength(setting.maxLength);
+		box.setValue(setting.s());
+		addRenderableWidget(box);
+		addRenderableWidget(Button.builder(Component.literal("Готово"), b -> done()).bounds(x, y + 28, w / 2 - 2, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Отмена"), b -> onClose()).bounds(x + w / 2 + 2, y + 28, w / 2 - 2, 20).build());
+		setInitialFocus(box);
+	}
+
+	private void done() {
+		setting.set(box.getValue());
+		onClose();
+	}
+
+	@Override
+	public void onClose() {
+		if (minecraft != null) minecraft.setScreen(parent);
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mx, int my, float pt) {
+		super.render(g, mx, my, pt);
+		g.drawCenteredString(font, setting.label, width / 2, height / 2 - 40, 0xFFFFFFFF);
+		g.drawCenteredString(font, "Цвета: &d, &b, &l (жирный) — как в чате", width / 2, height / 2 + 56, 0xFFAAAAAA);
+	}
+}
