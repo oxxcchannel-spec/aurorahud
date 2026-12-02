@@ -6,6 +6,8 @@ public final class Waypoint {
 	public int color;
 	public String dimension;
 	public boolean visible = true;
+	/** Символ-иконка рядом с названием (★ ⌂ ⚔ …). */
+	public String icon;
 
 	public Waypoint() {
 	}
@@ -17,6 +19,15 @@ public final class Waypoint {
 		this.z = z;
 		this.color = color;
 		this.dimension = dimension;
+	}
+
+	public String icon() {
+		return icon == null || icon.isBlank() ? Icons.DEFAULT : icon;
+	}
+
+	/** «⌂ База» — иконка и название вместе. */
+	public String label() {
+		return icon() + " " + (name == null ? "" : name);
 	}
 
 	public String initials() {

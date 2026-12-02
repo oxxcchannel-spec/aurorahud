@@ -64,6 +64,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new PickupFeedModule());
 		hud.register(new TargetModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.MinimapModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.NearbyModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
@@ -161,9 +162,15 @@ public class AuroraHud implements ClientModInitializer {
 				if (mc.player != null && kz.alish.aurorahud.map.MapStorage.get().dimension() != null) {
 					var wps = kz.alish.aurorahud.map.Waypoints.get();
 					String name = "Метка " + (wps.all().size() + 1);
-					wps.add(new kz.alish.aurorahud.map.Waypoint(name, mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ(),
-							wps.nextColor(), kz.alish.aurorahud.map.MapStorage.get().dimension()));
-					mc.gui.setOverlayMessage(Component.literal("Поставлена «" + name + "» — карта — Y"), false);
+					var wp = new kz.alish.aurorahud.map.Waypoint(name, mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ(),
+							wps.nextColor(), kz.alish.aurorahud.map.MapStorage.get().dimension());
+					wps.add(wp);
+					var ms = kz.alish.aurorahud.map.MapScanner.settings;
+					if (mc.screen == null && ms != null && ms.editOnPlace.on()) {
+						mc.setScreen(kz.alish.aurorahud.gui.MarkEditScreen.waypoint(null, wp, true));
+					} else {
+						mc.gui.setOverlayMessage(Component.literal("Поставлена «" + name + "» — карта — Y"), false);
+					}
 				}
 			}
 			kz.alish.aurorahud.fx.AlertFx.tick(mc);

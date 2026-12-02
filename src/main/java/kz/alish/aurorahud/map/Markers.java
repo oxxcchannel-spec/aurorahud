@@ -27,20 +27,20 @@ public final class Markers {
 	private Markers() {
 	}
 
-	private record M(String name, double x, double y, double z, int color, boolean death) {
+	private record M(String name, String icon, double x, double y, double z, int color, boolean death) {
 	}
 
 	private static List<M> collect(Minecraft mc) {
 		List<M> l = new ArrayList<>();
 		String dim = MapStorage.get().dimension();
 		if (dim != null) {
-			for (Waypoint w : Waypoints.get().inDimension(dim)) l.add(new M(w.name, w.x + 0.5, w.y + 1, w.z + 0.5, w.color, false));
+			for (Waypoint w : Waypoints.get().inDimension(dim)) l.add(new M(w.name, w.icon(), w.x + 0.5, w.y + 1, w.z + 0.5, w.color, false));
 		}
 		if (settings.death.on() && mc.player != null) {
 			Optional<GlobalPos> d = mc.player.getLastDeathLocation();
 			if (d.isPresent() && d.get().dimension().equals(mc.player.level().dimension())) {
 				BlockPos p = d.get().pos();
-				l.add(new M("Смерть", p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, Theme.get(Theme.Slot.WARN), true));
+				l.add(new M("Смерть", "☠", p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, Theme.get(Theme.Slot.WARN), true));
 			}
 		}
 		return l;
@@ -80,83 +80,103 @@ public final class Markers {
 
 	// ---------------- подписи на экране ----------------
 
+	private static final Projector PROJ = new Projector();
+	private static Zone currentZone;
+	private static long zoneShownAt;
+	private static String zoneTitle;
+	private static int zoneColor;
+
 	public static void renderHud(GuiGraphics g) {
-		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.options.hideGui) return;
-		Camera camera = mc.gameRenderer.getMainCamera();
-		Vec3 cam = camera.position();
-		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-		net.minecraft.world.entity.Entity ce = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
-		float yawDeg = ce.getViewYRot(pt), pitchDeg = ce.getViewXRot(pt);
-		if (kz.alish.aurorahud.fx.FreelookFx.active()) {
-			yawDeg = kz.alish.aurorahud.fx.FreelookFx.yaw();
-			pitchDeg = kz.alish.aurorahud.fx.FreelookFx.pitch();
-		}
-		if (mc.options.getCameraType().isMirrored()) {
-			yawDeg += 180;
-			pitchDeg = -pitchDeg;
-		}
-		double yaw = Math.toRadians(yawDeg), pitch = Math.toRadians(pitchDeg);
-		// базис камеры: вперёд, вправо, вверх
-		double fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch);
-		double rx = -Math.cos(yaw), ry = 0, rz = -Math.sin(yaw);
-		double ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
-		int w = g.guiWidth(), h = g.guiHeight();
-		double fov = Math.toRadians(mc.options.fov().get() / Math.max(1f, ZoomFx.currentDivisor()));
-		double f = 1 / Math.tan(fov / 2);
-		double aspect = w / (double) h;
+		PROJ.setup(mc, g.guiWidth(), g.guiHeight());
+		Draw.alpha = 1f;
+		kz.alish.aurorahud.hud.modules.NearbyModule.renderLabels(g, PROJ);
+		zoneTitle(g, mc);
+		if (!on()) return;
+		int w = PROJ.w, h = PROJ.h;
 		int max = settings.maxDistance.i();
 		float sc = settings.scale.f();
-		Draw.alpha = 1f;
 
 		for (M m : collect(mc)) {
-			double dx = m.x - cam.x, dy = m.y - cam.y, dz = m.z - cam.z;
+			double dx = m.x - PROJ.camX, dy = m.y - PROJ.camY, dz = m.z - PROJ.camZ;
 			double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 			if (dist > max) continue;
 			if (settings.hideNear.on() && dist < 3) continue;
-			double cx = dx * rx + dy * ry + dz * rz, cy = dx * ux + dy * uy + dz * uz, cz = dx * fx + dy * fy + dz * fz;
-			boolean behind = cz < 0.1;
-			double sx, sy;
-			if (!behind) {
-				sx = w / 2.0 + (cx / cz) * f / aspect * (w / 2.0);
-				sy = h / 2.0 - (cy / cz) * f * (h / 2.0);
-			} else {
-				sx = w / 2.0 + (cx >= 0 ? 1 : -1) * w;
-				sy = h / 2.0 + (cy >= 0 ? -1 : 1) * h * 0.2;
-			}
+			double[] p = PROJ.project(m.x, m.y, m.z);
+			boolean behind = p[2] < 0.1;
+			double sx = p[0], sy = p[1];
 			boolean off = behind || sx < 8 || sx > w - 8 || sy < 8 || sy > h - 8;
 			if (off && !settings.edge.on()) continue;
 			int col = m.color;
 			if (off) {
-				// прижать к краю и нарисовать стрелку-указатель
 				double ax = sx - w / 2.0, ay = sy - h / 2.0;
-				double len = Math.max(1, Math.max(Math.abs(ax) / (w / 2.0 - 14), Math.abs(ay) / (h / 2.0 - 14)));
+				double len = Math.max(1, Math.max(Math.abs(ax) / (w / 2.0 - 16), Math.abs(ay) / (h / 2.0 - 16)));
 				float px = (float) (w / 2.0 + ax / len), py = (float) (h / 2.0 + ay / len);
 				float ang = (float) Math.toDegrees(Math.atan2(ax, -ay));
 				MapDraw.arrow(g, px, py, ang, 4, col, 0xC0000000);
-				if (settings.distance.on()) Draw.textScaled(g, fmt(dist), px, py + 6, 0.6f, col, true);
+				float ix = px - (float) (ax / Math.hypot(ax, ay)) * 12, iy = py - (float) (ay / Math.hypot(ax, ay)) * 12;
+				Draw.textScaled(g, m.icon, ix, iy - 3, 0.8f, col, true);
+				if (settings.distance.on()) Draw.textScaled(g, fmt(dist), ix, iy + 6, 0.6f, col, true);
 				continue;
 			}
-			float near = (float) Math.max(0.6, Math.min(1.3, 30 / Math.max(1, dist) + 0.6)) * sc;
+			float near = (float) Math.max(0.7, Math.min(1.4, 30 / Math.max(1, dist) + 0.7)) * sc;
+			// чем ближе к центру экрана, тем подробнее подпись (как в Xaero)
+			double cd = Math.hypot(sx - w / 2.0, sy - h / 2.0);
+			boolean focus = cd < Math.min(w, h) * 0.18;
 			g.pose().pushMatrix();
 			g.pose().translate((float) sx, (float) sy);
 			g.pose().scale(near, near);
-			// ромб
-			for (int i = 0; i < 5; i++) Draw.rect(g, -i, -9 + i, i + 1, -8 + i, col);
-			for (int i = 0; i < 4; i++) Draw.rect(g, -3 + i, -4 + i, 4 - i, -3 + i, col);
-			Draw.rect(g, 0, -9, 1, 1, Colors.shade(col, 0.5f));
+			// значок с иконкой и «ножка» к точке
+			Draw.rect(g, 0, -4, 1, 1, Colors.withAlpha(col, 200));
+			MapDraw.badge(g, 0.5f, -11, col, m.icon, null, false, 1.25f);
 			int ty = 3;
-			if (settings.names.on()) {
-				String n = m.death ? "☠ " + m.name : m.name;
+			if (settings.names.on() && (focus || !settings.focusNames.on())) {
+				String n = m.name;
 				int tw = Draw.width(n);
-				Draw.rect(g, -tw / 2 - 2, ty - 1, tw / 2 + 3, ty + 9, 0x88000000);
-				Draw.textCentered(g, n, 0, ty, col);
+				Draw.rect(g, -tw / 2 - 3, ty - 1, tw / 2 + 4, ty + 9, 0x99000000);
+				Draw.rect(g, -tw / 2 - 3, ty - 1, -tw / 2 - 2, ty + 9, col);
+				Draw.textCentered(g, n, 0, ty, 0xFFFFFFFF);
 				ty += 10;
 			}
-			if (settings.distance.on()) Draw.textScaled(g, fmt(dist), 0, ty, 0.7f, Theme.get(Theme.Slot.TEXT), true);
+			if (settings.distance.on()) Draw.textScaled(g, fmt(dist), 0, ty, 0.7f, col, true);
 			g.pose().popMatrix();
 		}
+	}
+
+	/** Заголовок «Вы вошли в зону» при пересечении границы. */
+	private static void zoneTitle(GuiGraphics g, Minecraft mc) {
+		if (settings == null || !settings.zoneTitle.on()) return;
+		String dim = MapStorage.get().dimension();
+		Zone z = dim == null ? null : Zones.get().at(dim, mc.player.getX(), mc.player.getZ());
+		long now = System.currentTimeMillis();
+		if (z != currentZone) {
+			if (z != null) {
+				zoneTitle = z.label();
+				zoneColor = z.color;
+				zoneShownAt = now;
+			} else if (currentZone != null) {
+				zoneTitle = "Покинул: " + currentZone.label();
+				zoneColor = Theme.get(Theme.Slot.TEXT_DIM);
+				zoneShownAt = now;
+			}
+			currentZone = z;
+		}
+		if (zoneTitle == null) return;
+		float t = (now - zoneShownAt) / 1000f;
+		if (t > 3.2f) return;
+		float a = t < 0.3f ? t / 0.3f : t > 2.6f ? (3.2f - t) / 0.6f : 1f;
+		int w = g.guiWidth();
+		float y = g.guiHeight() * 0.22f - (1 - a) * 6;
+		float s = 1.6f;
+		int tw = Math.round(Draw.width(zoneTitle) * s);
+		float old = Draw.alpha;
+		Draw.alpha = a;
+		Draw.gradientH(g, w / 2 - tw / 2 - 40, Math.round(y) - 3, w / 2, Math.round(y + 9 * s + 3), 0, Colors.withAlpha(0, 140));
+		Draw.gradientH(g, w / 2, Math.round(y) - 3, w / 2 + tw / 2 + 40, Math.round(y + 9 * s + 3), Colors.withAlpha(0, 140), 0);
+		Draw.textScaled(g, zoneTitle, w / 2f, y, s, zoneColor, true);
+		Draw.rect(g, w / 2 - tw / 2, Math.round(y + 9 * s + 4), w / 2 + tw / 2, Math.round(y + 9 * s + 5), Colors.withAlpha(zoneColor, 200));
+		Draw.alpha = old;
 	}
 
 	private static String fmt(double d) {

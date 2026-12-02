@@ -83,4 +83,65 @@ public final class MapDraw {
 			Draw.textScaled(g, label, x, y + 5, 0.6f, color, true);
 		}
 	}
+
+	/** Метка-значок: кружок цвета метки с иконкой внутри и подписью снизу. */
+	public static void badge(GuiGraphics g, float x, float y, int color, String icon, String label, boolean showLabel, float size) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(size, size);
+		Draw.disc(g, 0, 0, 6.5f, 0xD0000000);
+		Draw.disc(g, 0, 0, 5.5f, color);
+		Draw.disc(g, -1.2f, -1.4f, 2.5f, Colors.withAlpha(0xFFFFFF, 45));
+		Draw.textScaled(g, icon, 0.5f, -3f, 0.75f, 0xFFFFFFFF, true);
+		if (showLabel && label != null && !label.isEmpty()) {
+			int tw = Math.round(Draw.width(label) * 0.7f);
+			Draw.rect(g, -tw / 2 - 2, 7, tw / 2 + 3, 14, 0x90000000);
+			Draw.textScaled(g, label, 0.5f, 7.5f, 0.7f, color, true);
+		}
+		g.pose().popMatrix();
+	}
+
+	/**
+	 * Зона: полупрозрачная заливка, рамка и подпись по центру. Возвращает прямоугольник подписи
+	 * {x1, y1, x2, y2} в экранных координатах (для наведения), или null, если подпись не поместилась.
+	 */
+	public static int[] zone(GuiGraphics g, Zone z, float sx, float sy, double wx, double wz, float scale, boolean label, float maxText) {
+		float x1 = sx + (float) ((z.x1 - wx) * scale), y1 = sy + (float) ((z.z1 - wz) * scale);
+		float x2 = sx + (float) ((z.x2 + 1 - wx) * scale), y2 = sy + (float) ((z.z2 + 1 - wz) * scale);
+		int ix1 = Math.round(x1), iy1 = Math.round(y1), ix2 = Math.max(ix1 + 1, Math.round(x2)), iy2 = Math.max(iy1 + 1, Math.round(y2));
+		if (z.fill) Draw.rect(g, ix1, iy1, ix2, iy2, Colors.withAlpha(z.color, 48));
+		int edge = Colors.withAlpha(z.color, 210);
+		// пунктирная рамка, чтобы зона читалась поверх любого ландшафта
+		dashH(g, ix1, ix2, iy1, edge);
+		dashH(g, ix1, ix2, iy2 - 1, edge);
+		dashV(g, iy1, iy2, ix1, edge);
+		dashV(g, iy1, iy2, ix2 - 1, edge);
+		if (!label) return null;
+		String text = z.label();
+		float w = ix2 - ix1, h = iy2 - iy1;
+		float ts = Math.min(maxText, Math.min((w - 6) / Math.max(1, Draw.width(text)), (h - 4) / 9f));
+		if (ts < 0.45f) {
+			// мелкая зона — подпись над ней
+			ts = Math.min(maxText, 0.6f);
+			float cx = (ix1 + ix2) / 2f;
+			int tw = Math.round(Draw.width(text) * ts);
+			int ly = Math.round(iy1 - 9 * ts - 3);
+			Draw.rect(g, Math.round(cx) - tw / 2 - 2, ly - 1, Math.round(cx) + tw / 2 + 2, Math.round(ly + 9 * ts + 1), 0x90000000);
+			Draw.textScaled(g, text, cx, ly, ts, z.color, true);
+			return new int[]{Math.round(cx) - tw / 2 - 2, ly - 1, Math.round(cx) + tw / 2 + 2, Math.round(ly + 9 * ts + 1)};
+		}
+		float cx = (ix1 + ix2) / 2f, cy = (iy1 + iy2) / 2f - 4.5f * ts;
+		int tw = Math.round(Draw.width(text) * ts);
+		Draw.rect(g, Math.round(cx) - tw / 2 - 3, Math.round(cy) - 2, Math.round(cx) + tw / 2 + 3, Math.round(cy + 9 * ts + 1), 0x80000000);
+		Draw.textScaled(g, text, cx, cy, ts, Colors.shade(z.color, 0.25f), true);
+		return new int[]{Math.round(cx) - tw / 2 - 3, Math.round(cy) - 2, Math.round(cx) + tw / 2 + 3, Math.round(cy + 9 * ts + 1)};
+	}
+
+	private static void dashH(GuiGraphics g, int x1, int x2, int y, int c) {
+		for (int x = x1; x < x2; x += 6) Draw.rect(g, x, y, Math.min(x2, x + 4), y + 1, c);
+	}
+
+	private static void dashV(GuiGraphics g, int y1, int y2, int x, int c) {
+		for (int y = y1; y < y2; y += 6) Draw.rect(g, x, y, x + 1, Math.min(y2, y + 4), c);
+	}
 }

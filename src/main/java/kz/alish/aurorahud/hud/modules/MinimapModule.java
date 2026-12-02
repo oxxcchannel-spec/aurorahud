@@ -73,6 +73,11 @@ public class MinimapModule extends HudModule {
 		MapDraw.tiles(g, c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, true, 2);
 
 		String dim = MapStorage.get().dimension();
+		if (dim != null && MapScanner.settings != null && MapScanner.settings.zones.on()) {
+			for (kz.alish.aurorahud.map.Zone z : kz.alish.aurorahud.map.Zones.get().inDimension(dim)) {
+				MapDraw.zone(g, z, c, c, px, pz, sc, MapScanner.settings.zoneNames.on(), 0.7f);
+			}
+		}
 		if (waypoints.on() && dim != null) {
 			for (Waypoint w : Waypoints.get().inDimension(dim)) {
 				float mx = c + (float) ((w.x + 0.5 - px) * sc), mz = c + (float) ((w.z + 0.5 - pz) * sc);
@@ -82,7 +87,7 @@ public class MinimapModule extends HudModule {
 					mx = ex;
 					mz = ez;
 				}
-				MapDraw.marker(g, mx, mz, w.color, w.name, waypointNames.on());
+				MapDraw.badge(g, mx, mz, w.color, w.icon(), w.name, waypointNames.on(), 0.75f);
 			}
 		}
 		if (MapScanner.settings != null && MapScanner.settings.deathMarker.on()) {

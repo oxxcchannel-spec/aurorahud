@@ -112,8 +112,7 @@ public class CompassModule extends HudModule {
 				float x = xFor((float) Math.toDegrees(Math.atan2(-dx, dz)), yaw);
 				if (Float.isNaN(x)) continue;
 				int xi = Math.round(x);
-				Draw.rect(g, xi - 1, 1, xi + 2, 4, w.color);
-				Draw.rect(g, xi, 4, xi + 1, 5, w.color);
+				Draw.textScaled(g, w.icon(), x, 0, 0.7f, w.color, true);
 				Draw.textScaled(g, (int) Math.sqrt(dx * dx + dz * dz) + "м", x, 9, 0.55f, w.color, true);
 			}
 		}

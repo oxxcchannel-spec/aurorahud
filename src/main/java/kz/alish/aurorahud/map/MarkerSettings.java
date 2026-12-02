@@ -17,6 +17,9 @@ public final class MarkerSettings extends SettingsGroup {
 	public final IntSetting maxDistance = add(new IntSetting("max_distance", "Не показывать дальше", 2000, 50, 20000).suffix(" бл"));
 	public final FloatSetting scale = add(new FloatSetting("scale", "Размер маркера", 1f, 0.5f, 2f, 0.05f).suffix("×"));
 	public final BoolSetting death = add(new BoolSetting("death", "Маркер последней смерти", true));
+	public final BoolSetting focusNames = add(new BoolSetting("focus_names", "Название — только когда смотришь на метку", false)
+			.hint("Меньше текста на экране: у остальных меток виден только значок и расстояние."));
+	public final BoolSetting zoneTitle = add(new BoolSetting("zone_title", "Надпись при входе в зону", true));
 	public final BoolSetting hideNear = add(new BoolSetting("hide_near", "Прятать, когда стоишь рядом", true));
 
 	public MarkerSettings() {

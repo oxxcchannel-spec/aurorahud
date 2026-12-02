@@ -1,0 +1,57 @@
+package kz.alish.aurorahud.map;
+
+import kz.alish.aurorahud.fx.FreelookFx;
+import kz.alish.aurorahud.fx.ZoomFx;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/** Перевод мировых координат в экранные (для подписей поверх мира). Настраивается раз в кадр. */
+public final class Projector {
+	public double camX, camY, camZ;
+	private double fx, fy, fz, rx, ry, rz, ux, uy, uz, f, aspect;
+	public int w, h;
+
+	public void setup(Minecraft mc, int w, int h) {
+		this.w = w;
+		this.h = h;
+		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		camX = cam.x;
+		camY = cam.y;
+		camZ = cam.z;
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		Entity ce = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
+		float yawDeg = ce.getViewYRot(pt), pitchDeg = ce.getViewXRot(pt);
+		if (FreelookFx.active()) {
+			yawDeg = FreelookFx.yaw();
+			pitchDeg = FreelookFx.pitch();
+		}
+		if (mc.options.getCameraType().isMirrored()) {
+			yawDeg += 180;
+			pitchDeg = -pitchDeg;
+		}
+		double yaw = Math.toRadians(yawDeg), pitch = Math.toRadians(pitchDeg);
+		fx = -Math.sin(yaw) * Math.cos(pitch);
+		fy = -Math.sin(pitch);
+		fz = Math.cos(yaw) * Math.cos(pitch);
+		rx = -Math.cos(yaw);
+		ry = 0;
+		rz = -Math.sin(yaw);
+		ux = ry * fz - rz * fy;
+		uy = rz * fx - rx * fz;
+		uz = rx * fy - ry * fx;
+		double fov = Math.toRadians(mc.options.fov().get() / Math.max(1f, ZoomFx.currentDivisor()));
+		f = 1 / Math.tan(fov / 2);
+		aspect = w / (double) h;
+	}
+
+	/** {sx, sy, depth}; depth < 0.1 — точка за спиной (тогда sx/sy указывают направление). */
+	public double[] project(double x, double y, double z) {
+		double dx = x - camX, dy = y - camY, dz = z - camZ;
+		double cx = dx * rx + dy * ry + dz * rz, cy = dx * ux + dy * uy + dz * uz, cz = dx * fx + dy * fy + dz * fz;
+		if (cz < 0.1) {
+			return new double[]{w / 2.0 + (cx >= 0 ? 1 : -1) * w, h / 2.0 + (cy >= 0 ? -1 : 1) * h * 0.2, cz};
+		}
+		return new double[]{w / 2.0 + (cx / cz) * f / aspect * (w / 2.0), h / 2.0 - (cy / cz) * f * (h / 2.0), cz};
+	}
+}

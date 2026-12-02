@@ -49,6 +49,7 @@ public final class Waypoints {
 		save();
 		world = w;
 		list.clear();
+		Zones.get().load(w);
 		Path f = file(w);
 		if (Files.exists(f)) {
 			try {
@@ -79,6 +80,7 @@ public final class Waypoints {
 	}
 
 	public void save() {
+		Zones.get().save();
 		if (!dirty || world == null) return;
 		try {
 			Path f = file(world);
