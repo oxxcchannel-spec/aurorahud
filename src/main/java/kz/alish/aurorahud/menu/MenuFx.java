@@ -53,7 +53,10 @@ public final class MenuFx {
 						.bounds(10, -1000, 190, 20).build();
 				widgets.add(b);
 			}
-			if (settings.leftLayout.on()) layoutTitle(widgets, w, h);
+			// другие моды (CineReplay, Mod Menu) добавляют кнопки позже нас — раскладываем на каждом кадре
+			ScreenEvents.beforeRender(screen).register((s, g, mx, my, td) -> {
+				if (on() && settings.leftLayout.on()) layoutTitle(Screens.getButtons(s), s.width, s.height);
+			});
 			ScreenEvents.afterRender(screen).register((s, g, mx, my, td) -> {
 				if (!on()) return;
 				if (settings.customTitle.on()) logo(g, s);
@@ -135,6 +138,19 @@ public final class MenuFx {
 		if (s instanceof kz.alish.aurorahud.gui.UiScreen || s instanceof net.minecraft.client.gui.screens.ChatScreen) return;
 		boolean inWorld = Minecraft.getInstance().level != null;
 		if (s instanceof PauseScreen && !settings.pause.on()) return;
+		if (s instanceof TitleScreen) {
+			switch (settings.titleBg.e()) {
+				case VANILLA -> {
+					return;
+				}
+				case SCENE -> {
+					scene(g, s.width, s.height);
+					return;
+				}
+				default -> {
+				}
+			}
+		}
 		background(g, s.width, s.height, inWorld);
 	}
 
@@ -186,6 +202,76 @@ public final class MenuFx {
 				}
 			}
 		}
+	}
+
+	/** Своя сцена для главного меню: ночное небо, луна, звёзды, падающие звёзды, сияние и слои гор. */
+	private static void scene(GuiGraphics g, int w, int h) {
+		float t = time();
+		int acc = Theme.get(Theme.Slot.ACCENT), good = Theme.get(Theme.Slot.GOOD), xp = Theme.get(Theme.Slot.XP);
+		// небо: глубокий градиент в цвет темы
+		int top = mixColor(0xFF05030C, acc, 0.06f), mid = mixColor(0xFF0B0820, acc, 0.16f), low = mixColor(0xFF1A1038, acc, 0.28f);
+		Draw.gradientV(g, 0, 0, w, h / 2, top, mid);
+		Draw.gradientV(g, 0, h / 2, w, h, mid, low);
+		// звёзды
+		for (int i = 0; i < 220; i++) {
+			float sx = hash(i * 3 + 1) * w, sy = hash(i * 7 + 2) * h * 0.75f;
+			float tw = 0.5f + 0.5f * (float) Math.sin(t * (0.6f + hash(i) * 2.2f) + i);
+			int a = Math.round(30 + 200 * tw * hash(i * 11 + 4));
+			int sz = hash(i * 13 + 5) > 0.93f ? 2 : 1;
+			Draw.rect(g, Math.round(sx), Math.round(sy), Math.round(sx) + sz, Math.round(sy) + sz, Colors.withAlpha(0xFFFFFF, a));
+		}
+		// падающая звезда раз в несколько секунд
+		float cyc = t % 7f;
+		if (cyc < 0.9f) {
+			int k = (int) (t / 7f);
+			float sx = hash(k * 17 + 3) * w * 0.7f + w * 0.2f, sy = hash(k * 19 + 1) * h * 0.25f;
+			float p = cyc / 0.9f;
+			for (int j = 0; j < 22; j++) {
+				float q = p - j * 0.012f;
+				if (q < 0) break;
+				int px = Math.round(sx - q * w * 0.25f), py = Math.round(sy + q * h * 0.12f);
+				Draw.rect(g, px, py, px + 2, py + 1, Colors.withAlpha(0xFFFFFF, Math.round(220 * (1 - j / 22f) * (1 - p))));
+			}
+		}
+		// луна с ореолом
+		float mx = w * 0.78f, my = h * 0.2f;
+		for (int i = 5; i >= 1; i--) Draw.disc(g, mx, my, 14 + i * 7, Colors.withAlpha(acc, 10));
+		Draw.disc(g, mx, my, 15, 0xFFEDE7FF);
+		Draw.disc(g, mx + 5, my - 3, 13, Colors.withAlpha(mixColor(0xFFEDE7FF, acc, 0.25f), 255));
+		Draw.disc(g, mx - 4, my + 4, 2.5f, 0x30000000);
+		Draw.disc(g, mx + 3, my + 6, 1.6f, 0x26000000);
+		// сияние
+		int[] cols = {acc, good, xp};
+		for (int band = 0; band < 3; band++) {
+			int c = cols[band];
+			float baseY = h * (0.16f + band * 0.07f);
+			float amp = h * (0.05f + band * 0.02f);
+			float speed = 0.22f + band * 0.1f;
+			int bandH = Math.round(h * (0.26f - band * 0.05f));
+			for (int x = 0; x < w; x += 3) {
+				float y = baseY + (float) Math.sin(x * 0.005f + t * speed + band * 1.7f) * amp
+						+ (float) Math.sin(x * 0.015f - t * speed * 1.3f) * amp * 0.35f;
+				float fade = 0.5f + 0.5f * (float) Math.sin(x * 0.008f + t * 0.35f + band);
+				int a = Math.round(85 * fade);
+				Draw.gradientV(g, x, Math.round(y), x + 3, Math.round(y) + bandH, Colors.withAlpha(c, a), Colors.withAlpha(c, 0));
+			}
+		}
+		// горы: три слоя с параллаксом, ближние темнее
+		int[] layerCol = {mixColor(0xFF1C1336, acc, 0.22f), mixColor(0xFF120C26, acc, 0.12f), 0xFF07050F};
+		float[] base = {0.62f, 0.72f, 0.84f}, height = {0.20f, 0.17f, 0.13f}, drift = {3f, 6f, 11f};
+		for (int L = 0; L < 3; L++) {
+			float off = t * drift[L];
+			for (int x = 0; x < w; x += 2) {
+				float fx = (x + off) * (0.004f + L * 0.0015f);
+				float n = (float) (Math.sin(fx) * 0.5 + Math.sin(fx * 2.3 + L * 3) * 0.3 + Math.sin(fx * 5.1 + L) * 0.12);
+				int y = Math.round(h * (base[L] - height[L] * (0.5f + 0.5f * n)));
+				Draw.rect(g, x, y, x + 2, h, layerCol[L]);
+				if (L == 0) Draw.rect(g, x, y, x + 2, y + 1, Colors.withAlpha(acc, 70));
+			}
+		}
+		// туман внизу и виньетка для читаемости кнопок слева
+		Draw.gradientV(g, 0, Math.round(h * 0.75f), w, h, Colors.withAlpha(acc, 0), Colors.withAlpha(acc, 40));
+		Draw.gradientH(g, 0, 0, Math.round(w * 0.45f), h, 0x90000000, 0x00000000);
 	}
 
 	private static void card(GuiGraphics g, Screen s) {

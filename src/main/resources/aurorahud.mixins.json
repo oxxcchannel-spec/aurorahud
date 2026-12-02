@@ -26,7 +26,8 @@
     "TooltipStyleMixin",
     "ScreenBackgroundMixin",
     "LogoMixin",
-    "SplashMixin"
+    "SplashMixin",
+    "RecipeBookStyleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

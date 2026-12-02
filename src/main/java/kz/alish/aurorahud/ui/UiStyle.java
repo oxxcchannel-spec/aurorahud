@@ -126,15 +126,8 @@ public final class UiStyle {
 		if (!containers() || !styledContainer(s)) return false;
 		ContainerScreenAccessor a = (ContainerScreenAccessor) s;
 		int x = a.aurora$getLeftPos(), y = a.aurora$getTopPos(), w = a.aurora$getImageWidth(), h = a.aurora$getImageHeight();
-		Draw.alpha = 1f;
 		int acc = accent();
-		int rad = r();
-		// тень, панель, свечение сверху, рамка
-		Draw.round(g, x - 2, y + 1, x + w + 2, y + h + 4, rad + 2, 0x45000000);
-		Draw.round(g, x, y, x + w, y + h, rad, panelBg());
-		Draw.gradientV(g, x + 1, y + 1, x + w - 1, y + 16, Colors.withAlpha(acc, 55), Colors.withAlpha(acc, 0));
-		Draw.outline(g, x, y, x + w, y + h, rad, Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 200));
-		Draw.rect(g, x + rad + 2, y, x + w - rad - 2, y + 1, acc);
+		panel(g, x, y, w, h);
 
 		var menu = s.getMenu();
 		// разделитель над инвентарём игрока
@@ -155,6 +148,18 @@ public final class UiStyle {
 		else if (menu instanceof BrewingStandMenu bm) brewing(g, x, y, bm);
 		else if (menu instanceof CraftingMenu) arrow(g, x + 90, y + 35, 22, 1f);
 		return true;
+	}
+
+	/** Панель окна: тень, фон темы, свечение сверху, рамка и акцентная полоса. */
+	public static void panel(GuiGraphics g, int x, int y, int w, int h) {
+		Draw.alpha = 1f;
+		int acc = accent();
+		int rad = r();
+		Draw.round(g, x - 2, y + 1, x + w + 2, y + h + 4, rad + 2, 0x45000000);
+		Draw.round(g, x, y, x + w, y + h, rad, panelBg());
+		Draw.gradientV(g, x + 1, y + 1, x + w - 1, y + 16, Colors.withAlpha(acc, 55), Colors.withAlpha(acc, 0));
+		Draw.outline(g, x, y, x + w, y + h, rad, Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 200));
+		Draw.rect(g, x + rad + 2, y, x + w - rad - 2, y + 1, acc);
 	}
 
 	private static void slot(GuiGraphics g, int x, int y, Slot sl) {
@@ -246,8 +251,8 @@ public final class UiStyle {
 			}
 			if (total > 0) {
 				String t = used + "/" + total;
-				int tw = Math.round(font.width(t) * 0.75f);
-				Draw.textScaled(g, t, w - 8 - tw, a.aurora$getTitleLabelY() + 1, 0.75f,
+				int tx = a.aurora$getTitleLabelX() + font.width(s.getTitle()) + 6;
+				Draw.textScaled(g, t, tx, a.aurora$getTitleLabelY() + 1, 0.75f,
 						used == total ? Theme.get(Theme.Slot.WARN) : Theme.get(Theme.Slot.TEXT_DIM), false);
 			}
 		}
