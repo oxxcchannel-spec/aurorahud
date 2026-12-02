@@ -24,6 +24,7 @@ public final class MapScanner {
 
 	public static void tick(Minecraft mc) {
 		MapStorage.get().tick(mc);
+		if (settings != null) MapRegion.setMode(settings.layer.e().mode());
 		if (settings == null || !settings.enabled.on() || mc.level == null || mc.player == null) return;
 		String key = MapStorage.get().worldId() + "|" + MapStorage.get().dimension();
 		if (!key.equals(scanKey)) {
@@ -57,6 +58,15 @@ public final class MapScanner {
 		MapStorage.get().trim(mc.player.getBlockX() >> 9, mc.player.getBlockZ() >> 9, 48);
 	}
 
+	/** Трава, цветы, папоротники и прочая мелочь без коллизии — смотрим сквозь неё (снег — нет). */
+	private static boolean seeThrough(BlockState st) {
+		if (st.isAir()) return true;
+		if (!st.getFluidState().isEmpty()) return false;
+		if (st.getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock) return false;
+		if (st.is(net.minecraft.tags.BlockTags.FLOWERS) || st.is(net.minecraft.tags.BlockTags.SAPLINGS)) return true;
+		return st.canBeReplaced();
+	}
+
 	private static boolean scanChunk(Minecraft mc, ClientLevel level, int cx, int cz) {
 		ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.FULL, false);
 		if (chunk == null || chunk instanceof EmptyLevelChunk) return false;
@@ -68,11 +78,13 @@ public final class MapScanner {
 		int minY = level.getMinY();
 		int caveTop = mc.player.getBlockY() + 2;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		// высоты 17×17: строка/столбец 0 — соседние чанки с севера и запада, чтобы тени не рвались на границах чанков
 		int[] h = new int[17 * 17];
 		int[] col = new int[16 * 16];
+		int[] info = new int[16 * 16];
 		boolean[] water = new boolean[16 * 16];
-		int[] depth = new int[16 * 16];
+		MapPalette pal = MapPalette.get();
+		String lastBiomeKey = null;
+		int lastBiome = 0;
 
 		for (int i = 0; i < 17; i++) {
 			h[i] = neighbourHeight(level, ceiling, pos, bx - 1 + i, bz - 1, caveTop, minY);
@@ -82,81 +94,90 @@ public final class MapScanner {
 		for (int lz = 0; lz < 16; lz++) {
 			for (int lx = 0; lx < 16; lx++) {
 				int x = bx + lx, z = bz + lz;
-				int y = ceiling ? findCaveFloor(level, pos, x, z, caveTop, minY)
-						: chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) - 1;
 				int idx = lz * 16 + lx;
-				if (y < minY) {
-					h[(lz + 1) * 17 + lx + 1] = Integer.MIN_VALUE;
-					continue;
-				}
-				MapColor mcol = MapColor.NONE;
+				int y = ceiling ? findCaveFloor(level, pos, x, z, caveTop, minY)
+						: chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) - 1;
+				h[(lz + 1) * 17 + lx + 1] = Integer.MIN_VALUE;
+				if (y < minY) continue;
 				BlockState st = null;
-				for (int i = 0; i < 12 && y >= minY; i++) {
+				MapColor mcol = MapColor.NONE;
+				// сверху вниз: пропускаем воздух, стекло и траву
+				for (int k = 0; k < 24 && y >= minY; k++, y--) {
 					pos.set(x, y, z);
 					st = chunk.getBlockState(pos);
+					if (seeThrough(st)) continue;
 					mcol = st.getMapColor(level, pos);
-					if (mcol != MapColor.NONE) break;
-					y--;
+					if (mcol == MapColor.NONE && st.getFluidState().isEmpty()) continue;
+					break;
 				}
-				h[(lz + 1) * 17 + lx + 1] = y;
-				if (mcol == MapColor.NONE || st == null) continue;
+				if (st == null || y < minY || mcol == MapColor.NONE && st.getFluidState().isEmpty()) continue;
+				int surfaceY = y;
+				int rgb = BlockTextures.color(st, level, pos, mcol);
 
-				int rgb = mcol.col;
-				// трава, листва, вода, лианы — берём настоящий цвет биома, как Xaero
-				if (settings.biomeColors.on() && (mcol == MapColor.GRASS || mcol == MapColor.PLANT || mcol == MapColor.WATER)) {
-					try {
-						int tint = mc.getBlockColors().getColor(st, level, pos, 0);
-						if (tint != -1) rgb = mix(tint & 0xFFFFFF, rgb, mcol == MapColor.WATER ? 0.85f : 0.75f);
-					} catch (Throwable ignored) {
-					}
-				}
-				if (mcol == MapColor.WATER || !st.getFluidState().isEmpty() && mcol == MapColor.WATER) {
+				if (!st.getFluidState().isEmpty() && st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+					// вода: ищем дно и смешиваем — на мелководье видно песок, на глубине — тёмная синева
 					water[idx] = true;
-					int d = 0;
-					for (int k = 1; k < 16; k++) {
-						pos.set(x, y - k, z);
-						if (chunk.getBlockState(pos).getFluidState().isEmpty()) break;
-						d++;
+					int depth = 0;
+					BlockState bottom = null;
+					for (int d = 1; d < 24 && y - d >= minY; d++) {
+						pos.set(x, y - d, z);
+						BlockState b = chunk.getBlockState(pos);
+						if (b.getFluidState().isEmpty() || !b.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !b.isAir()) {
+							bottom = b;
+							break;
+						}
+						depth++;
 					}
-					depth[idx] = d;
+					float wa = Math.min(0.94f, 0.55f + depth * 0.06f);
+					if (bottom != null && !seeThrough(bottom)) {
+						int brgb = BlockTextures.color(bottom, level, pos, bottom.getMapColor(level, pos));
+						rgb = mix(rgb, brgb, wa);
+					} else {
+						rgb = mix(rgb, 0x10204A, wa);
+					}
+					float dark = 1.05f - Math.min(depth, 16) * 0.022f;
+					rgb = shade(rgb, dark);
 				}
+				h[(lz + 1) * 17 + lx + 1] = surfaceY;
 				col[idx] = rgb;
+
+				// данные для подсказки, биомов и высот
+				pos.set(x, surfaceY, z);
+				String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
+				int biomeIdx = 0;
+				if ((lx & 3) == 0 && (lz & 3) == 0 || lastBiomeKey == null) {
+					String b = level.getBiome(pos).unwrapKey().map(k -> k.identifier().toString()).orElse("");
+					lastBiomeKey = b;
+					lastBiome = pal.biome(b);
+				}
+				biomeIdx = lastBiome;
+				info[idx] = MapPalette.pack(pal.block(blockId), biomeIdx, surfaceY);
 			}
 		}
 
+		float relief = settings.relief.f();
 		for (int lz = 0; lz < 16; lz++) {
 			for (int lx = 0; lx < 16; lx++) {
 				int idx = lz * 16 + lx;
 				int y = h[(lz + 1) * 17 + lx + 1];
 				if (y == Integer.MIN_VALUE || col[idx] == 0) continue;
-				float f;
-				if (water[idx]) {
-					// глубже — темнее, плавно; лёгкая рябь шахматкой как у ванильных карт
-					f = 1.08f - Math.min(depth[idx], 12) * 0.035f;
-					if (((bx + lx + bz + lz) & 1) == 0 && depth[idx] > 2) f -= 0.03f;
-				} else {
+				float f = 1f;
+				if (!water[idx]) {
 					int n = h[lz * 17 + lx + 1], w = h[(lz + 1) * 17 + lx];
 					float d = 0;
-					int cnt = 0;
-					if (n != Integer.MIN_VALUE) {
-						d += y - n;
-						cnt++;
-					}
-					if (w != Integer.MIN_VALUE) {
-						d += (y - w) * 0.7f;
-						cnt++;
-					}
-					// свет с северо-запада: склоны к свету ярче, от света темнее
-					f = cnt == 0 ? 1f : 1f + Math.max(-0.32f, Math.min(0.22f, d * settings.relief.f() * 0.09f));
-					// высота даёт лёгкий общий тон: горы чуть светлее, низины чуть темнее
-					f *= 0.94f + Math.max(0, Math.min(0.12f, (y - 40) / 1200f));
+					if (n != Integer.MIN_VALUE) d += y - n;
+					if (w != Integer.MIN_VALUE) d += (y - w) * 0.6f;
+					f = 1f + Math.max(-0.35f, Math.min(0.25f, d * relief * 0.1f));
 				}
 				int color = 0xFF000000 | shade(col[idx], f);
 				int x = bx + lx, z = bz + lz;
 				MapRegion r = region;
 				int rx = x >> 9, rz = z >> 9;
 				if (rx != r.rx || rz != r.rz) r = MapStorage.get().region(rx, rz, true);
-				if (r != null && r.loaded()) r.set(x & 511, z & 511, color);
+				if (r != null && r.loaded()) {
+					r.set(x & 511, z & 511, color);
+					r.setInfo(x & 511, z & 511, info[idx]);
+				}
 			}
 		}
 		return true;

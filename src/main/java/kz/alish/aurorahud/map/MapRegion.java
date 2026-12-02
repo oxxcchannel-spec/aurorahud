@@ -13,6 +13,21 @@ public final class MapRegion {
 	public final int rx, rz;
 	/** ARGB цвет каждого блока; null, пока регион грузится с диска. */
 	public volatile int[] colors;
+	/** Блок, биом и высота каждого пикселя (см. {@link MapPalette}); null — старый регион без данных. */
+	public volatile int[] info;
+
+	public enum Mode {NORMAL, BIOMES, HEIGHT}
+
+	/** Режим большой карты; при смене все текстуры перерисовываются. */
+	public static volatile Mode mode = Mode.NORMAL;
+	private static volatile int modeVersion;
+	private int uploadedVersion = -1;
+
+	public static void setMode(Mode m) {
+		if (m == mode) return;
+		mode = m;
+		modeVersion++;
+	}
 	/** Есть несохранённые изменения. */
 	public volatile boolean dirty;
 	/** Текстура устарела и её надо перезалить. */
@@ -42,6 +57,21 @@ public final class MapRegion {
 		}
 	}
 
+	public void setInfo(int lx, int lz, int v) {
+		int[] c = info;
+		if (c == null) return;
+		int i = lz * SIZE + lx;
+		if (c[i] != v) {
+			c[i] = v;
+			dirty = true;
+		}
+	}
+
+	public int info(int lx, int lz) {
+		int[] c = info;
+		return c == null ? 0 : c[lz * SIZE + lx];
+	}
+
 	public int get(int lx, int lz) {
 		int[] c = colors;
 		return c == null ? 0 : c[lz * SIZE + lx];
@@ -63,23 +93,25 @@ public final class MapRegion {
 				return null;
 			}
 		}
-		if (texDirty && allowUpload) {
+		if ((texDirty || uploadedVersion != modeVersion) && allowUpload) {
 			NativeImage img = texture.getPixels();
 			if (img != null) {
-				int[] c = colors;
+				int[] c = colors, inf = info;
+				Mode m = mode;
 				for (int z = 0; z < SIZE; z++) {
 					int row = z * SIZE;
-					for (int x = 0; x < SIZE; x++) img.setPixel(x, z, c[row + x]);
+					for (int x = 0; x < SIZE; x++) img.setPixel(x, z, m == Mode.NORMAL ? c[row + x] : MapModes.pixel(m, c, inf, x, z));
 				}
 				texture.upload();
 			}
 			texDirty = false;
+			uploadedVersion = modeVersion;
 		}
 		return id;
 	}
 
 	public boolean needsUpload() {
-		return texture == null || texDirty;
+		return texture == null || texDirty || uploadedVersion != modeVersion;
 	}
 
 	public void release() {

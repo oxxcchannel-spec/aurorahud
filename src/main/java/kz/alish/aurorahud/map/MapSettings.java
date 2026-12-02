@@ -17,13 +17,32 @@ public final class MapSettings extends SettingsGroup {
 	public final BoolSetting animals = add(new BoolSetting("animals", "Радар: животные и жители (зелёные/синие)", true));
 	public final IntSetting radarRange = add(new IntSetting("radar_range", "Радар: дальность", 64, 16, 256).suffix(" бл"));
 	public final BoolSetting grid = add(new BoolSetting("grid_lines", "Сетка чанков на большой карте", false));
-	public final BoolSetting biomeColors = add(new BoolSetting("biome_colors", "Цвета биомов (трава, листва, вода)", true)
-			.hint("Как в Xaero: трава и листва окрашены по биому. Старые участки перекрасятся, когда снова там пройдёшь."));
 	public final kz.alish.aurorahud.config.FloatSetting relief = add(new kz.alish.aurorahud.config.FloatSetting("relief", "Рельеф (тени склонов)", 1f, 0f, 2f, 0.1f).suffix("×"));
+	public final kz.alish.aurorahud.config.EnumSetting<Layer> layer = add(new kz.alish.aurorahud.config.EnumSetting<>("layer", "Слой большой карты", Layer.NORMAL));
+	public final BoolSetting biomeLabels = add(new BoolSetting("biome_labels", "Подписи биомов на большой карте", true));
+	public final BoolSetting hoverInfo = add(new BoolSetting("hover_info", "Подсказка под курсором (биом, блок, высота)", true));
 	public final BoolSetting zones = add(new BoolSetting("zones", "Показывать зоны", true));
 	public final BoolSetting zoneNames = add(new BoolSetting("zone_names", "Названия зон на миникарте", true));
 	public final BoolSetting editOnPlace = add(new BoolSetting("edit_on_place", "Клавиша метки (B) открывает редактор", true)
 			.hint("Сразу дать название и иконку. Выключи, если ставишь метки в бою."));
+
+	public enum Layer implements kz.alish.aurorahud.config.Labeled {
+		NORMAL("Обычная"), BIOMES("Биомы"), HEIGHT("Высоты");
+		private final String label;
+
+		Layer(String l) {
+			label = l;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+
+		public MapRegion.Mode mode() {
+			return MapRegion.Mode.values()[ordinal()];
+		}
+	}
 
 	public MapSettings() {
 		super("map", "Карта", "Своя карта мира: миникарта, полная карта всего пройденного, метки, импорт меток из Xaero.");

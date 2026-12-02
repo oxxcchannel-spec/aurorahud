@@ -31,6 +31,8 @@ public final class MapStorage {
 		return t;
 	});
 
+	/** «ARM2»: новый формат региона — цвета + данные о блоке/биоме/высоте. */
+	private static final int MAGIC = 0x41524D32;
 	private final Map<Long, MapRegion> regions = new HashMap<>();
 	private String worldId, dimension;
 	private Path folder;
@@ -74,6 +76,7 @@ public final class MapStorage {
 			dimension = d;
 			folder = HudManager.get().dataDir().resolve("maps").resolve(w).resolve(d.replace(':', '_'));
 			Waypoints.get().load(w);
+			MapPalette.get().load(w);
 		}
 		if (System.currentTimeMillis() - lastSave > 30_000) {
 			saveDirty();
@@ -127,14 +130,24 @@ public final class MapStorage {
 		Path f = file(r.rx, r.rz);
 		IO.execute(() -> {
 			int[] c = new int[MapRegion.SIZE * MapRegion.SIZE];
+			int[] inf = new int[MapRegion.SIZE * MapRegion.SIZE];
 			if (Files.exists(f)) {
 				try (InputStream in = Files.newInputStream(f);
 					 DataInputStream din = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(in), 65536))) {
-					for (int i = 0; i < c.length; i++) c[i] = din.readInt();
+					int first = din.readInt();
+					if (first == MAGIC) {
+						for (int i = 0; i < c.length; i++) c[i] = din.readInt();
+						for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
+					} else {
+						// старый формат: только цвета
+						c[0] = first;
+						for (int i = 1; i < c.length; i++) c[i] = din.readInt();
+					}
 				} catch (Exception e) {
 					AuroraHud.LOGGER.warn("Регион карты {} повреждён, начинаю заново", f.getFileName());
 				}
 			}
+			r.info = inf;
 			r.colors = c;
 			r.texDirty = true;
 		});
@@ -147,18 +160,27 @@ public final class MapStorage {
 			if (!r.dirty || r.colors == null) continue;
 			r.dirty = false;
 			int[] snapshot = r.colors.clone();
+			int[] info = r.info == null ? new int[snapshot.length] : r.info.clone();
 			Path f = dir.resolve("r." + r.rx + "." + r.rz + ".bin");
-			IO.execute(() -> write(f, snapshot));
+			IO.execute(() -> write(f, snapshot, info));
 		}
+		MapPalette.get().save();
 	}
 
-	private static void write(Path f, int[] c) {
+	/** Перерисовать всё (сменились настройки цвета). */
+	public void markAllForRescan() {
+		for (MapRegion r : regions.values()) r.texDirty = true;
+	}
+
+	private static void write(Path f, int[] c, int[] info) {
 		try {
 			Files.createDirectories(f.getParent());
 			Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
 			try (OutputStream out = Files.newOutputStream(tmp);
 				 DataOutputStream dout = new DataOutputStream(new java.io.BufferedOutputStream(new GZIPOutputStream(out), 65536))) {
+				dout.writeInt(MAGIC);
 				for (int v : c) dout.writeInt(v);
+				for (int v : info) dout.writeInt(v);
 			}
 			Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
 		} catch (IOException e) {

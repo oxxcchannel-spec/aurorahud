@@ -33,6 +33,10 @@ public class MapScreen extends UiScreen {
 	private boolean zoneMode, selecting;
 	private double selX, selZ;
 	private final java.util.List<Object[]> zoneLabels = new java.util.ArrayList<>();
+	private static boolean follow, sidebar;
+	private boolean menuOpen;
+	private int menuX, menuY;
+	private double menuWx, menuWz;
 	private String toast;
 	private long toastUntil;
 
@@ -91,6 +95,8 @@ public class MapScreen extends UiScreen {
 	protected void draw(GuiGraphics g) {
 		Draw.alpha = 1f;
 		if (minecraft == null || minecraft.player == null) return;
+		if (follow) centerOnPlayer();
+		if (MapScanner.settings != null) MapRegion.setMode(MapScanner.settings.layer.e().mode());
 		g.enableScissor(0, 0, width, height);
 		MapDraw.tiles(g, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
 
@@ -111,6 +117,11 @@ public class MapScreen extends UiScreen {
 		}
 
 		String dim = MapStorage.get().dimension();
+		if (MapScanner.settings == null || MapScanner.settings.biomeLabels.on()) biomeLabels(g);
+		if (scale >= 4) {
+			int bx0 = (int) Math.floor(worldX(mouseX)), bz0 = (int) Math.floor(worldZ(mouseY));
+			Draw.outline(g, Math.round(screenX(bx0)), Math.round(screenY(bz0)), Math.round(screenX(bx0 + 1)), Math.round(screenY(bz0 + 1)), 0, 0xC0FFFFFF);
+		}
 		// зоны
 		hoveredZone = null;
 		zoneLabels.clear();
@@ -175,6 +186,19 @@ public class MapScreen extends UiScreen {
 			default -> dim == null ? "" : dim;
 		};
 		Draw.text(g, dimName + "  ·  " + Math.round(scale * 100) / 100f + "×", 70, 5, UI_DIM);
+		// переключатель слоёв
+		if (MapScanner.settings != null) {
+			int lx = 70 + Draw.width(dimName + "  ·  " + Math.round(scale * 100) / 100f + "×") + 12;
+			for (kz.alish.aurorahud.map.MapSettings.Layer l : kz.alish.aurorahud.map.MapSettings.Layer.values()) {
+				int lw = Draw.width(l.label()) + 12;
+				boolean on = MapScanner.settings.layer.e() == l;
+				button(g, lx, 2, lw, 14, l.label(), on, () -> {
+					MapScanner.settings.layer.set(l);
+					kz.alish.aurorahud.hud.HudManager.get().save();
+				});
+				lx += lw + 2;
+			}
+		}
 		int bx = width - 6;
 		bx -= 60;
 		button(g, bx, 2, 58, 14, "Закрыть", true, this::onClose);
@@ -185,6 +209,10 @@ public class MapScreen extends UiScreen {
 		});
 		bx -= 64;
 		button(g, bx, 2, 62, 14, "К игроку", false, this::centerOnPlayer);
+		bx -= 66;
+		button(g, bx, 2, 64, 14, follow ? "◎ Следим" : "◎ Следить", follow, () -> follow = !follow);
+		bx -= 62;
+		button(g, bx, 2, 60, 14, "☰ Список", sidebar, () -> sidebar = !sidebar);
 		bx -= 86;
 		button(g, bx, 2, 84, 14, zoneMode ? "✔ Выдели зону" : "⌂ Новая зона", zoneMode, () -> {
 			zoneMode = !zoneMode;
@@ -217,8 +245,13 @@ public class MapScreen extends UiScreen {
 		String hint = hoveredWp != null ? "ЛКМ — изменить «" + hoveredWp.name + "»   ·   ПКМ — удалить"
 				: hoveredZone != null ? "ЛКМ — изменить зону   ·   ПКМ — удалить"
 				: zoneMode ? "Зажми ЛКМ и выдели территорию   ·   Esc — выйти из режима"
-				: "Тащи — двигать   ·   колёсико — масштаб   ·   ПКМ — метка   ·   Shift+тащи — зона";
+				: "Тащи — двигать   ·   колёсико — масштаб   ·   ПКМ — меню   ·   Shift+тащи — зона";
 		Draw.textRight(g, hint, width - 6, height - 11, UI_DIM);
+
+		hoverInfo(g);
+		legend(g);
+		if (sidebar) sidebar(g, dim);
+		if (menuOpen) contextMenu(g);
 
 		if (toast != null && System.currentTimeMillis() < toastUntil) {
 			int tw = Draw.width(toast) + 16;
@@ -230,6 +263,10 @@ public class MapScreen extends UiScreen {
 
 	@Override
 	protected boolean onEmptyClick(double x, double y, int button) {
+		if (menuOpen) {
+			menuOpen = false;
+			return true;
+		}
 		if (button == 0) {
 			if (hoveredWp != null) {
 				minecraft.setScreen(MarkEditScreen.waypoint(this, hoveredWp, false));
@@ -261,15 +298,217 @@ public class MapScreen extends UiScreen {
 				kz.alish.aurorahud.map.Zones.get().remove(hoveredZone);
 				hoveredZone = null;
 			} else if (minecraft.player != null) {
-				int wx = (int) Math.floor(worldX(x)), wz = (int) Math.floor(worldZ(y));
-				String name = "Метка " + (Waypoints.get().all().size() + 1);
-				Waypoint wp = new Waypoint(name, wx, minecraft.player.getBlockY(), wz, Waypoints.get().nextColor(), MapStorage.get().dimension());
-				Waypoints.get().add(wp);
-				minecraft.setScreen(MarkEditScreen.waypoint(this, wp, true));
+				menuOpen = true;
+				menuX = (int) x;
+				menuY = (int) y;
+				menuWx = worldX(x);
+				menuWz = worldZ(y);
 			}
 			return true;
 		}
 		return false;
+	}
+
+	private void placeWaypoint(int wx, int wz) {
+		int y = minecraft.player.getBlockY();
+		int inf = infoAt(wx, wz);
+		int hh = kz.alish.aurorahud.map.MapPalette.heightOf(inf);
+		if (hh != Integer.MIN_VALUE) y = hh + 1;
+		String name = "Метка " + (Waypoints.get().all().size() + 1);
+		Waypoint wp = new Waypoint(name, wx, y, wz, Waypoints.get().nextColor(), MapStorage.get().dimension());
+		Waypoints.get().add(wp);
+		minecraft.setScreen(MarkEditScreen.waypoint(this, wp, true));
+	}
+
+	private static int infoAt(int wx, int wz) {
+		MapRegion r = MapStorage.get().region(wx >> 9, wz >> 9, false);
+		return r == null ? 0 : r.info(wx & 511, wz & 511);
+	}
+
+	private static int colorAt(int wx, int wz) {
+		MapRegion r = MapStorage.get().region(wx >> 9, wz >> 9, false);
+		return r == null ? 0 : r.get(wx & 511, wz & 511);
+	}
+
+	private void contextMenu(GuiGraphics g) {
+		int wx = (int) Math.floor(menuWx), wz = (int) Math.floor(menuWz);
+		String[] labels = {"⚑ Поставить метку здесь", "⌂ Новая зона", "⎘ Копировать координаты", "✛ Центр сюда"};
+		int w = 0;
+		for (String l : labels) w = Math.max(w, Draw.width(l));
+		w += 16;
+		int h = 14 + labels.length * 14 + 4;
+		int x = Math.min(menuX, width - w - 2), y = Math.min(menuY, height - h - 16);
+		Draw.panel(g, x, y, x + w, y + h);
+		Draw.textScaled(g, "X " + wx + "  Z " + wz, x + 6, y + 4, 0.75f, UI_DIM, false);
+		Runnable[] acts = {
+				() -> placeWaypoint(wx, wz),
+				() -> {
+					zoneMode = true;
+					toast("Зажми ЛКМ и выдели территорию");
+				},
+				() -> {
+					int inf = infoAt(wx, wz);
+					int hh = kz.alish.aurorahud.map.MapPalette.heightOf(inf);
+					String c = hh == Integer.MIN_VALUE ? wx + " ~ " + wz : wx + " " + (hh + 1) + " " + wz;
+					minecraft.keyboardHandler.setClipboard(c);
+					toast("Скопировано: " + c);
+				},
+				() -> {
+					follow = false;
+					camX = menuWx;
+					camZ = menuWz;
+				}};
+		for (int i = 0; i < labels.length; i++) {
+			int iy = y + 14 + i * 14;
+			boolean hov = hovered(x + 2, iy, x + w - 2, iy + 13);
+			if (hov) Draw.round(g, x + 2, iy, x + w - 2, iy + 13, 2, Colors.withAlpha(accent(), 80));
+			Draw.text(g, labels[i], x + 8, iy + 3, hov ? 0xFFFFFFFF : UI_TEXT);
+			Runnable a = acts[i];
+			region(x + 2, iy, x + w - 2, iy + 13, () -> {
+				menuOpen = false;
+				a.run();
+			}, null);
+		}
+	}
+
+	/** Подсказка под курсором: биом, блок, высота. */
+	private void hoverInfo(GuiGraphics g) {
+		if (MapScanner.settings != null && !MapScanner.settings.hoverInfo.on()) return;
+		if (menuOpen || mouseY < 18 || mouseY > height - 14) return;
+		int wx = (int) Math.floor(worldX(mouseX)), wz = (int) Math.floor(worldZ(mouseY));
+		int inf = infoAt(wx, wz);
+		if (colorAt(wx, wz) == 0) return;
+		var pal = kz.alish.aurorahud.map.MapPalette.get();
+		java.util.List<String> lines = new java.util.ArrayList<>();
+		java.util.List<Integer> cols = new java.util.ArrayList<>();
+		if (inf == 0) {
+			lines.add("Старый участок — пройди тут снова,");
+			lines.add("чтобы обновить цвета и данные");
+			cols.add(UI_DIM);
+			cols.add(UI_DIM);
+		} else {
+			int bi = kz.alish.aurorahud.map.MapPalette.biomeOf(inf);
+			lines.add("■ " + pal.biomeName(bi));
+			cols.add(kz.alish.aurorahud.map.MapModes.biomeColor(bi) | 0xFF000000);
+			lines.add(pal.blockName(kz.alish.aurorahud.map.MapPalette.blockOf(inf)));
+			cols.add(UI_TEXT);
+			int hh = kz.alish.aurorahud.map.MapPalette.heightOf(inf);
+			if (hh != Integer.MIN_VALUE) {
+				lines.add("Высота " + hh);
+				cols.add(UI_DIM);
+			}
+		}
+		int w = 0;
+		for (String l : lines) w = Math.max(w, Draw.width(l));
+		int x = mouseX + 12, y = mouseY + 10;
+		if (x + w + 10 > width) x = mouseX - w - 18;
+		if (y + lines.size() * 10 + 8 > height - 14) y = mouseY - lines.size() * 10 - 12;
+		if (hoveredWp != null || hoveredZone != null) return;
+		Draw.round(g, x, y, x + w + 10, y + lines.size() * 10 + 6, 3, 0xE0101018);
+		Draw.outline(g, x, y, x + w + 10, y + lines.size() * 10 + 6, 3, Colors.withAlpha(cols.get(0), 160));
+		for (int i = 0; i < lines.size(); i++) Draw.text(g, lines.get(i), x + 5, y + 4 + i * 10, cols.get(i));
+	}
+
+	/** Названия биомов поверх карты: центр каждого заметного биома на экране. */
+	private void biomeLabels(GuiGraphics g) {
+		if (scale > 6) return;
+		int step = 24;
+		java.util.Map<Integer, double[]> acc = new java.util.HashMap<>();
+		for (int sy = 18 + step / 2; sy < height - 14; sy += step) {
+			for (int sx = step / 2; sx < width; sx += step) {
+				int inf = infoAt((int) Math.floor(worldX(sx)), (int) Math.floor(worldZ(sy)));
+				if (inf == 0) continue;
+				int b = kz.alish.aurorahud.map.MapPalette.biomeOf(inf);
+				double[] a = acc.computeIfAbsent(b, k -> new double[3]);
+				a[0] += sx;
+				a[1] += sy;
+				a[2]++;
+			}
+		}
+		var pal = kz.alish.aurorahud.map.MapPalette.get();
+		boolean biomeLayer = MapScanner.settings != null && MapScanner.settings.layer.e() == kz.alish.aurorahud.map.MapSettings.Layer.BIOMES;
+		int minCount = biomeLayer ? 3 : 8;
+		for (var e : acc.entrySet()) {
+			double[] a = e.getValue();
+			if (a[2] < minCount) continue;
+			float cx = (float) (a[0] / a[2]), cy = (float) (a[1] / a[2]);
+			String n = pal.biomeName(e.getKey());
+			float ts = biomeLayer ? 0.9f : 0.75f;
+			int tw = Math.round(Draw.width(n) * ts);
+			Draw.rect(g, Math.round(cx) - tw / 2 - 3, Math.round(cy) - 2, Math.round(cx) + tw / 2 + 3, Math.round(cy + 9 * ts) + 1, 0x70000000);
+			Draw.textScaled(g, n, cx, cy, ts, biomeLayer ? 0xFFFFFFFF : 0xE0FFFFFF, true);
+		}
+	}
+
+	private void legend(GuiGraphics g) {
+		if (MapScanner.settings == null) return;
+		var layer = MapScanner.settings.layer.e();
+		if (layer == kz.alish.aurorahud.map.MapSettings.Layer.HEIGHT) {
+			int x = 8, y = 26, w = 12, h = 120;
+			Draw.panel(g, x - 4, y - 4, x + w + 40, y + h + 14);
+			for (int i = 0; i < h; i++) {
+				int yy = 260 - (int) (i / (float) h * 324);
+				Draw.rect(g, x, y + i, x + w, y + i + 1, 0xFF000000 | kz.alish.aurorahud.map.MapModes.heightColor(yy));
+			}
+			for (int yy : new int[]{256, 192, 128, 64, 0, -64}) {
+				int py = y + Math.round((260 - yy) / 324f * h);
+				Draw.textScaled(g, String.valueOf(yy), x + w + 4, py - 3, 0.7f, UI_TEXT, false);
+			}
+			Draw.textScaled(g, "линии: 8 / 32 бл", x - 1, y + h + 4, 0.6f, UI_DIM, false);
+		}
+	}
+
+	private void sidebar(GuiGraphics g, String dim) {
+		int w = 180, x = width - w - 4, y = 22;
+		java.util.List<Object> items = new java.util.ArrayList<>();
+		if (dim != null) {
+			items.addAll(Waypoints.get().inDimension(dim));
+			items.addAll(kz.alish.aurorahud.map.Zones.get().inDimension(dim));
+		}
+		int rows = Math.max(1, Math.min(items.size(), (height - 60) / 14));
+		int h = 16 + rows * 14 + 4;
+		Draw.panel(g, x, y, x + w, y + h);
+		Draw.text(g, "Метки и зоны  ·  " + items.size(), x + 6, y + 4, accent());
+		if (items.isEmpty()) {
+			Draw.textScaled(g, "ПКМ по карте — поставить метку", x + w / 2f, y + 18, 0.7f, UI_DIM, true);
+			return;
+		}
+		double px = minecraft.player.getX(), pz = minecraft.player.getZ();
+		for (int i = 0; i < rows; i++) {
+			Object o = items.get(i);
+			int iy = y + 16 + i * 14;
+			String label;
+			int col;
+			double cx, cz;
+			Runnable edit;
+			if (o instanceof Waypoint wp) {
+				label = wp.label();
+				col = wp.color;
+				cx = wp.x + 0.5;
+				cz = wp.z + 0.5;
+				edit = () -> minecraft.setScreen(MarkEditScreen.waypoint(this, wp, false));
+			} else {
+				kz.alish.aurorahud.map.Zone z = (kz.alish.aurorahud.map.Zone) o;
+				label = z.label();
+				col = z.color;
+				cx = (z.x1 + z.x2 + 1) / 2.0;
+				cz = (z.z1 + z.z2 + 1) / 2.0;
+				edit = () -> minecraft.setScreen(MarkEditScreen.zone(this, z, false));
+			}
+			boolean hov = hovered(x + 2, iy, x + w - 2, iy + 13);
+			if (hov) Draw.round(g, x + 2, iy, x + w - 2, iy + 13, 2, Colors.withAlpha(col, 60));
+			if (label.length() > 22) label = label.substring(0, 21) + "…";
+			Draw.text(g, label, x + 6, iy + 3, col);
+			int d = (int) Math.hypot(cx - px, cz - pz);
+			Draw.textRight(g, d >= 1000 ? (d / 100) / 10f + "км" : d + "м", x + w - 6, iy + 3, UI_DIM);
+			double fcx = cx, fcz = cz;
+			region(x + 2, iy, x + w - 2, iy + 13, () -> {
+				follow = false;
+				camX = fcx;
+				camZ = fcz;
+			}, edit);
+		}
+		Draw.textScaled(g, "ЛКМ — показать  ·  ПКМ — изменить", x + w / 2f, y + h + 3, 0.6f, UI_DIM, true);
 	}
 
 	private static boolean hasShiftDown() {
@@ -280,6 +519,7 @@ public class MapScreen extends UiScreen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		if (dragging) {
+			follow = false;
 			camX -= (e.x() - lastMx) / scale;
 			camZ -= (e.y() - lastMy) / scale;
 			lastMx = e.x();
