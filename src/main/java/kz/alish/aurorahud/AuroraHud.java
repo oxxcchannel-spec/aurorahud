@@ -94,6 +94,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.fx.FreelookFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.FreelookSettings());
 		kz.alish.aurorahud.map.Markers.settings = hud.registerGroup(new kz.alish.aurorahud.map.MarkerSettings());
 		kz.alish.aurorahud.menu.MenuFx.settings = hud.registerGroup(new kz.alish.aurorahud.menu.MenuSettings());
+		kz.alish.aurorahud.ui.UiStyle.settings = hud.registerGroup(new kz.alish.aurorahud.ui.UiStyleSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.map.Markers::renderWorld);

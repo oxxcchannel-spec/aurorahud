@@ -13,6 +13,9 @@ public final class MenuSettings extends SettingsGroup {
 	public final FloatSetting tint = add(new FloatSetting("tint", "Затемнение фона", 0.45f, 0f, 0.9f, 0.05f).percent());
 	public final BoolSetting card = add(new BoolSetting("card", "Карточка приветствия", true));
 	public final BoolSetting quickJoin = add(new BoolSetting("quick_join", "Кнопка «Продолжить» — вход на последний сервер", true));
+	public final BoolSetting leftLayout = add(new BoolSetting("left_layout", "Главное меню: кнопки колонкой слева", true)
+			.hint("Как в клиентах: логотип и кнопки слева, справа — панорама и карточка."));
+	public final BoolSetting customTitle = add(new BoolSetting("custom_title", "Свой логотип вместо ванильного", true));
 	public final BoolSetting pause = add(new BoolSetting("pause", "Оформлять и меню паузы", true));
 	public final TextSetting lastName = add(new TextSetting("last_name", "Последний сервер", "", 64).hide());
 	public final TextSetting lastIp = add(new TextSetting("last_ip", "Адрес последнего сервера", "", 128).hide());

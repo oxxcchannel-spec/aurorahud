@@ -18,7 +18,15 @@
 		"PlayerInfoSkinMixin",
 		"EntityPickMixin",
 		"FreelookTurnMixin",
-		"FreelookCameraMixin"
+		"FreelookCameraMixin",
+    "ContainerBgMixin",
+    "ContainerLabelsMixin",
+    "ButtonStyleMixin",
+    "SliderStyleMixin",
+    "TooltipStyleMixin",
+    "ScreenBackgroundMixin",
+    "LogoMixin",
+    "SplashMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

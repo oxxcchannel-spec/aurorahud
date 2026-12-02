@@ -45,26 +45,97 @@ public final class MenuFx {
 		}));
 
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-			boolean title = screen instanceof TitleScreen;
-			boolean styled = title || screen instanceof JoinMultiplayerScreen || screen instanceof PauseScreen;
-			if (!styled) return;
-			if (title && on() && settings.quickJoin.on() && !settings.lastIp.s().isBlank()) {
+			if (!(screen instanceof TitleScreen) || !on()) return;
+			var widgets = Screens.getButtons(screen);
+			if (settings.quickJoin.on() && !settings.lastIp.s().isBlank()) {
 				String name = settings.lastName.s().isBlank() ? settings.lastIp.s() : settings.lastName.s();
 				Button b = Button.builder(Component.literal("▶ Продолжить: " + trim(name, 22)), btn -> join(client, screen))
-						.bounds(10, h - 34, 190, 20).build();
-				Screens.getButtons(screen).add(b);
+						.bounds(10, -1000, 190, 20).build();
+				widgets.add(b);
 			}
-			ScreenEvents.beforeRender(screen).register((s, g, mx, my, td) -> {
+			if (settings.leftLayout.on()) layoutTitle(widgets, w, h);
+			ScreenEvents.afterRender(screen).register((s, g, mx, my, td) -> {
 				if (!on()) return;
-				if (s instanceof PauseScreen && !settings.pause.on()) return;
-				background(g, s.width, s.height, s instanceof PauseScreen);
+				if (settings.customTitle.on()) logo(g, s);
+				if (settings.card.on()) card(g, s);
 			});
-			if (title) {
-				ScreenEvents.afterRender(screen).register((s, g, mx, my, td) -> {
-					if (on() && settings.card.on()) card(g, s);
-				});
-			}
 		});
+	}
+
+	private static int colX = 24, colTop = 100;
+
+	/** Кнопки главного меню — одной колонкой слева; маленькие (язык, доступность) — строкой под ней. */
+	private static void layoutTitle(java.util.List<net.minecraft.client.gui.components.AbstractWidget> widgets, int w, int h) {
+		java.util.List<net.minecraft.client.gui.components.AbstractWidget> big = new java.util.ArrayList<>(), small = new java.util.ArrayList<>();
+		for (var wd : widgets) {
+			if (!wd.visible) continue;
+			if (wd.getWidth() >= 60 && wd.getHeight() >= 18) big.add(wd);
+			else if (wd.getWidth() <= 24 && wd.getHeight() <= 24) small.add(wd);
+		}
+		if (big.isEmpty()) return;
+		big.sort((a, b) -> a.getY() != b.getY() ? Integer.compare(a.getY(), b.getY()) : Integer.compare(a.getX(), b.getX()));
+		int bw = Math.min(200, Math.max(150, w / 4));
+		int gap = 4, total = big.size() * (20 + gap) + (small.isEmpty() ? 0 : 26);
+		colX = Math.max(16, w / 20);
+		colTop = Math.max(78, Math.min(h - total - 16, (h - total) / 2 + 24));
+		int y = colTop;
+		for (var wd : big) {
+			wd.setX(colX);
+			wd.setY(y);
+			wd.setWidth(bw);
+			y += 20 + gap;
+		}
+		int x = colX;
+		y += 2;
+		for (var wd : small) {
+			wd.setX(x);
+			wd.setY(y);
+			x += wd.getWidth() + 4;
+		}
+	}
+
+	public static boolean ownTitle() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.screen instanceof TitleScreen && on() && settings.customTitle.on();
+	}
+
+	private static void logo(GuiGraphics g, Screen s) {
+		int x = settings.leftLayout.on() ? colX : s.width / 2 - 90;
+		int y = settings.leftLayout.on() ? colTop - 56 : 30;
+		float t = time();
+		int acc = Theme.get(Theme.Slot.ACCENT), good = Theme.get(Theme.Slot.GOOD);
+		String word = "MINECRAFT";
+		float sc = 3f;
+		float cx = x;
+		// буквы с переливом акцент → бирюза, лёгкое покачивание
+		for (int i = 0; i < word.length(); i++) {
+			String ch = String.valueOf(word.charAt(i));
+			float k = 0.5f + 0.5f * (float) Math.sin(t * 1.4f + i * 0.55f);
+			int c = mixColor(acc, good, k);
+			float dy = (float) Math.sin(t * 2f + i * 0.6f) * 1.2f;
+			Draw.textScaled(g, ch, cx, y + dy, sc, c, false);
+			cx += Draw.width(ch) * sc + 1;
+		}
+		float lineW = cx - x;
+		Draw.gradientH(g, x, Math.round(y + 9 * sc + 4), Math.round(x + lineW), Math.round(y + 9 * sc + 5), Colors.withAlpha(acc, 255), Colors.withAlpha(good, 0));
+		Draw.textScaled(g, "Java Edition  ·  Aurora", x, y + 9 * sc + 9, 1f, Theme.get(Theme.Slot.TEXT_DIM), false);
+	}
+
+	private static int mixColor(int a, int b, float t) {
+		int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		int gg = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+		return 0xFF000000 | r << 16 | gg << 8 | bl;
+	}
+
+	/** Вызывается из mixin'а в конце Screen.renderBackground — поверх панорамы, под кнопками. */
+	public static void screenBackground(Screen s, GuiGraphics g) {
+		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return;
+		if (s instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) return;
+		if (s instanceof kz.alish.aurorahud.gui.UiScreen || s instanceof net.minecraft.client.gui.screens.ChatScreen) return;
+		boolean inWorld = Minecraft.getInstance().level != null;
+		if (s instanceof PauseScreen && !settings.pause.on()) return;
+		background(g, s.width, s.height, inWorld);
 	}
 
 	private static String trim(String s, int n) {
@@ -125,8 +196,8 @@ public final class MenuFx {
 		String name = mc.getUser().getName();
 		String clock = now.format(DateTimeFormatter.ofPattern("HH:mm"));
 		String date = now.format(DateTimeFormatter.ofPattern("d MMMM, EEEE", new Locale("ru")));
-		int x = 10, y = s.height - 34 - 54, w = 190, h = 48;
-		if (settings.lastIp.s().isBlank() || !settings.quickJoin.on()) y = s.height - 10 - h;
+		int w = 190, h = 48;
+		int x = s.width - w - 10, y = 10;
 		Draw.panel(g, x, y, x + w, y + h);
 		Draw.rect(g, x + 4, y + 5, x + 6, y + h - 5, Theme.get(Theme.Slot.ACCENT));
 		Draw.text(g, greet + ", " + name + "!", x + 11, y + 6, Theme.get(Theme.Slot.TEXT));

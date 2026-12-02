@@ -19,6 +19,21 @@ public interface ContainerScreenAccessor {
 	@Accessor("imageHeight")
 	int aurora$getImageHeight();
 
+	@Accessor("titleLabelX")
+	int aurora$getTitleLabelX();
+
+	@Accessor("titleLabelY")
+	int aurora$getTitleLabelY();
+
+	@Accessor("inventoryLabelX")
+	int aurora$getInventoryLabelX();
+
+	@Accessor("inventoryLabelY")
+	int aurora$getInventoryLabelY();
+
+	@Accessor("playerInventoryTitle")
+	net.minecraft.network.chat.Component aurora$getPlayerInventoryTitle();
+
 	@Accessor("hoveredSlot")
 	Slot aurora$getHoveredSlot();
 }
