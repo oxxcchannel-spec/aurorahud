@@ -89,6 +89,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.perf.PerfFx.settings = hud.registerGroup(new kz.alish.aurorahud.perf.PerfSettings());
 		kz.alish.aurorahud.map.MapScanner.settings = hud.registerGroup(new kz.alish.aurorahud.map.MapSettings());
 		kz.alish.aurorahud.vanilla.VanillaElementsSettings vanillaUi = hud.registerGroup(new kz.alish.aurorahud.vanilla.VanillaElementsSettings());
+		kz.alish.aurorahud.cosmetics.CosmeticsFx.settings = hud.registerGroup(new kz.alish.aurorahud.cosmetics.CosmeticsSettings());
 		hud.load();
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
@@ -144,6 +145,7 @@ public class AuroraHud implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			hud.tick(mc);
 			kz.alish.aurorahud.map.MapScanner.tick(mc);
+			kz.alish.aurorahud.cosmetics.CosmeticsFx.tick(mc);
 			while (mapKey.consumeClick()) {
 				if (mc.screen == null && mc.player != null) mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
 			}

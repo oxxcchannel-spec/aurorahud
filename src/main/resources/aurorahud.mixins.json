@@ -14,7 +14,9 @@
 		"ParticleLimitMixin",
 		"EntityCullMixin",
 		"HurtCamMixin",
-		"FireOverlayMixin"
+		"FireOverlayMixin",
+		"PlayerInfoSkinMixin",
+		"EntityPickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
