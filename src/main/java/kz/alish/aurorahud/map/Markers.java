@@ -86,7 +86,18 @@ public final class Markers {
 		if (mc.player == null || mc.options.hideGui) return;
 		Camera camera = mc.gameRenderer.getMainCamera();
 		Vec3 cam = camera.position();
-		double yaw = Math.toRadians(camera.getYRot()), pitch = Math.toRadians(camera.getXRot());
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+		net.minecraft.world.entity.Entity ce = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
+		float yawDeg = ce.getViewYRot(pt), pitchDeg = ce.getViewXRot(pt);
+		if (kz.alish.aurorahud.fx.FreelookFx.active()) {
+			yawDeg = kz.alish.aurorahud.fx.FreelookFx.yaw();
+			pitchDeg = kz.alish.aurorahud.fx.FreelookFx.pitch();
+		}
+		if (mc.options.getCameraType().isMirrored()) {
+			yawDeg += 180;
+			pitchDeg = -pitchDeg;
+		}
+		double yaw = Math.toRadians(yawDeg), pitch = Math.toRadians(pitchDeg);
 		// базис камеры: вперёд, вправо, вверх
 		double fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = Math.cos(yaw) * Math.cos(pitch);
 		double rx = -Math.cos(yaw), ry = 0, rz = -Math.sin(yaw);
