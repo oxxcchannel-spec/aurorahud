@@ -59,12 +59,15 @@ public final class CosmeticsSettings extends SettingsGroup {
 	}
 
 	public enum Pet implements Labeled {
-		NONE("Нет"), ALLAY("Тихоня"), BEE("Пчела"), VEX("Векс"), BAT("Летучая мышь"), PARROT("Попугай"), PHANTOM("Фантом"),
+		NONE("Нет"), SPIRIT("Дух — как тихоня, свой цвет"), CUBE_SLIME("Куб-слизень, свой цвет"), DRAGON("Дракончик, свой цвет"),
+		GHOST("Призрак, свой цвет"), ALLAY("Тихоня"), BEE("Пчела"), VEX("Векс"), BAT("Летучая мышь"), PARROT("Попугай"), PHANTOM("Фантом"),
 		AXOLOTL("Аксолотль"), FOX("Лиса"), CAT("Кошка"), WOLF("Волк"), SHEEP("Овца"), CHICKEN("Курица"), RABBIT("Кролик"),
 		FROG("Лягушка"), SLIME("Слизень"), SNOW_GOLEM("Снеговик"), HAPPY_GHAST("Мини-гаст");
 		private final String l;
 		Pet(String l) { this.l = l; }
 		@Override public String label() { return l; }
+		/** Свой питомец из кубиков (его можно красить). */
+		public boolean voxel() { return this == SPIRIT || this == CUBE_SLIME || this == DRAGON || this == GHOST; }
 	}
 
 	public enum NameStyle implements Labeled {
@@ -115,6 +118,8 @@ public final class CosmeticsSettings extends SettingsGroup {
 
 	public final EnumSetting<Pet> pet = add(new EnumSetting<>("pet", "Питомец", Pet.NONE)
 			.hint("Летает рядом и следует за тобой. Существует только у тебя в игре."));
+	public final ColorSetting petBody = add(new ColorSetting("pet_body", "Цвет тела питомца", 0xFFB388FF));
+	public final ColorSetting petAccent = add(new ColorSetting("pet_accent", "Цвет глаз и крыльев", 0xFF8EC5FF));
 	public final TextSetting petName = add(new TextSetting("pet_name_text", "Имя питомца", "Аметист", 32));
 	public final BoolSetting petShowName = add(new BoolSetting("pet_name", "Показывать имя", true));
 	public final EnumSetting<NameStyle> petNameStyle = add(new EnumSetting<>("pet_name_style", "Стиль имени", NameStyle.GRADIENT));
@@ -152,10 +157,12 @@ public final class CosmeticsSettings extends SettingsGroup {
 		petNameColor.showIf(() -> !pet.is(Pet.NONE) && petShowName.on() && !petNameStyle.is(NameStyle.RAINBOW) && !petNameStyle.is(NameStyle.CODES));
 		petNameColor2.showIf(() -> !pet.is(Pet.NONE) && petShowName.on() && petNameStyle.is(NameStyle.GRADIENT));
 		petNameBold.showIf(() -> !pet.is(Pet.NONE) && petShowName.on());
+		petBody.showIf(() -> pet.e().voxel());
+		petAccent.showIf(() -> pet.e().voxel());
 		petSize.showIf(p);
-		petBaby.showIf(p);
+		petBaby.showIf(() -> !pet.is(Pet.NONE) && !pet.e().voxel());
 		petWool.showIf(() -> pet.is(Pet.SHEEP));
-		petGlow.showIf(p);
+		petGlow.showIf(() -> !pet.is(Pet.NONE) && !pet.e().voxel());
 		petGlowColor.showIf(() -> !pet.is(Pet.NONE) && petGlow.on());
 		petLeft.showIf(p);
 		petDistance.showIf(p);

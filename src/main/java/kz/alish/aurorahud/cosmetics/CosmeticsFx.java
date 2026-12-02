@@ -176,6 +176,7 @@ public final class CosmeticsFx {
 			case SLIME -> EntityType.SLIME;
 			case SNOW_GOLEM -> EntityType.SNOW_GOLEM;
 			case HAPPY_GHAST -> EntityType.HAPPY_GHAST;
+			case SPIRIT, CUBE_SLIME, DRAGON, GHOST -> EntityType.ARMOR_STAND; // невидимая подставка только для имени
 			default -> null;
 		};
 	}
@@ -241,6 +242,7 @@ public final class CosmeticsFx {
 			e.setSilent(true);
 			e.setInvulnerable(true);
 			if (e instanceof Mob m) m.setNoAi(true);
+			if (want.voxel()) e.setInvisible(true);
 			lastSize = -1;
 			Vec3 t = petTarget(p);
 			e.setPos(t.x, t.y, t.z);
@@ -248,6 +250,10 @@ public final class CosmeticsFx {
 			pet = e;
 			petType = want;
 			petLevel = level;
+		}
+		if (want.voxel()) {
+			updateVoxel(p);
+			return;
 		}
 		// плавно летим к точке у плеча
 		Vec3 t = petTarget(p);
@@ -278,6 +284,68 @@ public final class CosmeticsFx {
 		applyLook();
 	}
 
+	// ---- питомец из кубиков ----
+	private static Vec3 voxelPrev, voxelCur;
+	private static float voxelYawPrev, voxelYawCur;
+
+	public static boolean voxelPetActive() {
+		return pet != null && petType != null && petType.voxel() && voxelCur != null;
+	}
+
+	public static CosmeticsSettings.Pet voxelType() {
+		return petType;
+	}
+
+	public static Vec3 voxelPos(float pt) {
+		if (voxelPrev == null) return voxelCur;
+		return voxelPrev.lerp(voxelCur, pt);
+	}
+
+	public static float voxelYaw(float pt) {
+		return net.minecraft.util.Mth.rotLerp(pt, voxelYawPrev, voxelYawCur);
+	}
+
+	/** Верх модели (в блоках, при размере 1) — чтобы имя висело над ней. */
+	private static float modelTop(CosmeticsSettings.Pet t) {
+		return switch (t) {
+			case CUBE_SLIME -> 0.52f;
+			case DRAGON -> 0.5f;
+			case GHOST -> 0.56f;
+			default -> 0.55f;
+		};
+	}
+
+	private static void updateVoxel(LocalPlayer p) {
+		double yaw = Math.toRadians(p.yBodyRot);
+		double side = settings.petLeft.on() ? 1 : -1;
+		double d = settings.petDistance.f();
+		double sx = Math.cos(yaw) * d * side, sz = Math.sin(yaw) * d * side;
+		double bx = Math.sin(yaw) * 0.45, bz = -Math.cos(yaw) * 0.45;
+		float size = settings.petSize.f() * 1.6f;
+		Vec3 target = new Vec3(p.getX() + sx + bx, p.getY() + p.getBbHeight() * 0.62 + Math.sin(tick * 0.12) * 0.05, p.getZ() + sz + bz);
+		if (voxelCur == null || voxelCur.distanceToSqr(target) > 64) {
+			voxelCur = target;
+			voxelPrev = target;
+		}
+		voxelPrev = voxelCur;
+		voxelCur = voxelCur.add(target.subtract(voxelCur).scale(0.25));
+		voxelYawPrev = voxelYawCur;
+		voxelYawCur = p.getYRot();
+		// подставка с именем — над моделью
+		double standY = voxelCur.y + modelTop(petType) * size + 0.12 - 2.475;
+		pet.xo = pet.getX();
+		pet.yo = pet.getY();
+		pet.zo = pet.getZ();
+		pet.setPos(voxelCur.x, standY, voxelCur.z);
+		pet.setInvisible(true);
+		if (settings.petShowName.on()) {
+			pet.setCustomName(petName(settings.petName.s()));
+			pet.setCustomNameVisible(true);
+		} else {
+			pet.setCustomNameVisible(false);
+		}
+	}
+
 	private static float lastSize = -1;
 	private static boolean lastBaby;
 	private static CosmeticsSettings.WoolColor lastWool;
@@ -285,7 +353,7 @@ public final class CosmeticsFx {
 	/** Размер, детёныш, цвет шерсти — применяем только при изменении. */
 	private static void applyLook() {
 		float size = settings.petSize.f();
-		if (pet instanceof LivingEntity le && size != lastSize) {
+		if (pet instanceof LivingEntity le && size != lastSize && petType != null && !petType.voxel()) {
 			try {
 				var attr = le.getAttribute(Attributes.SCALE);
 				if (attr != null) attr.setBaseValue(size);
@@ -325,5 +393,7 @@ public final class CosmeticsFx {
 		pet = null;
 		petType = null;
 		petLevel = null;
+		voxelCur = null;
+		voxelPrev = null;
 	}
 }

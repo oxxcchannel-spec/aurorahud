@@ -30,16 +30,33 @@ public final class CosmeticsRender {
 		if (failed || s == null || !s.enabled.on() || !HudManager.get().masterOn()) return;
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
-		if (p == null || p.isInvisible() || p.isSpectator()) return;
-		if (mc.options.getCameraType().isFirstPerson() && !s.firstPerson.on()) return;
-		if (s.wings.is(CosmeticsSettings.Wings.NONE) && s.head.is(CosmeticsSettings.Head.NONE)
-				&& s.back.is(CosmeticsSettings.Back.NONE) && s.orbit.is(CosmeticsSettings.Orbit.NONE)) return;
+		if (p == null) return;
 		try {
+			if (CosmeticsFx.voxelPetActive()) drawPet(ctx, mc, s);
+			if (p.isInvisible() || p.isSpectator()) return;
+			if (mc.options.getCameraType().isFirstPerson() && !s.firstPerson.on()) return;
+			if (s.wings.is(CosmeticsSettings.Wings.NONE) && s.head.is(CosmeticsSettings.Head.NONE)
+					&& s.back.is(CosmeticsSettings.Back.NONE) && s.orbit.is(CosmeticsSettings.Orbit.NONE)) return;
 			draw(ctx, mc, p, s);
 		} catch (Throwable t) {
 			failed = true;
 			AuroraHud.LOGGER.error("Объёмная косметика отключена из-за ошибки", t);
 		}
+	}
+
+	private static void drawPet(WorldRenderContext ctx, Minecraft mc, CosmeticsSettings s) {
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		Vec3 cam = ctx.worldState().cameraRenderState.pos;
+		Vec3 pos = CosmeticsFx.voxelPos(pt);
+		if (pos == null) return;
+		float size = s.petSize.f() * 1.6f;
+		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
+		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
+		PoseStack ps = new PoseStack();
+		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
+		ps.mulPose(Axis.YP.rotationDegrees(-CosmeticsFx.voxelYaw(pt)));
+		ps.scale(size, size, size);
+		VoxelPets.draw(v, ps, CosmeticsFx.voxelType(), s.petBody.c(), s.petAccent.c(), time);
 	}
 
 	private static void draw(WorldRenderContext ctx, Minecraft mc, LocalPlayer p, CosmeticsSettings s) {
@@ -241,14 +258,26 @@ public final class CosmeticsRender {
 		switch (s.back.e()) {
 			case FOX_TAIL, CAT_TAIL -> {
 				boolean fox = s.back.is(CosmeticsSettings.Back.FOX_TAIL);
-				ps.pushPose();
-				ps.translate(0, 0.72f - drop, z + 0.02f);
-				float swing = (float) Math.sin(t * (fox ? 2.5f : 4f)) * (fox ? 14 : 22);
-				ps.mulPose(Axis.YP.rotationDegrees(90 + swing));
-				ps.translate(0, -0.25f, 0);
-				int[] pal = {c1, c2, c1};
-				Voxel.sprite(v, ps.last().pose(), fox ? Models.FOX_TAIL : Models.CAT_TAIL, pal, 0.05f, fox ? 0.16f : 0.05f, false);
-				ps.popPose();
+				Matrix4f m = ps.last().pose();
+				// цепочка кубиков: от поясницы назад (-Z), с изгибом вверх, кончик виляет вбок (±X)
+				int n = fox ? 9 : 12;
+				float baseY = 0.74f - drop;
+				for (int i = 0; i < n; i++) {
+					float k = i / (float) (n - 1);
+					float back = 0.02f + k * (fox ? 0.48f : 0.42f);
+					float up = fox ? (float) Math.sin(k * 1.4f) * 0.32f - 0.05f : k * k * 0.55f - 0.06f * k;
+					float wag = (float) Math.sin(t * (fox ? 2.5f : 4f) - k * 1.8f) * k * (fox ? 0.12f : 0.16f);
+					float size;
+					int c;
+					if (fox) {
+						size = 0.09f + (float) Math.sin(k * Math.PI) * 0.1f;
+						c = k > 0.78f ? c2 : c1;
+					} else {
+						size = 0.055f;
+						c = k > 0.85f ? c2 : c1;
+					}
+					Voxel.cubeC(v, m, wag, baseY + up, z - back, size, size, size, c);
+				}
 			}
 			case BACKPACK -> {
 				Matrix4f m = ps.last().pose();
