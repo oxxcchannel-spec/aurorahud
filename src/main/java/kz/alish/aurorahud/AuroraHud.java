@@ -45,6 +45,7 @@ public class AuroraHud implements ClientModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger("Aurora HUD");
 
 	private static KeyMapping openConfig, openEditor, toggleHud;
+	public static KeyMapping mapKey, waypointKey;
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -62,6 +63,8 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new EquipmentModule());
 		hud.register(new PickupFeedModule());
 		hud.register(new TargetModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.MinimapModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ConsumablesModule());
@@ -84,7 +87,31 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.fx.AlertFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.AlertSettings());
 		kz.alish.aurorahud.fx.ZoomFx.settings = hud.registerGroup(new kz.alish.aurorahud.fx.ZoomSettings());
 		kz.alish.aurorahud.perf.PerfFx.settings = hud.registerGroup(new kz.alish.aurorahud.perf.PerfSettings());
+		kz.alish.aurorahud.map.MapScanner.settings = hud.registerGroup(new kz.alish.aurorahud.map.MapSettings());
+		kz.alish.aurorahud.vanilla.VanillaElementsSettings vanillaUi = hud.registerGroup(new kz.alish.aurorahud.vanilla.VanillaElementsSettings());
 		hud.load();
+		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
+			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
+				if (!hud.masterOn() || !el.changed()) {
+					original.render(graphics, tracker);
+					return;
+				}
+				if (el.hide.on()) return;
+				float px = el.pivotX * graphics.guiWidth(), py = el.pivotY * graphics.guiHeight();
+				float s = el.scale.f();
+				graphics.pose().pushMatrix();
+				graphics.pose().translate(px + el.dx.i(), py + el.dy.i());
+				graphics.pose().scale(s, s);
+				graphics.pose().translate(-px, -py);
+				try {
+					original.render(graphics, tracker);
+				} finally {
+					graphics.pose().popMatrix();
+				}
+			});
+		}
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+				client.execute(() -> kz.alish.aurorahud.map.MapStorage.get().close()));
 		kz.alish.aurorahud.inventory.InventoryFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
 
@@ -110,10 +137,25 @@ public class AuroraHud implements ClientModInitializer {
 		openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
 		openEditor = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
 		kz.alish.aurorahud.fx.ZoomFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
+		mapKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.map", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, category));
+		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.waypoint", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			hud.tick(mc);
+			kz.alish.aurorahud.map.MapScanner.tick(mc);
+			while (mapKey.consumeClick()) {
+				if (mc.screen == null && mc.player != null) mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
+			}
+			while (waypointKey.consumeClick()) {
+				if (mc.player != null && kz.alish.aurorahud.map.MapStorage.get().dimension() != null) {
+					var wps = kz.alish.aurorahud.map.Waypoints.get();
+					String name = "Метка " + (wps.all().size() + 1);
+					wps.add(new kz.alish.aurorahud.map.Waypoint(name, mc.player.getBlockX(), mc.player.getBlockY(), mc.player.getBlockZ(),
+							wps.nextColor(), kz.alish.aurorahud.map.MapStorage.get().dimension()));
+					mc.gui.setOverlayMessage(Component.literal("Поставлена «" + name + "» — карта — Y"), false);
+				}
+			}
 			kz.alish.aurorahud.fx.AlertFx.tick(mc);
 			kz.alish.aurorahud.fx.ZoomFx.tick(mc);
 			while (openConfig.consumeClick()) {

@@ -25,6 +25,7 @@ public class CompassModule extends HudModule {
 	final BoolSetting degrees = add(new BoolSetting("degrees", "Градус под центром", true));
 	final BoolSetting intercardinal = add(new BoolSetting("intercardinal", "Промежуточные (СВ, ЮЗ…)", true));
 	final BoolSetting english = add(new BoolSetting("english", "Буквы N/E/S/W вместо С/В/Ю/З", false));
+	final BoolSetting waypoints = add(new BoolSetting("waypoints", "Метки карты", true));
 	final BoolSetting death = add(new BoolSetting("death", "Метка последней смерти", true));
 	final ColorSetting textColor = add(new ColorSetting("text_color", "Цвет букв", Theme.Slot.TEXT));
 	final ColorSetting northColor = add(new ColorSetting("north_color", "Цвет севера", Theme.Slot.BAD));
@@ -102,6 +103,18 @@ public class CompassModule extends HudModule {
 					int dist = (int) Math.sqrt(dx * dx + dz * dz);
 					Draw.textScaled(g, "☠ " + dist + "м", x, 9, 0.6f, dc, true);
 				}
+			}
+		}
+		String dimKey = kz.alish.aurorahud.map.MapStorage.get().dimension();
+		if (waypoints.on() && dimKey != null) {
+			for (kz.alish.aurorahud.map.Waypoint w : kz.alish.aurorahud.map.Waypoints.get().inDimension(dimKey)) {
+				double dx = w.x + 0.5 - ctx.player.getX(), dz = w.z + 0.5 - ctx.player.getZ();
+				float x = xFor((float) Math.toDegrees(Math.atan2(-dx, dz)), yaw);
+				if (Float.isNaN(x)) continue;
+				int xi = Math.round(x);
+				Draw.rect(g, xi - 1, 1, xi + 2, 4, w.color);
+				Draw.rect(g, xi, 4, xi + 1, 5, w.color);
+				Draw.textScaled(g, (int) Math.sqrt(dx * dx + dz * dz) + "м", x, 9, 0.55f, w.color, true);
 			}
 		}
 		g.disableScissor();

@@ -3,5 +3,7 @@
   "key.aurorahud.config": "HUD settings",
   "key.aurorahud.editor": "HUD layout editor",
   "key.aurorahud.toggle": "Toggle HUD",
-  "key.aurorahud.zoom": "Zoom"
+  "key.aurorahud.zoom": "Zoom",
+  "key.aurorahud.map": "World map",
+  "key.aurorahud.waypoint": "Add waypoint"
 }

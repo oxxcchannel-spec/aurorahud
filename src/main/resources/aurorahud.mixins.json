@@ -12,7 +12,9 @@
 		"MouseScrollMixin",
 		"FpsLimitMixin",
 		"ParticleLimitMixin",
-		"EntityCullMixin"
+		"EntityCullMixin",
+		"HurtCamMixin",
+		"FireOverlayMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

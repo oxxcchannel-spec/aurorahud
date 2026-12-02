@@ -42,6 +42,17 @@ public final class WorldSettings extends SettingsGroup {
 	public final IntSetting glowRadius = add(new IntSetting("glow_radius", "Радиус подсветки", 24, 4, 64).suffix(" бл"));
 	public final ColorSetting glowCommon = add(new ColorSetting("glow_common", "Цвет обычных предметов", 0xFFFFFFFF));
 
+	public final BoolSetting hurtShake = add(new BoolSetting("hurt_shake", "Тряска камеры при уроне", true)
+			.hint("Выключи, чтобы прицел не сбивался, когда по тебе бьют."));
+	public final EnumSetting<Fire> fire = add(new EnumSetting<>("fire", "Огонь на экране при горении", Fire.LOW));
+
+	public enum Fire implements Labeled {
+		NORMAL("Обычный"), LOW("Низкий"), VERY_LOW("Очень низкий"), HIDDEN("Скрыть");
+		private final String l;
+		Fire(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
 	public WorldSettings() {
 		super("world", "Мир", "Как выглядит мир вокруг: обводка блока под прицелом, подсветка выпавшего лута.");
 		outlineColor.showIf(() -> outline.is(Outline.CUSTOM));

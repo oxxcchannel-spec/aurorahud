@@ -3,5 +3,7 @@
   "key.aurorahud.config": "Настройки HUD",
   "key.aurorahud.editor": "Редактор раскладки HUD",
   "key.aurorahud.toggle": "Включить/выключить HUD",
-  "key.aurorahud.zoom": "Зум"
+  "key.aurorahud.zoom": "Зум",
+  "key.aurorahud.map": "Карта мира",
+  "key.aurorahud.waypoint": "Поставить метку"
 }

@@ -28,6 +28,21 @@ public final class WorldFx {
 		return settings != null && HudManager.get().masterOn();
 	}
 
+	public static boolean noHurtShake() {
+		return on() && !settings.hurtShake.on();
+	}
+
+	/** Сдвиг пламени вниз (в единицах экрана), -1 — скрыть. */
+	public static float fireOffset() {
+		if (!on()) return 0;
+		return switch (settings.fire.e()) {
+			case NORMAL -> 0f;
+			case LOW -> 0.3f;
+			case VERY_LOW -> 0.5f;
+			case HIDDEN -> -1f;
+		};
+	}
+
 	// ---------------- обводка блока ----------------
 
 	/** @return true — рисовать и ванильную обводку. */
