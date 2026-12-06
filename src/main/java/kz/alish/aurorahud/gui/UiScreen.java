@@ -31,12 +31,25 @@ public abstract class UiScreen extends Screen {
 	private String tooltip;
 
 	// палитра интерфейса настроек
-	protected static final int UI_BG = 0xE6101316;
-	protected static final int UI_BG2 = 0xF0181C20;
-	protected static final int UI_LINE = 0x22FFFFFF;
-	protected static final int UI_TEXT = 0xFFE8EAED;
-	protected static final int UI_DIM = 0xFF9AA0A6;
-	protected static final int UI_HOVER = 0x18FFFFFF;
+	// палитра интерфейса — пересчитывается из темы каждый кадр (см. refreshPalette)
+	protected static int UI_BG = 0xE6101316;
+	protected static int UI_BG2 = 0xF0181C20;
+	protected static int UI_LINE = 0x22FFFFFF;
+	protected static int UI_TEXT = 0xFFE8EAED;
+	protected static int UI_DIM = 0xFF9AA0A6;
+	protected static int UI_HOVER = 0x18FFFFFF;
+	protected static int UI_CARD = 0xF0181C20;
+
+	protected static void refreshPalette() {
+		int panel = Theme.get(Theme.Slot.PANEL);
+		UI_BG = Colors.withAlpha(Colors.shade(panel, -0.45f), 0xF4);
+		UI_BG2 = Colors.withAlpha(Colors.shade(panel, -0.2f), 0xF6);
+		UI_CARD = Colors.withAlpha(Colors.shade(panel, -0.05f), 0xF0);
+		UI_LINE = Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 0x45);
+		UI_TEXT = Colors.withAlpha(Theme.get(Theme.Slot.TEXT), 255);
+		UI_DIM = Colors.withAlpha(Theme.get(Theme.Slot.TEXT_DIM), 255);
+		UI_HOVER = Colors.withAlpha(Theme.get(Theme.Slot.ACCENT), 0x1C);
+	}
 
 	protected UiScreen(Component title) {
 		super(title);
@@ -66,26 +79,26 @@ public abstract class UiScreen extends Screen {
 
 	protected void button(GuiGraphics g, int x, int y, int w, int h, String label, boolean primary, Runnable onClick) {
 		boolean hov = hovered(x, y, x + w, y + h);
-		int bg = primary ? Colors.mulAlpha(accent(), hov ? 0.55f : 0.35f) : (hov ? 0x33FFFFFF : 0x1AFFFFFF);
-		Draw.round(g, x, y, x + w, y + h, 2, bg);
-		Draw.outline(g, x, y, x + w, y + h, 2, primary ? accent() : UI_LINE);
-		Draw.textCentered(g, label, x + w / 2, y + (h - 8) / 2, primary ? UI_TEXT : (hov ? UI_TEXT : 0xFFC8CCD0));
+		int bg = primary ? Colors.mulAlpha(accent(), hov ? 0.6f : 0.4f) : (hov ? Colors.withAlpha(accent(), 0x30) : UI_CARD);
+		Draw.round(g, x, y, x + w, y + h, 3, bg);
+		Draw.outline(g, x, y, x + w, y + h, 3, primary || hov ? accent() : UI_LINE);
+		Draw.textCentered(g, label, x + w / 2, y + (h - 8) / 2, primary || hov ? 0xFFFFFFFF : UI_TEXT);
 		region(x, y, x + w, y + h, onClick, null);
 	}
 
 	protected void toggle(GuiGraphics g, int x, int y, boolean on) {
 		int w = 18, h = 10;
-		Draw.round(g, x, y, x + w, y + h, 5, on ? accent() : 0xFF3A3F44);
+		Draw.round(g, x, y, x + w, y + h, 5, on ? accent() : Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), 0.25f), 0xFF));
 		int kx = on ? x + w - 9 : x + 1;
-		Draw.round(g, kx, y + 1, kx + 8, y + 9, 4, 0xFFFFFFFF);
+		Draw.round(g, kx, y + 1, kx + 8, y + 9, 4, on ? 0xFFFFFFFF : 0xFFB8B0C8);
 	}
 
 	/** Ползунок: t — положение 0..1, onDrag получает новое t. */
 	protected void slider(GuiGraphics g, int x, int y, int w, float t, java.util.function.Consumer<Float> onDrag) {
 		t = Math.max(0, Math.min(1, t));
 		boolean hov = hovered(x - 2, y - 4, x + w + 2, y + 6);
-		Draw.rect(g, x, y, x + w, y + 2, 0xFF3A3F44);
-		Draw.rect(g, x, y, x + Math.round(w * t), y + 2, accent());
+		Draw.round(g, x, y - 1, x + w, y + 3, 2, Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), 0.2f), 0xFF));
+		Draw.gradientH(g, x, y - 1, x + Math.round(w * t), y + 3, Colors.withAlpha(accent(), 140), accent());
 		int kx = x + Math.round(w * t);
 		Draw.round(g, kx - 3, y - 3, kx + 4, y + 5, 3, hov ? 0xFFFFFFFF : 0xFFDADCE0);
 		int fx = x, fw = w;
@@ -113,6 +126,7 @@ public abstract class UiScreen extends Screen {
 		tooltip = null;
 		float oldAlpha = Draw.alpha;
 		Draw.alpha = 1f;
+		refreshPalette();
 		draw(g);
 		Draw.alpha = oldAlpha;
 		super.render(g, mx, my, partial);

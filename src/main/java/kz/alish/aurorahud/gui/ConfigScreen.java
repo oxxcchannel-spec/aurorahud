@@ -13,6 +13,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -20,24 +21,67 @@ import java.nio.file.Files;
 import java.nio.file.attribute.FileTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
-/** Экран настроек. HUD за ним виден вживую — любое изменение сразу заметно. */
+/**
+ * Меню Aurora: окно в центре, слева категории, справа карточки разделов; внутри раздела — настройки.
+ * Поиск по всем настройкам сверху. HUD за окном виден вживую.
+ */
 public class ConfigScreen extends UiScreen {
-	private static String selectedId = "general";
-	private static boolean profilesView;
+	private record Category(String id, String icon, String title, String subtitle) {
+	}
+
+	private static final List<Category> CATEGORIES = List.of(
+			new Category("home", "★", "Главное", "Общие настройки и тема"),
+			new Category("hud", "▦", "HUD", "Модули на экране"),
+			new Category("extras", "✦", "Плюшки", "Урон, траектории, время, погода"),
+			new Category("world", "◈", "Мир и бой", "Мир, зум, фрилук, звуки, FPS"),
+			new Category("ui", "▤", "Интерфейс", "Инвентарь, меню, стиль"),
+			new Category("map", "⌖", "Карта", "Карта, метки, радар"),
+			new Category("cosmetics", "❀", "Косметика", "Плащи, крылья, питомцы"),
+			new Category("profiles", "☰", "Профили", "Сохранение и обмен"));
+
+	private static final Map<String, String> GROUP_CAT = new LinkedHashMap<>();
+	private static final Map<String, String> ICONS = new LinkedHashMap<>();
+
+	static {
+		for (String id : new String[]{"general", "theme"}) GROUP_CAT.put(id, "home");
+		for (String id : new String[]{"extras"}) GROUP_CAT.put(id, "extras");
+		for (String id : new String[]{"world", "screen_fx", "zoom", "freelook", "alerts", "perf", "performance", "combo", "damage_dir", "crosshair"}) GROUP_CAT.put(id, "world");
+		for (String id : new String[]{"ui_style", "inventory", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
+		for (String id : new String[]{"map", "markers", "minimap", "nearby", "compass"}) GROUP_CAT.put(id, "map");
+		GROUP_CAT.put("cosmetics", "cosmetics");
+		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
+				{"alerts", "♪"}, {"perf", "⚡"}, {"performance", "▲"}, {"combo", "✚"}, {"damage_dir", "➹"}, {"crosshair", "✛"}, {"ui_style", "▤"},
+				{"inventory", "▣"}, {"menu", "☰"}, {"vanilla_ui", "▭"}, {"map", "⌖"}, {"markers", "⚑"}, {"minimap", "◍"}, {"nearby", "☺"},
+				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
+				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
+				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
+				{"consumables", "☕"}};
+		for (String[] p : ic) ICONS.put(p[0], p[1]);
+	}
+
+	private static String category = "home";
+	private static String openGroupId;
+	private static float railY = -1;
 
 	private final Screen parent;
-	private float sideScroll, panelScroll;
-	private int sideContentH, panelContentH;
+	private EditBox search;
+	private String query = "";
+	private float scroll;
+	private int contentH;
 	private ColorSetting openColor;
 	private float pickerHue = -1;
 	private String toast;
 	private long toastUntil;
 	private long confirmResetUntil;
 
-	// геометрия (считается в draw)
-	private int sideX, sideW, panelX, panelW, top, bottom;
+	// геометрия окна
+	private int wx, wy, ww, wh, railW, cX, cW, top, bottom;
 
 	public ConfigScreen(Screen parent) {
 		this(parent, null);
@@ -47,8 +91,8 @@ public class ConfigScreen extends UiScreen {
 		super(Component.literal("Aurora HUD"));
 		this.parent = parent;
 		if (focusId != null) {
-			selectedId = focusId;
-			profilesView = false;
+			openGroupId = focusId;
+			category = categoryOf(focusId);
 		}
 	}
 
@@ -56,15 +100,78 @@ public class ConfigScreen extends UiScreen {
 		return HudManager.get();
 	}
 
-	private SettingsGroup selected() {
-		for (SettingsGroup g : hud().groups()) if (g.id.equals(selectedId)) return g;
-		return hud().general;
+	private static String categoryOf(String groupId) {
+		String c = GROUP_CAT.get(groupId);
+		if (c != null) return c;
+		return "hud";
+	}
+
+	private static String icon(SettingsGroup g) {
+		return ICONS.getOrDefault(g.id, "◆");
+	}
+
+	private List<SettingsGroup> groupsIn(String cat) {
+		List<SettingsGroup> l = new ArrayList<>();
+		for (SettingsGroup g : hud().groups()) {
+			String c = GROUP_CAT.get(g.id);
+			if (c == null) c = g instanceof HudModule ? "hud" : "world";
+			if (c.equals(cat)) l.add(g);
+			// миникарта и «рядом» — модули HUD, но удобно видеть их и в «Карте»
+			else if (cat.equals("hud") && g instanceof HudModule && !c.equals("hud")) l.add(g);
+		}
+		return l;
+	}
+
+	private SettingsGroup group(String id) {
+		if (id == null) return null;
+		for (SettingsGroup g : hud().groups()) if (g.id.equals(id)) return g;
+		return null;
+	}
+
+	private static BoolSetting enabledOf(SettingsGroup g) {
+		if (g instanceof HudModule m) return m.enabled;
+		for (Setting<?> s : g.settings) if (s.key.equals("enabled") && s instanceof BoolSetting b) return b;
+		return null;
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		layout();
+		search = new EditBox(font, cX + cW - 150, wy + 12, 150, 16, Component.literal("Поиск"));
+		search.setHint(Component.literal("⌕ Поиск настроек…"));
+		search.setMaxLength(40);
+		search.setValue(query);
+		search.setResponder(v -> {
+			query = v;
+			scroll = 0;
+		});
+		addRenderableWidget(search);
+	}
+
+	private void layout() {
+		ww = Math.min(width - 16, 680);
+		wh = Math.min(height - 16, 420);
+		wx = (width - ww) / 2;
+		wy = (height - wh) / 2;
+		railW = Math.min(140, Math.max(110, ww / 5));
+		cX = wx + railW + 12;
+		cW = wx + ww - 12 - cX;
+		top = wy + 40;
+		bottom = wy + wh - 8;
+	}
+
+	@Override
+	public void resize(int w, int h) {
+		query = search != null ? search.getValue() : query;
+		super.resize(w, h);
 	}
 
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
-		// без размытия: мир и HUD остаются видны для живого превью
+		// мир и HUD видны: только лёгкое затемнение
 		if (minecraft == null || minecraft.level == null) super.renderBackground(g, mx, my, partial);
+		else Draw.gradientV(g, 0, 0, width, height, 0x50000000, 0x90000000);
 	}
 
 	@Override
@@ -81,123 +188,218 @@ public class ConfigScreen extends UiScreen {
 	@Override
 	protected void draw(GuiGraphics g) {
 		hud().general.applyToDraw();
-		sideX = 6;
-		sideW = 140;
-		panelX = sideX + sideW + 4;
-		panelW = Math.min(280, width - panelX - 6);
-		top = 32;
-		bottom = height - 6;
+		layout();
+		if (search != null) {
+			search.setX(cX + cW - 150);
+			search.setY(wy + 12);
+		}
+		int acc = accent();
+		// окно: тень, фон, свечение сверху, рамка
+		Draw.round(g, wx - 2, wy + 2, wx + ww + 2, wy + wh + 5, 8, 0x60000000);
+		Draw.round(g, wx, wy, wx + ww, wy + wh, 6, UI_BG);
+		Draw.gradientV(g, wx + 1, wy + 1, wx + ww - 1, wy + 40, Colors.withAlpha(acc, 45), Colors.withAlpha(acc, 0));
+		Draw.outline(g, wx, wy, wx + ww, wy + wh, 6, Colors.withAlpha(acc, 140));
 
-		drawHeader(g);
-		drawSidebar(g);
-		if (profilesView) drawProfiles(g);
-		else drawPanel(g);
+		drawRail(g);
+
+		// шапка контента
+		Category cat = cat();
+		SettingsGroup open = group(openGroupId);
+		boolean searching = !query.isBlank();
+		String title = searching ? "Поиск" : open != null ? open.title : cat.title;
+		String sub = searching ? "по всем настройкам" : open != null ? "" : cat.subtitle;
+		int hx = cX;
+		if (open != null && !searching) {
+			boolean hb = hovered(cX, wy + 10, cX + 16, wy + 30);
+			Draw.round(g, cX, wy + 11, cX + 16, wy + 29, 4, hb ? Colors.withAlpha(acc, 80) : UI_CARD);
+			Draw.textCentered(g, "‹", cX + 8, wy + 16, hb ? 0xFFFFFFFF : UI_TEXT);
+			region(cX, wy + 10, cX + 16, wy + 30, () -> {
+				openGroupId = null;
+				scroll = 0;
+				openColor = null;
+			}, null);
+			hx += 22;
+			Draw.textScaled(g, icon(open), hx, wy + 13, 1.3f, acc, false);
+			hx += 16;
+		}
+		Draw.textScaled(g, title, hx, wy + 11, 1.4f, UI_TEXT, false);
+		if (!sub.isEmpty()) Draw.textScaled(g, sub, hx, wy + 26, 0.75f, UI_DIM, false);
+		if (open != null && !searching) {
+			BoolSetting en = enabledOf(open);
+			if (en != null) {
+				int tx = hx + Math.round(Draw.width(title) * 1.4f) + 8;
+				toggle(g, tx, wy + 14, en.on());
+				region(tx - 2, wy + 10, tx + 20, wy + 28, en::toggle, null);
+			}
+		}
+		Draw.gradientH(g, cX, top - 4, cX + cW, top - 3, Colors.withAlpha(acc, 120), Colors.withAlpha(acc, 0));
+
+		// контент с прокруткой
+		int viewH = bottom - top;
+		scroll = Math.max(0, Math.min(scroll, Math.max(0, contentH - viewH)));
+		g.enableScissor(cX - 4, top, cX + cW + 4, bottom);
+		if (searching) drawSearch(g);
+		else if (cat.id.equals("profiles")) drawProfiles(g);
+		else if (open != null) drawGroup(g, open);
+		else drawCards(g, cat);
+		g.disableScissor();
+		if (contentH > viewH) {
+			int thumbH = Math.max(20, viewH * viewH / contentH);
+			int thumbY = top + Math.round((viewH - thumbH) * (scroll / Math.max(1f, contentH - viewH)));
+			Draw.round(g, cX + cW + 5, thumbY, cX + cW + 8, thumbY + thumbH, 1, Colors.withAlpha(acc, 160));
+		}
+		// мягкие края прокрутки
+		if (scroll > 0) Draw.gradientV(g, cX - 4, top, cX + cW + 4, top + 8, UI_BG, Colors.withAlpha(UI_BG, 0));
 
 		if (toast != null && System.currentTimeMillis() < toastUntil) {
-			int tw = Draw.width(toast) + 16;
-			int tx = panelX + panelW + 10;
-			if (tx + tw > width - 4) tx = width - 4 - tw;
-			Draw.round(g, tx, height - 26, tx + tw, height - 8, 3, UI_BG2);
-			Draw.outline(g, tx, height - 26, tx + tw, height - 8, 3, accent());
-			Draw.text(g, toast, tx + 8, height - 21, UI_TEXT);
+			int tw = Draw.width(toast) + 20;
+			int tx = wx + (ww - tw) / 2, ty = wy + wh - 26;
+			Draw.round(g, tx, ty, tx + tw, ty + 18, 4, UI_BG2);
+			Draw.outline(g, tx, ty, tx + tw, ty + 18, 4, acc);
+			Draw.text(g, toast, tx + 10, ty + 5, UI_TEXT);
 		}
 	}
 
-	// ---------------- шапка ----------------
+	private Category cat() {
+		for (Category c : CATEGORIES) if (c.id.equals(category)) return c;
+		return CATEGORIES.get(0);
+	}
 
-	private void drawHeader(GuiGraphics g) {
-		int x2 = panelX + panelW;
-		Draw.round(g, sideX, 6, x2, 28, 3, UI_BG);
-		Draw.rect(g, sideX + 6, 11, sideX + 8, 23, accent());
-		Draw.text(g, "Aurora HUD", sideX + 12, 10, UI_TEXT);
-		Draw.textScaled(g, "живое превью — изменения видны сразу", sideX + 12, 20, 0.7f, UI_DIM, false);
+	// ---------------- левая колонка ----------------
 
-		int bx = x2 - 4;
-		bx -= 50;
-		button(g, bx, 10, 50, 14, "Готово", true, this::onClose);
-		bx -= 64;
-		button(g, bx, 10, 60, 14, profilesView ? "Настройки" : "Профили", false, () -> profilesView = !profilesView);
-		bx -= 74;
-		if (bx > sideX + 90) {
-			button(g, bx, 10, 70, 14, "Раскладка", false, () -> {
-				hud().save();
-				minecraft.setScreen(new EditorScreen(this));
+	private void drawRail(GuiGraphics g) {
+		int acc = accent();
+		int x = wx + 8, w = railW - 4;
+		Draw.round(g, wx + 4, wy + 4, wx + railW + 4, wy + wh - 4, 5, Colors.withAlpha(0x000000, 0x40));
+		// логотип
+		Draw.textScaled(g, "✦", x + 4, wy + 11, 1.5f, acc, false);
+		Draw.textScaled(g, "Aurora", x + 18, wy + 10, 1.3f, UI_TEXT, false);
+		Draw.textScaled(g, "HUD · клиент", x + 18, wy + 23, 0.65f, UI_DIM, false);
+
+		int y = wy + 42;
+		int selY = y;
+		for (Category c : CATEGORIES) {
+			if (c.id.equals(category)) selY = y;
+			y += 22;
+		}
+		if (railY < 0) railY = selY;
+		railY += (selY - railY) * 0.35f;
+		Draw.round(g, x, Math.round(railY), x + w, Math.round(railY) + 20, 4, Colors.withAlpha(acc, 55));
+		Draw.round(g, x, Math.round(railY) + 4, x + 2, Math.round(railY) + 16, 1, acc);
+
+		y = wy + 42;
+		for (Category c : CATEGORIES) {
+			boolean sel = c.id.equals(category) && query.isBlank();
+			boolean hov = hovered(x, y, x + w, y + 20);
+			if (hov && !sel) Draw.round(g, x, y, x + w, y + 20, 4, UI_HOVER);
+			Draw.textScaled(g, c.icon, x + 8, y + 5, 1.1f, sel ? acc : UI_DIM, false);
+			Draw.text(g, c.title, x + 24, y + 6, sel ? 0xFFFFFFFF : UI_TEXT);
+			if (!c.id.equals("profiles")) {
+				int n = groupsIn(c.id).size();
+				String ns = String.valueOf(n);
+				Draw.textScaled(g, ns, x + w - 6 - Draw.width(ns) * 0.7f, y + 7, 0.7f, UI_DIM, false);
+			}
+			String id = c.id;
+			region(x, y, x + w, y + 20, () -> {
+				category = id;
+				openGroupId = null;
+				scroll = 0;
+				openColor = null;
+				if (search != null) search.setValue("");
+			}, null);
+			y += 22;
+		}
+
+		int by = wy + wh - 50;
+		button(g, x, by, w, 18, "⤢ Раскладка HUD", false, () -> {
+			hud().save();
+			minecraft.setScreen(new EditorScreen(this));
+		});
+		button(g, x, by + 22, w, 18, "✔ Готово", true, this::onClose);
+	}
+
+	// ---------------- карточки разделов ----------------
+
+	private void drawCards(GuiGraphics g, Category cat) {
+		List<SettingsGroup> list = groupsIn(cat.id);
+		int acc = accent();
+		int cols = cW >= 440 ? 3 : cW >= 280 ? 2 : 1;
+		int gap = 6;
+		int cw = (cW - gap * (cols - 1)) / cols, ch = 54;
+		int y0 = top + 2 - Math.round(scroll);
+		int i = 0;
+		if (cat.id.equals("hud")) {
+			// быстрые действия
+			button(g, cX, y0, 90, 16, "Все включить", false, () -> {
+				for (SettingsGroup sg : groupsIn("hud")) if (sg instanceof HudModule m) m.enabled.set(true);
 			});
+			button(g, cX + 94, y0, 90, 16, "Все выключить", false, () -> {
+				for (SettingsGroup sg : groupsIn("hud")) if (sg instanceof HudModule m) m.enabled.set(false);
+			});
+			y0 += 22;
 		}
+		for (SettingsGroup sg : list) {
+			int col = i % cols, row = i / cols;
+			int x = cX + col * (cw + gap), y = y0 + row * (ch + gap);
+			i++;
+			if (y + ch < top || y > bottom) continue;
+			BoolSetting en = enabledOf(sg);
+			boolean on = en == null || en.on();
+			boolean hov = hovered(x, y, x + cw, y + ch) && mouseY >= top && mouseY < bottom;
+			Draw.round(g, x, y + 1, x + cw, y + ch + 1, 5, 0x30000000);
+			Draw.round(g, x, y, x + cw, y + ch, 5, hov ? Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), 0.1f), 0xF4) : UI_CARD);
+			if (on) Draw.gradientH(g, x + 1, y + 1, x + cw / 2, y + ch - 1, Colors.withAlpha(acc, 28), Colors.withAlpha(acc, 0));
+			Draw.outline(g, x, y, x + cw, y + ch, 5, hov ? acc : on ? Colors.withAlpha(acc, 90) : UI_LINE);
+			// иконка в кружке
+			Draw.disc(g, x + 15, y + 15, 9, on ? Colors.withAlpha(acc, 70) : 0x30FFFFFF);
+			Draw.textScaled(g, icon(sg), x + 15, y + 11, 1f, on ? acc : UI_DIM, true);
+			String t = sg.title;
+			int maxT = cw - 34 - (en != null ? 24 : 0);
+			while (Draw.width(t) > maxT && t.length() > 3) t = t.substring(0, t.length() - 2);
+			if (!t.equals(sg.title)) t += "…";
+			Draw.text(g, t, x + 29, y + 7, on ? 0xFFFFFFFF : UI_DIM);
+			// описание в 2 строки
+			List<net.minecraft.util.FormattedCharSequence> lines = font.split(Component.literal(sg.description == null ? "" : sg.description), Math.round((cw - 12) / 0.7f));
+			for (int k = 0; k < Math.min(2, lines.size()); k++) {
+				g.pose().pushMatrix();
+				g.pose().translate(x + 7, y + 26 + k * 8);
+				g.pose().scale(0.7f, 0.7f);
+				g.drawString(font, lines.get(k), 0, 0, UI_DIM, false);
+				g.pose().popMatrix();
+			}
+			String id = sg.id;
+			region(x, y, x + cw, y + ch, () -> {
+				openGroupId = id;
+				scroll = 0;
+				openColor = null;
+			}, en != null ? en::toggle : null);
+			if (en != null) {
+				int tx = x + cw - 24;
+				toggle(g, tx, y + 7, en.on());
+				region(tx - 3, y + 3, tx + 21, y + 21, en::toggle, null);
+			}
+		}
+		int rows = (list.size() + cols - 1) / cols;
+		contentH = (y0 - (top + 2 - Math.round(scroll))) + rows * (ch + gap) + 4;
+		if (list.isEmpty()) {
+			Draw.textCentered(g, "Здесь пока пусто", cX + cW / 2, top + 30, UI_DIM);
+		}
+		Draw.textScaled(g, "ЛКМ по карточке — настройки · ПКМ — вкл/выкл", cX, Math.min(bottom - 6, y0 + rows * (ch + gap) + 4), 0.65f, UI_DIM, false);
 	}
 
-	// ---------------- список модулей ----------------
+	// ---------------- настройки раздела ----------------
 
-	private void drawSidebar(GuiGraphics g) {
-		Draw.round(g, sideX, top, sideX + sideW, bottom, 3, UI_BG);
-		int viewH = bottom - top - 8;
-		sideScroll = Math.max(0, Math.min(sideScroll, Math.max(0, sideContentH - viewH)));
-		g.enableScissor(sideX, top + 4, sideX + sideW, bottom - 4);
-		int y = top + 4 - Math.round(sideScroll);
+	private void drawGroup(GuiGraphics g, SettingsGroup grp) {
+		int x = cX + 4, w = cW - 8;
+		int y = top + 2 - Math.round(scroll);
 		int startY = y;
-		List<SettingsGroup> groups = hud().groups();
-		boolean modulesHeader = false;
-		for (SettingsGroup grp : groups) {
-			if (grp instanceof HudModule && !modulesHeader) {
-				modulesHeader = true;
-				y += 4;
-				Draw.textScaled(g, "МОДУЛИ", sideX + 8, y, 0.7f, UI_DIM, false);
-				y += 9;
-			}
-			int rowH = 16;
-			boolean sel = !profilesView && grp.id.equals(selectedId);
-			boolean hov = hovered(sideX + 3, y, sideX + sideW - 3, y + rowH) && mouseY >= top && mouseY < bottom;
-			if (sel) {
-				Draw.round(g, sideX + 3, y, sideX + sideW - 3, y + rowH, 2, Colors.mulAlpha(accent(), 0.22f));
-				Draw.rect(g, sideX + 3, y + 3, sideX + 5, y + rowH - 3, accent());
-			} else if (hov) Draw.round(g, sideX + 3, y, sideX + sideW - 3, y + rowH, 2, UI_HOVER);
-
-			boolean rowVisible = y + rowH > top + 4 && y < bottom - 4;
-			String id = grp.id;
-			// сначала вся строка, потом переключатель: последний зарегистрированный регион имеет приоритет
-			if (rowVisible) {
-				region(sideX + 3, y, sideX + sideW - 3, y + rowH, () -> {
-					selectedId = id;
-					profilesView = false;
-					panelScroll = 0;
-					openColor = null;
-				}, null);
-			}
-			int textColor = UI_TEXT;
-			if (grp instanceof HudModule m) {
-				if (!m.enabled.on()) textColor = UI_DIM;
-				int tx = sideX + sideW - 26;
-				toggle(g, tx, y + 3, m.enabled.on());
-				if (rowVisible) region(tx - 2, y, tx + 20, y + rowH, () -> m.enabled.toggle(), null);
-			}
-			Draw.text(g, grp.title, sideX + 10, y + 4, textColor);
-			y += rowH + 1;
+		if (grp.description != null && !grp.description.isEmpty()) {
+			y += wrappedText(g, grp.description, x, y, w, UI_DIM) + 4;
 		}
-		sideContentH = y - startY + 4;
-		g.disableScissor();
-	}
-
-	// ---------------- настройки группы ----------------
-
-	private void drawPanel(GuiGraphics g) {
-		SettingsGroup grp = selected();
-		Draw.round(g, panelX, top, panelX + panelW, bottom, 3, UI_BG);
-		int viewH = bottom - top - 8;
-		panelScroll = Math.max(0, Math.min(panelScroll, Math.max(0, panelContentH - viewH)));
-		g.enableScissor(panelX, top + 4, panelX + panelW, bottom - 4);
-		int x = panelX + 8, w = panelW - 16;
-		int y = top + 6 - Math.round(panelScroll);
-		int startY = y;
-
-		Draw.textScaled(g, grp.title, x, y, 1.25f, UI_TEXT, false);
-		y += 14;
-		y += wrappedText(g, grp.description, x, y, w, UI_DIM) + 4;
-
-		// кнопки группы
 		int bx = x;
 		long now = System.currentTimeMillis();
-		String resetLabel = now < confirmResetUntil ? "Точно? Ещё раз" : "Сбросить";
-		button(g, bx, y, 80, 13, resetLabel, false, () -> {
+		String resetLabel = now < confirmResetUntil ? "Точно? Ещё раз" : "⟲ Сбросить";
+		button(g, bx, y, 84, 15, resetLabel, false, () -> {
 			if (System.currentTimeMillis() < confirmResetUntil) {
 				grp.resetAll();
 				grp.afterLoad();
@@ -205,32 +407,71 @@ public class ConfigScreen extends UiScreen {
 				toast("«" + grp.title + "» сброшено");
 			} else confirmResetUntil = System.currentTimeMillis() + 2500;
 		});
-		bx += 84;
+		bx += 88;
 		if (grp instanceof HudModule) {
-			button(g, bx, y, 100, 13, "Двигать мышью", false, () -> {
+			button(g, bx, y, 110, 15, "⤢ Двигать мышью", false, () -> {
 				hud().save();
 				minecraft.setScreen(new EditorScreen(this));
 			});
 		}
-		y += 18;
+		y += 22;
 
+		// настройки — на подложке-карточке
+		int cardTop = y;
 		boolean isModule = grp instanceof HudModule;
+		List<Setting<?>> visible = new ArrayList<>();
+		for (Setting<?> s : grp.settings) if (!s.hidden && s.visibleIf.getAsBoolean()) visible.add(s);
+		Draw.round(g, x - 4, cardTop - 2, x + w + 4, cardTop + Math.max(20, lastCardH), 5, UI_CARD);
 		if (isModule) y = section(g, "Основное", x, y, w);
-		for (Setting<?> s : grp.settings) {
-			if (s.hidden || !s.visibleIf.getAsBoolean()) continue;
+		for (Setting<?> s : visible) {
+			if (isModule && s.key.equals("enabled")) continue;
 			y = row(g, s, x, y, w);
 			if (isModule && s.key.equals("y")) y = section(g, "Настройки модуля", x, y, w);
 		}
-		panelContentH = y - startY + 8;
-		g.disableScissor();
+		lastCardH = y - cardTop + 4;
+		contentH = y - startY + 10;
+	}
 
-		// полоса прокрутки
-		if (panelContentH > viewH) {
-			int trackH = bottom - top - 8;
-			int thumbH = Math.max(16, trackH * viewH / panelContentH);
-			int thumbY = top + 4 + Math.round((trackH - thumbH) * (panelScroll / Math.max(1f, panelContentH - viewH)));
-			Draw.rect(g, panelX + panelW - 3, thumbY, panelX + panelW - 1, thumbY + thumbH, 0x55FFFFFF);
+	private int lastCardH = 40;
+
+	// ---------------- поиск ----------------
+
+	private void drawSearch(GuiGraphics g) {
+		String q = query.toLowerCase(Locale.ROOT).trim();
+		int x = cX + 4, w = cW - 8;
+		int y = top + 2 - Math.round(scroll);
+		int startY = y;
+		int found = 0;
+		for (SettingsGroup grp : hud().groups()) {
+			boolean groupMatch = grp.title.toLowerCase(Locale.ROOT).contains(q);
+			List<Setting<?>> hits = new ArrayList<>();
+			for (Setting<?> s : grp.settings) {
+				if (s.hidden || !s.visibleIf.getAsBoolean()) continue;
+				if (groupMatch || s.label.toLowerCase(Locale.ROOT).contains(q) || (s.hint != null && s.hint.toLowerCase(Locale.ROOT).contains(q))) hits.add(s);
+			}
+			if (hits.isEmpty()) continue;
+			if (groupMatch && hits.size() > 6) hits = hits.subList(0, 6);
+			// заголовок группы — кликабельный
+			boolean hov = hovered(x - 4, y, x + w + 4, y + 16);
+			Draw.round(g, x - 4, y, x + w + 4, y + 16, 4, hov ? Colors.withAlpha(accent(), 60) : Colors.withAlpha(accent(), 30));
+			Draw.text(g, icon(grp) + "  " + grp.title, x + 2, y + 4, 0xFFFFFFFF);
+			Draw.textRight(g, "открыть ›", x + w, y + 4, UI_DIM);
+			String id = grp.id;
+			region(x - 4, y, x + w + 4, y + 16, () -> {
+				category = categoryOf(id);
+				openGroupId = id;
+				search.setValue("");
+				scroll = 0;
+			}, null);
+			y += 19;
+			for (Setting<?> s : hits) {
+				y = row(g, s, x, y, w);
+				found++;
+			}
+			y += 6;
 		}
+		if (found == 0) Draw.textCentered(g, "Ничего не найдено по «" + query + "»", cX + cW / 2, top + 30, UI_DIM);
+		contentH = y - startY + 6;
 	}
 
 	private int section(GuiGraphics g, String title, int x, int y, int w) {
@@ -324,7 +565,7 @@ public class ConfigScreen extends UiScreen {
 		float[] hsv = Colors.toHsv(col);
 		if (pickerHue < 0) pickerHue = hsv[0];
 		int a = Colors.a(col);
-		Draw.round(g, x - 3, y, x + w + 3, y + 96, 2, 0x22000000);
+		Draw.round(g, x - 3, y, x + w + 3, y + 96, 3, UI_BG);
 		y += 4;
 
 		if (cs.themeSlot != null) {
@@ -411,10 +652,8 @@ public class ConfigScreen extends UiScreen {
 	// ---------------- профили ----------------
 
 	private void drawProfiles(GuiGraphics g) {
-		Draw.round(g, panelX, top, panelX + panelW, bottom, 3, UI_BG);
-		int x = panelX + 8, w = panelW - 16, y = top + 6;
-		Draw.textScaled(g, "Профили", x, y, 1.25f, UI_TEXT, false);
-		y += 14;
+		int x = cX + 4, w = cW - 8, y = top + 4 - Math.round(scroll);
+		int startY = y;
 		y += wrappedText(g, "Сохрани несколько раскладок (например, для PvP и для строительства) и переключайся между ними. Или поделись настройками через буфер обмена.", x, y, w, UI_DIM) + 6;
 
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(ZoneId.systemDefault());
@@ -430,7 +669,7 @@ public class ConfigScreen extends UiScreen {
 					info = "сохранён";
 				}
 			}
-			Draw.round(g, x - 3, y, x + w + 3, y + 20, 2, 0x14FFFFFF);
+			Draw.round(g, x - 3, y, x + w + 3, y + 20, 3, UI_CARD);
 			Draw.text(g, "Слот " + i, x + 2, y + 3, UI_TEXT);
 			Draw.textScaled(g, info, x + 2, y + 12, 0.7f, exists ? accent() : UI_DIM, false);
 			button(g, x + w - 132, y + 3, 64, 14, "Сохранить", false, () -> {
@@ -461,18 +700,15 @@ public class ConfigScreen extends UiScreen {
 				toast("Всё сброшено");
 			} else confirmResetUntil = System.currentTimeMillis() + 2500;
 		});
+		contentH = y + 20 - startY;
 	}
 
 	// ---------------- прокрутка ----------------
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
-		if (mx >= sideX && mx < sideX + sideW) {
-			sideScroll -= (float) v * 18;
-			return true;
-		}
-		if (mx >= panelX && mx < panelX + panelW) {
-			panelScroll -= (float) v * 18;
+		if (mx >= cX - 4 && mx < cX + cW + 10 && my >= top && my < bottom) {
+			scroll -= (float) v * 22;
 			return true;
 		}
 		return super.mouseScrolled(mx, my, h, v);
