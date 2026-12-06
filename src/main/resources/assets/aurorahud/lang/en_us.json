@@ -6,5 +6,8 @@
   "key.aurorahud.zoom": "Zoom",
   "key.aurorahud.map": "World map",
   "key.aurorahud.waypoint": "Add waypoint",
-  "key.aurorahud.freelook": "Freelook"
+  "key.aurorahud.freelook": "Freelook",
+  "key.aurorahud.hitboxes": "Toggle hitboxes",
+  "key.aurorahud.voice_effect": "Cycle voice effect",
+  "key.aurorahud.soundboard": "Soundboard"
 }

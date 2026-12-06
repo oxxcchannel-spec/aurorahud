@@ -50,7 +50,11 @@ public final class ExtrasFx {
 	}
 
 	private static boolean on() {
-		return settings != null && HudManager.get().masterOn();
+		return settings != null && kz.alish.aurorahud.combat.CombatFx.settings != null && HudManager.get().masterOn();
+	}
+
+	private static kz.alish.aurorahud.combat.CombatSettings cs() {
+		return kz.alish.aurorahud.combat.CombatFx.settings;
 	}
 
 	// ------------------------------------------------------------------ время и погода
@@ -80,7 +84,7 @@ public final class ExtrasFx {
 			pops.clear();
 			return;
 		}
-		if (!settings.damageNumbers.on()) {
+		if (!cs().damageNumbers.on()) {
 			lastHp.clear();
 			return;
 		}
@@ -96,7 +100,7 @@ public final class ExtrasFx {
 			if (d > 0.05f && e != mc.player) {
 				pops.add(new Pop(e.getX() + (Math.random() - 0.5) * 0.5, e.getY() + e.getBbHeight() * 0.75, e.getZ() + (Math.random() - 0.5) * 0.5,
 						d, System.currentTimeMillis(), false));
-			} else if (d < -0.05f && settings.heals.on() && e != mc.player) {
+			} else if (d < -0.05f && cs().heals.on() && e != mc.player) {
 				pops.add(new Pop(e.getX(), e.getY() + e.getBbHeight() * 0.75, e.getZ(), -d, System.currentTimeMillis(), true));
 			}
 		}
@@ -114,8 +118,8 @@ public final class ExtrasFx {
 		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
-		if (settings.healthBars.on()) healthBars(g, proj, mc);
-		if (!settings.damageNumbers.on() || pops.isEmpty()) return;
+		if (cs().healthBars.on()) healthBars(g, proj, mc);
+		if (!cs().damageNumbers.on() || pops.isEmpty()) return;
 		long now = System.currentTimeMillis();
 		Iterator<Pop> it = pops.iterator();
 		while (it.hasNext()) {
@@ -130,7 +134,7 @@ public final class ExtrasFx {
 			double dist = Math.sqrt(Math.pow(p.x - proj.camX, 2) + Math.pow(p.y - proj.camY, 2) + Math.pow(p.z - proj.camZ, 2));
 			boolean big = !p.heal && p.amount >= 6;
 			float pop = t < 0.15f ? 0.6f + t / 0.15f * 0.6f : 1.2f - Math.min(0.2f, (t - 0.15f));
-			float sc = (float) Math.max(0.6, Math.min(2.2, 10 / Math.max(1, dist) + 0.6)) * settings.damageScale.f() * pop * (big ? 1.35f : 1f);
+			float sc = (float) Math.max(0.6, Math.min(2.2, 10 / Math.max(1, dist) + 0.6)) * cs().damageScale.f() * pop * (big ? 1.35f : 1f);
 			int col = p.heal ? Theme.get(Theme.Slot.GOOD) : big ? 0xFFFF5A3C : Theme.get(Theme.Slot.WARN);
 			float a = t > 0.6f ? 1 - (t - 0.6f) / 0.4f : 1f;
 			String text = (p.heal ? "+" : big ? "✦ " : "-") + fmt(p.amount);
@@ -142,16 +146,16 @@ public final class ExtrasFx {
 	}
 
 	private static void healthBars(GuiGraphics g, Projector proj, Minecraft mc) {
-		double range = settings.hbRange.i();
+		double range = cs().hbarRange.i();
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Entity target = mc.crosshairPickEntity;
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof LivingEntity le) || e == mc.player || e instanceof ArmorStand || !e.isAlive()) continue;
-			if (e instanceof Player && !settings.hbPlayers.on()) continue;
+			if (e instanceof Player && !cs().hbarPlayers.on()) continue;
 			if (e.isInvisible()) continue;
 			if (e.distanceToSqr(mc.player) > range * range) continue;
 			float hp = le.getHealth(), max = Math.max(1f, le.getMaxHealth());
-			if (settings.hbOnlyDamaged.on() && hp >= max - 0.01f && e != target) continue;
+			if (cs().hbarOnlyDamaged.on() && hp >= max - 0.01f && e != target) continue;
 			double x = Mth.lerp(pt, e.xo, e.getX()), y = Mth.lerp(pt, e.yo, e.getY()) + e.getBbHeight() + (e instanceof Player ? 0.75 : 0.45),
 					z = Mth.lerp(pt, e.zo, e.getZ());
 			double[] s = proj.project(x, y, z);
@@ -171,7 +175,7 @@ public final class ExtrasFx {
 				Draw.rect(g, -w / 2, -h / 2, -w / 2 + Math.round(w * ab), -h / 2 + 1, 0xFFFFD166);
 			}
 			if (e == target) Draw.outline(g, -w / 2 - 1, -h / 2 - 1, w / 2 + 1, h / 2 + 1, 2, Theme.get(Theme.Slot.ACCENT));
-			if (settings.hbNumbers.on()) {
+			if (cs().hbarNumbers.on()) {
 				String t = fmt(hp) + "/" + fmt(max);
 				Draw.textScaled(g, t, 0, -h / 2f - 7.5f, 0.65f, 0xFFFFFFFF, true);
 			}
@@ -203,7 +207,7 @@ public final class ExtrasFx {
 	}
 
 	public static void renderWorld(WorldRenderContext ctx) {
-		if (!on() || !settings.trajectories.on()) return;
+		if (!on() || !cs().trajectories.on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		Player p = mc.player;
 		if (p == null || mc.level == null || !mc.options.getCameraType().isFirstPerson() && false) return;
@@ -228,7 +232,7 @@ public final class ExtrasFx {
 			Vec3 next = pos.add(vel);
 			var bh = mc.level.clip(new ClipContext(pos, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
 			Vec3 end = bh.getType() != HitResult.Type.MISS ? bh.getLocation() : next;
-			if (settings.trajectoryEntities.on() && i > 1) {
+			if (cs().trajectoryEntities.on() && i > 1) {
 				AABB box = new AABB(pos, end).inflate(1.0);
 				double best = Double.MAX_VALUE;
 				for (Entity e : mc.level.getEntities(p, box, e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator())) {

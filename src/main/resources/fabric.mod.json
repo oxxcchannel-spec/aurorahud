@@ -10,7 +10,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": ["kz.alish.aurorahud.AuroraHud"],
-		"modmenu": ["kz.alish.aurorahud.gui.ModMenuIntegration"]
+		"modmenu": ["kz.alish.aurorahud.gui.ModMenuIntegration"],
+		"voicechat": ["kz.alish.aurorahud.voice.AuroraVoicePlugin"]
 	},
 	"mixins": ["aurorahud.mixins.json"],
 	"depends": {

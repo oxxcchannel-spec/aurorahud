@@ -33,6 +33,8 @@ public final class MapStorage {
 
 	/** «ARM2»: новый формат региона — цвета + данные о блоке/биоме/высоте. */
 	private static final int MAGIC = 0x41524D32;
+	/** «ARM3»: то же, но уже прошедшее починку {@link MapRepair}. */
+	private static final int MAGIC3 = 0x41524D33;
 	private final Map<Long, MapRegion> regions = new HashMap<>();
 	private String worldId, dimension;
 	private Path folder;
@@ -130,12 +132,17 @@ public final class MapStorage {
 		Path f = file(r.rx, r.rz);
 		IO.execute(() -> {
 			int[] c = new int[MapRegion.SIZE * MapRegion.SIZE];
+			boolean repaired = false;
 			int[] inf = new int[MapRegion.SIZE * MapRegion.SIZE];
 			if (Files.exists(f)) {
 				try (InputStream in = Files.newInputStream(f);
 					 DataInputStream din = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(in), 65536))) {
 					int first = din.readInt();
-					if (first == MAGIC) {
+					if (first == MAGIC3) {
+						for (int i = 0; i < c.length; i++) c[i] = din.readInt();
+						for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
+						repaired = true;
+					} else if (first == MAGIC) {
 						for (int i = 0; i < c.length; i++) c[i] = din.readInt();
 						for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
 					} else {
@@ -147,8 +154,16 @@ public final class MapStorage {
 					AuroraHud.LOGGER.warn("Регион карты {} повреждён, начинаю заново", f.getFileName());
 				}
 			}
+			boolean fixedNow = false;
+			if (!repaired && Files.exists(f)) {
+				try {
+					fixedNow = MapRepair.fix(c, inf);
+				} catch (Exception ignored) {
+				}
+			}
 			r.info = inf;
 			r.colors = c;
+			if (fixedNow) r.dirty = true;
 			r.texDirty = true;
 		});
 	}
@@ -201,7 +216,7 @@ public final class MapStorage {
 			Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
 			try (OutputStream out = Files.newOutputStream(tmp);
 				 DataOutputStream dout = new DataOutputStream(new java.io.BufferedOutputStream(new GZIPOutputStream(out), 65536))) {
-				dout.writeInt(MAGIC);
+				dout.writeInt(MAGIC3);
 				for (int v : c) dout.writeInt(v);
 				for (int v : info) dout.writeInt(v);
 			}

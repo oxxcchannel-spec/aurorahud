@@ -38,7 +38,9 @@ public class ConfigScreen extends UiScreen {
 	private static final List<Category> CATEGORIES = List.of(
 			new Category("home", "★", "Главное", "Общие настройки и тема"),
 			new Category("hud", "▦", "HUD", "Модули на экране"),
-			new Category("extras", "✦", "Плюшки", "Урон, траектории, время, погода"),
+			new Category("combat", "⚔", "Комбат", "Хитбоксы, удары, тотемы, урон"),
+			new Category("voice", "♫", "Голос", "Изменение голоса, саундборд"),
+			new Category("extras", "✦", "Плюшки", "Время суток, погода"),
 			new Category("world", "◈", "Мир и бой", "Мир, зум, фрилук, звуки, FPS"),
 			new Category("ui", "▤", "Интерфейс", "Инвентарь, меню, стиль"),
 			new Category("map", "⌖", "Карта", "Карта, метки, радар"),
@@ -51,8 +53,10 @@ public class ConfigScreen extends UiScreen {
 	static {
 		for (String id : new String[]{"general", "theme"}) GROUP_CAT.put(id, "home");
 		for (String id : new String[]{"extras"}) GROUP_CAT.put(id, "extras");
-		for (String id : new String[]{"world", "screen_fx", "zoom", "freelook", "alerts", "perf", "performance", "combo", "damage_dir", "crosshair"}) GROUP_CAT.put(id, "world");
-		for (String id : new String[]{"ui_style", "inventory", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
+		for (String id : new String[]{"world", "screen_fx", "zoom", "freelook", "alerts", "perf", "performance"}) GROUP_CAT.put(id, "world");
+		for (String id : new String[]{"combat", "combat_hud", "combo", "damage_dir", "crosshair", "target"}) GROUP_CAT.put(id, "combat");
+		for (String id : new String[]{"voice", "voice_hud"}) GROUP_CAT.put(id, "voice");
+		for (String id : new String[]{"ui_style", "inventory", "autotrade", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
 		for (String id : new String[]{"map", "markers", "minimap", "nearby", "compass"}) GROUP_CAT.put(id, "map");
 		GROUP_CAT.put("cosmetics", "cosmetics");
 		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
@@ -61,7 +65,7 @@ public class ConfigScreen extends UiScreen {
 				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
 				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
 				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
-				{"consumables", "☕"}};
+				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
@@ -408,6 +412,13 @@ public class ConfigScreen extends UiScreen {
 			} else confirmResetUntil = System.currentTimeMillis() + 2500;
 		});
 		bx += 88;
+		if (grp.id.equals("voice")) {
+			button(g, bx, y, 110, 15, "♫ Саундборд", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen()));
+			bx += 114;
+			if (!kz.alish.aurorahud.voice.VoiceFx.available) {
+				Draw.textScaled(g, "Simple Voice Chat не найден", bx, y + 4, 0.75f, 0xFFFF6A6A, false);
+			}
+		}
 		if (grp instanceof HudModule) {
 			button(g, bx, y, 110, 15, "⤢ Двигать мышью", false, () -> {
 				hud().save();

@@ -65,6 +65,8 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new TargetModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.MinimapModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.NearbyModule());
+		hud.register(new kz.alish.aurorahud.combat.CombatModule());
+		hud.register(new kz.alish.aurorahud.voice.VoiceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
@@ -96,10 +98,16 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.menu.MenuFx.settings = hud.registerGroup(new kz.alish.aurorahud.menu.MenuSettings());
 		kz.alish.aurorahud.ui.UiStyle.settings = hud.registerGroup(new kz.alish.aurorahud.ui.UiStyleSettings());
 		kz.alish.aurorahud.extras.ExtrasFx.settings = hud.registerGroup(new kz.alish.aurorahud.extras.ExtrasSettings());
+		kz.alish.aurorahud.combat.CombatFx.settings = hud.registerGroup(new kz.alish.aurorahud.combat.CombatSettings());
+		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
+		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.map.Markers::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.extras.ExtrasFx::renderWorld);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.combat.CombatFx::renderWorld);
+		kz.alish.aurorahud.combat.CombatFx.register();
+		kz.alish.aurorahud.trade.AutoTrade.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
@@ -152,6 +160,24 @@ public class AuroraHud implements ClientModInitializer {
 		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.waypoint", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
 		kz.alish.aurorahud.fx.FreelookFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, category));
 		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping hitboxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping voiceFxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (hitboxKey.consumeClick()) kz.alish.aurorahud.combat.CombatFx.toggleHitboxes();
+			while (voiceFxKey.consumeClick()) {
+				var vs = kz.alish.aurorahud.voice.VoiceFx.settings;
+				if (vs != null) {
+					vs.effect.cycle(1);
+					hud.save();
+					mc.gui.setOverlayMessage(Component.literal("Голос: " + vs.effect.e().label()), false);
+				}
+			}
+			while (soundboardKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen());
+			kz.alish.aurorahud.combat.CombatFx.tick(mc);
+			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
+			kz.alish.aurorahud.voice.VoiceFx.tick();
+		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			hud.tick(mc);

@@ -11,6 +11,10 @@ repositories {
 		name = "TerraformersMC"
 		url = "https://maven.terraformersmc.com/releases/"
 	}
+	maven {
+		name = "henkelmax"
+		url = "https://maven.maxhenkel.de/repository/public"
+	}
 }
 
 dependencies {
@@ -21,6 +25,8 @@ dependencies {
 
 	// Mod Menu нужен только для кнопки «Настройки» в списке модов — в сборку не входит
 	modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	// API Simple Voice Chat: изменение голоса, саундборд, «кто говорит». Нужен только при компиляции
+	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
 }
 
 processResources {

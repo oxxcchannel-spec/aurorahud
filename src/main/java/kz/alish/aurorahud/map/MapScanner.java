@@ -96,13 +96,15 @@ public final class MapScanner {
 				int x = bx + lx, z = bz + lz;
 				int idx = lz * 16 + lx;
 				int y = ceiling ? findCaveFloor(level, pos, x, z, caveTop, minY)
-						: chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) - 1;
+						// карта высот с сервера бывает ниже настоящей поверхности (тогда вместо травы видна земля под ней) —
+						// начинаем на несколько блоков выше и спускаемся сами
+						: Math.min(level.getMaxY(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) + 3);
 				h[(lz + 1) * 17 + lx + 1] = Integer.MIN_VALUE;
 				if (y < minY) continue;
 				BlockState st = null;
 				MapColor mcol = MapColor.NONE;
 				// сверху вниз: пропускаем воздух, стекло и траву
-				for (int k = 0; k < 24 && y >= minY; k++, y--) {
+				for (int k = 0; k < 32 && y >= minY; k++, y--) {
 					pos.set(x, y, z);
 					st = chunk.getBlockState(pos);
 					if (seeThrough(st)) continue;

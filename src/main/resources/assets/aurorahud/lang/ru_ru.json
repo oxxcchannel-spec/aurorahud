@@ -6,5 +6,8 @@
   "key.aurorahud.zoom": "Зум",
   "key.aurorahud.map": "Карта мира",
   "key.aurorahud.waypoint": "Поставить метку",
-  "key.aurorahud.freelook": "Freelook (свободный обзор)"
+  "key.aurorahud.freelook": "Freelook (свободный обзор)",
+  "key.aurorahud.hitboxes": "Хитбоксы (вкл/выкл)",
+  "key.aurorahud.voice_effect": "Сменить эффект голоса",
+  "key.aurorahud.soundboard": "Саундборд"
 }

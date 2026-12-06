@@ -33,7 +33,10 @@
     "BlitStyleMixin",
     "TextColorMixin",
     "ClientTimeMixin",
-    "ClientWeatherMixin"
+    "ClientWeatherMixin",
+    "TotemMixin",
+    "OverlayTextureMixin",
+    "MerchantScreenAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 0
