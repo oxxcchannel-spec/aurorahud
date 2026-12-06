@@ -92,6 +92,7 @@ public final class Markers {
 		PROJ.setup(mc, g.guiWidth(), g.guiHeight());
 		Draw.alpha = 1f;
 		kz.alish.aurorahud.hud.modules.NearbyModule.renderLabels(g, PROJ);
+		kz.alish.aurorahud.extras.ExtrasFx.renderHud(g, PROJ);
 		zoneTitle(g, mc);
 		if (!on()) return;
 		int w = PROJ.w, h = PROJ.h;

@@ -21,6 +21,8 @@ public final class MapSettings extends SettingsGroup {
 	public final kz.alish.aurorahud.config.EnumSetting<Layer> layer = add(new kz.alish.aurorahud.config.EnumSetting<>("layer", "Слой большой карты", Layer.NORMAL));
 	public final BoolSetting biomeLabels = add(new BoolSetting("biome_labels", "Подписи биомов на большой карте", true));
 	public final BoolSetting hoverInfo = add(new BoolSetting("hover_info", "Подсказка под курсором (биом, блок, высота)", true));
+	public final kz.alish.aurorahud.config.FloatSetting brightness = add(new kz.alish.aurorahud.config.FloatSetting("brightness", "Яркость карты", 1.08f, 0.6f, 1.6f, 0.02f).suffix("×"));
+	public final kz.alish.aurorahud.config.FloatSetting saturation = add(new kz.alish.aurorahud.config.FloatSetting("saturation", "Насыщенность карты", 1.15f, 0.5f, 2f, 0.05f).suffix("×"));
 	public final BoolSetting zones = add(new BoolSetting("zones", "Показывать зоны", true));
 	public final BoolSetting zoneNames = add(new BoolSetting("zone_names", "Названия зон на миникарте", true));
 	public final BoolSetting editOnPlace = add(new BoolSetting("edit_on_place", "Клавиша метки (B) открывает редактор", true)

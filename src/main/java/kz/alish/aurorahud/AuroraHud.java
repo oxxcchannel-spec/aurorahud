@@ -95,9 +95,11 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.map.Markers.settings = hud.registerGroup(new kz.alish.aurorahud.map.MarkerSettings());
 		kz.alish.aurorahud.menu.MenuFx.settings = hud.registerGroup(new kz.alish.aurorahud.menu.MenuSettings());
 		kz.alish.aurorahud.ui.UiStyle.settings = hud.registerGroup(new kz.alish.aurorahud.ui.UiStyleSettings());
+		kz.alish.aurorahud.extras.ExtrasFx.settings = hud.registerGroup(new kz.alish.aurorahud.extras.ExtrasSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.map.Markers::renderWorld);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.extras.ExtrasFx::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
@@ -176,6 +178,7 @@ public class AuroraHud implements ClientModInitializer {
 			}
 			kz.alish.aurorahud.fx.AlertFx.tick(mc);
 			kz.alish.aurorahud.fx.ZoomFx.tick(mc);
+			kz.alish.aurorahud.extras.ExtrasFx.tick(mc);
 			while (openConfig.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new ConfigScreen(null));
 			}

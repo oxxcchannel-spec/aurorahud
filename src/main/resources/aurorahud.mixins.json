@@ -29,7 +29,11 @@
     "SplashMixin",
     "RecipeBookStyleMixin",
     "PanoramaMixin",
-    "SpriteStyleMixin"
+    "SpriteStyleMixin",
+    "BlitStyleMixin",
+    "TextColorMixin",
+    "ClientTimeMixin",
+    "ClientWeatherMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

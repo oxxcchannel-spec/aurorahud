@@ -168,6 +168,29 @@ public final class MapStorage {
 	}
 
 	/** Перерисовать всё (сменились настройки цвета). */
+	/** Стереть участки, записанные старой версией (без данных о блоке/биоме): их цвета неверные. Возвращает число пикселей. */
+	public int eraseOld() {
+		int n = 0;
+		for (MapRegion r : regions.values()) {
+			if (!r.loaded()) continue;
+			int[] c = r.colors, inf = r.info;
+			if (c == null) continue;
+			boolean changed = false;
+			for (int i = 0; i < c.length; i++) {
+				if (c[i] != 0 && (inf == null || inf[i] == 0)) {
+					c[i] = 0;
+					n++;
+					changed = true;
+				}
+			}
+			if (changed) {
+				r.dirty = true;
+				r.texDirty = true;
+			}
+		}
+		return n;
+	}
+
 	public void markAllForRescan() {
 		for (MapRegion r : regions.values()) r.texDirty = true;
 	}

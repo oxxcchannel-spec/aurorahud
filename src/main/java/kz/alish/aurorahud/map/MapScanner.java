@@ -169,7 +169,7 @@ public final class MapScanner {
 					if (w != Integer.MIN_VALUE) d += (y - w) * 0.6f;
 					f = 1f + Math.max(-0.35f, Math.min(0.25f, d * relief * 0.1f));
 				}
-				int color = 0xFF000000 | shade(col[idx], f);
+				int color = 0xFF000000 | grade(shade(col[idx], f));
 				int x = bx + lx, z = bz + lz;
 				MapRegion r = region;
 				int rx = x >> 9, rz = z >> 9;
@@ -189,6 +189,22 @@ public final class MapScanner {
 		if (c == null || c instanceof EmptyLevelChunk) return Integer.MIN_VALUE;
 		int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) - 1;
 		return y < minY ? Integer.MIN_VALUE : y;
+	}
+
+	/** Общая яркость и насыщенность карты (настройки). */
+	private static int grade(int rgb) {
+		float br = settings.brightness.f(), sat = settings.saturation.f();
+		if (br == 1f && sat == 1f) return rgb;
+		float r = ((rgb >> 16) & 255) * br, g = ((rgb >> 8) & 255) * br, b = (rgb & 255) * br;
+		float l = 0.3f * r + 0.59f * g + 0.11f * b;
+		r = l + (r - l) * sat;
+		g = l + (g - l) * sat;
+		b = l + (b - l) * sat;
+		return clamp(r) << 16 | clamp(g) << 8 | clamp(b);
+	}
+
+	private static int clamp(float v) {
+		return Math.max(0, Math.min(255, Math.round(v)));
 	}
 
 	private static int mix(int a, int b, float t) {

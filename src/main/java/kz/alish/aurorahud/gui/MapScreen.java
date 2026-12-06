@@ -34,6 +34,7 @@ public class MapScreen extends UiScreen {
 	private double selX, selZ;
 	private final java.util.List<Object[]> zoneLabels = new java.util.ArrayList<>();
 	private static boolean follow, sidebar;
+	private long eraseConfirmUntil;
 	private boolean menuOpen;
 	private int menuX, menuY;
 	private double menuWx, menuWz;
@@ -211,6 +212,18 @@ public class MapScreen extends UiScreen {
 		button(g, bx, 2, 62, 14, "К игроку", false, this::centerOnPlayer);
 		bx -= 66;
 		button(g, bx, 2, 64, 14, follow ? "◎ Следим" : "◎ Следить", follow, () -> follow = !follow);
+		bx -= 92;
+		boolean confirmOld = System.currentTimeMillis() < eraseConfirmUntil;
+		button(g, bx, 2, 90, 14, confirmOld ? "Точно? Ещё раз" : "⟲ Стереть старое", confirmOld, () -> {
+			if (System.currentTimeMillis() < eraseConfirmUntil) {
+				int n = MapStorage.get().eraseOld();
+				eraseConfirmUntil = 0;
+				toast(n == 0 ? "Старых участков нет" : "Стёрто старых пикселей: " + n + " — пройди там заново");
+			} else {
+				eraseConfirmUntil = System.currentTimeMillis() + 3000;
+				toast("Удалит участки старой версии (неверные цвета). Нажми ещё раз");
+			}
+		});
 		bx -= 62;
 		button(g, bx, 2, 60, 14, "☰ Список", sidebar, () -> sidebar = !sidebar);
 		bx -= 86;

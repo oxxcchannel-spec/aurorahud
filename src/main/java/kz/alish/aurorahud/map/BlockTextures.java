@@ -85,6 +85,14 @@ public final class BlockTextures {
 			if (sprite == null) return new Entry(fb, -1);
 			Integer avg = SPRITES.computeIfAbsent(sprite.contents().name(), BlockTextures::average);
 			if (avg == null || avg == -1) return new Entry(fb, -1);
+			if (tint >= 0) {
+				// окрашиваемые текстуры (трава, листва) серые и тёмные: после умножения на цвет биома
+				// получается бурая каша. Высветляем серую основу почти до белого — как Xaero.
+				int r = (avg >> 16) & 255, g = (avg >> 8) & 255, b = avg & 255;
+				float lum = (0.3f * r + 0.59f * g + 0.11f * b);
+				float k = Math.min(2.2f, 232f / Math.max(1f, lum));
+				avg = brighten(avg, k);
+			}
 			return new Entry(avg, tint);
 		} catch (Throwable t) {
 			return new Entry(fb, -1);
