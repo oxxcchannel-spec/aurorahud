@@ -3,7 +3,7 @@ package kz.alish.aurorahud.voice;
 import kz.alish.aurorahud.gui.UiScreen;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
