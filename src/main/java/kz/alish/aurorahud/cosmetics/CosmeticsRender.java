@@ -30,6 +30,7 @@ public final class CosmeticsRender {
 	/** Состояние анимации ушек и хвоста для каждого игрока (сглаженная скорость, поворот и т. п.). */
 	static final class Anim {
 		float speed, vspeed, turn, lastYaw = Float.NaN, wagBoost;
+		Tails.Sim tail;
 		long lastNs;
 		// питомец у чужих игроков
 		Vec3 petPos;
@@ -143,8 +144,12 @@ public final class CosmeticsRender {
 		if (!(l.wings == CosmeticsSettings.Wings.NONE) && !p.isFallFlying()) {
 			drawWings(v, ps, l, time, 1.38f - crouchDrop, backZ, p.isSprinting() || !p.onGround());
 		}
-		if (!(l.back == CosmeticsSettings.Back.NONE)) drawBack(v, ps, l, time, crouchDrop, backZ, p, a);
+		boolean tail = l.back == CosmeticsSettings.Back.CAT_TAIL || l.back == CosmeticsSettings.Back.FOX_TAIL;
+		if (!(l.back == CosmeticsSettings.Back.NONE) && !tail) drawBack(v, ps, l, time, crouchDrop, backZ, p, a);
 		ps.popPose();
+		// хвост с физикой — в мировых осях (ps стоит в позиции игрока без поворота)
+		if (tail) Tails.draw(v, ps.last().pose(), pos, bodyYaw, l, time, crouchDrop, backZ - (crouch ? 0.1f : 0f), p, a,
+				l.back == CosmeticsSettings.Back.FOX_TAIL);
 
 		// ---- орбиты: вокруг игрока, без привязки к повороту ----
 		if (!(l.orbit == CosmeticsSettings.Orbit.NONE)) drawOrbit(v, ps, l, time, p.getBbHeight());
@@ -327,8 +332,8 @@ public final class CosmeticsRender {
 	private static void drawBack(VertexConsumer v, PoseStack ps, Look l, float t, float drop, float z, Player p, Anim an) {
 		int c1 = l.backColor, c2 = l.backColor2;
 		switch (l.back) {
-			case FOX_TAIL -> Tails.draw(v, ps, l, t, drop, z, p, an, true);
-			case CAT_TAIL -> Tails.draw(v, ps, l, t, drop, z, p, an, false);
+			case FOX_TAIL, CAT_TAIL -> {
+			}
 			case BACKPACK -> {
 				Matrix4f m = ps.last().pose();
 				float y = 0.8f - drop;

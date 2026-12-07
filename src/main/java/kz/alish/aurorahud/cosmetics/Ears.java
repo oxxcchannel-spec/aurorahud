@@ -75,38 +75,44 @@ final class Ears {
 		}
 	}
 
-	/** Кошачье ухо: 6×5 полупикселей, толщина 2→1. */
+	/** Кошачье ухо: 8 рядов, толстое у основания, пушок изнутри и по краям. */
 	private static void drawCat(VertexConsumer v, Matrix4f m, int outer, int inner, int tip, int dark) {
-		int[] widths = {6, 5, 4, 3, 2, 1};
-		for (int r = 0; r < widths.length; r++) {
-			float hw = widths[r] * U / 2;
-			float d = r < 2 ? U * 1.6f : U * 1.1f;
-			int c = r >= 4 ? tip : (r == 0 ? dark : outer);
-			Voxel.cube(v, m, -hw, r * U, -d, hw, (r + 1) * U, d * 0.6f, c);
-		}
-		// серединка спереди (+Z), чуть выступает
-		int[] iw = {4, 3, 2, 1};
-		for (int r = 0; r < iw.length; r++) {
-			float hw = iw[r] * U / 2;
-			float z0 = (r < 2 ? U * 1.6f : U * 1.1f) * 0.6f;
-			Voxel.cube(v, m, -hw, (r + 0.4f) * U, z0 - 0.002f, hw, (r + 1.3f) * U, z0 + 0.012f, inner);
-		}
+		int[] widths = {7, 6, 6, 5, 4, 3, 2, 1};
+		ear(v, m, widths, 2, outer, inner, tip, dark, Colors.lerp(inner, 0xFFFFFFFF, 0.55f));
 	}
 
-	/** Лисье ухо: выше и острее, чёрный кончик, белая серединка. */
+	/** Лисье ухо: выше и острее, чёрный кончик, белая пушистая серединка. */
 	private static void drawFox(VertexConsumer v, Matrix4f m, int outer, int inner, int tip, int dark) {
-		int[] widths = {6, 6, 5, 4, 4, 3, 2, 1};
-		for (int r = 0; r < widths.length; r++) {
+		int[] widths = {7, 7, 6, 6, 5, 4, 3, 2, 1, 1};
+		ear(v, m, widths, 3, outer, inner, tip, dark, 0xFFFFFFFF);
+	}
+
+	private static void ear(VertexConsumer v, Matrix4f m, int[] widths, int tipRows, int outer, int inner, int tip, int dark, int fur) {
+		int rows = widths.length;
+		for (int r = 0; r < rows; r++) {
 			float hw = widths[r] * U / 2;
-			float d = r < 3 ? U * 1.6f : U * 1.1f;
-			int c = r >= 6 ? tip : (r == 0 ? dark : outer);
-			Voxel.cube(v, m, -hw, r * U, -d, hw, (r + 1) * U, d * 0.6f, c);
+			float k = r / (float) rows;
+			float back = U * (2.6f - k * 1.6f), front = U * (1.2f - k * 0.6f);
+			int c = r >= rows - tipRows ? tip : (r == 0 ? dark : outer);
+			Voxel.cube(v, m, -hw, r * U, -back, hw, (r + 1) * U, front, c);
+			if (widths[r] > 2) Voxel.cube(v, m, -hw + U * 0.5f, r * U, -back - U * 0.5f, hw - U * 0.5f, (r + 1) * U, -back, Colors.shade(c, -0.06f));
 		}
-		int[] iw = {4, 4, 3, 2, 1};
-		for (int r = 0; r < iw.length; r++) {
-			float hw = iw[r] * U / 2;
-			float z0 = (r < 3 ? U * 1.6f : U * 1.1f) * 0.6f;
-			Voxel.cube(v, m, -hw, (r + 0.5f) * U, z0 - 0.002f, hw, (r + 1.4f) * U, z0 + 0.012f, inner);
+		for (int r = 0; r < rows - tipRows; r++) {
+			int w = widths[r] - 2;
+			if (w <= 0) continue;
+			float hw = w * U / 2;
+			float k = r / (float) rows;
+			float front = U * (1.2f - k * 0.6f);
+			Voxel.cube(v, m, -hw, (r + 0.3f) * U, front - 0.002f, hw, (r + 1.2f) * U, front + 0.014f, inner);
 		}
+		float[][] tufts = {{0f, 0.6f, 1.6f, 1.6f}, {-1.2f, 0.4f, 1.3f, 1.3f}, {1.2f, 0.4f, 1.3f, 1.3f}, {-0.6f, 2.0f, 1.1f, 1.2f},
+				{0.6f, 2.2f, 1.1f, 1.2f}, {0f, 3.2f, 0.9f, 1.0f}};
+		for (float[] tf : tufts) {
+			float x = tf[0] * U, y = tf[1] * U, w = tf[2] * U / 2, hgt = tf[3] * U;
+			Voxel.cube(v, m, x - w, y, U * 0.9f, x + w, y + hgt, U * 1.9f, fur);
+		}
+		float bw = widths[0] * U / 2;
+		Voxel.cube(v, m, -bw - U * 0.6f, 0, -U * 1.6f, -bw + U * 0.4f, U * 1.4f, U * 0.6f, Colors.shade(outer, 0.06f));
+		Voxel.cube(v, m, bw - U * 0.4f, 0, -U * 1.6f, bw + U * 0.6f, U * 1.4f, U * 0.6f, Colors.shade(outer, 0.06f));
 	}
 }
