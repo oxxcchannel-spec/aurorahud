@@ -109,6 +109,8 @@ public class AuroraHud implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.combat.CombatFx::renderWorld);
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
+		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.sort.ChestSorter::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {

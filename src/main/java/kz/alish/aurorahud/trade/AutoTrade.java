@@ -39,8 +39,11 @@ public final class AutoTrade {
 			if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen chest)) return;
 			if (kz.alish.aurorahud.sort.ChestSorter.running()) return;
 			ContainerScreenAccessor a = (ContainerScreenAccessor) chest;
-			Button b = Button.builder(Component.literal("⇅ Сортировать сундуки рядом"),
-							btn -> mc.execute(kz.alish.aurorahud.sort.ChestSorter::start))
+			Button b = Button.builder(Component.literal("⇅ Склад: сортировка и поиск"),
+							btn -> mc.execute(() -> {
+								if (mc.player != null) mc.player.closeContainer();
+								mc.setScreen(new kz.alish.aurorahud.sort.SortScreen());
+							}))
 					.bounds(a.aurora$getLeftPos(), a.aurora$getTopPos() + a.aurora$getImageHeight() + 4, a.aurora$getImageWidth(), 18).build();
 			Screens.getButtons(chest).add(b);
 		});

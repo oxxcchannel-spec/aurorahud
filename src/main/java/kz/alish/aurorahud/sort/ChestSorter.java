@@ -45,7 +45,7 @@ import java.util.Map;
 public final class ChestSorter {
 	public static ChestSortSettings settings;
 
-	private enum Phase {IDLE, SCAN, WORK, ARRANGE}
+	private enum Phase {IDLE, SCAN, WORK, ARRANGE, DUMP}
 
 	private static final class Box {
 		final BlockPos pos;
@@ -67,6 +67,7 @@ public final class ChestSorter {
 	/** item → список {индекс сундука, стаков} */
 	private static final Map<Item, List<int[]>> homes = new HashMap<>();
 	private static Map<Item, Integer> order = new HashMap<>();
+	private static Map<Item, String> tabOf = new HashMap<>();
 	private static int arranged;
 
 	private ChestSorter() {
@@ -97,76 +98,110 @@ public final class ChestSorter {
 			stop("остановлена");
 			return;
 		}
-		start();
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && settings != null && settings.enabled.on()) mc.setScreen(new SortScreen());
 	}
 
-	// ------------------------------------------------------------------ старт
-
-	public static void start() {
-		Minecraft mc = Minecraft.getInstance();
-		if (settings == null || !settings.enabled.on() || !HudManager.get().masterOn() || mc.player == null || mc.level == null) return;
-		if (mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
-		boxes.clear();
-		homes.clear();
-		clicks.clear();
-		// пустые ячейки инвентаря — наш «склад» на время сортировки
-		Inventory inv = mc.player.getInventory();
-		List<Integer> free = new ArrayList<>();
-		for (int i = 9; i < 36; i++) if (inv.getItem(i).isEmpty()) free.add(i);
-		for (int i = 0; i < 9; i++) if (inv.getItem(i).isEmpty()) free.add(i);
-		if (free.size() < 3) {
-			msg("Сортировка: освободи хотя бы 3 ячейки в инвентаре");
-			return;
+	/** Сундук или бочка рядом. other — вторая половина двойного сундука. */
+	public record Cand(BlockPos pos, BlockPos other, boolean barrel, double dist) {
+		public String label() {
+			return barrel ? "Бочка" : other != null ? "Двойной сундук" : "Сундук";
 		}
-		freeSlots = free.stream().mapToInt(Integer::intValue).toArray();
 
-		// сундуки и бочки в досягаемости, двойной сундук — один
+		public net.minecraft.world.phys.AABB box() {
+			net.minecraft.world.phys.AABB a = new net.minecraft.world.phys.AABB(pos);
+			return other == null ? a : a.minmax(new net.minecraft.world.phys.AABB(other));
+		}
+	}
+
+	/** Канонический блок контейнера: у двойного сундука — меньшая половина. */
+	public static BlockPos canonical(Minecraft mc, BlockPos pos) {
+		BlockState st = mc.level.getBlockState(pos);
+		if (st.hasProperty(ChestBlock.TYPE) && st.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+			BlockPos o = pos.relative(ChestBlock.getConnectedDirection(st));
+			return o.asLong() < pos.asLong() ? o : pos;
+		}
+		return pos;
+	}
+
+	public static List<Cand> candidates(Minecraft mc) {
+		List<Cand> out = new ArrayList<>();
+		if (mc.player == null || mc.level == null) return out;
 		Vec3 eye = mc.player.getEyePosition();
 		double reach = mc.player.blockInteractionRange() + 0.4;
 		BlockPos c = BlockPos.containing(eye);
 		int r = (int) Math.ceil(reach) + 1;
-		java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+		java.util.Set<Long> seen = new java.util.HashSet<>();
 		for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -r, -r), c.offset(r, r, r))) {
 			BlockPos pos = p.immutable();
-			if (seen.contains(pos)) continue;
+			if (seen.contains(pos.asLong())) continue;
 			BlockEntity be = mc.level.getBlockEntity(pos);
 			boolean chest = be instanceof ChestBlockEntity, barrel = be instanceof BarrelBlockEntity && settings.includeBarrels.on();
 			if (!chest && !barrel) continue;
-			if (eye.distanceTo(Vec3.atCenterOf(pos)) > reach) continue;
-			seen.add(pos);
+			BlockPos other = null;
 			if (chest) {
 				BlockState st = mc.level.getBlockState(pos);
 				if (st.hasProperty(ChestBlock.TYPE) && st.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-					Direction d = ChestBlock.getConnectedDirection(st);
-					seen.add(pos.relative(d));
+					other = pos.relative(ChestBlock.getConnectedDirection(st));
+					seen.add(other.asLong());
 				}
 			}
-			boxes.add(new Box(pos));
+			seen.add(pos.asLong());
+			BlockPos main = other != null && other.asLong() < pos.asLong() ? other : pos;
+			BlockPos sec = main == pos ? other : pos;
+			double d = Math.min(eye.distanceTo(Vec3.atCenterOf(pos)), other == null ? 99 : eye.distanceTo(Vec3.atCenterOf(other)));
+			if (d > reach) continue;
+			out.add(new Cand(main, sec, barrel, d));
 		}
-		if (boxes.isEmpty()) {
-			msg("Сортировка: рядом нет сундуков");
+		out.sort(Comparator.<Cand>comparingInt(b -> -b.pos.getY()).thenComparingInt(b -> b.pos.getX()).thenComparingInt(b -> b.pos.getZ()));
+		return out;
+	}
+
+	public static void start(List<Cand> chosen, boolean dump) {
+		Minecraft mc = Minecraft.getInstance();
+		if (settings == null || !settings.enabled.on() || !HudManager.get().masterOn() || mc.player == null || mc.level == null) return;
+		if (mc.screen != null) mc.setScreen(null);
+		boxes.clear();
+		homes.clear();
+		clicks.clear();
+		Inventory inv = mc.player.getInventory();
+		List<Integer> free = new ArrayList<>();
+		for (int i = 9; i < 36; i++) if (inv.getItem(i).isEmpty()) free.add(i);
+		for (int i = 0; i < 9; i++) if (inv.getItem(i).isEmpty()) free.add(i);
+		if (!dump && free.size() < 3) {
+			msg("Сортировка: освободи хотя бы 3 ячейки в инвентаре");
 			return;
 		}
-		// порядок сундуков: сверху вниз, слева направо
-		boxes.sort(Comparator.<Box>comparingInt(b -> -b.pos.getY()).thenComparingInt(b -> b.pos.getX()).thenComparingInt(b -> b.pos.getZ()));
+		freeSlots = free.stream().mapToInt(Integer::intValue).toArray();
+		for (Cand c : chosen) boxes.add(new Box(c.pos));
+		if (boxes.isEmpty()) {
+			msg("Сортировка: не выбрано ни одного сундука");
+			return;
+		}
 		buildOrder(mc);
-		phase = Phase.SCAN;
+		phase = dump ? Phase.DUMP : Phase.SCAN;
 		cursor = 0;
 		opens = 0;
 		opened = false;
 		wait = 0;
-		msg("Сортировка: найдено сундуков — " + boxes.size() + ", читаю…");
+		msg(dump ? "Раскладываю инвентарь по сундукам…" : "Сортировка: сундуков — " + boxes.size() + ", читаю…");
 	}
 
 	/** Порядок предметов как во вкладках творческого режима (стройматериалы, природа, редстоун, инструменты, еда…). */
 	private static void buildOrder(Minecraft mc) {
 		order = new HashMap<>();
+		tabOf = new HashMap<>();
 		try {
 			CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), false, mc.level.registryAccess());
 			int i = 0;
 			for (CreativeModeTab tab : CreativeModeTabs.allTabs()) {
 				if (tab.getType() != CreativeModeTab.Type.CATEGORY) continue;
-				for (ItemStack s : tab.getDisplayItems()) order.putIfAbsent(s.getItem(), i++);
+				var tk = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+				String tp = tk == null ? null : tk.getPath();
+				for (ItemStack s : tab.getDisplayItems()) {
+					order.putIfAbsent(s.getItem(), i++);
+					if (tp != null) tabOf.putIfAbsent(s.getItem(), tp);
+				}
 				i += 100_000; // граница категории
 			}
 		} catch (Throwable ignored) {
@@ -178,14 +213,147 @@ public final class ChestSorter {
 		return o != null ? o : 50_000_000 + BuiltInRegistries.ITEM.getId(it);
 	}
 
-	private static int category(Item it) {
-		return key(it) / 100_000;
+	public static Category category(Item it) {
+		return Category.of(it, tabOf.get(it));
 	}
 
 	// ------------------------------------------------------------------ тик
 
+	// ------------------------------------------------------------------ память сундуков, поиск, подсветка
+
+	private static BlockPos lastUse, tracking;
+	private static long lastUseAt;
+	private static int trackTick;
+	public static final List<BlockPos> found = new ArrayList<>();
+	public static final Map<BlockPos, Integer> foundCount = new HashMap<>();
+	public static long foundUntil;
+	public static String foundName = "";
+	private static final Map<String, String> NAMES = new HashMap<>();
+
+	public static void registerEvents() {
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+			if (world.isClientSide() && !running()) {
+				BlockEntity be = world.getBlockEntity(hit.getBlockPos());
+				if (be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) {
+					lastUse = canonical(Minecraft.getInstance(), hit.getBlockPos());
+					lastUseAt = System.currentTimeMillis();
+				}
+			}
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+	}
+
+	/** Запоминаем содержимое сундуков, которые ты открываешь сам. */
+	private static void trackManual(Minecraft mc) {
+		if (mc.screen instanceof AbstractContainerScreen<?> s && s.getMenu() instanceof ChestMenu cm) {
+			if (tracking == null && lastUse != null && System.currentTimeMillis() - lastUseAt < 3000) {
+				tracking = lastUse;
+				lastUse = null;
+				trackTick = 0;
+			}
+			if (tracking != null && trackTick++ % 10 == 0) {
+				int size = cm.getRowCount() * 9;
+				ItemStack[] items = new ItemStack[size];
+				for (int i = 0; i < size; i++) items[i] = cm.getSlot(i).getItem();
+				StorageData.record(tracking, items);
+			}
+		} else if (tracking != null) {
+			tracking = null;
+			StorageData.save();
+		}
+	}
+
+	public static String itemName(String id) {
+		return NAMES.computeIfAbsent(id, k -> {
+			try {
+				return BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(k)).getName().getString();
+			} catch (Exception e) {
+				return k;
+			}
+		});
+	}
+
+	/** Поиск предмета по памяти сундуков (по названию или id). Возвращает сундук → сколько штук. */
+	public static Map<BlockPos, Integer> search(String q) {
+		Map<BlockPos, Integer> out = new LinkedHashMap<>();
+		String query = q.toLowerCase(java.util.Locale.ROOT).trim();
+		if (query.length() < 2) return out;
+		String idq = query.replace(' ', '_');
+		for (Map.Entry<String, StorageData.Snapshot> e : StorageData.index().entrySet()) {
+			int n = 0;
+			for (Map.Entry<String, Integer> it : e.getValue().items.entrySet()) {
+				String id = it.getKey();
+				if (id.contains(idq) || itemName(id).toLowerCase(java.util.Locale.ROOT).contains(query)) n += it.getValue();
+			}
+			if (n > 0) out.put(StorageData.pos(e.getKey()), n);
+		}
+		return out;
+	}
+
+	public static void highlight(Map<BlockPos, Integer> res, String name) {
+		found.clear();
+		found.addAll(res.keySet());
+		foundCount.clear();
+		foundCount.putAll(res);
+		foundName = name;
+		foundUntil = System.currentTimeMillis() + 30_000;
+	}
+
+	/** Рамки в мире: выбор в меню склада, найденные сундуки, текущий сундук при сортировке. */
+	public static void renderWorld(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext ctx) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null || settings == null || !HudManager.get().masterOn()) return;
+		Vec3 cam = ctx.worldState().cameraRenderState.pos;
+		var v = ctx.consumers().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.debugFilledBox());
+		var m = new com.mojang.blaze3d.vertex.PoseStack().last().pose();
+		float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 180.0);
+		if (mc.screen instanceof SortScreen ss) {
+			for (Cand c : ss.cands()) {
+				boolean on = ss.selected(c);
+				Category pin = StorageData.pinned(c.pos());
+				int col = !on ? 0x90FF5A5A : pin != null ? (pin.color & 0xFFFFFF) | 0xE0000000 : (kz.alish.aurorahud.render.Theme.get(kz.alish.aurorahud.render.Theme.Slot.ACCENT) & 0xFFFFFF) | 0xE0000000;
+				if (ss.isHot(c)) col = 0xF0FFFFFF;
+				edges(v, m, c.box(), cam, on ? 0.02f : 0.012f, col);
+			}
+			for (BlockPos p : ss.matches()) edges(v, m, new net.minecraft.world.phys.AABB(p), cam, 0.03f, 0xF0FFD166);
+		} else if (System.currentTimeMillis() < foundUntil) {
+			for (BlockPos p : found) {
+				var bb = new net.minecraft.world.phys.AABB(p);
+				BlockState st = mc.level.getBlockState(p);
+				if (st.hasProperty(ChestBlock.TYPE) && st.getValue(ChestBlock.TYPE) != ChestType.SINGLE)
+					bb = bb.minmax(new net.minecraft.world.phys.AABB(p.relative(ChestBlock.getConnectedDirection(st))));
+				edges(v, m, bb, cam, 0.03f, ((int) (pulse * 240) << 24) | 0xFFD166);
+			}
+		}
+		if (running() && cursor < boxes.size()) {
+			edges(v, m, new net.minecraft.world.phys.AABB(boxes.get(cursor).pos), cam, 0.03f, ((int) (pulse * 240) << 24) | 0x7CE38B);
+		}
+	}
+
+	private static void edges(com.mojang.blaze3d.vertex.VertexConsumer v, org.joml.Matrix4f m, net.minecraft.world.phys.AABB b, Vec3 cam, float t, int c) {
+		float e = 0.01f;
+		kz.alish.aurorahud.cosmetics.Voxel.boxEdges(v, m, (float) (b.minX - cam.x) - e, (float) (b.minY - cam.y) - e, (float) (b.minZ - cam.z) - e,
+				(float) (b.maxX - cam.x) + e, (float) (b.maxY - cam.y) + e, (float) (b.maxZ - cam.z) + e, t, c);
+	}
+
+	/** Подписи над найденными сундуками (после закрытия меню, 30 секунд). */
+	public static void renderHud(net.minecraft.client.gui.GuiGraphics g, kz.alish.aurorahud.map.Projector proj) {
+		if (System.currentTimeMillis() > foundUntil || found.isEmpty()) return;
+		for (BlockPos p : found) {
+			double[] s = proj.project(p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5);
+			if (s[2] < 0.1) continue;
+			String t = "⌕ " + foundName + " ×" + foundCount.getOrDefault(p, 0);
+			int w = kz.alish.aurorahud.render.Draw.width(t);
+			kz.alish.aurorahud.render.Draw.round(g, (int) s[0] - w / 2 - 4, (int) s[1] - 6, (int) s[0] + w / 2 + 4, (int) s[1] + 6, 3, 0xC0000000);
+			kz.alish.aurorahud.render.Draw.textCentered(g, t, (int) s[0], (int) s[1] - 4, 0xFFFFD166);
+		}
+	}
+
 	public static void tick(Minecraft mc) {
-		if (phase == Phase.IDLE) return;
+		if (phase == Phase.IDLE) {
+			if (mc.player != null && settings != null) trackManual(mc);
+			return;
+		}
 		if (mc.player == null || mc.level == null || mc.gameMode == null) {
 			stop(null);
 			return;
@@ -202,8 +370,8 @@ public final class ChestSorter {
 			}
 			int id = s.getMenu().containerId;
 			for (int i = 0; i < settings.clicksPerTick.i() && !clicks.isEmpty(); i++) {
-				int slot = clicks.poll()[0];
-				mc.gameMode.handleInventoryMouseClick(id, slot, 0, ClickType.PICKUP, mc.player);
+				int[] c = clicks.poll();
+				mc.gameMode.handleInventoryMouseClick(id, c[0], 0, c.length > 1 && c[1] == 1 ? ClickType.QUICK_MOVE : ClickType.PICKUP, mc.player);
 			}
 			if (clicks.isEmpty()) {
 				readOpen(mc); // актуальное состояние после кликов
@@ -257,6 +425,7 @@ public final class ChestSorter {
 			}
 			case WORK -> planVisit(mc);
 			case ARRANGE -> planArrange(mc);
+			case DUMP -> planDump(mc);
 			default -> {
 			}
 		}
@@ -273,6 +442,7 @@ public final class ChestSorter {
 		b.size = cm.getRowCount() * 9;
 		b.items = new ItemStack[b.size];
 		for (int i = 0; i < b.size; i++) b.items[i] = cm.getSlot(i).getItem().copy();
+		StorageData.record(b.pos, b.items);
 	}
 
 	/** Номер слота меню для ячейки инвентаря игрока. */
@@ -289,19 +459,21 @@ public final class ChestSorter {
 	}
 
 	private static void plan(Minecraft mc) {
-		// всё, что лежит в сундуках: количество и «штучные» предметы (инструменты, зелья и т. п.)
+		// всё содержимое: количество; «штучные» (инструменты, зелья) — по одному стаку на предмет
 		Map<Item, Integer> counts = new LinkedHashMap<>();
 		Map<Item, Integer> singles = new HashMap<>();
 		int capacity = 0;
 		for (Box b : boxes) {
 			if (b.items == null) continue;
 			capacity += b.size;
+			StorageData.record(b.pos, b.items);
 			for (ItemStack s : b.items) {
 				if (s.isEmpty()) continue;
 				if (s.getMaxStackSize() == 1) singles.merge(s.getItem(), 1, Integer::sum);
 				else counts.merge(s.getItem(), s.getCount(), Integer::sum);
 			}
 		}
+		StorageData.save();
 		List<Item> types = new ArrayList<>(counts.keySet());
 		for (Item it : singles.keySet()) if (!types.contains(it)) types.add(it);
 		types.sort(Comparator.comparingInt(ChestSorter::key));
@@ -309,7 +481,6 @@ public final class ChestSorter {
 		int total = 0;
 		for (Item it : types) {
 			int n = (counts.containsKey(it) ? stacks(counts, it) : 0) + singles.getOrDefault(it, 0);
-			// разные компоненты (зачарования, имена) не складываются — запас по 1 стаку на тип с разными данными
 			need.put(it, n);
 			total += n;
 		}
@@ -317,61 +488,64 @@ public final class ChestSorter {
 			stop("предметам не хватает места (" + total + " стаков на " + capacity + " ячеек)");
 			return;
 		}
-		// раскладка по сундукам; новая категория — с нового сундука, если влезает
-		homes.clear();
-		int box = 0, used = 0;
-		int prevCat = Integer.MIN_VALUE;
-		Map<Integer, Integer> catStacks = new HashMap<>();
-		for (Item it : types) catStacks.merge(category(it), need.get(it), Integer::sum);
-		int slack = capacity - total;
-		for (Item it : types) {
-			int cat = category(it);
-			if (cat != prevCat && settings.newChestPerCategory.on() && used > 0 && box < boxes.size() - 1) {
-				int free = boxes.get(box).size - used;
-				int catSize = catStacks.get(cat);
-				// переходим на новый сундук, если категория не влезает в остаток, но влезает целиком в следующий, и запас мест позволяет
-				if (catSize > free && catSize <= boxes.get(box + 1).size && free <= slack) {
-					slack -= free;
-					box++;
-					used = 0;
+		// предметы по категориям
+		Map<Category, List<Item>> byCat = new java.util.EnumMap<>(Category.class);
+		for (Item it : types) byCat.computeIfAbsent(category(it), k -> new ArrayList<>()).add(it);
+		// закреплённые сундуки
+		Map<Integer, Category> pinned = new HashMap<>();
+		for (int i = 0; i < boxes.size(); i++) {
+			Category c = StorageData.pinned(boxes.get(i).pos);
+			if (c != null && boxes.get(i).items != null) pinned.put(i, c);
+		}
+		// группы: сначала каждая категория отдельно; если сундуков мало — сливаем соседние самые маленькие
+		List<List<Category>> groups = new ArrayList<>();
+		for (Category c : byCat.keySet()) groups.add(new ArrayList<>(List.of(c)));
+		Map<Item, List<int[]>> res = null;
+		while (true) {
+			res = simulate(groups, byCat, need, pinned);
+			if (res != null || groups.size() <= 1 || !settings.newChestPerCategory.on()) break;
+			int best = -1, bestSize = Integer.MAX_VALUE;
+			for (int g = 0; g + 1 < groups.size(); g++) {
+				int sz = groupStacks(groups.get(g), byCat, need) + groupStacks(groups.get(g + 1), byCat, need);
+				if (sz < bestSize) {
+					bestSize = sz;
+					best = g;
 				}
 			}
-			prevCat = cat;
-			int left = need.get(it);
-			while (left > 0) {
-				while (box < boxes.size() && (boxes.get(box).items == null || used >= boxes.get(box).size)) {
-					box++;
-					used = 0;
-				}
-				if (box >= boxes.size()) {
-					stop("не удалось составить план");
-					return;
-				}
-				int take = Math.min(left, boxes.get(box).size - used);
-				homes.computeIfAbsent(it, k -> new ArrayList<>()).add(new int[]{box, take});
-				used += take;
-				left -= take;
+			groups.get(best).addAll(groups.remove(best + 1));
+		}
+		if (res == null) {
+			// не влезает даже по сундуку на группу — плотная упаковка без разрывов
+			groups = new ArrayList<>(List.of(new ArrayList<>(byCat.keySet())));
+			res = simulate(groups, byCat, need, Map.of());
+		}
+		if (res == null) {
+			stop("не удалось составить план — мало места");
+			return;
+		}
+		homes.clear();
+		homes.putAll(res);
+
+		// сводка в чат
+		chat(Component.literal("✦ Сортировка: ").withStyle(ChatFormatting.LIGHT_PURPLE)
+				.append(Component.literal(boxes.size() + " сундуков, " + total + " стаков, " + types.size() + " видов, "
+						+ byCat.size() + " категорий").withStyle(ChatFormatting.GRAY)));
+		for (List<Category> g : groups) {
+			if (g.size() > 1) {
+				StringBuilder sb = new StringBuilder();
+				for (Category c : g) sb.append(sb.length() > 0 ? " + " : "").append(c.label);
+				chat(Component.literal("  ⚠ Сундуков мало — вместе: " + sb).withStyle(ChatFormatting.GOLD));
 			}
 		}
-		// сводка
-		Map<Integer, Integer> perBox = new HashMap<>();
-		for (List<int[]> l : homes.values()) for (int[] h : l) perBox.merge(h[0], h[1], Integer::sum);
-		chat(Component.literal("✦ Сортировка: ").withStyle(ChatFormatting.LIGHT_PURPLE)
-				.append(Component.literal(boxes.size() + " сундуков, " + total + " стаков, " + types.size() + " видов предметов. Раскладываю…")
-						.withStyle(ChatFormatting.GRAY)));
 		for (int i = 0; i < boxes.size(); i++) {
-			List<String> names = new ArrayList<>();
-			for (Item it : types) {
-				for (int[] h : homes.get(it)) if (h[0] == i) {
-					names.add(new ItemStack(it).getHoverName().getString());
-					break;
-				}
-			}
-			if (names.isEmpty()) continue;
-			String list = String.join(", ", names.subList(0, Math.min(5, names.size()))) + (names.size() > 5 ? " и ещё " + (names.size() - 5) : "");
+			java.util.LinkedHashSet<Category> cats = new java.util.LinkedHashSet<>();
+			for (Item it : types) for (int[] h : homes.get(it)) if (h[0] == i) cats.add(category(it));
+			if (cats.isEmpty()) continue;
+			StringBuilder sb = new StringBuilder();
+			for (Category c : cats) sb.append(sb.length() > 0 ? ", " : "").append(c.icon).append(" ").append(c.label);
 			BlockPos p = boxes.get(i).pos;
 			chat(Component.literal("  " + (i + 1) + ". [" + p.getX() + " " + p.getY() + " " + p.getZ() + "] ").withStyle(ChatFormatting.DARK_GRAY)
-					.append(Component.literal(list).withStyle(ChatFormatting.WHITE)));
+					.append(Component.literal(sb.toString()).withStyle(ChatFormatting.WHITE)));
 		}
 		phase = Phase.WORK;
 		int first = firstWithWork(mc);
@@ -385,6 +559,55 @@ public final class ChestSorter {
 			return;
 		}
 		cursor = first;
+	}
+
+	private static int groupStacks(List<Category> g, Map<Category, List<Item>> byCat, Map<Item, Integer> need) {
+		int n = 0;
+		for (Category c : g) for (Item it : byCat.get(c)) n += need.get(it);
+		return n;
+	}
+
+	/** Раскладка групп по сундукам: каждая группа — с нового сундука; закреплённые сундуки — только своей категории. */
+	private static Map<Item, List<int[]>> simulate(List<List<Category>> groups, Map<Category, List<Item>> byCat, Map<Item, Integer> need,
+												   Map<Integer, Category> pinned) {
+		Map<Item, List<int[]>> h = new HashMap<>();
+		int[] used = new int[boxes.size()];
+		List<Integer> free = new ArrayList<>();
+		for (int i = 0; i < boxes.size(); i++) if (boxes.get(i).items != null && !pinned.containsKey(i)) free.add(i);
+		int fi = 0;
+		for (List<Category> g : groups) {
+			boolean started = false;
+			for (Category c : g) {
+				for (Item it : byCat.get(c)) {
+					int left = need.get(it);
+					// сначала в сундуки, закреплённые за этой категорией
+					for (Map.Entry<Integer, Category> e : pinned.entrySet()) {
+						if (left == 0 || e.getValue() != c) continue;
+						int b = e.getKey();
+						int take = Math.min(left, boxes.get(b).size - used[b]);
+						if (take <= 0) continue;
+						h.computeIfAbsent(it, k -> new ArrayList<>()).add(new int[]{b, take});
+						used[b] += take;
+						left -= take;
+					}
+					while (left > 0) {
+						if (!started) {
+							// новая группа — с нового сундука
+							while (fi < free.size() && used[free.get(fi)] > 0) fi++;
+							started = true;
+						}
+						while (fi < free.size() && used[free.get(fi)] >= boxes.get(free.get(fi)).size) fi++;
+						if (fi >= free.size()) return null;
+						int b = free.get(fi);
+						int take = Math.min(left, boxes.get(b).size - used[b]);
+						h.computeIfAbsent(it, k -> new ArrayList<>()).add(new int[]{b, take});
+						used[b] += take;
+						left -= take;
+					}
+				}
+			}
+		}
+		return h;
 	}
 
 	private static boolean belongs(Item it, int box) {
@@ -548,7 +771,41 @@ public final class ChestSorter {
 		}
 	}
 
+	/** «Разложить инвентарь»: Shift-клик по своим предметам, которые уже лежат в этом сундуке. Хотбар не трогаем. */
+	private static void planDump(Minecraft mc) {
+		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.screen).getMenu();
+		Box b = boxes.get(cursor);
+		java.util.Set<Item> here = new java.util.HashSet<>();
+		for (ItemStack s : b.items) if (!s.isEmpty()) here.add(s.getItem());
+		Category pin = StorageData.pinned(b.pos);
+		Inventory inv = mc.player.getInventory();
+		for (int i = 9; i < 36; i++) {
+			ItemStack s = inv.getItem(i);
+			if (s.isEmpty()) continue;
+			if (here.contains(s.getItem()) || pin != null && category(s.getItem()) == pin) {
+				int slot = menuSlotOfInv(cm, i);
+				if (slot >= 0) clicks.add(new int[]{slot, 1});
+			}
+		}
+		if (clicks.isEmpty()) {
+			mc.player.closeContainer();
+			opened = false;
+			wait = 2;
+			afterVisit(mc);
+		}
+	}
+
 	private static void afterVisit(Minecraft mc) {
+		if (phase == Phase.DUMP) {
+			if (cursor + 1 >= boxes.size()) {
+				StorageData.save();
+				phase = Phase.IDLE;
+				msg("✔ Инвентарь разложен по сундукам");
+				return;
+			}
+			cursor++;
+			return;
+		}
 		if (phase == Phase.ARRANGE) {
 			arranged++;
 			if (arranged >= boxes.size()) {
@@ -639,6 +896,7 @@ public final class ChestSorter {
 	}
 
 	private static void finish() {
+		StorageData.save();
 		phase = Phase.IDLE;
 		msg("✔ Сортировка завершена: " + boxes.size() + " сундуков");
 		chat(Component.literal("✔ Сортировка завершена").withStyle(ChatFormatting.GREEN));

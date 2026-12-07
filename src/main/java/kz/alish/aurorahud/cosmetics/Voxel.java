@@ -72,4 +72,20 @@ public final class Voxel {
 			}
 		}
 	}
+
+	/** Рамка из 12 рёбер-брусков (подсветка блоков). */
+	public static void boxEdges(VertexConsumer v, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float t, int c) {
+		cube(v, m, x0 - t, y0 - t, z0 - t, x1 + t, y0 + t, z0 + t, c);
+		cube(v, m, x0 - t, y0 - t, z1 - t, x1 + t, y0 + t, z1 + t, c);
+		cube(v, m, x0 - t, y1 - t, z0 - t, x1 + t, y1 + t, z0 + t, c);
+		cube(v, m, x0 - t, y1 - t, z1 - t, x1 + t, y1 + t, z1 + t, c);
+		cube(v, m, x0 - t, y0 - t, z0 - t, x0 + t, y0 + t, z1 + t, c);
+		cube(v, m, x1 - t, y0 - t, z0 - t, x1 + t, y0 + t, z1 + t, c);
+		cube(v, m, x0 - t, y1 - t, z0 - t, x0 + t, y1 + t, z1 + t, c);
+		cube(v, m, x1 - t, y1 - t, z0 - t, x1 + t, y1 + t, z1 + t, c);
+		cube(v, m, x0 - t, y0 - t, z0 - t, x0 + t, y1 + t, z0 + t, c);
+		cube(v, m, x1 - t, y0 - t, z0 - t, x1 + t, y1 + t, z0 + t, c);
+		cube(v, m, x0 - t, y0 - t, z1 - t, x0 + t, y1 + t, z1 + t, c);
+		cube(v, m, x1 - t, y0 - t, z1 - t, x1 + t, y1 + t, z1 + t, c);
+	}
 }
