@@ -13,6 +13,11 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.player.Player;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import org.joml.Matrix4f;
 
 /**
@@ -22,44 +27,94 @@ import org.joml.Matrix4f;
 public final class CosmeticsRender {
 	private static boolean failed;
 
+	/** Состояние анимации ушек и хвоста для каждого игрока (сглаженная скорость, поворот и т. п.). */
+	static final class Anim {
+		float speed, vspeed, turn, lastYaw = Float.NaN, wagBoost;
+		long lastNs;
+		// питомец у чужих игроков
+		Vec3 petPos;
+		float petYaw;
+	}
+
+	private static final Map<UUID, Anim> ANIM = new HashMap<>();
+
 	private CosmeticsRender() {
+	}
+
+	private static Anim anim(Player p) {
+		return ANIM.computeIfAbsent(p.getUUID(), k -> new Anim());
 	}
 
 	public static void render(WorldRenderContext ctx) {
 		CosmeticsSettings s = CosmeticsFx.settings;
-		if (failed || s == null || !s.enabled.on() || !HudManager.get().masterOn()) return;
+		if (failed || s == null || !HudManager.get().masterOn()) return;
 		Minecraft mc = Minecraft.getInstance();
-		LocalPlayer p = mc.player;
-		if (p == null) return;
+		LocalPlayer self = mc.player;
+		if (self == null || mc.level == null) return;
 		try {
-			if (CosmeticsFx.voxelPetActive()) drawPet(ctx, mc, s);
-			if (p.isInvisible() || p.isSpectator()) return;
-			if (mc.options.getCameraType().isFirstPerson() && !s.firstPerson.on()) return;
-			if (s.wings.is(CosmeticsSettings.Wings.NONE) && s.head.is(CosmeticsSettings.Head.NONE)
-					&& s.back.is(CosmeticsSettings.Back.NONE) && s.orbit.is(CosmeticsSettings.Orbit.NONE)) return;
-			draw(ctx, mc, p, s);
+			if (s.enabled.on()) {
+				Look mine = Look.of(s);
+				if (CosmeticsFx.voxelPetActive()) drawPet(ctx, mc, mine);
+				boolean hidden = self.isInvisible() || self.isSpectator() || mc.options.getCameraType().isFirstPerson() && !s.firstPerson.on();
+				if (!hidden) draw(ctx, mc, self, mine);
+			}
+			// другие игроки с Aurora HUD
+			if (s.showOthers.on()) {
+				for (AbstractClientPlayer o : mc.level.players()) {
+					if (o == self || o.isInvisible() || o.isSpectator() || o.distanceToSqr(self) > 96 * 96) continue;
+					Look l = CosmeticSync.lookFor(o);
+					if (l == null) continue;
+					draw(ctx, mc, o, l);
+					if (l.pet != null && l.pet.voxel()) drawRemotePet(ctx, mc, o, l);
+				}
+			}
+			if (ANIM.size() > 128) ANIM.clear();
 		} catch (Throwable t) {
 			failed = true;
 			AuroraHud.LOGGER.error("Объёмная косметика отключена из-за ошибки", t);
 		}
 	}
 
-	private static void drawPet(WorldRenderContext ctx, Minecraft mc, CosmeticsSettings s) {
+	private static void drawPet(WorldRenderContext ctx, Minecraft mc, Look l) {
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
 		Vec3 pos = CosmeticsFx.voxelPos(pt);
 		if (pos == null) return;
-		float size = s.petSize.f() * 1.6f;
+		float size = l.petSize * 1.6f;
 		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
 		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
 		PoseStack ps = new PoseStack();
 		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
 		ps.mulPose(Axis.YP.rotationDegrees(-CosmeticsFx.voxelYaw(pt)));
 		ps.scale(size, size, size);
-		VoxelPets.draw(v, ps, CosmeticsFx.voxelType(), s.petBody.c(), s.petAccent.c(), time);
+		VoxelPets.draw(v, ps, CosmeticsFx.voxelType(), l.petBody, l.petAccent, time);
 	}
 
-	private static void draw(WorldRenderContext ctx, Minecraft mc, LocalPlayer p, CosmeticsSettings s) {
+	/** Питомец из кубиков у другого игрока: плавно следует за ним сбоку. */
+	private static void drawRemotePet(WorldRenderContext ctx, Minecraft mc, AbstractClientPlayer p, Look l) {
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		Anim a = anim(p);
+		Vec3 pp = p.getPosition(pt);
+		double yaw = Math.toRadians(Mth.rotLerp(pt, p.yBodyRotO, p.yBodyRot));
+		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
+		Vec3 target = new Vec3(pp.x - Math.cos(yaw) * 1.3 + Math.sin(yaw) * 0.45, pp.y + p.getBbHeight() * 0.62 + Math.sin(time * 2.4) * 0.05,
+				pp.z - Math.sin(yaw) * 1.3 - Math.cos(yaw) * 0.45);
+		if (a.petPos == null || a.petPos.distanceToSqr(target) > 64) a.petPos = target;
+		a.petPos = a.petPos.lerp(target, 0.08);
+		a.petYaw = Mth.rotLerp(0.1f, a.petYaw, (float) Math.toDegrees(yaw));
+		Vec3 cam = ctx.worldState().cameraRenderState.pos;
+		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
+		PoseStack ps = new PoseStack();
+		ps.translate(a.petPos.x - cam.x, a.petPos.y - cam.y, a.petPos.z - cam.z);
+		ps.mulPose(Axis.YP.rotationDegrees(-a.petYaw));
+		float size = l.petSize * 1.6f;
+		ps.scale(size, size, size);
+		VoxelPets.draw(v, ps, l.pet, l.petBody, l.petAccent, time);
+	}
+
+	private static void draw(WorldRenderContext ctx, Minecraft mc, Player p, Look l) {
+		if (l.wings == CosmeticsSettings.Wings.NONE && l.head == CosmeticsSettings.Head.NONE
+				&& l.back == CosmeticsSettings.Back.NONE && l.orbit == CosmeticsSettings.Orbit.NONE) return;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
 		Vec3 pos = p.getPosition(pt);
@@ -69,6 +124,8 @@ public final class CosmeticsRender {
 		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
 		boolean crouch = p.isCrouching();
 		float crouchDrop = crouch ? 0.2f : 0f;
+		Anim a = anim(p);
+		updateAnim(a, p, bodyYaw);
 
 		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
 		PoseStack ps = new PoseStack();
@@ -83,31 +140,50 @@ public final class CosmeticsRender {
 		boolean chestplate = !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
 		float backZ = chestplate ? -0.2f : -0.16f;
 
-		if (!s.wings.is(CosmeticsSettings.Wings.NONE) && !p.isFallFlying()) {
-			drawWings(v, ps, s, time, 1.38f - crouchDrop, backZ, p.isSprinting() || !p.onGround());
+		if (!(l.wings == CosmeticsSettings.Wings.NONE) && !p.isFallFlying()) {
+			drawWings(v, ps, l, time, 1.38f - crouchDrop, backZ, p.isSprinting() || !p.onGround());
 		}
-		if (!s.back.is(CosmeticsSettings.Back.NONE)) drawBack(v, ps, s, time, crouchDrop, backZ, p);
+		if (!(l.back == CosmeticsSettings.Back.NONE)) drawBack(v, ps, l, time, crouchDrop, backZ, p, a);
 		ps.popPose();
 
 		// ---- орбиты: вокруг игрока, без привязки к повороту ----
-		if (!s.orbit.is(CosmeticsSettings.Orbit.NONE)) drawOrbit(v, ps, s, time, p.getBbHeight());
+		if (!(l.orbit == CosmeticsSettings.Orbit.NONE)) drawOrbit(v, ps, l, time, p.getBbHeight());
 
 		// ---- голова ----
-		if (!s.head.is(CosmeticsSettings.Head.NONE)) {
+		if (!(l.head == CosmeticsSettings.Head.NONE)) {
 			ps.pushPose();
 			float neck = 1.5f - crouchDrop - (crouch ? 0.07f : 0f);
 			ps.translate(0, neck, 0);
 			ps.mulPose(Axis.YP.rotationDegrees(-headYaw));
 			ps.mulPose(Axis.XP.rotationDegrees(pitch));
-			drawHead(v, ps, s, time, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty());
+			drawHead(v, ps, l, time, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), p, a);
 			ps.popPose();
 		}
 	}
 
+	/** Сглаженная скорость движения и поворота — от них зависят хвост и уши. */
+	private static void updateAnim(Anim a, Player p, float bodyYaw) {
+		long now = System.nanoTime();
+		float dt = a.lastNs == 0 ? 0.016f : Math.min(0.1f, (now - a.lastNs) / 1e9f);
+		a.lastNs = now;
+		Vec3 d = p.getDeltaMovement();
+		double yr = Math.toRadians(bodyYaw);
+		// скорость вперёд в локальных осях тела
+		float fwd = (float) (-d.x * Math.sin(yr) + d.z * Math.cos(yr));
+		float k = 1 - (float) Math.exp(-dt * 6);
+		a.speed += (fwd * 20 - a.speed) * k;
+		a.vspeed += ((float) d.y * 20 - a.vspeed) * k;
+		if (Float.isNaN(a.lastYaw)) a.lastYaw = bodyYaw;
+		float turnRate = Mth.wrapDegrees(bodyYaw - a.lastYaw) / Math.max(dt, 0.001f);
+		a.lastYaw = bodyYaw;
+		a.turn += (Mth.clamp(turnRate, -400, 400) - a.turn) * (1 - (float) Math.exp(-dt * 4));
+		a.wagBoost += ((p.hurtTime > 0 ? 1f : 0f) - a.wagBoost) * (1 - (float) Math.exp(-dt * 3));
+	}
+
 	// ---------------- крылья ----------------
 
-	private static void drawWings(VertexConsumer v, PoseStack ps, CosmeticsSettings s, float t, float y, float z, boolean active) {
-		String[] shape = switch (s.wings.e()) {
+	private static void drawWings(VertexConsumer v, PoseStack ps, Look l, float t, float y, float z, boolean active) {
+		String[] shape = switch (l.wings) {
 			case ANGEL -> Models.ANGEL;
 			case DEMON -> Models.DEMON;
 			case DRAGON -> Models.DRAGON;
@@ -117,16 +193,16 @@ public final class CosmeticsRender {
 			default -> null;
 		};
 		if (shape == null) return;
-		int c1 = s.wingsColor.c(), c2 = s.wingsColor2.c();
+		int c1 = l.wingsColor, c2 = l.wingsColor2;
 		int c3 = Colors.shade(c2, -0.35f);
-		if (s.wings.is(CosmeticsSettings.Wings.FAIRY)) {
+		if ((l.wings == CosmeticsSettings.Wings.FAIRY)) {
 			c1 = Colors.withAlpha(c1, 230);
 			c2 = Colors.withAlpha(c2, 140);
 		}
 		int[] pal = {c1, c2, c3};
-		float px = 0.055f * s.wingsSize.f();
-		float speed = (active ? 2.2f : 1f) * s.wingsFlap.f();
-		float flap = s.wingsFlap.f() <= 0.001f ? 0 : (float) Math.sin(t * 3.2f * speed) * (active ? 22 : 12);
+		float px = 0.055f * l.wingsSize;
+		float speed = (active ? 2.2f : 1f) * l.wingsFlap;
+		float flap = l.wingsFlap <= 0.001f ? 0 : (float) Math.sin(t * 3.2f * speed) * (active ? 22 : 12);
 		float open = 18 + flap;
 		float h = shape.length * px;
 		// side = +1 — левое крыло (растёт по +X), -1 — правое (по -X).
@@ -143,12 +219,12 @@ public final class CosmeticsRender {
 
 	// ---------------- голова ----------------
 
-	private static void drawHead(VertexConsumer v, PoseStack ps, CosmeticsSettings s, float t, boolean helmet) {
+	private static void drawHead(VertexConsumer v, PoseStack ps, Look l, float t, boolean helmet, Player pl, Anim an) {
 		Matrix4f m = ps.last().pose();
-		int c1 = s.headColor.c(), c2 = s.headColor2.c();
+		int c1 = l.headColor, c2 = l.headColor2;
 		float top = helmet ? 0.56f : 0.52f;
 		float p = 1 / 16f;
-		switch (s.head.e()) {
+		switch (l.head) {
 			case HALO -> {
 				ps.pushPose();
 				ps.translate(0, top + 0.18f + (float) Math.sin(t * 2) * 0.02f, 0);
@@ -180,15 +256,8 @@ public final class CosmeticsRender {
 				Voxel.cubeC(v, m, 0, top + 0.04f, -r - 0.005f, 0.07f, 0.05f, 0.02f, c2);
 				Voxel.cubeC(v, m, 0, top + 0.04f, r + 0.005f, 0.07f, 0.05f, 0.02f, c2);
 			}
-			case CAT_EARS -> {
-				for (int side = -1; side <= 1; side += 2) {
-					float x = side * 0.17f;
-					Voxel.cubeC(v, m, x, top + 0.04f, 0.02f, 0.14f, 0.08f, 0.05f, c1);
-					Voxel.cubeC(v, m, x, top + 0.11f, 0.02f, 0.09f, 0.07f, 0.05f, c1);
-					Voxel.cubeC(v, m, x, top + 0.16f, 0.02f, 0.04f, 0.05f, 0.05f, c1);
-					Voxel.cubeC(v, m, x, top + 0.07f, 0.05f, 0.06f, 0.08f, 0.01f, c2);
-				}
-			}
+			case CAT_EARS -> Ears.draw(v, ps, l, t, top, pl, an, false);
+			case FOX_EARS -> Ears.draw(v, ps, l, t, top, pl, an, true);
 			case BUNNY_EARS -> {
 				float wob = (float) Math.sin(t * 2.5f) * 6;
 				for (int side = -1; side <= 1; side += 2) {
@@ -253,32 +322,11 @@ public final class CosmeticsRender {
 
 	// ---------------- спина ----------------
 
-	private static void drawBack(VertexConsumer v, PoseStack ps, CosmeticsSettings s, float t, float drop, float z, LocalPlayer p) {
-		int c1 = s.backColor.c(), c2 = s.backColor2.c();
-		switch (s.back.e()) {
-			case FOX_TAIL, CAT_TAIL -> {
-				boolean fox = s.back.is(CosmeticsSettings.Back.FOX_TAIL);
-				Matrix4f m = ps.last().pose();
-				// цепочка кубиков: от поясницы назад (-Z), с изгибом вверх, кончик виляет вбок (±X)
-				int n = fox ? 9 : 12;
-				float baseY = 0.74f - drop;
-				for (int i = 0; i < n; i++) {
-					float k = i / (float) (n - 1);
-					float back = 0.02f + k * (fox ? 0.48f : 0.42f);
-					float up = fox ? (float) Math.sin(k * 1.4f) * 0.32f - 0.05f : k * k * 0.55f - 0.06f * k;
-					float wag = (float) Math.sin(t * (fox ? 2.5f : 4f) - k * 1.8f) * k * (fox ? 0.12f : 0.16f);
-					float size;
-					int c;
-					if (fox) {
-						size = 0.09f + (float) Math.sin(k * Math.PI) * 0.1f;
-						c = k > 0.78f ? c2 : c1;
-					} else {
-						size = 0.055f;
-						c = k > 0.85f ? c2 : c1;
-					}
-					Voxel.cubeC(v, m, wag, baseY + up, z - back, size, size, size, c);
-				}
-			}
+	private static void drawBack(VertexConsumer v, PoseStack ps, Look l, float t, float drop, float z, Player p, Anim an) {
+		int c1 = l.backColor, c2 = l.backColor2;
+		switch (l.back) {
+			case FOX_TAIL -> Tails.draw(v, ps, l, t, drop, z, p, an, true);
+			case CAT_TAIL -> Tails.draw(v, ps, l, t, drop, z, p, an, false);
 			case BACKPACK -> {
 				Matrix4f m = ps.last().pose();
 				float y = 0.8f - drop;
@@ -310,11 +358,11 @@ public final class CosmeticsRender {
 
 	// ---------------- орбиты ----------------
 
-	private static void drawOrbit(VertexConsumer v, PoseStack ps, CosmeticsSettings s, float t, float height) {
-		int c = s.orbitColor.c();
-		float sp = s.orbitSpeed.f();
+	private static void drawOrbit(VertexConsumer v, PoseStack ps, Look l, float t, float height) {
+		int c = l.orbitColor;
+		float sp = l.orbitSpeed;
 		Matrix4f m = ps.last().pose();
-		switch (s.orbit.e()) {
+		switch (l.orbit) {
 			case CRYSTALS -> {
 				for (int i = 0; i < 3; i++) {
 					double a = t * 1.2 * sp + i * Math.PI * 2 / 3;

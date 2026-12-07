@@ -177,6 +177,7 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.combat.CombatFx.tick(mc);
 			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
 			kz.alish.aurorahud.voice.VoiceFx.tick();
+			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

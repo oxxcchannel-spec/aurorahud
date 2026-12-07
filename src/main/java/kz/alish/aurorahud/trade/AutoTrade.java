@@ -92,16 +92,6 @@ public final class AutoTrade {
 		MerchantOffer offer = offers.get(index);
 		var result = menu.getSlot(2);
 
-		if (justTook) {
-			justTook = false;
-			if (result.hasItem() && offer.isOutOfStock() == false && menu.getCarried().isEmpty()) {
-				// результат не ушёл в инвентарь — места нет
-				if (!hasSpace(mc)) {
-					stop("инвентарь полон");
-					return;
-				}
-			}
-		}
 		if (offer.isOutOfStock()) {
 			if (mode == Mode.ALL && settings.skipLocked.on()) {
 				next();
@@ -110,26 +100,37 @@ public final class AutoTrade {
 			stop("сделка закончилась — житель устал");
 			return;
 		}
-		if (result.hasItem()) {
+		if (justTook && result.hasItem() && !hasSpace(mc)) {
+			stop("инвентарь полон");
+			return;
+		}
+		justTook = false;
+		// за один тик: выбрать сделку (сервер доложит полные стопки в оплату) и сразу забрать результат
+		// Shift-кликом — ванила при Shift-клике повторяет сделку, пока хватает оплаты
+		for (int burst = 0; burst < settings.burst.i(); burst++) {
+			menu.setSelectionHint(index);
+			menu.tryMoveItems(index);
+			mc.getConnection().send(new ServerboundSelectTradePacket(index));
+			if (!result.hasItem()) {
+				misses++;
+				if (misses > 2) {
+					if (mode == Mode.ALL) next();
+					else stop("не хватает предметов для сделки");
+				}
+				break;
+			}
 			mc.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, ClickType.QUICK_MOVE, mc.player);
 			done++;
 			misses = 0;
 			justTook = true;
-			labels();
-			wait = settings.delay.i();
-			if (settings.max.i() > 0 && done >= settings.max.i()) stop("достигнут лимит");
-			return;
+			if (settings.max.i() > 0 && done >= settings.max.i()) {
+				stop("достигнут лимит");
+				return;
+			}
+			if (offer.isOutOfStock()) break;
 		}
-		// выбрать сделку: сервер переложит нужные предметы в ячейки оплаты
-		menu.setSelectionHint(index);
-		menu.tryMoveItems(index);
-		mc.getConnection().send(new ServerboundSelectTradePacket(index));
-		misses++;
+		labels();
 		wait = settings.delay.i();
-		if (misses > 3) {
-			if (mode == Mode.ALL) next();
-			else stop("не хватает предметов для сделки");
-		}
 	}
 
 	private static void next() {

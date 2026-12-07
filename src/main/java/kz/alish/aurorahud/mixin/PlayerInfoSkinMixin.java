@@ -19,10 +19,18 @@ public abstract class PlayerInfoSkinMixin {
 	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
 	private void aurora$cape(CallbackInfoReturnable<PlayerSkin> cir) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || !getProfile().id().equals(mc.player.getUUID())) return;
+		if (mc.player == null) return;
 		PlayerSkin s = cir.getReturnValue();
 		if (s == null) return;
-		PlayerSkin m = CosmeticsFx.modifySkin(s);
+		PlayerSkin m;
+		if (getProfile().id().equals(mc.player.getUUID())) {
+			m = CosmeticsFx.modifySkin(s);
+		} else {
+			// плащ другого игрока с Aurora
+			kz.alish.aurorahud.cosmetics.Look l = kz.alish.aurorahud.cosmetics.CosmeticSync.lookFor(getProfile().id(), getProfile().name());
+			if (l == null || CosmeticsFx.settings == null || !kz.alish.aurorahud.hud.HudManager.get().masterOn()) return;
+			m = CosmeticsFx.capeSkin(s, l.cape);
+		}
 		if (m != s) cir.setReturnValue(m);
 	}
 }

@@ -28,7 +28,7 @@ public final class CosmeticsSettings extends SettingsGroup {
 	}
 
 	public enum Head implements Labeled {
-		NONE("Нет"), HALO("Нимб"), CROWN("Корона"), CAT_EARS("Кошачьи ушки"), BUNNY_EARS("Заячьи ушки"), HORNS("Рога"),
+		NONE("Нет"), HALO("Нимб"), CROWN("Корона"), CAT_EARS("Кошачьи ушки"), FOX_EARS("Лисьи ушки"), BUNNY_EARS("Заячьи ушки"), HORNS("Рога"),
 		TOP_HAT("Цилиндр"), WITCH_HAT("Шляпа ведьмы"), HEADPHONES("Наушники"), PROPELLER("Кепка с пропеллером");
 		private final String l;
 		Head(String l) { this.l = l; }
@@ -87,7 +87,14 @@ public final class CosmeticsSettings extends SettingsGroup {
 	}
 
 	public final BoolSetting enabled = add(new BoolSetting("enabled", "Косметика включена", true)
-			.hint("Всё это видишь только ты: серверы не передают косметику другим игрокам."));
+			.hint("Твою косметику видят все, у кого стоит Aurora HUD (если включено «Делиться»). Остальные игроки её не видят."));
+	public final BoolSetting share = add(new BoolSetting("share", "Делиться косметикой с игроками Aurora", true)
+			.hint("Твой ник, UUID и выбранная косметика публикуются в открытый канал сервиса ntfy.sh, оттуда их берут другие клиенты Aurora. Больше ничего не отправляется."));
+	public final BoolSetting showOthers = add(new BoolSetting("show_others", "Видеть косметику других игроков Aurora", true));
+	public final kz.alish.aurorahud.config.TextSetting channel = add(new kz.alish.aurorahud.config.TextSetting("channel", "Канал (общий или свой код с друзьями)", "public", 40)
+			.hint("«public» — все игроки Aurora. Придумай свой код и впиши его друзьям — косметику будете видеть только вы."));
+	public final FloatSetting liveliness = add(new FloatSetting("liveliness", "Живость ушек и хвоста", 1f, 0f, 2f, 0.1f).suffix("×")
+			.hint("Насколько активно дёргаются ушки и виляет хвост."));
 	public final EnumSetting<Cape> cape = add(new EnumSetting<>("cape", "Плащ", Cape.AMETHYST)
 			.hint("Работает и на элитрах. «Свой» — положи картинку 64×32 в config/aurorahud/capes/cape.png."));
 
@@ -135,7 +142,7 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public final FloatSetting petDistance = add(new FloatSetting("pet_distance", "Расстояние до тебя", 1.4f, 0.8f, 3f, 0.1f).suffix(" бл"));
 
 	public CosmeticsSettings() {
-		super("cosmetics", "Косметика", "Плащ, объёмные крылья, шапки, хвосты, орбиты, питомец с именем и частицы. Видно только тебе.");
+		super("cosmetics", "Косметика", "Плащ, объёмные крылья, ушки, хвосты, орбиты, питомец и частицы. Видят все игроки с Aurora HUD.");
 		java.util.function.BooleanSupplier w = () -> !wings.is(Wings.NONE);
 		wingsColor.showIf(w);
 		wingsColor2.showIf(w);

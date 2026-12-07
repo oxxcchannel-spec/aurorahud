@@ -148,6 +148,7 @@ public class NearbyModule extends HudModule {
 			icon(g, e, 4, y);
 			String name = e.getName().getString();
 			if (name.length() > 16) name = name.substring(0, 15) + "…";
+			if (e instanceof Player && kz.alish.aurorahud.cosmetics.CosmeticSync.isAuroraUser(e.getUUID())) name = "✦ " + name;
 			Draw.text(g, name, 17, y + 2, c);
 			double dist = Math.sqrt(e.distanceToSqr(mc.player));
 			String ds = Math.round(dist) + "м";

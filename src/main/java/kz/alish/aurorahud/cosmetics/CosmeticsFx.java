@@ -56,8 +56,12 @@ public final class CosmeticsFx {
 	/** Подмена скина своего игрока: свой плащ (и элитры). */
 	public static PlayerSkin modifySkin(PlayerSkin skin) {
 		if (!on()) return skin;
-		CosmeticsSettings.Cape c = settings.cape.e();
-		if (c == CosmeticsSettings.Cape.NONE) return skin;
+		return capeSkin(skin, settings.cape.e());
+	}
+
+	/** Скин с плащом Aurora (для себя и для других игроков с Aurora). */
+	public static PlayerSkin capeSkin(PlayerSkin skin, CosmeticsSettings.Cape c) {
+		if (c == null || c == CosmeticsSettings.Cape.NONE) return skin;
 		Identifier id;
 		if (c == CosmeticsSettings.Cape.CUSTOM) {
 			if (!ensureCustom()) return skin;
@@ -107,6 +111,24 @@ public final class CosmeticsFx {
 		}
 		particles(mc, p, level);
 		updatePet(mc, p, level);
+		remoteTrails(mc, level);
+	}
+
+	/** След из частиц у других игроков с Aurora. */
+	private static void remoteTrails(Minecraft mc, ClientLevel level) {
+		if (!settings.showOthers.on()) return;
+		ThreadLocalRandom rnd = ThreadLocalRandom.current();
+		for (var o : level.players()) {
+			if (o == mc.player || o.isInvisible() || o.isSpectator() || o.distanceToSqr(mc.player) > 48 * 48) continue;
+			Look l = CosmeticSync.lookFor(o);
+			if (l == null || l.trail == CosmeticsSettings.Trail.NONE) continue;
+			double dx = o.getX() - o.xo, dz = o.getZ() - o.zo;
+			if (dx * dx + dz * dz < 0.0004) continue;
+			ParticleOptions opt = l.trail == CosmeticsSettings.Trail.DUST ? dust(l.trailColor, 0.9f) : trailParticle(l.trail, rnd);
+			if (opt == null || rnd.nextFloat() > 0.6f) continue;
+			level.addParticle(opt, o.getX() + (rnd.nextDouble() - 0.5) * 0.5, o.getY() + 0.1 + rnd.nextDouble() * 0.4,
+					o.getZ() + (rnd.nextDouble() - 0.5) * 0.5, 0, 0.01, 0);
+		}
 	}
 
 	private static void particles(Minecraft mc, LocalPlayer p, ClientLevel level) {
