@@ -100,6 +100,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.extras.ExtrasFx.settings = hud.registerGroup(new kz.alish.aurorahud.extras.ExtrasSettings());
 		kz.alish.aurorahud.combat.CombatFx.settings = hud.registerGroup(new kz.alish.aurorahud.combat.CombatSettings());
 		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
+		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
@@ -162,6 +163,7 @@ public class AuroraHud implements ClientModInitializer {
 		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping hitboxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping voiceFxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping sortKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.chest_sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (hitboxKey.consumeClick()) kz.alish.aurorahud.combat.CombatFx.toggleHitboxes();
@@ -176,6 +178,8 @@ public class AuroraHud implements ClientModInitializer {
 			while (soundboardKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen());
 			kz.alish.aurorahud.combat.CombatFx.tick(mc);
 			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
+			while (sortKey.consumeClick()) kz.alish.aurorahud.sort.ChestSorter.toggle();
+			kz.alish.aurorahud.sort.ChestSorter.tick(mc);
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
 		});

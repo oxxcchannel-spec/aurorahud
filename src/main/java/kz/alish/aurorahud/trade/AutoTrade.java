@@ -34,6 +34,17 @@ public final class AutoTrade {
 
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			var cs = kz.alish.aurorahud.sort.ChestSorter.settings;
+			if (cs == null || !cs.enabled.on() || !HudManager.get().masterOn()) return;
+			if (!(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen chest)) return;
+			if (kz.alish.aurorahud.sort.ChestSorter.running()) return;
+			ContainerScreenAccessor a = (ContainerScreenAccessor) chest;
+			Button b = Button.builder(Component.literal("⇅ Сортировать сундуки рядом"),
+							btn -> mc.execute(kz.alish.aurorahud.sort.ChestSorter::start))
+					.bounds(a.aurora$getLeftPos(), a.aurora$getTopPos() + a.aurora$getImageHeight() + 4, a.aurora$getImageWidth(), 18).build();
+			Screens.getButtons(chest).add(b);
+		});
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof MerchantScreen ms) || settings == null || !settings.enabled.on() || !HudManager.get().masterOn()) return;
 			stop(null);
 			ContainerScreenAccessor a = (ContainerScreenAccessor) ms;

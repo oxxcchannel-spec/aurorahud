@@ -9,5 +9,6 @@
   "key.aurorahud.freelook": "Freelook (свободный обзор)",
   "key.aurorahud.hitboxes": "Хитбоксы (вкл/выкл)",
   "key.aurorahud.voice_effect": "Сменить эффект голоса",
-  "key.aurorahud.soundboard": "Саундборд"
+  "key.aurorahud.soundboard": "Саундборд",
+  "key.aurorahud.chest_sort": "Сортировать сундуки рядом"
 }

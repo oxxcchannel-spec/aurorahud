@@ -9,5 +9,6 @@
   "key.aurorahud.freelook": "Freelook",
   "key.aurorahud.hitboxes": "Toggle hitboxes",
   "key.aurorahud.voice_effect": "Cycle voice effect",
-  "key.aurorahud.soundboard": "Soundboard"
+  "key.aurorahud.soundboard": "Soundboard",
+  "key.aurorahud.chest_sort": "Sort nearby chests"
 }

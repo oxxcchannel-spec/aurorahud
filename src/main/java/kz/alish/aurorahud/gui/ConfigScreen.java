@@ -56,7 +56,7 @@ public class ConfigScreen extends UiScreen {
 		for (String id : new String[]{"world", "screen_fx", "zoom", "freelook", "alerts", "perf", "performance"}) GROUP_CAT.put(id, "world");
 		for (String id : new String[]{"combat", "combat_hud", "combo", "damage_dir", "crosshair", "target"}) GROUP_CAT.put(id, "combat");
 		for (String id : new String[]{"voice", "voice_hud"}) GROUP_CAT.put(id, "voice");
-		for (String id : new String[]{"ui_style", "inventory", "autotrade", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
+		for (String id : new String[]{"ui_style", "inventory", "chest_sort", "autotrade", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
 		for (String id : new String[]{"map", "markers", "minimap", "nearby", "compass"}) GROUP_CAT.put(id, "map");
 		GROUP_CAT.put("cosmetics", "cosmetics");
 		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
@@ -65,7 +65,7 @@ public class ConfigScreen extends UiScreen {
 				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
 				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
 				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
-				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}};
+				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
