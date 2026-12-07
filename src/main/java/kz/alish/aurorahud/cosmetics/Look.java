@@ -28,6 +28,7 @@ public final class Look {
 	public float petSize = 0.7f;
 	public String petName = "";
 	public float liveliness = 1;
+	public boolean skinColors = true;
 
 	public static Look of(CosmeticsSettings s) {
 		Look l = new Look();
@@ -54,6 +55,7 @@ public final class Look {
 		l.petSize = s.petSize.f();
 		l.petName = s.petName.s();
 		l.liveliness = s.liveliness.f();
+		l.skinColors = s.skinColors.on();
 		return l;
 	}
 
@@ -91,6 +93,7 @@ public final class Look {
 		o.addProperty("psz", petSize);
 		o.addProperty("pn", petName.length() > 32 ? petName.substring(0, 32) : petName);
 		o.addProperty("live", liveliness);
+		o.addProperty("skin", skinColors);
 		return GSON.toJson(o);
 	}
 
@@ -150,6 +153,10 @@ public final class Look {
 		} catch (Exception ignored) {
 		}
 		l.liveliness = fl(o, "live", 1, 0, 2);
+		try {
+			l.skinColors = !o.has("skin") || o.get("skin").getAsBoolean();
+		} catch (Exception ignored) {
+		}
 		return l;
 	}
 }

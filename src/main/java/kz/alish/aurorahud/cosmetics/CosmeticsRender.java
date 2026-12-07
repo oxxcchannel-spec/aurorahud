@@ -152,7 +152,8 @@ public final class CosmeticsRender {
 		// ---- голова ----
 		if (!(l.head == CosmeticsSettings.Head.NONE)) {
 			ps.pushPose();
-			float neck = 1.5f - crouchDrop - (crouch ? 0.07f : 0f);
+			// шея: 24 px модели × 0.9375 (масштаб игрока) = 1.406 блока
+			float neck = 1.406f - crouchDrop - (crouch ? 0.07f : 0f);
 			ps.translate(0, neck, 0);
 			ps.mulPose(Axis.YP.rotationDegrees(-headYaw));
 			ps.mulPose(Axis.XP.rotationDegrees(pitch));
@@ -222,7 +223,8 @@ public final class CosmeticsRender {
 	private static void drawHead(VertexConsumer v, PoseStack ps, Look l, float t, boolean helmet, Player pl, Anim an) {
 		Matrix4f m = ps.last().pose();
 		int c1 = l.headColor, c2 = l.headColor2;
-		float top = helmet ? 0.56f : 0.52f;
+		// макушка: 8 px × 0.9375 = 0.469 над шеей
+		float top = helmet ? 0.53f : 0.469f;
 		float p = 1 / 16f;
 		switch (l.head) {
 			case HALO -> {

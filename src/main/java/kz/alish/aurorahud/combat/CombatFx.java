@@ -231,7 +231,7 @@ public final class CombatFx {
 		float t = 0.012f * settings.hbThickness.f();
 		Entity target = mc.crosshairPickEntity;
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (e == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+			if (e == mc.player) continue; // свой хитбокс не рисуем — мешает в F5
 			if (e.isInvisible() && !(e instanceof Player)) continue;
 			if (e.distanceToSqr(mc.player) > range * range) continue;
 			int col = colorOf(e);

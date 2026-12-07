@@ -93,6 +93,8 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public final BoolSetting showOthers = add(new BoolSetting("show_others", "Видеть косметику других игроков Aurora", true));
 	public final kz.alish.aurorahud.config.TextSetting channel = add(new kz.alish.aurorahud.config.TextSetting("channel", "Канал (общий или свой код с друзьями)", "public", 40)
 			.hint("«public» — все игроки Aurora. Придумай свой код и впиши его друзьям — косметику будете видеть только вы."));
+	public final BoolSetting skinColors = add(new BoolSetting("skin_colors", "Ушки и хвост в цвет волос со скина", true)
+			.hint("Цвет берётся с макушки скина, серединка ушек — из тона кожи. Выключи, чтобы задать цвета вручную."));
 	public final FloatSetting liveliness = add(new FloatSetting("liveliness", "Живость ушек и хвоста", 1f, 0f, 2f, 0.1f).suffix("×")
 			.hint("Насколько активно дёргаются ушки и виляет хвост."));
 	public final EnumSetting<Cape> cape = add(new EnumSetting<>("cape", "Плащ", Cape.AMETHYST)
