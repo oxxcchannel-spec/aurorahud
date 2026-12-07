@@ -374,7 +374,17 @@ public final class ChestSorter {
 					.append(Component.literal(list).withStyle(ChatFormatting.WHITE)));
 		}
 		phase = Phase.WORK;
-		cursor = firstWithWork(mc);
+		int first = firstWithWork(mc);
+		if (first == -2) return;
+		if (first < 0) {
+			if (settings.arrange.on()) {
+				phase = Phase.ARRANGE;
+				arranged = 0;
+				cursor = 0;
+			} else finish();
+			return;
+		}
+		cursor = first;
 	}
 
 	private static boolean belongs(Item it, int box) {
@@ -404,16 +414,50 @@ public final class ChestSorter {
 		return l;
 	}
 
-	/** Есть ли где-то лишнее: чужой предмет в сундуке или что-то несём. */
-	private static int firstWithWork(Minecraft mc) {
-		for (ItemStack s : carried(mc)) {
-			if (s.isEmpty()) continue;
-			for (int i = 0; i < boxes.size(); i++) if (belongs(s.getItem(), i)) return i;
+	private static boolean hasForeign(int i) {
+		Box b = boxes.get(i);
+		if (b.items == null) return false;
+		for (ItemStack s : b.items) if (!s.isEmpty() && (!belongs(s.getItem(), i) || slotsOf(b.items, s.getItem()) > quota(s.getItem(), i))) return true;
+		return false;
+	}
+
+	/** Можно ли положить этот предмет в сундук прямо сейчас (дополнить стак или занять пустую ячейку по квоте). */
+	private static boolean canDeposit(ItemStack c, int i) {
+		Box b = boxes.get(i);
+		if (b.items == null || !belongs(c.getItem(), i)) return false;
+		boolean empty = false;
+		for (ItemStack s : b.items) {
+			if (s.isEmpty()) empty = true;
+			else if (ItemStack.isSameItemSameComponents(s, c) && s.getCount() < s.getMaxStackSize()) return true;
 		}
-		for (int i = 0; i < boxes.size(); i++) {
-			Box b = boxes.get(i);
-			if (b.items == null) continue;
-			for (ItemStack s : b.items) if (!s.isEmpty() && (!belongs(s.getItem(), i) || slotsOf(b.items, s.getItem()) > quota(s.getItem(), i))) return i;
+		return empty && slotsOf(b.items, c.getItem()) < quota(c.getItem(), i);
+	}
+
+	/** Какой сундук открыть следующим. -1 — всё разложено. */
+	private static int firstWithWork(Minecraft mc) {
+		List<ItemStack> carry = carried(mc);
+		boolean anyCarry = false, freeCarry = false;
+		for (ItemStack s : carry) {
+			if (s.isEmpty()) freeCarry = true;
+			else anyCarry = true;
+		}
+		// 1) отнести несомое туда, где есть место
+		for (ItemStack s : carry) {
+			if (s.isEmpty()) continue;
+			for (int i = 0; i < boxes.size(); i++) if (canDeposit(s, i)) return i;
+		}
+		// 2) несомое некуда положить — идём к его сундуку менять на чужое (обмен через курсор)
+		if (anyCarry) {
+			for (ItemStack s : carry) {
+				if (s.isEmpty()) continue;
+				for (int i = 0; i < boxes.size(); i++) if (belongs(s.getItem(), i) && hasForeign(i)) return i;
+			}
+		}
+		// 3) забрать чужое, если есть куда
+		if (freeCarry) for (int i = 0; i < boxes.size(); i++) if (hasForeign(i)) return i;
+		if (anyCarry) {
+			stop("застряли: несомым предметам некуда лечь. Освободи ещё ячейки инвентаря и запусти снова");
+			return -2;
 		}
 		return -1;
 	}
@@ -447,6 +491,22 @@ public final class ChestSorter {
 			box[i] = ItemStack.EMPTY;
 		}
 		deposit(cm, box, carry);
+		// обмен: несомый стак отсюда кладём на место чужого, чужой — в ту же ячейку склада
+		for (int k = 0; k < carry.length; k++) {
+			ItemStack c = carry[k];
+			if (c.isEmpty() || !belongs(c.getItem(), cursor) || slotsOf(box, c.getItem()) >= quota(c.getItem(), cursor)) continue;
+			for (int i = 0; i < box.length; i++) {
+				ItemStack s = box[i];
+				if (s.isEmpty() || belongs(s.getItem(), cursor) && slotsOf(box, s.getItem()) <= quota(s.getItem(), cursor)) continue;
+				int src = menuSlotOfInv(cm, freeSlots[k]);
+				clicks.add(new int[]{src}); // взять несомое
+				clicks.add(new int[]{i});   // положить, чужое — на курсор
+				clicks.add(new int[]{src}); // чужое — в ячейку склада
+				box[i] = c;
+				carry[k] = s;
+				break;
+			}
+		}
 		if (clicks.isEmpty()) {
 			mc.player.closeContainer();
 			opened = false;
@@ -499,6 +559,7 @@ public final class ChestSorter {
 			return;
 		}
 		int next = firstWithWork(mc);
+		if (next == -2) return;
 		if (next < 0) {
 			if (settings.arrange.on()) {
 				phase = Phase.ARRANGE;
