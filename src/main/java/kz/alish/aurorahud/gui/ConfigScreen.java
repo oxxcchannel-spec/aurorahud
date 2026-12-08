@@ -45,6 +45,7 @@ public class ConfigScreen extends UiScreen {
 			new Category("ui", "▤", "Интерфейс", "Инвентарь, меню, стиль"),
 			new Category("map", "⌖", "Карта", "Карта, метки, радар"),
 			new Category("cosmetics", "❀", "Косметика", "Плащи, крылья, питомцы"),
+			new Category("build", "⌂", "Стройка", "Схемы, голограмма, материалы"),
 			new Category("profiles", "☰", "Профили", "Сохранение и обмен"));
 
 	private static final Map<String, String> GROUP_CAT = new LinkedHashMap<>();
@@ -59,13 +60,15 @@ public class ConfigScreen extends UiScreen {
 		for (String id : new String[]{"ui_style", "inventory", "chest_sort", "autotrade", "menu", "vanilla_ui"}) GROUP_CAT.put(id, "ui");
 		for (String id : new String[]{"map", "markers", "minimap", "nearby", "compass"}) GROUP_CAT.put(id, "map");
 		GROUP_CAT.put("cosmetics", "cosmetics");
+		GROUP_CAT.put("build", "build");
+		GROUP_CAT.put("build_hud", "build");
 		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
 				{"alerts", "♪"}, {"perf", "⚡"}, {"performance", "▲"}, {"combo", "✚"}, {"damage_dir", "➹"}, {"crosshair", "✛"}, {"ui_style", "▤"},
 				{"inventory", "▣"}, {"menu", "☰"}, {"vanilla_ui", "▭"}, {"map", "⌖"}, {"markers", "⚑"}, {"minimap", "◍"}, {"nearby", "☺"},
 				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
 				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
 				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
-				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}};
+				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}, {"build", "⌂"}, {"build_hud", "⌂"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
@@ -412,6 +415,10 @@ public class ConfigScreen extends UiScreen {
 			} else confirmResetUntil = System.currentTimeMillis() + 2500;
 		});
 		bx += 88;
+		if (grp.id.equals("build")) {
+			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.build.BuildScreen()));
+			bx += 134;
+		}
 		if (grp.id.equals("voice")) {
 			button(g, bx, y, 110, 15, "♫ Саундборд", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen()));
 			bx += 114;

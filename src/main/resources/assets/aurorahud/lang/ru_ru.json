@@ -10,5 +10,8 @@
   "key.aurorahud.hitboxes": "Хитбоксы (вкл/выкл)",
   "key.aurorahud.voice_effect": "Сменить эффект голоса",
   "key.aurorahud.soundboard": "Саундборд",
-  "key.aurorahud.chest_sort": "Склад: сортировка и поиск"
+  "key.aurorahud.chest_sort": "Склад: сортировка и поиск",
+  "key.aurorahud.build": "Стройка: меню",
+  "key.aurorahud.build_pos1": "Стройка: точка 1",
+  "key.aurorahud.build_pos2": "Стройка: точка 2"
 }

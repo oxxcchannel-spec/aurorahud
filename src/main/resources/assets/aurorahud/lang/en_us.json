@@ -10,5 +10,8 @@
   "key.aurorahud.hitboxes": "Toggle hitboxes",
   "key.aurorahud.voice_effect": "Cycle voice effect",
   "key.aurorahud.soundboard": "Soundboard",
-  "key.aurorahud.chest_sort": "Storage: sort & search"
+  "key.aurorahud.chest_sort": "Storage: sort & search",
+  "key.aurorahud.build": "Build: menu",
+  "key.aurorahud.build_pos1": "Build: corner 1",
+  "key.aurorahud.build_pos2": "Build: corner 2"
 }

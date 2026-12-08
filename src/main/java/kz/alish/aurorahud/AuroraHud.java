@@ -67,6 +67,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new kz.alish.aurorahud.hud.modules.NearbyModule());
 		hud.register(new kz.alish.aurorahud.combat.CombatModule());
 		hud.register(new kz.alish.aurorahud.voice.VoiceModule());
+		hud.register(new kz.alish.aurorahud.build.BuildModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
@@ -101,6 +102,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.combat.CombatFx.settings = hud.registerGroup(new kz.alish.aurorahud.combat.CombatSettings());
 		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
+		kz.alish.aurorahud.build.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.build.BuildSettings());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
@@ -110,6 +112,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
 		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.build.BuildFx::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.sort.ChestSorter::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
@@ -166,6 +169,9 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping hitboxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping voiceFxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping sortKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.chest_sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping buildKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (hitboxKey.consumeClick()) kz.alish.aurorahud.combat.CombatFx.toggleHitboxes();
@@ -182,6 +188,10 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
 			while (sortKey.consumeClick()) kz.alish.aurorahud.sort.ChestSorter.toggle();
 			kz.alish.aurorahud.sort.ChestSorter.tick(mc);
+			while (buildKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.build.BuildScreen());
+			while (pos1Key.consumeClick()) kz.alish.aurorahud.build.BuildFx.setPos1();
+			while (pos2Key.consumeClick()) kz.alish.aurorahud.build.BuildFx.setPos2();
+			kz.alish.aurorahud.build.BuildFx.tick(mc);
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
 		});
