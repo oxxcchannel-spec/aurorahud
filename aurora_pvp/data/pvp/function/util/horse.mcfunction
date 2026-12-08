@@ -1,0 +1,2 @@
+summon minecraft:horse ~ ~ ~ {Tame:1b,Tags:["pvp_horse"],PersistenceRequired:1b,equipment:{saddle:{id:"minecraft:saddle",count:1},body:{id:"minecraft:diamond_horse_armor",count:1}},drop_chances:{saddle:0.0f,body:0.0f},attributes:[{id:"minecraft:movement_speed",base:0.3375d},{id:"minecraft:jump_strength",base:0.9d},{id:"minecraft:max_health",base:30d}],Health:30f,Variant:2}
+title @s actionbar {text:"🐎 Конь рядом — садись ПКМ",color:"aqua"}

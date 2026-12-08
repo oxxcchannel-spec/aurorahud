@@ -1,0 +1,61 @@
+datapack list enabled
+forceload add -96 -96 96 96
+#WAIT 20
+function pvp:build/all
+#WAIT 3
+execute if block 0 100 0 minecraft:amethyst_block run say T_LOBBY_OK
+execute if block 12 104 0 minecraft:deepslate_tiles run say T_LOBBYWALL_OK
+execute if block -8 103 -11 minecraft:dark_oak_wall_sign run say T_SIGN_OK
+execute if block -8 102 -13 minecraft:command_block run say T_CMDBLOCK_OK
+execute if block -8 102 -11 minecraft:polished_blackstone_button run say T_BUTTON_OK
+data get block -8 103 -11 front_text
+data get block -8 102 -13 Command
+execute if block 0 100 60 minecraft:amethyst_block run say T_ARENA_OK
+execute if block 21 120 60 minecraft:barrier run say T_ARENABARRIER_OK
+execute if block 0 99 42 minecraft:command_block run say T_ARENASTATION_OK
+execute if block 50 100 0 minecraft:sea_lantern run say T_DUMMIES_OK
+execute if block -60 100 0 minecraft:obsidian run say T_CRYSTAL_OK
+execute if block -60 99 5 minecraft:bedrock run say T_CRYSTALBED_OK
+execute if block -6 101 -94 minecraft:target run say T_BOW_OK
+execute if block 52 110 52 minecraft:stone_bricks run say T_MACE_OK
+execute if block 52 110 54 minecraft:ladder run say T_LADDER_OK
+execute if block -60 100 60 minecraft:dirt_path run say T_JOUST_OK
+execute positioned 0 101 72 run function pvp:bot/make_easy
+execute positioned 2 101 72 run function pvp:bot/make_medium
+execute positioned 4 101 72 run function pvp:bot/make_hard
+execute positioned 6 101 72 run function pvp:bot/make_totem
+execute positioned 8 101 72 run function pvp:bot/make_archer
+execute positioned 10 101 72 run function pvp:bot/make_xbow
+execute positioned 12 101 72 run function pvp:bot/make_axe
+execute positioned 60 101 -6 run function pvp:dummy/make
+execute positioned 62 101 -6 run function pvp:dummy/make_armored
+execute positioned -60 101 -5 run function pvp:dummy/make_crystal
+execute positioned -60 101 50 run function pvp:util/horse
+execute positioned -60 101 45 run function pvp:bot/spawn_rider
+#WAIT 2
+execute as @e[tag=pvp_bot,type=minecraft:zombie] run say T_ZOMBIE_BOT
+execute as @e[tag=pvp_bot,type=minecraft:skeleton] if items entity @s weapon.mainhand minecraft:bow run say T_ARCHER_BOW_OK
+execute as @e[tag=pvp_bot,type=minecraft:pillager] if items entity @s weapon.mainhand minecraft:crossbow run say T_XBOW_OK
+execute as @e[tag=pvp_bot,type=minecraft:vindicator] if items entity @s weapon.mainhand minecraft:netherite_axe run say T_AXE_OK
+execute as @e[tag=pvp_totem] if items entity @s weapon.offhand minecraft:totem_of_undying run say T_TOTEM_OK
+execute as @e[tag=pvp_bot,type=minecraft:zombie] if items entity @s armor.head *[minecraft:unbreakable] run say T_UNBREAK_OK
+execute as @e[tag=pvp_dummy] run say T_DUMMY
+execute as @e[tag=pvp_dummy] run data get entity @s Health
+execute as @e[tag=pvp_horse,type=minecraft:horse] if items entity @s saddle minecraft:saddle run say T_HORSE_OK
+execute as @e[type=minecraft:zombie_horse,tag=pvp_horse] run say T_ZHORSE
+execute as @e[type=minecraft:zombie_horse] on passengers if items entity @s weapon.mainhand minecraft:iron_spear run say T_RIDER_SPEAR_OK
+damage @e[tag=pvp_dummy,limit=1] 7 minecraft:generic
+#WAIT 1
+scoreboard players list @e[tag=pvp_dummy,limit=1]
+function pvp:util/clear_bots
+function pvp:wave/start
+#WAIT 8
+execute as @e[tag=pvp_wave] run say T_WAVE_BOT
+scoreboard players get #wave pvp.sys
+function pvp:wave/stop
+function pvp:util/reset_all
+function pvp:util/daynight
+function pvp:util/keepinv
+gamerule minecraft:keep_inventory
+#WAIT 2
+stop
