@@ -473,17 +473,20 @@ public final class BotBrain {
 	// ------------------------------------------------------------------ булава: прыжок на заряде ветра
 
 	private boolean tryWindJump(double dist) {
-		if (windCooldown > 0 || !bot.onGround() || dist > 6 || dist < 1.2) return false;
-		if (find(s -> s.is(Items.WIND_CHARGE)) < 0 || rnd.nextFloat() > 0.15f + d.ordinal() * 0.2f) return false;
+		// прыжок только когда булава заряжена, противник рядом и на земле — иначе бьём булавой с земли
+		if (windCooldown > 0 || !bot.onGround() || dist > 3.8 || dist < 1.2 || !target.onGround()) return false;
+		if (bot.getAttackStrengthScale(0.5f) < 0.9f) return false;
+		if (find(s -> s.is(Items.WIND_CHARGE)) < 0 || rnd.nextFloat() > 0.08f + d.ordinal() * 0.05f) return false;
 		int prev = inv().getSelectedSlot();
 		hold(s -> s.is(Items.WIND_CHARGE));
 		bot.setXRot(90f);
 		use(InteractionHand.MAIN_HAND);
 		bot.setJumping(true);
 		inv().setSelectedSlot(prev);
-		windCooldown = 45 - d.ordinal() * 7;
+		windCooldown = 80 - d.ordinal() * 12;
 		wantCrit = true;
 		jumpCooldown = 20;
 		return true;
 	}
+
 }
