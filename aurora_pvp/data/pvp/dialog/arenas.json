@@ -1,0 +1,114 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "🗺 Арены",
+  "color": "light_purple",
+  "bold": true
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Телепорт на площадки.",
+    "color": "gray"
+   },
+   "width": 360
+  }
+ ],
+ "actions": [
+  {
+   "label": {
+    "text": "Лобби",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 138"
+   }
+  },
+  {
+   "label": {
+    "text": "Арена 1×1",
+    "color": "gold"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 123"
+   }
+  },
+  {
+   "label": {
+    "text": "Манекены",
+    "color": "gold"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 124"
+   },
+   "tooltip": {
+    "text": "Урон и комбо",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Кристаллы",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 125"
+   }
+  },
+  {
+   "label": {
+    "text": "Тир",
+    "color": "green"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 126"
+   }
+  },
+  {
+   "label": {
+    "text": "Булава",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 127"
+   }
+  },
+  {
+   "label": {
+    "text": "Копья и кони",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 128"
+   }
+  }
+ ],
+ "columns": 3,
+ "pause": false,
+ "exit_action": {
+  "label": {
+   "text": "◀ Назад",
+   "color": "white"
+  },
+  "width": 200,
+  "action": {
+   "type": "minecraft:show_dialog",
+   "dialog": "pvp:menu"
+  }
+ }
+}

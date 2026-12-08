@@ -1,6 +1,8 @@
 scoreboard players set @s pvp.died 0
 execute if score #waves_on pvp.sys matches 1 run function pvp:wave/stop
-tp @s 0 101 0 180 0
+execute if entity @e[tag=pvp_pbot] run tellraw @s {text:"☠ Бот победил. Ещё раз — табличка или меню.",color:"red",italic:0b}
+function pvp:pbot/clear with storage pvp:s
+tp @s 0 101 3 180 0
 effect give @s minecraft:instant_health 1 10 true
 effect give @s minecraft:saturation 1 20 true
 function pvp:util/give_menu

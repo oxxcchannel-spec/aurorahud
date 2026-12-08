@@ -1,0 +1,99 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "⚔ Aurora PvP",
+  "color": "light_purple",
+  "bold": true
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Выбери раздел. Это окно всегда есть в меню паузы (Esc) и открывается звездой.",
+    "color": "gray"
+   },
+   "width": 360
+  }
+ ],
+ "actions": [
+  {
+   "label": {
+    "text": "⚔ Наборы",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:show_dialog",
+    "dialog": "pvp:kits"
+   }
+  },
+  {
+   "label": {
+    "text": "🤖 Боты",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:show_dialog",
+    "dialog": "pvp:bots"
+   }
+  },
+  {
+   "label": {
+    "text": "🗺 Арены",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:show_dialog",
+    "dialog": "pvp:arenas"
+   }
+  },
+  {
+   "label": {
+    "text": "❤ Лечение",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 129"
+   }
+  },
+  {
+   "label": {
+    "text": "✖ Убрать ботов",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 122"
+   }
+  },
+  {
+   "label": {
+    "text": "⚙ Разное",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:show_dialog",
+    "dialog": "pvp:misc"
+   }
+  }
+ ],
+ "columns": 3,
+ "pause": false,
+ "external_title": {
+  "text": "⚔ Aurora PvP",
+  "color": "light_purple"
+ },
+ "exit_action": {
+  "label": {
+   "text": "Закрыть",
+   "color": "white"
+  },
+  "width": 200
+ }
+}

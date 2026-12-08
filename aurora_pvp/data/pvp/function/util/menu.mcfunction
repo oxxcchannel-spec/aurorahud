@@ -1,1 +1,1 @@
-function pvp:menu
+dialog show @s pvp:menu

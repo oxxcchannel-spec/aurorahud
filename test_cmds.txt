@@ -3,26 +3,28 @@ forceload add -96 -96 96 96
 function pvp:build/all
 forceload add -96 -96 96 96
 #WAIT 10
-execute positioned 0 101 60 rotated 180 0 run aurorabot spawn nethpot hard ffa 2
+execute if block -5 103 -5 minecraft:dark_oak_wall_sign run say T_LOBBY_KIT_SIGN_OK
+execute if block 6 103 -4 minecraft:dark_oak_wall_sign run say T_LOBBY_BOT_SIGN_OK
+execute if block -6 103 6 minecraft:dark_oak_wall_sign run say T_LOBBY_ARENA_SIGN_OK
+execute if block 4 103 7 minecraft:dark_oak_wall_sign run say T_LOBBY_SOUTH_SIGN_OK
+execute if block 0 100 3 minecraft:amethyst_block run say T_LOBBY_FLOOR_OK
+data get block 6 103 -4 front_text.messages[0]
+execute positioned 0 101 60 run function pvp:pbot/hard
 #WAIT 3
-execute as @e[tag=pvp_pbot] run say T_PBOT_ALIVE
-execute as @e[tag=pvp_pbot] if items entity @s armor.chest minecraft:netherite_chestplate run say T_KIT_ARMOR_OK
-execute as @e[tag=pvp_pbot] if items entity @s weapon.offhand minecraft:totem_of_undying run say T_KIT_TOTEM_OK
-execute as @e[tag=pvp_pbot] run data get entity @s Pos
-#WAIT 4
-execute as @e[tag=pvp_pbot] run data get entity @s Pos
-execute as @e[tag=pvp_pbot] run data get entity @s Health
-#WAIT 6
-execute as @e[tag=pvp_pbot] run data get entity @s Health
-execute as @e[tag=pvp_pbot] run data get entity @s Pos
-#WAIT 40
-execute as @e[tag=pvp_pbot] run say T_STILL_ALIVE
-aurorabot clear
-execute positioned 0 101 60 rotated 180 0 run aurorabot spawn mace master ffa 2
-#WAIT 5
-execute as @e[tag=pvp_pbot] run data get entity @s Pos
-#WAIT 25
-execute as @e[tag=pvp_pbot] run say T_MACE_ALIVE
-aurorabot clear
+execute if entity @e[type=minecraft:zombie] run say T_BAD_ZOMBIE_PRESENT
+execute as @e[tag=pvp_pbot] run say T_PBOT_OK
+function pvp:util/clear_bots
 #WAIT 2
+execute positioned 0 101 60 run function pvp:pbot/ffa
+#WAIT 3
+execute as @e[tag=pvp_pbot] run say T_FFA_BOT
+function pvp:util/clear_bots
+#WAIT 2
+function pvp:wave/start
+#WAIT 8
+execute if entity @e[type=minecraft:zombie] run say T_BAD_WAVE_ZOMBIE
+execute as @e[tag=pvp_wave] run say T_WAVE_MEMBER
+scoreboard players get #wave pvp.sys
+function pvp:wave/stop
+#WAIT 3
 stop

@@ -1,1 +1,1 @@
-$aurorakit save $(kit)
+$return run aurorakit save $(kit)

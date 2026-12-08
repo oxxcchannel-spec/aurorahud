@@ -1,7 +1,7 @@
 execute unless entity @s[x=-20,y=95,z=40,dx=40,dy=40,dz=40] run function pvp:tp/arena
 data modify storage pvp:b kit set from storage pvp:s kit
 data modify storage pvp:b diff set value "master"
-data modify storage pvp:b mode set value "ffa"
+data modify storage pvp:b mode set value "bots"
 data modify storage pvp:b count set value 2
 data modify storage pvp:b x set value 0
 data modify storage pvp:b y set value 101

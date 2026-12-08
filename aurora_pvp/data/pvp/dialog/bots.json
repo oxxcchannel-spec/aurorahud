@@ -1,0 +1,160 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "🤖 Боты",
+  "color": "light_purple",
+  "bold": true
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Боты — игроки с твоим набором: кулдаун, криты, щит, тотемы, яблоки.",
+    "color": "gray"
+   },
+   "width": 360
+  }
+ ],
+ "actions": [
+  {
+   "label": {
+    "text": "Лёгкий",
+    "color": "green"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 114"
+   },
+   "tooltip": {
+    "text": "Медленно поворачивается и мажет",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Средний",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 115"
+   },
+   "tooltip": {
+    "text": "Стрейф, щит, яблоки",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Сложный",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 116"
+   },
+   "tooltip": {
+    "text": "Криты, w-tap, топор против щита",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Мастер",
+    "color": "dark_red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 117"
+   },
+   "tooltip": {
+    "text": "Почти без ошибок",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "2 × Сложный",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 118"
+   },
+   "tooltip": {
+    "text": "Бой один против двух",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Бот против бота",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 119"
+   },
+   "tooltip": {
+    "text": "Двое мастеров дерутся между собой",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🌊 Волны",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 120"
+   },
+   "tooltip": {
+    "text": "С каждой волной ботов больше и они сильнее",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "■ Стоп волн",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 121"
+   }
+  },
+  {
+   "label": {
+    "text": "✖ Убрать всех",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 122"
+   }
+  }
+ ],
+ "columns": 3,
+ "pause": false,
+ "exit_action": {
+  "label": {
+   "text": "◀ Назад",
+   "color": "white"
+  },
+  "width": 200,
+  "action": {
+   "type": "minecraft:show_dialog",
+   "dialog": "pvp:menu"
+  }
+ }
+}

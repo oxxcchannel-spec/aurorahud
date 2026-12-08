@@ -5,7 +5,7 @@ function pvp:build/crystal
 function pvp:build/bow
 function pvp:build/mace
 function pvp:build/joust
-setworldspawn 0 101 0
+setworldspawn 0 101 3
 gamerule minecraft:keep_inventory true
 gamerule minecraft:advance_time false
 gamerule minecraft:advance_weather false

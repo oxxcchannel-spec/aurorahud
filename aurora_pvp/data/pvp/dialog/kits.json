@@ -1,0 +1,239 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "⚔ Наборы",
+  "color": "light_purple",
+  "bold": true
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Турнирные составы. Бот возьмёт тот же набор, что у тебя.",
+    "color": "gray"
+   },
+   "width": 360
+  }
+ ],
+ "actions": [
+  {
+   "label": {
+    "text": "⚔ Меч",
+    "color": "gold"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 102"
+   },
+   "tooltip": {
+    "text": "Алмаз, Защита IV, меч Острота V, классика",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🪓 Топор",
+    "color": "gold"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 103"
+   },
+   "tooltip": {
+    "text": "Алмаз, топор, щит, арбалет, лук, 5 стрел",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🛡 SMP",
+    "color": "gold"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 104"
+   },
+   "tooltip": {
+    "text": "Незерит, щит, топор, 2 меча, 2 стака яблок",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🧪 NethPot",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 105"
+   },
+   "tooltip": {
+    "text": "Незерит, зелья, тотемы, яблоки, бутыльки опыта",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "💧 DiaPot",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 106"
+   },
+   "tooltip": {
+    "text": "Алмаз, лечение, скорость, реген, лук Сила V",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🧱 UHC",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 107"
+   },
+   "tooltip": {
+    "text": "Вёдра, блоки, паутина, лук, алмаз",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🔨 Булава",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 108"
+   },
+   "tooltip": {
+    "text": "Булава, заряды, ветра, тотемы, щит",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "💎 Кристаллы",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 109"
+   },
+   "tooltip": {
+    "text": "Кристаллы, якоря, обсидиан, тотемы",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🚂 Вагонетки",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 110"
+   },
+   "tooltip": {
+    "text": "ТНТ-вагонетки, рельсы, лук, с Огнём",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🏹 Лук",
+    "color": "green"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 111"
+   },
+   "tooltip": {
+    "text": "Лук Сила V, арбалет, щит",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🔱 Копьё",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 112"
+   },
+   "tooltip": {
+    "text": "Незерит. копьё, Рывок III, + конь",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "🥊 Бокс",
+    "color": "white"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 113"
+   },
+   "tooltip": {
+    "text": "Без брони, кто первым, собьёт 100 раз",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "💾 Сохранить раскладку",
+    "color": "light_purple"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 100"
+   },
+   "tooltip": {
+    "text": "Разложи предметы и нажми — дальше набор будет выдаваться так",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "↺ Обычная раскладка",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 101"
+   }
+  }
+ ],
+ "columns": 3,
+ "pause": false,
+ "exit_action": {
+  "label": {
+   "text": "◀ Назад",
+   "color": "white"
+  },
+  "width": 200,
+  "action": {
+   "type": "minecraft:show_dialog",
+   "dialog": "pvp:menu"
+  }
+ }
+}

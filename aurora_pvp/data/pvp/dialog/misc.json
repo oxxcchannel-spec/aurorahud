@@ -1,0 +1,140 @@
+{
+ "type": "minecraft:multi_action",
+ "title": {
+  "text": "⚙ Разное",
+  "color": "light_purple",
+  "bold": true
+ },
+ "body": [
+  {
+   "type": "minecraft:plain_message",
+   "contents": {
+    "text": "Правила мира и полезное.",
+    "color": "gray"
+   },
+   "width": 360
+  }
+ ],
+ "actions": [
+  {
+   "label": {
+    "text": "❤ Лечение",
+    "color": "red"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 129"
+   }
+  },
+  {
+   "label": {
+    "text": "↺ Сброс арен",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 130"
+   }
+  },
+  {
+   "label": {
+    "text": "☀ День/ночь",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 131"
+   }
+  },
+  {
+   "label": {
+    "text": "Вещи при смерти",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 133"
+   },
+   "tooltip": {
+    "text": "Переключить: терять или оставлять",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Регенерация",
+    "color": "yellow"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 134"
+   },
+   "tooltip": {
+    "text": "Выключить для UHC",
+    "color": "gray"
+   }
+  },
+  {
+   "label": {
+    "text": "Очистить инвентарь",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 135"
+   }
+  },
+  {
+   "label": {
+    "text": "🐎 Конь",
+    "color": "aqua"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 136"
+   }
+  },
+  {
+   "label": {
+    "text": "⟲ Сброс статистики",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 132"
+   }
+  },
+  {
+   "label": {
+    "text": "☰ Меню в чате",
+    "color": "gray"
+   },
+   "width": 118,
+   "action": {
+    "type": "minecraft:run_command",
+    "command": "/trigger pvp set 156"
+   }
+  }
+ ],
+ "columns": 3,
+ "pause": false,
+ "exit_action": {
+  "label": {
+   "text": "◀ Назад",
+   "color": "white"
+  },
+  "width": 200,
+  "action": {
+   "type": "minecraft:show_dialog",
+   "dialog": "pvp:menu"
+  }
+ }
+}
