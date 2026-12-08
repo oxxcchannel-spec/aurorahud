@@ -415,6 +415,21 @@ public class ConfigScreen extends UiScreen {
 			} else confirmResetUntil = System.currentTimeMillis() + 2500;
 		});
 		bx += 88;
+		if (grp.id.equals("perf")) {
+			button(g, bx, y, 120, 15, "⚡ Жёсткий пресет", true, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, true)));
+			bx += 124;
+			button(g, bx, y, 120, 15, "◐ Сбалансированный", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, false)));
+			bx += 124;
+			if (kz.alish.aurorahud.perf.VanillaPreset.hasBackup()) {
+				button(g, bx, y, 110, 15, "↺ Вернуть как было", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.restore(minecraft)));
+				bx += 114;
+			}
+			String cost = String.format("Aurora: %.2f мс/кадр (HUD %.2f · мир %.2f) · тик %.2f мс · FPS ~%d%s",
+					kz.alish.aurorahud.perf.Prof.total(), kz.alish.aurorahud.perf.Prof.ms(0), kz.alish.aurorahud.perf.Prof.ms(1),
+					kz.alish.aurorahud.perf.Prof.ms(2), Math.round(kz.alish.aurorahud.perf.PerfFx.fpsAvg()),
+					kz.alish.aurorahud.perf.PerfFx.low() ? " · экономлю" : "");
+			Draw.textScaled(g, cost, x, y + 18, 0.7f, UI_DIM, false);
+		}
 		if (grp.id.equals("build")) {
 			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			bx += 134;
@@ -432,7 +447,7 @@ public class ConfigScreen extends UiScreen {
 				minecraft.setScreen(new EditorScreen(this));
 			});
 		}
-		y += 22;
+		y += grp.id.equals("perf") ? 32 : 22;
 
 		// настройки — на подложке-карточке
 		int cardTop = y;

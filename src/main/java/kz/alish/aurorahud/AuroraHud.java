@@ -106,15 +106,15 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.map.Markers::renderWorld);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.extras.ExtrasFx::renderWorld);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.combat.CombatFx::renderWorld);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.map.Markers.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.extras.ExtrasFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.combat.CombatFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
 		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.schem.BuildFx::renderWorld);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.sort.ChestSorter::renderWorld);
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.schem.BuildFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.sort.ChestSorter.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
 				if (!hud.masterOn() || !el.changed()) {
@@ -141,7 +141,12 @@ public class AuroraHud implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
 
 		// Наш HUD рисуется перед чатом, чтобы чат оставался сверху
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), hud::render);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), (g, tr) -> {
+			long t0 = kz.alish.aurorahud.perf.Prof.start();
+			hud.render(g, tr);
+			kz.alish.aurorahud.perf.Prof.end(0, t0);
+			kz.alish.aurorahud.perf.Prof.frame();
+		});
 
 		// Ванильные элементы прячутся только если соответствующий модуль включён и «скрывать ванильный» = да
 		Map<Identifier, List<HudModule>> owners = new HashMap<>();
@@ -174,6 +179,7 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			long tickA = kz.alish.aurorahud.perf.Prof.start();
 			while (hitboxKey.consumeClick()) kz.alish.aurorahud.combat.CombatFx.toggleHitboxes();
 			while (voiceFxKey.consumeClick()) {
 				var vs = kz.alish.aurorahud.voice.VoiceFx.settings;
@@ -194,9 +200,12 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
+			kz.alish.aurorahud.perf.Prof.end(2, tickA);
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			long tickT0 = kz.alish.aurorahud.perf.Prof.start();
+			kz.alish.aurorahud.perf.PerfFx.tick(mc);
 			hud.tick(mc);
 			kz.alish.aurorahud.map.MapScanner.tick(mc);
 			kz.alish.aurorahud.cosmetics.CosmeticsFx.tick(mc);
@@ -222,6 +231,8 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.fx.AlertFx.tick(mc);
 			kz.alish.aurorahud.fx.ZoomFx.tick(mc);
 			kz.alish.aurorahud.extras.ExtrasFx.tick(mc);
+			kz.alish.aurorahud.perf.Prof.end(2, tickT0);
+			kz.alish.aurorahud.perf.Prof.tickDone();
 			while (openConfig.consumeClick()) {
 				if (mc.screen == null) mc.setScreen(new ConfigScreen(null));
 			}

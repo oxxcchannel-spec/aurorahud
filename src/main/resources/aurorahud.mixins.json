@@ -13,6 +13,8 @@
 		"FpsLimitMixin",
 		"ParticleLimitMixin",
 		"EntityCullMixin",
+		"BlockEntityCullMixin",
+		"NameTagRangeMixin",
 		"HurtCamMixin",
 		"FireOverlayMixin",
 		"PlayerInfoSkinMixin",

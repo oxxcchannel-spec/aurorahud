@@ -34,7 +34,7 @@ public final class MapScanner {
 		ClientLevel level = mc.level;
 		int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
 		int radius = Math.max(2, mc.options.getEffectiveRenderDistance());
-		int budget = settings.chunksPerTick.i();
+		int budget = kz.alish.aurorahud.perf.PerfFx.low() ? 1 : settings.chunksPerTick.i();
 		long now = System.currentTimeMillis();
 
 		// по спирали от игрока: ближние чанки обновляются чаще (там строят и ломают)

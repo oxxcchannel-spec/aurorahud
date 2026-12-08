@@ -25,6 +25,19 @@ public final class PerfSettings extends SettingsGroup {
 	public final IntSetting mobRange = add(new IntSetting("mob_range", "Мобы не дальше", 128, 16, 128).suffix(" бл")
 			.hint("128 — без ограничения. Игроков не касается: их видно всегда."));
 
+	public final IntSetting blockEntityRange = add(new IntSetting("be_range", "Сундуки, таблички, баннеры, головы не дальше", 48, 8, 128).suffix(" бл")
+			.hint("128 — без ограничения. Маяки не трогаются. На базах с кучей сундуков и табличек даёт очень много FPS."));
+	public final IntSetting nameRange = add(new IntSetting("name_range", "Ники над головами не дальше", 64, 8, 64).suffix(" бл")
+			.hint("64 — как в ванили."));
+	public final IntSetting fpsAfk = add(new IntSetting("fps_afk", "FPS, когда стоишь AFK", 15, 0, 60).suffix(" (0 — не ограничивать)")
+			.hint("Не трогал мышь и клавиатуру — игра сбрасывает FPS. Шевельнёшь мышью — сразу вернётся."));
+	public final IntSetting afkSeconds = add(new IntSetting("afk_seconds", "AFK через", 60, 10, 600).suffix(" сек"));
+
+	public final BoolSetting adaptive = add(new BoolSetting("adaptive", "Aurora сам экономит при низком FPS", true)
+			.hint("Если FPS падает ниже порога, Aurora реже пишет карту, реже обновляет голограмму и не считает косметику дальних игроков."));
+	public final IntSetting adaptiveFps = add(new IntSetting("adaptive_fps", "Порог низкого FPS", 45, 20, 120));
+	public final IntSetting cosmeticsRange = add(new IntSetting("cosmetics_range", "Косметика других игроков не дальше", 48, 8, 96).suffix(" бл"));
+
 	public final BoolSetting ecoHud = add(new BoolSetting("eco_hud", "Экономный режим HUD", false)
 			.hint("Отключает волны, пузырьки и искры в полосках Aurora HUD — меньше отрисовки каждый кадр."));
 

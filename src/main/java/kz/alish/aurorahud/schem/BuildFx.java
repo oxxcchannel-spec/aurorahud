@@ -280,7 +280,7 @@ public final class BuildFx {
 		Vec3 eye = mc.player.position();
 		double r2 = (double) settings.range.i() * settings.range.i();
 		int alpha = Math.round(255 * settings.alpha.f());
-		int budget = 60_000;
+		int budget = kz.alish.aurorahud.perf.PerfFx.low() ? 12_000 : 60_000;
 		int n = schem.cells.length;
 		BlockPos.MutableBlockPos wp = new BlockPos.MutableBlockPos();
 		while (budget-- > 0 && scanCursor < n) {

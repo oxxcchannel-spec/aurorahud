@@ -62,7 +62,7 @@ public final class CosmeticsRender {
 			// другие игроки с Aurora HUD
 			if (s.showOthers.on()) {
 				for (AbstractClientPlayer o : mc.level.players()) {
-					if (o == self || o.isInvisible() || o.isSpectator() || o.distanceToSqr(self) > 96 * 96) continue;
+					if (o == self || o.isInvisible() || o.isSpectator() || o.distanceToSqr(self) > (double) kz.alish.aurorahud.perf.PerfFx.cosmeticsRange() * kz.alish.aurorahud.perf.PerfFx.cosmeticsRange()) continue;
 					Look l = CosmeticSync.lookFor(o);
 					if (l == null) continue;
 					draw(ctx, mc, o, l);
