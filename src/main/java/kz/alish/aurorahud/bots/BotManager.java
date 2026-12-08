@@ -40,7 +40,6 @@ public final class BotManager {
 		MinecraftServer server = level.getServer();
 		GameProfile gp = new GameProfile(UUID.randomUUID(), name());
 		AuroraBot bot = new AuroraBot(server, level, gp, diff, kit, ffa);
-		bot.setClientLoaded(true);
 		bot.setGameMode(GameType.SURVIVAL);
 		bot.snapTo(pos.x, pos.y, pos.z, yaw, 0f);
 		bot.setYHeadRot(yaw);
