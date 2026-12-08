@@ -1,3 +1,4 @@
+function pvp:util/clear_quiet
 execute unless entity @s[x=-20,y=95,z=40,dx=40,dy=40,dz=40] run function pvp:tp/arena
 data modify storage pvp:b kit set from storage pvp:s kit
 data modify storage pvp:b diff set value "master"

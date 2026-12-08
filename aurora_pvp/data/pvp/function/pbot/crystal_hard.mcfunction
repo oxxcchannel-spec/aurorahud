@@ -1,3 +1,4 @@
+function pvp:util/clear_quiet
 data modify storage pvp:b kit set value "crystal"
 data modify storage pvp:b diff set value "hard"
 data modify storage pvp:b mode set value "duel"

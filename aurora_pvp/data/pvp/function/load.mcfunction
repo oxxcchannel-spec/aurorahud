@@ -16,9 +16,9 @@ scoreboard objectives add pvp.lives dummy
 scoreboard objectives add pvp.side dummy {text:"⚔ PvP тренировка",color:"light_purple",bold:true}
 scoreboard objectives setdisplay sidebar pvp.side
 scoreboard players set #10 pvp.sys 10
-execute unless score #ver pvp.sys matches 2.. run scoreboard players set #building pvp.sys 0
-execute unless score #ver pvp.sys matches 2.. run scoreboard players set #built pvp.sys 0
-scoreboard players set #ver pvp.sys 2
+execute unless score #ver pvp.sys matches 4.. run scoreboard players set #building pvp.sys 0
+execute unless score #ver pvp.sys matches 4.. run scoreboard players set #built pvp.sys 0
+scoreboard players set #ver pvp.sys 4
 scoreboard objectives add pvp.pk minecraft.custom:minecraft.player_kills
 execute unless data storage pvp:s kit run data modify storage pvp:s kit set value "sword"
 data modify storage pvp:s e set value ""

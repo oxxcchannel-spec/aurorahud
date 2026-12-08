@@ -1,1 +1,1 @@
-$aurorabot clear$(e)
+$aurorabot clear silent$(e)

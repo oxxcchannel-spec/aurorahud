@@ -1,5 +1,5 @@
+function pvp:util/clear_quiet
 function pvp:tp/arena
-kill @e[tag=pvp_bot]
 scoreboard players set #wave pvp.sys 0
 scoreboard players set #wt pvp.sys 40
 scoreboard players set #waves_on pvp.sys 1
