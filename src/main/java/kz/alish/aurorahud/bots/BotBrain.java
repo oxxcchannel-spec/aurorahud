@@ -34,6 +34,7 @@ public final class BotBrain {
 	private int windCooldown, bowTimer, jumpCooldown, idle;
 	private float strafeDir = 1f, aimNoiseYaw, aimNoisePitch;
 	private boolean eating, drawing, wantCrit;
+	private int retreatTicks, buffCooldown, foodCooldown;
 	private int mainSlot = 0;
 
 	BotBrain(AuroraBot bot, Difficulty d, String kit, String mode) {
@@ -125,13 +126,10 @@ public final class BotBrain {
 	}
 
 	private Predicate<ItemStack> weapon() {
-		if (kit.equals("mace") && wantMace()) return s -> s.is(Items.MACE);
+		if (kit.equals("mace") && find(s -> s.is(Items.MACE)) >= 0) return s -> s.is(Items.MACE);
 		return s -> isSword(s) || (find(BotBrain::isSword) < 0 && (isAxe(s) || isSpear(s) || s.is(Items.MACE)));
 	}
 
-	private boolean wantMace() {
-		return !bot.onGround() && bot.getDeltaMovement().y < -0.1 && bot.fallDistance > 1.5;
-	}
 
 	// ------------------------------------------------------------------ взгляд
 
@@ -171,6 +169,8 @@ public final class BotBrain {
 		bot.setJumping(false);
 		if (healCooldown > 0) healCooldown--;
 		if (pearlCooldown > 0) pearlCooldown--;
+		if (buffCooldown > 0) buffCooldown--;
+		if (foodCooldown > 0) foodCooldown--;
 		if (windCooldown > 0) windCooldown--;
 		if (jumpCooldown > 0) jumpCooldown--;
 		if (rnd.nextInt(10) == 0) {
@@ -195,6 +195,9 @@ public final class BotBrain {
 		}
 		double dist = bot.distanceTo(target);
 		if (tryHeal(dist)) return;
+		retreatTicks = 0;
+		if (tryBuff(dist)) return;
+		if (tryEatFood(dist)) return;
 		if (kit.equals("bow") || (dist > 9 && hasBow() && rnd.nextInt(3) > 0 && !kit.equals("mace"))) {
 			if (tickBow(dist)) return;
 		}
@@ -277,25 +280,99 @@ public final class BotBrain {
 	// ------------------------------------------------------------------ лечение
 
 	private boolean tryHeal(double dist) {
-		if (bot.getHealth() > d.healAt || healCooldown > 0) return false;
-		if (d == Difficulty.EASY && rnd.nextInt(3) != 0) return false;
-		// взрывное зелье лечения — себе под ноги
-		if (find(BotBrain::isHealPotion) >= 0) {
+		if (healCooldown > 0) return false;
+		boolean low = bot.getHealth() <= d.healAt;
+		// вдали от противника — подлечиться заранее
+		boolean topUp = dist > 10 && bot.getHealth() <= bot.getMaxHealth() - 6 && d.ordinal() >= 1;
+		if (!low && !topUp) return false;
+		if (d == Difficulty.EASY && rnd.nextInt(4) == 0) return false;
+		boolean pots = find(BotBrain::isHealPotion) >= 0;
+		boolean apples = find(BotBrain::isApple) >= 0;
+		if (!pots && !apples) return false;
+		if (pots) {
+			// взрывное зелье бьёт всех в радиусе ~4 блоков — сначала отбежать, чтобы не лечить противника
+			if (dist < 5.2 && retreatTicks < 30) {
+				retreat();
+				return true;
+			}
 			hold(BotBrain::isHealPotion);
 			bot.setXRot(90f);
 			use(InteractionHand.MAIN_HAND);
-			healCooldown = 6 + (3 - d.ordinal()) * 4;
-			bot.zza = -0.4f;
+			healCooldown = 5 + (3 - d.ordinal()) * 4;
+			retreatTicks = 0;
 			return true;
 		}
-		// золотое яблоко — отходя от противника
-		if (find(s -> s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE)) >= 0 && (dist > 3 || d.ordinal() >= 2)) {
-			hold(s -> s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE));
-			use(InteractionHand.MAIN_HAND);
-			eating = true;
+		// яблоко: отойти и есть на ходу
+		if (dist < 3.5 && retreatTicks < 16) {
+			retreat();
 			return true;
 		}
-		return false;
+		hold(BotBrain::isApple);
+		use(InteractionHand.MAIN_HAND);
+		eating = bot.isUsingItem();
+		retreatTicks = 0;
+		if (!eating) healCooldown = 10;
+		return true;
+	}
+
+	private static boolean isApple(ItemStack s) {
+		return s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE);
+	}
+
+	/** Отбежать от противника со спринтом и стрейфом. */
+	private void retreat() {
+		retreatTicks++;
+		if (bot.isUsingItem()) bot.stopUsingItem();
+		Vec3 away = bot.position().subtract(target.position());
+		float yaw = (float) (Mth.atan2(away.z, away.x) * (180 / Math.PI)) - 90f;
+		turnTo(yaw, 0f);
+		bot.zza = 1f;
+		bot.xxa = strafeDir * 0.4f;
+		bot.setSprinting(bot.getFoodData().getFoodLevel() > 6);
+		if ((bot.horizontalCollision || rnd.nextInt(12) == 0) && bot.onGround()) bot.setJumping(true);
+		// упёрся в стену — в сторону
+		if (bot.horizontalCollision) strafeDir = -strafeDir;
+	}
+
+	/** Сила/скорость/огнестойкость — бросить под себя, отойдя от противника. */
+	private boolean tryBuff(double dist) {
+		if (buffCooldown > 0 || dist < 5.5 || d == Difficulty.EASY) return false;
+		Predicate<ItemStack> need = null;
+		if (!bot.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH)) need = potion(net.minecraft.world.item.alchemy.Potions.STRONG_STRENGTH);
+		else if (!bot.hasEffect(net.minecraft.world.effect.MobEffects.SPEED)) need = potion(net.minecraft.world.item.alchemy.Potions.STRONG_SWIFTNESS);
+		else if (bot.isOnFire() && !bot.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE))
+			need = potion(net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE);
+		if (need == null || find(need) < 0) {
+			if (bot.isOnFire() && !bot.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)
+					&& find(potion(net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE)) >= 0)
+				need = potion(net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE);
+			else return false;
+		}
+		hold(need);
+		bot.setXRot(90f);
+		use(InteractionHand.MAIN_HAND);
+		buffCooldown = 20;
+		return true;
+	}
+
+	private static Predicate<ItemStack> potion(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> p) {
+		return s -> {
+			if (!s.is(Items.SPLASH_POTION) && !s.is(Items.POTION)) return false;
+			var pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+			return pc != null && pc.is(p);
+		};
+	}
+
+	/** Голод — поесть обычную еду, когда противник далеко. */
+	private boolean tryEatFood(double dist) {
+		if (foodCooldown > 0 || bot.getFoodData().getFoodLevel() > 13 || dist < 7) return false;
+		Predicate<ItemStack> food = s -> !isApple(s) && s.get(net.minecraft.core.component.DataComponents.FOOD) != null;
+		if (find(food) < 0) return false;
+		hold(food);
+		use(InteractionHand.MAIN_HAND);
+		eating = bot.isUsingItem();
+		foodCooldown = 40;
+		return eating;
 	}
 
 	private void tickEating() {
@@ -396,15 +473,17 @@ public final class BotBrain {
 	// ------------------------------------------------------------------ булава: прыжок на заряде ветра
 
 	private boolean tryWindJump(double dist) {
-		if (windCooldown > 0 || !bot.onGround() || dist > 4.5 || dist < 1.5) return false;
-		if (find(s -> s.is(Items.WIND_CHARGE)) < 0 || rnd.nextFloat() > 0.08f + d.ordinal() * 0.06f) return false;
+		if (windCooldown > 0 || !bot.onGround() || dist > 6 || dist < 1.2) return false;
+		if (find(s -> s.is(Items.WIND_CHARGE)) < 0 || rnd.nextFloat() > 0.15f + d.ordinal() * 0.2f) return false;
 		int prev = inv().getSelectedSlot();
 		hold(s -> s.is(Items.WIND_CHARGE));
 		bot.setXRot(90f);
 		use(InteractionHand.MAIN_HAND);
 		bot.setJumping(true);
 		inv().setSelectedSlot(prev);
-		windCooldown = 50;
+		windCooldown = 45 - d.ordinal() * 7;
+		wantCrit = true;
+		jumpCooldown = 20;
 		return true;
 	}
 }

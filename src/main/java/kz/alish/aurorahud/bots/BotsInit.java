@@ -36,9 +36,12 @@ public final class BotsInit implements ModInitializer {
 																	StringArgumentType.getString(c, "mode"), IntegerArgumentType.getInteger(c, "count"))))))))
 					.then(Commands.literal("clear").executes(c -> {
 						int n = BotManager.clear();
-						c.getSource().sendSuccess(() -> Component.literal("Убрано ботов: " + n), false);
+						if (n > 0) c.getSource().sendSuccess(() -> Component.literal("Убрано ботов: " + n), false);
 						return n;
-					}))
+					}).then(Commands.literal("silent").executes(c -> {
+						BotManager.clear();
+						return 1;
+					})))
 					.then(Commands.literal("count").executes(c -> BotManager.count())));
 
 			dispatcher.register(Commands.literal("aurorakit")
