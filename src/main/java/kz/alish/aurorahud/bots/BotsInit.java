@@ -78,12 +78,11 @@ public final class BotsInit implements ModInitializer {
 		String kit = StringArgumentType.getString(c, "kit");
 		Vec3 pos = src.getPosition();
 		Vec2 rot = src.getRotation();
-		boolean ffa = mode.equals("ffa");
 		List<String> tags = new ArrayList<>();
 		if (mode.equals("wave")) tags.add("pvp_wave");
 		for (int i = 0; i < count; i++) {
 			double ox = count == 1 ? 0 : (i - (count - 1) / 2.0) * 2.5;
-			BotManager.spawn(src.getLevel(), pos.add(ox, 0, 0), rot.y, kit, Difficulty.parse(diff), ffa, tags);
+			BotManager.spawn(src.getLevel(), pos.add(ox, 0, 0), rot.y, kit, Difficulty.parse(diff), mode, tags);
 		}
 		return count;
 	}

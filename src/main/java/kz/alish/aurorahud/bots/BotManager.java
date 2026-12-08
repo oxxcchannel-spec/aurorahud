@@ -36,10 +36,10 @@ public final class BotManager {
 		return "Bot_" + ThreadLocalRandom.current().nextInt(1000, 9999);
 	}
 
-	public static AuroraBot spawn(ServerLevel level, Vec3 pos, float yaw, String kit, Difficulty diff, boolean ffa, List<String> tags) {
+	public static AuroraBot spawn(ServerLevel level, Vec3 pos, float yaw, String kit, Difficulty diff, String mode, List<String> tags) {
 		MinecraftServer server = level.getServer();
 		GameProfile gp = new GameProfile(UUID.randomUUID(), name());
-		AuroraBot bot = new AuroraBot(server, level, gp, diff, kit, ffa);
+		AuroraBot bot = new AuroraBot(server, level, gp, diff, kit, mode);
 		bot.setGameMode(GameType.SURVIVAL);
 		bot.snapTo(pos.x, pos.y, pos.z, yaw, 0f);
 		bot.setYHeadRot(yaw);

@@ -14,10 +14,10 @@ public final class AuroraBot extends ServerPlayer {
 	public final String kit;
 	Vec3 pendingMotion;
 
-	public AuroraBot(MinecraftServer server, ServerLevel level, GameProfile profile, Difficulty diff, String kit, boolean ffa) {
+	public AuroraBot(MinecraftServer server, ServerLevel level, GameProfile profile, Difficulty diff, String kit, String mode) {
 		super(server, level, profile, ClientInformation.createDefault());
 		this.kit = kit;
-		this.brain = new BotBrain(this, diff, kit, ffa);
+		this.brain = new BotBrain(this, diff, kit, mode);
 		this.connection = new BotConnection(server, this);
 	}
 
@@ -30,6 +30,19 @@ public final class AuroraBot extends ServerPlayer {
 		if (isAlive()) brain.tick();
 		super.tick();
 		doTick();
+	}
+
+	/** Бот повержен — сообщаем датапаку (победа игрока). */
+	@Override
+	public void die(DamageSource source) {
+		super.die(source);
+		ServerPlayer killer = source.getEntity() instanceof ServerPlayer sp ? sp : null;
+		if (killer == null && getKillCredit() instanceof ServerPlayer sp2) killer = sp2;
+		if (killer != null && !(killer instanceof AuroraBot)) {
+			var server = level().getServer();
+			var src = server.createCommandSourceStack().withEntity(killer).withPosition(killer.position()).withLevel(level()).withSuppressedOutput();
+			server.getCommands().performPrefixedCommand(src, "function pvp:event/bot_down");
+		}
 	}
 
 	@Override

@@ -26,7 +26,7 @@ public final class BotBrain {
 	private final AuroraBot bot;
 	private final Difficulty d;
 	private final String kit;
-	private final boolean ffa;
+	private final boolean ffa, botsOnly;
 	private final RandomSource rnd;
 
 	private @Nullable Player target;
@@ -36,11 +36,12 @@ public final class BotBrain {
 	private boolean eating, drawing, wantCrit;
 	private int mainSlot = 0;
 
-	BotBrain(AuroraBot bot, Difficulty d, String kit, boolean ffa) {
+	BotBrain(AuroraBot bot, Difficulty d, String kit, String mode) {
 		this.bot = bot;
 		this.d = d;
 		this.kit = kit;
-		this.ffa = ffa;
+		this.ffa = mode.equals("ffa") || mode.equals("bots");
+		this.botsOnly = mode.equals("bots");
 		this.rnd = bot.getRandom();
 	}
 
@@ -54,6 +55,7 @@ public final class BotBrain {
 		if (p == bot || !p.isAlive() || p.isSpectator()) return false;
 		if (p instanceof ServerPlayer sp && sp.gameMode.getGameModeForPlayer() == GameType.CREATIVE) return false;
 		if (!ffa && p instanceof AuroraBot) return false;
+		if (botsOnly && !(p instanceof AuroraBot)) return false;
 		return p.distanceToSqr(bot) < 64 * 64;
 	}
 
