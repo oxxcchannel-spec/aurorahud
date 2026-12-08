@@ -8,7 +8,8 @@
   "minecraft:end_crystal",
   "minecraft:wind_charge",
   "minecraft:fishing_bobber",
-  "minecraft:potion",
+  "minecraft:splash_potion",
+  "minecraft:lingering_potion",
   "minecraft:tnt",
   "minecraft:firework_rocket"
  ]
