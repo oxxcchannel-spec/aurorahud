@@ -19,6 +19,12 @@ public final class BotConnection extends ServerGamePacketListenerImpl {
 		this.bot = bot;
 	}
 
+	/** Бот «загружен» сразу — иначе игра держит его неуязвимым, как игрока на экране загрузки. */
+	@Override
+	public boolean hasClientLoaded() {
+		return true;
+	}
+
 	@Override
 	public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
 		// У настоящего игрока отдачу применяет клиент. Сервер в Player.attack шлёт пакет и откатывает скорость —

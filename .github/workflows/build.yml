@@ -16,12 +16,6 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew build --no-configuration-cache
-      - name: names
-        if: always()
-        run: |
-          find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -iv sources | head -20
-          J=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep "minecraftMaven/net/minecraft/minecraft-merged/" | grep -iv sources | head -1); echo "JAR=$J"
-          for c in net.minecraft.server.network.ServerGamePacketListenerImpl net.minecraft.server.level.ServerPlayer net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket; do javap -cp "$J" $c | grep -iE "load|interact|getId|movement" ; done || true
       - uses: actions/upload-artifact@v4
         with:
           name: aurorahud-jar
