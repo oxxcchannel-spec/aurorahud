@@ -3,44 +3,16 @@ forceload add -96 -96 96 96
 function pvp:build/all
 forceload add -96 -96 96 96
 #WAIT 8
-execute positioned 0 101 60 run function pvp:pbot/master
-#WAIT 2
-execute as @e[tag=pvp_pbot] run say T_MASTER_SPAWNED
-execute positioned 0 101 60 run function pvp:pbot/hard
-#WAIT 2
-execute as @e[tag=pvp_pbot] run say T_AFTER_RESPAWN_ONLY_ONE
-function pvp:tp/lobby
-#WAIT 2
-execute as @e[tag=pvp_pbot] run say T_BAD_NOT_CLEARED
-execute positioned 0 101 60 rotated 180 0 run aurorabot spawn sword hard duel 1
-summon minecraft:skeleton 0 101 50 {PersistenceRequired:1b,equipment:{head:{id:"minecraft:iron_helmet",count:1},mainhand:{id:"minecraft:bow",count:1}}}
-#WAIT 12
-execute as @e[tag=pvp_pbot] run data get entity @s Health
-kill @e[type=minecraft:skeleton]
-aurorabot clear silent
-execute positioned -10 101 60 rotated 180 0 run aurorabot spawn bow hard bots 1
-execute positioned 10 101 75 rotated 180 0 run aurorabot spawn bow hard bots 1
-#WAIT 25
-execute as @e[tag=pvp_pbot] run data get entity @s Health
-aurorabot clear silent
-execute positioned -3 101 60 rotated 180 0 run aurorabot spawn nethpot hard bots 1
-execute positioned 3 101 60 rotated 180 0 run aurorabot spawn nethpot hard bots 1
-#WAIT 30
-execute as @e[tag=pvp_pbot] run clear @s minecraft:splash_potion 0
-execute as @e[tag=pvp_pbot] run data get entity @s Health
-aurorabot clear silent
-execute positioned -3 101 60 rotated 180 0 run aurorabot spawn mace master bots 1
-execute positioned 3 101 60 rotated 180 0 run aurorabot spawn mace master bots 1
-#WAIT 3
-execute as @e[tag=pvp_pbot] if items entity @s weapon.mainhand minecraft:mace run say T_HOLDS_MACE
-execute as @e[tag=pvp_pbot] at @s if entity @s[y=103.5,dy=40] run say T_MACE_AIRBORNE
-#WAIT 2
-execute as @e[tag=pvp_pbot] at @s if entity @s[y=103.5,dy=40] run say T_MACE_AIRBORNE
-#WAIT 2
-execute as @e[tag=pvp_pbot] at @s if entity @s[y=103.5,dy=40] run say T_MACE_AIRBORNE
-#WAIT 2
-execute as @e[tag=pvp_pbot] at @s if entity @s[y=103.5,dy=40] run say T_MACE_AIRBORNE
+execute positioned -2 101 60 rotated 180 0 run aurorabot spawn mace hard bots 1
+execute positioned 2 101 60 rotated 180 0 run aurorabot spawn mace master bots 1
 #WAIT 10
+execute as @e[tag=pvp_pbot] run data get entity @s Health
+#WAIT 15
+execute as @e[tag=pvp_pbot] run data get entity @s Health
+aurorabot clear silent
+execute positioned -2 101 60 rotated 180 0 run aurorabot spawn sword hard bots 1
+execute positioned 2 101 60 rotated 180 0 run aurorabot spawn sword easy bots 1
+#WAIT 25
 execute as @e[tag=pvp_pbot] run data get entity @s Health
 aurorabot clear silent
 #WAIT 2
