@@ -67,7 +67,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new kz.alish.aurorahud.hud.modules.NearbyModule());
 		hud.register(new kz.alish.aurorahud.combat.CombatModule());
 		hud.register(new kz.alish.aurorahud.voice.VoiceModule());
-		hud.register(new kz.alish.aurorahud.build.BuildModule());
+		hud.register(new kz.alish.aurorahud.schem.BuildModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ComboModule());
@@ -102,7 +102,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.combat.CombatFx.settings = hud.registerGroup(new kz.alish.aurorahud.combat.CombatSettings());
 		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
-		kz.alish.aurorahud.build.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.build.BuildSettings());
+		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
@@ -112,7 +112,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
 		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.build.BuildFx::renderWorld);
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.schem.BuildFx::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.sort.ChestSorter::renderWorld);
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(kz.alish.aurorahud.cosmetics.CosmeticsRender::render);
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
@@ -188,10 +188,10 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
 			while (sortKey.consumeClick()) kz.alish.aurorahud.sort.ChestSorter.toggle();
 			kz.alish.aurorahud.sort.ChestSorter.tick(mc);
-			while (buildKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.build.BuildScreen());
-			while (pos1Key.consumeClick()) kz.alish.aurorahud.build.BuildFx.setPos1();
-			while (pos2Key.consumeClick()) kz.alish.aurorahud.build.BuildFx.setPos2();
-			kz.alish.aurorahud.build.BuildFx.tick(mc);
+			while (buildKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.schem.BuildScreen());
+			while (pos1Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos1();
+			while (pos2Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos2();
+			kz.alish.aurorahud.schem.BuildFx.tick(mc);
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
 		});

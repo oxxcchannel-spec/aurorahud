@@ -416,7 +416,7 @@ public class ConfigScreen extends UiScreen {
 		});
 		bx += 88;
 		if (grp.id.equals("build")) {
-			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.build.BuildScreen()));
+			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			bx += 134;
 		}
 		if (grp.id.equals("voice")) {
