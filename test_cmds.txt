@@ -52,6 +52,7 @@ execute as @e[tag=pvp_dummy] run data get entity @s Health
 execute as @e[tag=pvp_horse,type=minecraft:horse] if items entity @s saddle minecraft:saddle run say T_HORSE_OK
 execute as @e[type=minecraft:zombie_horse,tag=pvp_horse] run say T_ZHORSE
 execute as @e[type=minecraft:zombie_horse] on passengers if items entity @s weapon.mainhand minecraft:iron_spear run say T_RIDER_SPEAR_OK
+#WAIT 3
 damage @e[tag=pvp_dummy,limit=1] 7 minecraft:generic
 #WAIT 1
 scoreboard players list @e[tag=pvp_dummy,limit=1]
