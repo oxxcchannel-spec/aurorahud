@@ -10,5 +10,7 @@ item replace entity @s hotbar.3 with minecraft:cooked_beef 64
 item replace entity @s hotbar.4 with minecraft:ender_pearl 16
 item replace entity @s weapon.offhand with minecraft:shield[unbreakable={}]
 function pvp:util/give_menu
+execute if entity @s[tag=!pvp_pbot] run data modify storage pvp:s kit set value "spear"
+function pvp:kit/layout {kit:"spear"}
 playsound minecraft:item.armor.equip_netherite master @s ~ ~ ~ 1 1
 title @s actionbar {text:"Набор: 🔱 Копьё",color:"aqua",italic:0b,bold:1b}

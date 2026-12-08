@@ -1,7 +1,7 @@
 import subprocess, time, sys
 p = subprocess.Popen(["java","-Xmx2G","-jar","server.jar","nogui"], stdin=subprocess.PIPE, stdout=open("log.txt","w"), stderr=subprocess.STDOUT, text=True)
 t0=time.time()
-while time.time()-t0 < 240:
+while time.time()-t0 < 400:
     if "Done (" in open("log.txt").read(): break
     time.sleep(1)
 for line in open("../test_cmds.txt", encoding="utf-8"):

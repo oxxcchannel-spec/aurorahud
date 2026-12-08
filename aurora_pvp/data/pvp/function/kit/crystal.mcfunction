@@ -27,7 +27,9 @@ item replace entity @s inventory.11 with minecraft:obsidian 64
 item replace entity @s inventory.12 with minecraft:respawn_anchor 64
 item replace entity @s inventory.13 with minecraft:glowstone 64
 item replace entity @s inventory.14 with minecraft:experience_bottle 64
-item replace entity @s inventory.15 with minecraft:cobweb 16
+item replace entity @s inventory.15 with minecraft:netherite_pickaxe[enchantments={"minecraft:efficiency":5},unbreakable={}] 1
 function pvp:util/give_menu
+execute if entity @s[tag=!pvp_pbot] run data modify storage pvp:s kit set value "crystal"
+function pvp:kit/layout {kit:"crystal"}
 playsound minecraft:item.armor.equip_netherite master @s ~ ~ ~ 1 1
 title @s actionbar {text:"Набор: 💎 Кристаллы",color:"light_purple",italic:0b,bold:1b}

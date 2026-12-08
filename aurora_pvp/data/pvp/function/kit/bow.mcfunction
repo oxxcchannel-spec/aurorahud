@@ -13,5 +13,7 @@ item replace entity @s weapon.offhand with minecraft:shield[unbreakable={}]
 item replace entity @s inventory.0 with minecraft:spectral_arrow 64
 item replace entity @s inventory.1 with minecraft:arrow 64
 function pvp:util/give_menu
+execute if entity @s[tag=!pvp_pbot] run data modify storage pvp:s kit set value "bow"
+function pvp:kit/layout {kit:"bow"}
 playsound minecraft:item.armor.equip_netherite master @s ~ ~ ~ 1 1
 title @s actionbar {text:"Набор: 🏹 Лук",color:"green",italic:0b,bold:1b}

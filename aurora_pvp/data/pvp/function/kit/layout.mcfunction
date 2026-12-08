@@ -1,0 +1,1 @@
+$aurorakit apply $(kit)

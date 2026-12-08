@@ -7,13 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: mod}
       - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: 21}
+        with: {distribution: temurin, java-version: 25}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: build mod (environment *)
+        run: |
+          cd mod
+          sed -i 's/"environment": "client"/"environment": "*"/' src/main/resources/fabric.mod.json
+          chmod +x gradlew && ./gradlew build --no-configuration-cache -q
+          ls build/libs
       - name: server
         run: |
-          URL=$(curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[]|select(.id=="1.21.11").url')
-          SURL=$(curl -s "$URL" | jq -r .downloads.server.url)
-          mkdir srv && cd srv && curl -sLo server.jar "$SURL"
+          mkdir srv && cd srv
+          INST=$(curl -s https://meta.fabricmc.net/v2/versions/installer | jq -r '.[0].version')
+          curl -sLo server.jar "https://meta.fabricmc.net/v2/versions/loader/1.21.11/0.20.1/$INST/server/jar"
+          mkdir mods
+          curl -sLo mods/fabric-api.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.6+1.21.11/fabric-api-0.141.6+1.21.11.jar"
+          cp ../mod/build/libs/aurorahud-1.0.0.jar mods/
           echo eula=true > eula.txt
           printf 'level-type=minecraft\\:flat\ngenerator-settings={"layers"\\:[],"biome"\\:"minecraft\\:the_void"}\nonline-mode=false\nspawn-protection=0\ndifficulty=normal\npause-when-empty-seconds=0\n' > server.properties
           mkdir -p world/datapacks && cp -r ../aurora_pvp world/datapacks/

@@ -24,19 +24,19 @@ fill 58 101 50 62 108 54 minecraft:stone_bricks
 fill 60 101 55 60 108 55 minecraft:ladder[facing=south]
 setblock 52 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:tp/lobby",auto:0b,TrackOutput:0b}
 setblock 52 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 52 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"◀ Лобби",color:"gray",italic:0b,bold:1b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 52 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"◀ Лобби",color:"gray",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 139"}},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
 setblock 55 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:dummy/spawn_mace",auto:0b,TrackOutput:0b}
 setblock 55 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 55 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Манекены",color:"aqua",italic:0b,bold:1b},{text:"3 штуки",color:"white",italic:0b},{text:"под башнями",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
-setblock 58 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:bot/at_mace",auto:0b,TrackOutput:0b}
+setblock 55 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Манекены",color:"aqua",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 152"}},{text:"3 штуки",color:"white",italic:0b},{text:"под башнями",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 58 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:pbot/mace_hard",auto:0b,TrackOutput:0b}
 setblock 58 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 58 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Бот: Мастер",color:"red",italic:0b,bold:1b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 58 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Бот с булавой",color:"red",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 153"}},{text:"Сложный",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
 setblock 61 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:dummy/clear",auto:0b,TrackOutput:0b}
 setblock 61 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 61 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"✖ Убрать",color:"red",italic:0b,bold:1b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 61 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"✖ Убрать",color:"red",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 144"}},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
 setblock 64 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:kit/mace",auto:0b,TrackOutput:0b}
 setblock 64 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 64 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Набор",color:"aqua",italic:0b,bold:1b},{text:"Булава",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 64 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"Набор",color:"aqua",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 106"}},{text:"Булава",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
 setblock 67 99 72 minecraft:command_block{Command:"execute as @p at @s run function pvp:util/heal",auto:0b,TrackOutput:0b}
 setblock 67 101 72 minecraft:polished_blackstone_button[face=floor,facing=north]
-setblock 67 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"❤ Лечение",color:"red",italic:0b,bold:1b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
+setblock 67 101 73 minecraft:dark_oak_sign[rotation=8]{is_waxed:1b,front_text:{has_glowing_text:1b,color:"white",messages:[{text:"❤ Лечение",color:"red",italic:0b,bold:1b,click_event:{action:"run_command",command:"/trigger pvp set 127"}},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b},{text:"",color:"white",italic:0b}]}}
