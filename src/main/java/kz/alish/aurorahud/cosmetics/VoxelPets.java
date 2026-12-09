@@ -102,17 +102,54 @@ public final class VoxelPets {
 	}
 
 	private static void ghost(VertexConsumer v, PoseStack ps, int c1, int c2, float t) {
+		ps.pushPose();
+		// плавное покачивание и лёгкий наклон
+		ps.translate(0, Math.sin(t * 2.2f) * 0.025f, 0);
+		ps.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 1.3f) * 4f));
 		Matrix4f m = ps.last().pose();
-		int body = Colors.withAlpha(c1, 210);
-		Voxel.cubeC(v, m, 0, 0.32f, 0, 0.32f, 0.3f, 0.28f, body);
-		Voxel.cubeC(v, m, 0, 0.5f, 0, 0.24f, 0.08f, 0.22f, body);
-		for (int i = 0; i < 4; i++) {
-			float x = -0.12f + i * 0.08f;
-			float h = 0.1f + (float) Math.sin(t * 4 + i * 1.3f) * 0.04f;
-			Voxel.cube(v, m, x - 0.035f, 0.17f - h, -0.13f, x + 0.035f, 0.17f, 0.13f, body);
+		int body = Colors.withAlpha(Colors.lerp(c1, 0xFFFFFFFF, 0.15f), 205);
+		int shade = Colors.withAlpha(Colors.shade(c1, -0.12f), 205);
+		boolean blink = (t % 4.2f) > 4.05f;
+		float face = 0.158f;
+		// 1) лицо — ПЕРВЫМ и чуть впереди тела: глаза видны с любого ракурса и не тонут в прозрачном теле
+		float eyeH = blink ? 0.012f : 0.085f;
+		Voxel.cube(v, m, 0.04f, 0.37f - eyeH / 2, face, 0.1f, 0.37f + eyeH / 2, face + 0.012f, 0xFF15101C);
+		Voxel.cube(v, m, -0.1f, 0.37f - eyeH / 2, face, -0.04f, 0.37f + eyeH / 2, face + 0.012f, 0xFF15101C);
+		if (!blink) {
+			// блики в глазах
+			Voxel.cube(v, m, 0.072f, 0.385f, face + 0.012f, 0.09f, 0.403f, face + 0.016f, 0xFFFFFFFF);
+			Voxel.cube(v, m, -0.068f, 0.385f, face + 0.012f, -0.05f, 0.403f, face + 0.016f, 0xFFFFFFFF);
 		}
-		Voxel.cubeC(v, m, 0.07f, 0.37f, 0.141f, 0.06f, 0.09f, 0.01f, 0xFF15101C);
-		Voxel.cubeC(v, m, -0.07f, 0.37f, 0.141f, 0.06f, 0.09f, 0.01f, 0xFF15101C);
-		Voxel.cubeC(v, m, 0, 0.27f, 0.141f, 0.07f, 0.05f, 0.01f, c2);
+		// румянец и ротик
+		int blush = Colors.withAlpha(Colors.lerp(c2, 0xFFFF8FB0, 0.6f), 230);
+		Voxel.cube(v, m, 0.095f, 0.315f, face, 0.135f, 0.335f, face + 0.008f, blush);
+		Voxel.cube(v, m, -0.135f, 0.315f, face, -0.095f, 0.335f, face + 0.008f, blush);
+		float mouth = 0.02f + (float) Math.max(0, Math.sin(t * 1.7f)) * 0.018f;
+		Voxel.cube(v, m, -0.025f, 0.3f - mouth / 2, face, 0.025f, 0.3f + mouth / 2, face + 0.01f, Colors.withAlpha(c2, 255));
+		// 2) тело: округлая «капля» из слоёв
+		Voxel.cubeC(v, m, 0, 0.535f, 0, 0.16f, 0.04f, 0.16f, body);
+		Voxel.cubeC(v, m, 0, 0.495f, 0, 0.25f, 0.05f, 0.24f, body);
+		Voxel.cubeC(v, m, 0, 0.43f, 0, 0.3f, 0.09f, 0.29f, body);
+		Voxel.cubeC(v, m, 0, 0.3f, 0, 0.32f, 0.18f, 0.31f, body);
+		Voxel.cubeC(v, m, 0, 0.195f, 0, 0.3f, 0.05f, 0.29f, shade);
+		// 3) волнистый подол: 5 язычков сужаются и колышутся
+		for (int i = 0; i < 5; i++) {
+			float x = -0.12f + i * 0.06f;
+			float ph = t * 3.6f + i * 1.25f;
+			float h1 = 0.07f + (float) Math.sin(ph) * 0.025f;
+			float sx = (float) Math.sin(ph * 0.7f) * 0.012f;
+			Voxel.cube(v, m, x - 0.028f + sx, 0.17f - h1, -0.135f, x + 0.028f + sx, 0.175f, 0.135f, shade);
+			float h2 = 0.04f + (float) Math.sin(ph + 1) * 0.02f;
+			Voxel.cube(v, m, x - 0.016f + sx * 2, 0.17f - h1 - h2, -0.08f, x + 0.016f + sx * 2, 0.17f - h1 + 0.005f, 0.08f, body);
+		}
+		// 4) ручки машут
+		float wave = (float) Math.sin(t * 2.8f) * 0.035f;
+		Voxel.cubeC(v, m, 0.185f, 0.31f + wave, 0.02f, 0.06f, 0.05f, 0.08f, body);
+		Voxel.cubeC(v, m, -0.185f, 0.31f - wave, 0.02f, 0.06f, 0.05f, 0.08f, body);
+		// 5) мягкое свечение вокруг — последним, чтобы просвечивало всё внутри
+		float pulse = 0.5f + 0.5f * (float) Math.sin(t * 2.4f);
+		int aura = Colors.withAlpha(Colors.lerp(c1, c2, 0.35f), Math.round(26 + pulse * 22));
+		Voxel.cubeC(v, m, 0, 0.36f, 0, 0.4f, 0.42f, 0.38f, aura);
+		ps.popPose();
 	}
 }

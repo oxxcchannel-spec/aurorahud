@@ -20,6 +20,10 @@ final class Tails {
 	private Tails() {
 	}
 
+	/** Поза тела (плавание/элитры) — задаётся из CosmeticsRender перед отрисовкой. */
+	static float poseAngle;
+	static boolean poseShift;
+
 	static void draw(VertexConsumer v, Matrix4f m, Vec3 origin, float bodyYaw, Look l, float t, float drop, float backZ, Player p,
 					 CosmeticsRender.Anim a, boolean fox) {
 		float live = l.liveliness;
@@ -59,6 +63,16 @@ final class Tails {
 			up += air * k * k * 0.15f;
 			float side = (float) Math.sin(t * wagSpeed - k * 1.6f) * k * wagAmp;
 			double lx = side, ly = 0.72f - drop + up, lz = backZ + 0.02f - back;
+			if (poseAngle != 0f) {
+				if (poseShift) {
+					ly -= 1.0;
+					lz -= 0.3;
+				}
+				double ar = Math.toRadians(poseAngle), ca = Math.cos(ar), sa = Math.sin(ar);
+				double ny = ly * ca - lz * sa, nz = ly * sa + lz * ca;
+				ly = ny;
+				lz = nz;
+			}
 			rx[i] = origin.x + lx * cos - lz * sin;
 			ry[i] = origin.y + ly;
 			rz[i] = origin.z + lx * sin + lz * cos;

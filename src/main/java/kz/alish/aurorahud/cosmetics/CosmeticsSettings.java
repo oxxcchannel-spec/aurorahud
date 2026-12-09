@@ -13,7 +13,7 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public enum Cape implements Labeled {
 		NONE("Нет (как у скина)", null), AMETHYST("Аметист", "amethyst"), AURORA("Аврора", "aurora"), NEBULA("Туманность", "nebula"),
 		EMBER("Пламя", "ember"), SAKURA("Сакура", "sakura"), ENDER("Эндер", "ender"), RAINBOW("Радуга", "rainbow"),
-		MONO("Монохром «A»", "mono"), CUSTOM("Свой (cape.png)", null);
+		MONO("Монохром «A»", "mono"), CUSTOM("Своя картинка", null);
 		private final String l;
 		public final String file;
 		Cape(String l, String file) { this.l = l; this.file = file; }
@@ -98,7 +98,9 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public final FloatSetting liveliness = add(new FloatSetting("liveliness", "Живость ушек и хвоста", 1f, 0f, 2f, 0.1f).suffix("×")
 			.hint("Насколько активно дёргаются ушки и виляет хвост."));
 	public final EnumSetting<Cape> cape = add(new EnumSetting<>("cape", "Плащ", Cape.AMETHYST)
-			.hint("Работает и на элитрах. «Свой» — положи картинку 64×32 в config/aurorahud/capes/cape.png."));
+			.hint("Работает и на элитрах. «Своя картинка» — кнопка «Картинка на плащ» выше или перетащи файл в это окно."));
+	public final EnumSetting<CapeImage.Fit> capeFit = add(new EnumSetting<>("cape_fit", "Как уложить картинку на плащ", CapeImage.Fit.COVER)
+			.showIf(() -> cape.e() == Cape.CUSTOM));
 
 	public final EnumSetting<Wings> wings = add(new EnumSetting<>("wings3d", "Крылья", Wings.NONE));
 	public final ColorSetting wingsColor = add(new ColorSetting("wings_color", "Крылья: основной цвет", 0xFFF2EEFF));

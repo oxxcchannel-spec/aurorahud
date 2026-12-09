@@ -187,6 +187,43 @@ public class ConfigScreen extends UiScreen {
 		if (minecraft != null) minecraft.setScreen(parent);
 	}
 
+	private void pickCape() {
+		new Thread(() -> {
+			String f = kz.alish.aurorahud.cosmetics.CapeImage.pickFile();
+			minecraft.execute(() -> {
+				if (f == null) return;
+				if (f.startsWith("\0")) {
+					toast("Перетащи картинку прямо в это окно игры");
+					return;
+				}
+				applyCape(java.nio.file.Path.of(f));
+			});
+		}, "Aurora cape picker").start();
+	}
+
+	private void applyCape(java.nio.file.Path p) {
+		var cs = kz.alish.aurorahud.cosmetics.CosmeticsFx.settings;
+		String err = kz.alish.aurorahud.cosmetics.CapeImage.importImage(p, cs.capeFit.e());
+		if (err != null) {
+			toast(err);
+			return;
+		}
+		cs.cape.set(kz.alish.aurorahud.cosmetics.CosmeticsSettings.Cape.CUSTOM);
+		HudManager.get().save();
+		toast("Картинка на плаще! Смотри в F5");
+	}
+
+	@Override
+	public void onFilesDrop(java.util.List<java.nio.file.Path> files) {
+		for (java.nio.file.Path p : files) {
+			if (kz.alish.aurorahud.cosmetics.CapeImage.isImage(p)) {
+				applyCape(p);
+				return;
+			}
+		}
+		toast("Это не картинка (нужен PNG, JPG, BMP или GIF)");
+	}
+
 	private void toast(String s) {
 		toast = s;
 		toastUntil = System.currentTimeMillis() + 2500;
@@ -433,6 +470,18 @@ public class ConfigScreen extends UiScreen {
 		if (grp.id.equals("build")) {
 			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			bx += 134;
+		}
+		if (grp.id.equals("cosmetics")) {
+			button(g, bx, y, 130, 15, "🖼 Картинка на плащ…", true, this::pickCape);
+			bx += 134;
+			button(g, bx, y, 100, 15, "📂 Папка плащей", false, () -> {
+				try {
+					java.nio.file.Files.createDirectories(kz.alish.aurorahud.cosmetics.CapeImage.dir());
+				} catch (Exception ignored) {
+				}
+				net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.cosmetics.CapeImage.dir());
+			});
+			bx += 104;
 		}
 		if (grp.id.equals("voice")) {
 			button(g, bx, y, 110, 15, "♫ Саундборд", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen()));

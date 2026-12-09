@@ -27,6 +27,9 @@ public final class ExtrasSettings extends SettingsGroup {
 	public final IntSetting customTime = add(new IntSetting("custom_time", "Своё время", 6000, 0, 23999).showIf(() -> time.e() == TimeMode.CUSTOM));
 	public final BoolSetting invMove = add(new BoolSetting("inv_move", "Ходить с открытым инвентарём и сундуком", true)
 			.hint("Работает в инвентаре, сундуках, печках и т.п. Не мешает печатать в поле поиска. Некоторые античиты на серверах это не любят."));
+	public final BoolSetting autoRefill = add(new BoolSetting("auto_refill", "Автодобор: кончились блоки в руке — взять такие же", true)
+			.hint("Сразу подтягивает такой же предмет из хотбара или инвентаря в тот же слот."));
+	public final BoolSetting autoRefillAll = add(new BoolSetting("auto_refill_all", "…и для остальных предметов (еда, жемчуг, зелья)", true).showIf(autoRefill::on));
 	public final BoolSetting offlineBanner = add(new BoolSetting("offline_banner", "Предупреждать, если пропала связь с сервером", true));
 	public final BoolSetting clearWeather = add(new BoolSetting("clear_weather", "Всегда ясно (без дождя и снега)", false));
 

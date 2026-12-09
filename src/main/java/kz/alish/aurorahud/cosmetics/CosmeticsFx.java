@@ -41,6 +41,7 @@ public final class CosmeticsFx {
 	private static ClientLevel petLevel;
 	private static int tick;
 	private static boolean customLoaded;
+	private static CapeImage.Fit lastFit;
 	private static long customMtime = -1;
 	private static final Identifier CUSTOM_ID = AuroraHud.id("cape/custom_user");
 
@@ -80,6 +81,10 @@ public final class CosmeticsFx {
 			if (!Files.exists(f)) {
 				Files.createDirectories(f.getParent());
 				return false;
+			}
+			if (lastFit != settings.capeFit.e()) {
+				if (lastFit != null) CapeImage.recompose(settings.capeFit.e());
+				lastFit = settings.capeFit.e();
 			}
 			long m = Files.getLastModifiedTime(f).toMillis();
 			if (customLoaded && m == customMtime) return true;

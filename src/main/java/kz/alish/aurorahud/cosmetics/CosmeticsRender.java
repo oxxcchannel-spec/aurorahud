@@ -83,7 +83,7 @@ public final class CosmeticsRender {
 		if (pos == null) return;
 		float size = l.petSize * 1.6f;
 		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
-		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
+		VertexConsumer v = EntityVC.of(ctx.consumers(), pos.add(0, 0.3, 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
 		ps.mulPose(Axis.YP.rotationDegrees(-CosmeticsFx.voxelYaw(pt)));
@@ -104,7 +104,7 @@ public final class CosmeticsRender {
 		a.petPos = a.petPos.lerp(target, 0.08);
 		a.petYaw = Mth.rotLerp(0.1f, a.petYaw, (float) Math.toDegrees(yaw));
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
-		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
+		VertexConsumer v = EntityVC.of(ctx.consumers(), a.petPos.add(0, 0.3, 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(a.petPos.x - cam.x, a.petPos.y - cam.y, a.petPos.z - cam.z);
 		ps.mulPose(Axis.YP.rotationDegrees(-a.petYaw));
@@ -128,13 +128,31 @@ public final class CosmeticsRender {
 		Anim a = anim(p);
 		updateAnim(a, p, bodyYaw);
 
-		VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugFilledBox());
+		if (p.isSleeping()) return;
+		VertexConsumer v = EntityVC.of(ctx.consumers(), pos.add(0, Math.min(1.0, p.getBbHeight() * 0.6), 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
+
+		// поза тела как у ванильной модели: плавание/ползание и полёт на элитрах кладут тело вперёд
+		float swim = p.getSwimAmount(pt);
+		float poseAngle = 0f;
+		boolean poseShift = false;
+		if (p.isFallFlying()) {
+			float ticks = p.getFallFlyingTicks() + pt;
+			float k = Mth.clamp(ticks * ticks / 100f, 0f, 1f);
+			poseAngle = k * (90f + pitch);
+		} else if (swim > 0) {
+			float target = p.isInWater() ? 90f + pitch : 90f;
+			poseAngle = Mth.lerp(swim, 0f, target);
+			poseShift = p.isVisuallySwimming();
+		}
+		Tails.poseAngle = poseAngle;
+		Tails.poseShift = poseShift;
 
 		// ---- всё, что крепится к телу ----
 		ps.pushPose();
 		ps.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+		applyPose(ps, poseAngle, poseShift);
 		if (crouch) {
 			ps.translate(0, 0, -0.1);
 		}
@@ -157,14 +175,24 @@ public final class CosmeticsRender {
 		// ---- голова ----
 		if (!(l.head == CosmeticsSettings.Head.NONE)) {
 			ps.pushPose();
+			ps.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+			applyPose(ps, poseAngle, poseShift);
 			// шея: 24 px модели × 0.9375 (масштаб игрока) = 1.406 блока
 			float neck = 1.406f - crouchDrop - (crouch ? 0.07f : 0f);
 			ps.translate(0, neck, 0);
-			ps.mulPose(Axis.YP.rotationDegrees(-headYaw));
-			ps.mulPose(Axis.XP.rotationDegrees(pitch));
+			ps.mulPose(Axis.YP.rotationDegrees(-Mth.wrapDegrees(headYaw - bodyYaw)));
+			// в позе лёжа голова смотрит вперёд: суммарный наклон = наклон тела + наклон головы
+			ps.mulPose(Axis.XP.rotationDegrees(pitch - poseAngle));
 			drawHead(v, ps, l, time, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), p, a);
 			ps.popPose();
 		}
+	}
+
+	/** Поворот тела из стоячей позы: вокруг ног вперёд на angle°, как ванильная модель при плавании и полёте. */
+	static void applyPose(PoseStack ps, float angle, boolean shift) {
+		if (angle == 0f) return;
+		ps.mulPose(Axis.XP.rotationDegrees(angle));
+		if (shift) ps.translate(0, -1.0, -0.3);
 	}
 
 	/** Сглаженная скорость движения и поворота — от них зависят хвост и уши. */

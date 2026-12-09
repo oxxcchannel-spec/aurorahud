@@ -180,6 +180,7 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			kz.alish.aurorahud.extras.InvMove.tick(mc);
+			kz.alish.aurorahud.extras.AutoRefill.tick(mc);
 			kz.alish.aurorahud.net.PingTracker.tick(mc);
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
