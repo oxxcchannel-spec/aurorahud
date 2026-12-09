@@ -25,6 +25,9 @@ public final class ExtrasSettings extends SettingsGroup {
 	public final EnumSetting<TimeMode> time = add(new EnumSetting<>("time", "Время суток (только у тебя)", TimeMode.OFF)
 			.hint("Меняет только картинку на твоём экране: небо, солнце, освещение. Сервер и другие игроки этого не видят."));
 	public final IntSetting customTime = add(new IntSetting("custom_time", "Своё время", 6000, 0, 23999).showIf(() -> time.e() == TimeMode.CUSTOM));
+	public final BoolSetting invMove = add(new BoolSetting("inv_move", "Ходить с открытым инвентарём и сундуком", true)
+			.hint("Работает в инвентаре, сундуках, печках и т.п. Не мешает печатать в поле поиска. Некоторые античиты на серверах это не любят."));
+	public final BoolSetting offlineBanner = add(new BoolSetting("offline_banner", "Предупреждать, если пропала связь с сервером", true));
 	public final BoolSetting clearWeather = add(new BoolSetting("clear_weather", "Всегда ясно (без дождя и снега)", false));
 
 	public ExtrasSettings() {

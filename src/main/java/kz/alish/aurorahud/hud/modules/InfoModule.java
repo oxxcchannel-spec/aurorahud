@@ -86,7 +86,8 @@ public class InfoModule extends HudModule {
 		if (fps.on()) l.add(new Line("FPS", Integer.toString(mc.getFps())));
 		if (ping.on() && mc.getConnection() != null) {
 			PlayerInfo info = mc.getConnection().getPlayerInfo(p.getUUID());
-			if (info != null) l.add(new Line("Пинг", info.getLatency() + " мс"));
+			if (kz.alish.aurorahud.net.PingTracker.offline()) l.add(new Line("Пинг", "нет связи " + kz.alish.aurorahud.net.PingTracker.waitingMs() / 1000 + "с"));
+			else if (info != null) l.add(new Line("Пинг", Math.max(0, kz.alish.aurorahud.net.PingTracker.ping(mc)) + " мс"));
 		}
 		if ((gameTime.on() || day.on()) && mc.level != null) {
 			long t = mc.level.getDayTime();

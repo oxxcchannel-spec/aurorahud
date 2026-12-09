@@ -178,6 +178,10 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
+			kz.alish.aurorahud.extras.InvMove.tick(mc);
+			kz.alish.aurorahud.net.PingTracker.tick(mc);
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			long tickA = kz.alish.aurorahud.perf.Prof.start();
 			while (hitboxKey.consumeClick()) kz.alish.aurorahud.combat.CombatFx.toggleHitboxes();
@@ -221,10 +225,12 @@ public class AuroraHud implements ClientModInitializer {
 							wps.nextColor(), kz.alish.aurorahud.map.MapStorage.get().dimension());
 					wps.add(wp);
 					var ms = kz.alish.aurorahud.map.MapScanner.settings;
-					if (mc.screen == null && ms != null && ms.editOnPlace.on()) {
+					wps.changed();
+					boolean shift = (GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS);
+					if (mc.screen == null && ms != null && (ms.editOnPlace.on() || shift)) {
 						mc.setScreen(kz.alish.aurorahud.gui.MarkEditScreen.waypoint(null, wp, true));
 					} else {
-						mc.gui.setOverlayMessage(Component.literal("Поставлена «" + name + "» — карта — Y"), false);
+						mc.gui.setOverlayMessage(Component.literal("✔ Метка «" + name + "» поставлена · Shift+B — с названием и иконкой"), false);
 					}
 				}
 			}

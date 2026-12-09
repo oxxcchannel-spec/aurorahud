@@ -49,7 +49,11 @@ public final class CombatSettings extends SettingsGroup {
 	public final ColorSetting hbHostileColor = add(new ColorSetting("hb_hostile_color", "Цвет: враждебные", 0xFFFF5A6E).showIf(hitboxes::on));
 	public final ColorSetting hbPassiveColor = add(new ColorSetting("hb_passive_color", "Цвет: мирные", 0xFF7CE38B).showIf(hitboxes::on));
 	public final ColorSetting hbItemColor = add(new ColorSetting("hb_item_color", "Цвет: предметы", 0xFFFFD166).showIf(hitboxes::on));
-	public final FloatSetting hbThickness = add(new FloatSetting("hb_thickness", "Толщина линий", 1f, 0.4f, 4f, 0.1f).suffix("×").showIf(hitboxes::on));
+	public final FloatSetting hbThickness = add(new FloatSetting("hb_thickness2", "Толщина линий", 1.3f, 0.4f, 4f, 0.1f).suffix("×").showIf(hitboxes::on));
+	public final BoolSetting hbFill = add(new BoolSetting("hb_fill", "Полупрозрачная заливка", true).showIf(hitboxes::on));
+	public final BoolSetting hbGlow = add(new BoolSetting("hb_glow", "Свечение контура", true).showIf(hitboxes::on));
+	public final BoolSetting hbHurt = add(new BoolSetting("hb_hurt", "Вспышка при ударе", true).showIf(hitboxes::on));
+	public final BoolSetting hbHealth = add(new BoolSetting("hb_health", "Цвет по здоровью (зелёный → красный)", false).showIf(hitboxes::on));
 	public final BoolSetting hbLook = add(new BoolSetting("hb_look", "Направление взгляда", true).showIf(hitboxes::on));
 	public final BoolSetting hbEyes = add(new BoolSetting("hb_eyes", "Линия уровня глаз", true).showIf(hitboxes::on));
 	public final BoolSetting hbTarget = add(new BoolSetting("hb_target", "Подсветить цель под прицелом", true).showIf(hitboxes::on));

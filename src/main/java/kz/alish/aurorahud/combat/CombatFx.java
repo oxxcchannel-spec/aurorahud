@@ -236,10 +236,35 @@ public final class CombatFx {
 			if (e.distanceToSqr(mc.player) > range * range) continue;
 			int col = colorOf(e);
 			if (col == 0) continue;
-			if (settings.hbTarget.on() && e == target) col = 0xFFFFFFFF;
+			if (settings.hbHealth.on() && e instanceof LivingEntity hl && hl.getMaxHealth() > 0) {
+				float hp = Mth.clamp(hl.getHealth() / hl.getMaxHealth(), 0f, 1f);
+				col = Colors.lerp(0xFFFF4040, 0xFF5CFF7A, hp);
+			}
+			if (settings.hbHurt.on() && e instanceof LivingEntity hurt && hurt.hurtTime > 0) {
+				col = Colors.lerp(col, 0xFFFF2A2A, Math.min(1f, (hurt.hurtTime - pt) / 8f));
+			}
+			boolean isTarget = settings.hbTarget.on() && e == target;
+			if (isTarget) {
+				float pulse = 0.55f + 0.45f * Mth.sin((mc.level.getGameTime() + pt) * 0.35f);
+				col = Colors.lerp(col, 0xFFFFFFFF, 0.35f + 0.4f * pulse);
+			}
 			double ox = Mth.lerp(pt, e.xo, e.getX()) - e.getX(), oy = Mth.lerp(pt, e.yo, e.getY()) - e.getY(), oz = Mth.lerp(pt, e.zo, e.getZ()) - e.getZ();
 			AABB b = e.getBoundingBox().move(ox - cam.x, oy - cam.y, oz - cam.z);
-			box(v, ps, b, t, Colors.withAlpha(col, 220));
+			// чем дальше — тем прозрачнее, но не исчезает
+			float fade = (float) Mth.clamp(1.0 - Math.sqrt(e.distanceToSqr(mc.player)) / range * 0.55, 0.45, 1.0);
+			var m = ps.last().pose();
+			if (settings.hbFill.on()) {
+				Voxel.cube(v, m, (float) b.minX, (float) b.minY, (float) b.minZ, (float) b.maxX, (float) b.maxY, (float) b.maxZ,
+						Colors.withAlpha(col, Math.round((isTarget ? 52 : 30) * fade)));
+			}
+			if (settings.hbGlow.on()) box(v, ps, b, t * 2.8f, Colors.withAlpha(col, Math.round(55 * fade)));
+			box(v, ps, b, isTarget ? t * 1.4f : t, Colors.withAlpha(col, Math.round(240 * fade)));
+			// уголки ярче — бокс читается даже в толпе
+			float cs = t * 2.2f;
+			for (int ci = 0; ci < 8; ci++) {
+				float cx = (float) ((ci & 1) == 0 ? b.minX : b.maxX), cy = (float) ((ci & 2) == 0 ? b.minY : b.maxY), cz = (float) ((ci & 4) == 0 ? b.minZ : b.maxZ);
+				Voxel.cube(v, m, cx - cs, cy - cs, cz - cs, cx + cs, cy + cs, cz + cs, Colors.withAlpha(Colors.lerp(col, 0xFFFFFFFF, 0.35f), Math.round(250 * fade)));
+			}
 			if (e instanceof LivingEntity le) {
 				if (settings.hbEyes.on()) {
 					float ey = (float) (b.minY + le.getEyeHeight());

@@ -45,9 +45,7 @@ public class ServerModule extends HudModule {
 	}
 
 	private int latency(HudContext ctx) {
-		if (ctx.mc.getConnection() == null) return -1;
-		PlayerInfo i = ctx.mc.getConnection().getPlayerInfo(ctx.player.getUUID());
-		return i == null ? -1 : i.getLatency();
+		return kz.alish.aurorahud.net.PingTracker.ping(ctx.mc);
 	}
 
 	@Override
@@ -58,7 +56,7 @@ public class ServerModule extends HudModule {
 	@Override
 	public int width(HudContext ctx) {
 		int w = 0;
-		if (ping.on()) w += 46;
+		if (ping.on()) w += kz.alish.aurorahud.net.PingTracker.offline() ? 86 : 46;
 		if (tps.on()) w += 50;
 		if (online.on()) w += 34;
 		int base = Math.max(40, w);
@@ -76,6 +74,17 @@ public class ServerModule extends HudModule {
 		if (panel.on()) Draw.panel(g, 0, 0, width(ctx), height(ctx));
 		int x = panel.on() ? 4 : 0, y = 3;
 		if (ping.on()) {
+			if (kz.alish.aurorahud.net.PingTracker.offline() && !ctx.editing) {
+				int bad = Theme.get(Theme.Slot.BAD);
+				boolean blink = (System.currentTimeMillis() / 500) % 2 == 0;
+				for (int i = 0; i < 4; i++) {
+					int h = 2 + i * 2;
+					Draw.rect(g, x + i * 3, y + 8 - h, x + i * 3 + 2, y + 8, blink ? bad : 0x55FFFFFF);
+				}
+				long sec = kz.alish.aurorahud.net.PingTracker.waitingMs() / 1000;
+				Draw.text(g, "нет связи " + sec + "с", x + 14, y, bad);
+				x += 46 + 40;
+			} else {
 			int ms = ctx.editing && latency(ctx) < 0 ? 42 : latency(ctx);
 			int bars = ms < 0 ? 0 : ms < 80 ? 4 : ms < 150 ? 3 : ms < 250 ? 2 : 1;
 			int col = bars >= 4 ? Theme.get(Theme.Slot.GOOD) : bars >= 2 ? Theme.get(Theme.Slot.WARN) : Theme.get(Theme.Slot.BAD);
@@ -85,6 +94,7 @@ public class ServerModule extends HudModule {
 			}
 			Draw.text(g, (ms < 0 ? "—" : ms + "мс"), x + 14, y, Theme.get(Theme.Slot.TEXT));
 			x += 46;
+			}
 		}
 		if (tps.on()) {
 			int col = curTps >= 18 ? Theme.get(Theme.Slot.GOOD) : curTps >= 14 ? Theme.get(Theme.Slot.WARN) : Theme.get(Theme.Slot.BAD);

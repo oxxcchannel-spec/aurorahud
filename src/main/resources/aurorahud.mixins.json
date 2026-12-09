@@ -4,6 +4,7 @@
 	"package": "kz.alish.aurorahud.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"PingMonitorMixin",
 		"GameModeAccessor",
 		"ContainerScreenAccessor",
 		"MinecraftGlowMixin",

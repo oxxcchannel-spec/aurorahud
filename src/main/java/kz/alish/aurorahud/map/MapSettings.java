@@ -25,8 +25,8 @@ public final class MapSettings extends SettingsGroup {
 	public final kz.alish.aurorahud.config.FloatSetting saturation = add(new kz.alish.aurorahud.config.FloatSetting("saturation", "Насыщенность карты", 1.15f, 0.5f, 2f, 0.05f).suffix("×"));
 	public final BoolSetting zones = add(new BoolSetting("zones", "Показывать зоны", true));
 	public final BoolSetting zoneNames = add(new BoolSetting("zone_names", "Названия зон на миникарте", true));
-	public final BoolSetting editOnPlace = add(new BoolSetting("edit_on_place", "Клавиша метки (B) открывает редактор", true)
-			.hint("Сразу дать название и иконку. Выключи, если ставишь метки в бою."));
+	public final BoolSetting editOnPlace = add(new BoolSetting("edit_on_place2", "Клавиша метки (B) сразу открывает редактор", false)
+			.hint("Метка ставится сразу при нажатии. Shift+B — поставить и открыть редактор (название, иконка, цвет)."));
 
 	public enum Layer implements kz.alish.aurorahud.config.Labeled {
 		NORMAL("Обычная"), BIOMES("Биомы"), HEIGHT("Высоты");

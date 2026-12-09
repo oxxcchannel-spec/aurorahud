@@ -76,7 +76,7 @@ public class MarkEditScreen extends Screen {
 		}
 		int bw = (w - 8) / 3;
 		addRenderableWidget(Button.builder(Component.literal("Сохранить"), b -> save()).bounds(x, y, bw, 20).build());
-		addRenderableWidget(Button.builder(Component.literal(isNew ? "Отмена" : "Удалить"), b -> {
+		addRenderableWidget(Button.builder(Component.literal("Удалить"), b -> {
 			if (isNew) {
 				if (wp != null) Waypoints.get().remove(wp);
 				else Zones.get().remove(zone);

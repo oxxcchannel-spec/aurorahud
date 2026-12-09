@@ -118,6 +118,13 @@ public final class ExtrasFx {
 		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
+		if (settings.offlineBanner.on() && kz.alish.aurorahud.net.PingTracker.offline()) {
+			String t = "⚠ Нет связи с сервером · " + kz.alish.aurorahud.net.PingTracker.waitingMs() / 1000 + " с";
+			int w = kz.alish.aurorahud.render.Draw.width(t) + 16, x = (g.guiWidth() - w) / 2, y = 6;
+			kz.alish.aurorahud.render.Draw.round(g, x, y, x + w, y + 16, 4, 0xD0200810);
+			kz.alish.aurorahud.render.Draw.outline(g, x, y, x + w, y + 16, 4, (System.currentTimeMillis() / 400) % 2 == 0 ? 0xFFFF4D5E : 0x80FF4D5E);
+			kz.alish.aurorahud.render.Draw.text(g, t, x + 8, y + 4, 0xFFFF6A78);
+		}
 		if (cs().healthBars.on()) healthBars(g, proj, mc);
 		if (!cs().damageNumbers.on() || pops.isEmpty()) return;
 		long now = System.currentTimeMillis();
