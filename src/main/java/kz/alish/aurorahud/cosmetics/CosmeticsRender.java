@@ -81,7 +81,7 @@ public final class CosmeticsRender {
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
 		Vec3 pos = CosmeticsFx.voxelPos(pt);
 		if (pos == null) return;
-		float size = l.petSize * 1.6f;
+		float size = l.petSize * 1.6f * (mc.player != null ? Math.max(0.05f, mc.player.getScale()) : 1f);
 		float time = (System.nanoTime() % 1_000_000_000_000L) / 1_000_000_000f;
 		VertexConsumer v = EntityVC.of(ctx.consumers(), pos.add(0, 0.3, 0));
 		PoseStack ps = new PoseStack();
@@ -108,7 +108,7 @@ public final class CosmeticsRender {
 		PoseStack ps = new PoseStack();
 		ps.translate(a.petPos.x - cam.x, a.petPos.y - cam.y, a.petPos.z - cam.z);
 		ps.mulPose(Axis.YP.rotationDegrees(-a.petYaw));
-		float size = l.petSize * 1.6f;
+		float size = l.petSize * 1.6f * Math.max(0.05f, p.getScale());
 		ps.scale(size, size, size);
 		VoxelPets.draw(v, ps, l.pet, l.petBody, l.petAccent, time);
 	}
@@ -132,6 +132,9 @@ public final class CosmeticsRender {
 		VertexConsumer v = EntityVC.of(ctx.consumers(), pos.add(0, Math.min(1.0, p.getBbHeight() * 0.6), 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
+		// размер игрока (атрибут scale, зелья/команды уменьшения и увеличения) — косметика масштабируется вместе с ним
+		float scale = Math.max(0.05f, p.getScale());
+		ps.scale(scale, scale, scale);
 
 		// поза тела как у ванильной модели: плавание/ползание и полёт на элитрах кладут тело вперёд
 		float swim = p.getSwimAmount(pt);
@@ -170,7 +173,7 @@ public final class CosmeticsRender {
 				l.back == CosmeticsSettings.Back.FOX_TAIL);
 
 		// ---- орбиты: вокруг игрока, без привязки к повороту ----
-		if (!(l.orbit == CosmeticsSettings.Orbit.NONE)) drawOrbit(v, ps, l, time, p.getBbHeight());
+		if (!(l.orbit == CosmeticsSettings.Orbit.NONE)) drawOrbit(v, ps, l, time, p.getBbHeight() / scale);
 
 		// ---- голова ----
 		if (!(l.head == CosmeticsSettings.Head.NONE)) {

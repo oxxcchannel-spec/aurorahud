@@ -346,7 +346,7 @@ public final class CosmeticsFx {
 		double yaw = Math.toRadians(p.yBodyRot);
 		double side = settings.petLeft.on() ? 1 : -1;
 		double d = settings.petDistance.f();
-		double sx = Math.cos(yaw) * d * side, sz = Math.sin(yaw) * d * side;
+		double sx = Math.cos(yaw) * d * side * p.getScale(), sz = Math.sin(yaw) * d * side * p.getScale();
 		double bx = Math.sin(yaw) * 0.45, bz = -Math.cos(yaw) * 0.45;
 		float size = settings.petSize.f() * 1.6f;
 		Vec3 target = new Vec3(p.getX() + sx + bx, p.getY() + p.getBbHeight() * 0.62 + Math.sin(tick * 0.12) * 0.05, p.getZ() + sz + bz);
@@ -404,7 +404,7 @@ public final class CosmeticsFx {
 		double side = settings.petLeft.on() ? 1 : -1;
 		double d = settings.petDistance.f();
 		// сбоку от игрока, чуть позади и на уровне головы
-		double sx = Math.cos(yaw) * d * side, sz = Math.sin(yaw) * d * side;
+		double sx = Math.cos(yaw) * d * side * p.getScale(), sz = Math.sin(yaw) * d * side * p.getScale();
 		double bx = Math.sin(yaw) * 0.45, bz = -Math.cos(yaw) * 0.45;
 		float h = pet == null ? 0.5f : pet.getBbHeight();
 		return new Vec3(p.getX() + sx + bx, p.getY() + p.getBbHeight() + 0.1 - h * 0.5, p.getZ() + sz + bz);

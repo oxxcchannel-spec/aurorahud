@@ -30,6 +30,11 @@ public final class ExtrasSettings extends SettingsGroup {
 	public final BoolSetting autoRefill = add(new BoolSetting("auto_refill", "Автодобор: кончились блоки в руке — взять такие же", true)
 			.hint("Сразу подтягивает такой же предмет из хотбара или инвентаря в тот же слот."));
 	public final BoolSetting autoRefillAll = add(new BoolSetting("auto_refill_all", "…и для остальных предметов (еда, жемчуг, зелья)", true).showIf(autoRefill::on));
+	public final BoolSetting autoTool = add(new BoolSetting("auto_tool", "Автоинструмент при ломании блоков", true)
+			.hint("Начал ломать — в руку встаёт самый быстрый подходящий инструмент из хотбара."));
+	public final BoolSetting autoToolBack = add(new BoolSetting("auto_tool_back", "…потом вернуть прежний слот", true).showIf(autoTool::on));
+	public final BoolSetting autoToolInventory = add(new BoolSetting("auto_tool_inv", "…искать и в инвентаре (не только в хотбаре)", false).showIf(autoTool::on));
+	public final IntSetting autoToolKeep = add(new IntSetting("auto_tool_keep", "Не брать инструмент, если прочности осталось меньше", 5, 0, 50).showIf(autoTool::on));
 	public final BoolSetting offlineBanner = add(new BoolSetting("offline_banner", "Предупреждать, если пропала связь с сервером", true));
 	public final BoolSetting clearWeather = add(new BoolSetting("clear_weather", "Всегда ясно (без дождя и снега)", false));
 
