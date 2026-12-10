@@ -30,7 +30,7 @@ public final class ChatBubbles {
 		BUBBLES.add(new Bubble(m, wrap(m.text(), MAX_W), System.currentTimeMillis()));
 		while (BUBBLES.size() > 12) BUBBLES.remove(0);
 		if (s.sound.on() && mc.getSoundManager() != null) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.9f, 0.25f));
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.9f, 0.25f));
 		}
 	}
 
