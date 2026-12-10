@@ -47,7 +47,7 @@ public final class StreamSettings extends SettingsGroup {
 	public final FloatSetting scale = add(new FloatSetting("scale", "Размер", 1f, 0.6f, 1.8f, 0.05f).percent().showIf(chat::on));
 	public final BoolSetting sound = add(new BoolSetting("sound", "Тихий звук при новом сообщении", true).showIf(chat::on));
 
-	public final BoolSetting tts = add(new BoolSetting("tts", "Озвучивать сообщения чата", true)
+	public final BoolSetting tts = add(new BoolSetting("tts", "Озвучивать сообщения чата в игре", false)
 			.hint("Голос Windows. Звук идёт в динамики — слышишь ты, и его захватывает OBS («Звук рабочего стола»)."));
 	public final BoolSetting ttsNick = add(new BoolSetting("tts_nick", "Читать ник («Вася пишет: …»)", true).showIf(tts::on));
 	public final IntSetting ttsVolume = add(new IntSetting("tts_volume", "Громкость озвучки", 80, 5, 100).suffix("%").showIf(tts::on));
