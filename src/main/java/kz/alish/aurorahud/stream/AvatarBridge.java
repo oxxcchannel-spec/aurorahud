@@ -1,0 +1,236 @@
+package kz.alish.aurorahud.stream;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Отдаёт аватару в OBS нажатия клавиш и движение мыши (Server-Sent Events на 127.0.0.1:4457).
+ * Только локально: наружу порт не открывается.
+ */
+public final class AvatarBridge {
+	public static final int PORT = 4457;
+	private static final List<OutputStream> CLIENTS = new CopyOnWriteArrayList<>();
+	private static final ArrayBlockingQueue<String> OUT = new ArrayBlockingQueue<>(64);
+	private static volatile ServerSocket server;
+	private static volatile boolean running;
+	private static long retryAt;
+
+	/** клавиши «левой руки» и «правой руки» — для анимации тыков */
+	private static final int[] LEFT = {GLFW.GLFW_KEY_Q, GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_E, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_T, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_S,
+			GLFW.GLFW_KEY_D, GLFW.GLFW_KEY_F, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B,
+			GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_4, GLFW.GLFW_KEY_5, GLFW.GLFW_KEY_6, GLFW.GLFW_KEY_TAB,
+			GLFW.GLFW_KEY_CAPS_LOCK, GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_SPACE, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_GRAVE_ACCENT};
+	private static final int[] RIGHT = {GLFW.GLFW_KEY_Y, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_P, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_J,
+			GLFW.GLFW_KEY_K, GLFW.GLFW_KEY_L, GLFW.GLFW_KEY_N, GLFW.GLFW_KEY_M, GLFW.GLFW_KEY_7, GLFW.GLFW_KEY_8, GLFW.GLFW_KEY_9, GLFW.GLFW_KEY_0,
+			GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_SLASH, GLFW.GLFW_KEY_PERIOD, GLFW.GLFW_KEY_COMMA, GLFW.GLFW_KEY_SEMICOLON,
+			GLFW.GLFW_KEY_APOSTROPHE, GLFW.GLFW_KEY_LEFT_BRACKET, GLFW.GLFW_KEY_RIGHT_BRACKET, GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_EQUAL,
+			GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_F1, GLFW.GLFW_KEY_F2, GLFW.GLFW_KEY_F3, GLFW.GLFW_KEY_F5};
+	private static final boolean[] PREV = new boolean[GLFW.GLFW_KEY_LAST + 1];
+	private static float lastYaw, lastPitch;
+	private static boolean hasRot;
+	private static double lastMx = Double.NaN, lastMy;
+	private static int idleTicks;
+
+	private AvatarBridge() {
+	}
+
+	public static void tick(Minecraft mc) {
+		boolean on = TwitchChat.settings != null && TwitchChat.settings.avatarInput.on();
+		if (!on) {
+			if (running) stop();
+			return;
+		}
+		if (!running && System.currentTimeMillis() >= retryAt) start();
+		if (CLIENTS.isEmpty() || mc.getWindow() == null) {
+			hasRot = false;
+			lastMx = Double.NaN;
+			return;
+		}
+		long win = mc.getWindow().handle();
+		boolean focused = GLFW.glfwGetWindowAttrib(win, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+		int tl = 0, tr = 0;
+		if (focused) {
+			tl = taps(win, LEFT);
+			tr = taps(win, RIGHT);
+		}
+		boolean w = false, a = false, s = false, d = false, sp = false, sh = false;
+		if (focused && mc.screen == null && mc.options != null) {
+			w = mc.options.keyUp.isDown();
+			a = mc.options.keyLeft.isDown();
+			s = mc.options.keyDown.isDown();
+			d = mc.options.keyRight.isDown();
+			sp = mc.options.keyJump.isDown();
+			sh = mc.options.keyShift.isDown();
+		}
+		boolean l = focused && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		boolean r = focused && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+
+		double dx = 0, dy = 0, pitch = 0;
+		if (mc.player != null && mc.screen == null) {
+			float yaw = mc.player.getYRot(), p = mc.player.getXRot();
+			if (hasRot) {
+				dx = Mth.wrapDegrees(yaw - lastYaw);
+				dy = p - lastPitch;
+			}
+			lastYaw = yaw;
+			lastPitch = p;
+			hasRot = true;
+			pitch = p;
+			lastMx = Double.NaN;
+		} else {
+			hasRot = false;
+			double[] x = new double[1], y = new double[1];
+			GLFW.glfwGetCursorPos(win, x, y);
+			if (!Double.isNaN(lastMx)) {
+				dx = (x[0] - lastMx) * 0.25;
+				dy = (y[0] - lastMy) * 0.25;
+			}
+			lastMx = x[0];
+			lastMy = y[0];
+		}
+		boolean any = tl + tr > 0 || dx != 0 || dy != 0 || w || a || s || d || sp || sh || l || r;
+		// без действий шлём редко, чтобы не грузить
+		if (!any && ++idleTicks % 10 != 0) return;
+		if (any) idleTicks = 0;
+		String json = String.format(Locale.ROOT,
+				"{\"w\":%d,\"a\":%d,\"s\":%d,\"d\":%d,\"sp\":%d,\"sh\":%d,\"l\":%d,\"r\":%d,\"dx\":%.2f,\"dy\":%.2f,\"pitch\":%.1f,\"tl\":%d,\"tr\":%d,\"focus\":%d}",
+				b(w), b(a), b(s), b(d), b(sp), b(sh), b(l), b(r), dx, dy, pitch, tl, tr, b(focused));
+		OUT.offer(json);
+	}
+
+	private static int b(boolean v) {
+		return v ? 1 : 0;
+	}
+
+	private static int taps(long win, int[] keys) {
+		int n = 0;
+		for (int k : keys) {
+			boolean down = GLFW.glfwGetKey(win, k) == GLFW.GLFW_PRESS;
+			if (down && !PREV[k]) n++;
+			PREV[k] = down;
+		}
+		return n;
+	}
+
+	private static synchronized void start() {
+		if (running) return;
+		try {
+			ServerSocket ss = new ServerSocket(PORT, 8, InetAddress.getLoopbackAddress());
+			server = ss;
+			running = true;
+			OUT.clear();
+			Thread acc = new Thread(AvatarBridge::acceptLoop, "Aurora-AvatarBridge-accept");
+			acc.setDaemon(true);
+			acc.start();
+			Thread snd = new Thread(AvatarBridge::sendLoop, "Aurora-AvatarBridge-send");
+			snd.setDaemon(true);
+			snd.start();
+		} catch (Exception e) {
+			retryAt = System.currentTimeMillis() + 10_000;
+		}
+	}
+
+	public static synchronized void stop() {
+		running = false;
+		try {
+			if (server != null) server.close();
+		} catch (Exception ignored) {
+		}
+		server = null;
+		for (OutputStream o : CLIENTS) {
+			try {
+				o.close();
+			} catch (Exception ignored) {
+			}
+		}
+		CLIENTS.clear();
+	}
+
+	private static void acceptLoop() {
+		ServerSocket ss = server;
+		while (running && ss != null && !ss.isClosed()) {
+			try {
+				Socket sock = ss.accept();
+				sock.setTcpNoDelay(true);
+				sock.setSoTimeout(3000);
+				Thread t = new Thread(() -> handshake(sock), "Aurora-AvatarBridge-client");
+				t.setDaemon(true);
+				t.start();
+			} catch (Exception e) {
+				if (!running) return;
+			}
+		}
+	}
+
+	private static void handshake(Socket sock) {
+		try {
+			BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.ISO_8859_1));
+			String first = in.readLine();
+			String line;
+			while ((line = in.readLine()) != null && !line.isEmpty()) {
+				// заголовки не нужны
+			}
+			OutputStream out = sock.getOutputStream();
+			String cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Allow-Headers: *\r\n";
+			if (first != null && first.startsWith("OPTIONS")) {
+				out.write(("HTTP/1.1 204 No Content\r\n" + cors + "Content-Length: 0\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+				out.flush();
+				sock.close();
+				return;
+			}
+			out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\n" + cors
+					+ "Connection: keep-alive\r\n\r\nretry: 2000\n\n").getBytes(StandardCharsets.ISO_8859_1));
+			out.flush();
+			sock.setSoTimeout(0);
+			CLIENTS.add(out);
+		} catch (Exception e) {
+			try {
+				sock.close();
+			} catch (Exception ignored) {
+			}
+		}
+	}
+
+	private static void sendLoop() {
+		long lastPing = System.currentTimeMillis();
+		while (running) {
+			String msg;
+			try {
+				msg = OUT.poll(1, TimeUnit.SECONDS);
+			} catch (InterruptedException e) {
+				return;
+			}
+			byte[] data;
+			if (msg != null) data = ("data: " + msg + "\n\n").getBytes(StandardCharsets.UTF_8);
+			else if (System.currentTimeMillis() - lastPing > 5000) data = ": ping\n\n".getBytes(StandardCharsets.UTF_8);
+			else continue;
+			lastPing = System.currentTimeMillis();
+			for (OutputStream o : CLIENTS) {
+				try {
+					o.write(data);
+					o.flush();
+				} catch (Exception e) {
+					CLIENTS.remove(o);
+					try {
+						o.close();
+					} catch (Exception ignored) {
+					}
+				}
+			}
+		}
+	}
+}

@@ -37,9 +37,9 @@ public final class StreamSettings extends SettingsGroup {
 		}
 	}
 
-	public final TextSetting channel = add(new TextSetting("channel", "Твой канал Twitch (ник)", "", 40)
-			.hint("Например: finik_tv. Вход не нужен — чат читается как у гостя."));
-	public final BoolSetting chat = add(new BoolSetting("chat", "Показывать чат Twitch в игре", true));
+	public final TextSetting channel = add(new TextSetting("channel", "Твой канал Twitch (ник)", "finioxx", 40)
+			.hint("Например: finioxx. Вход не нужен — чат читается как у гостя."));
+	public final BoolSetting chat = add(new BoolSetting("chat", "Показывать чат Twitch в игре", false));
 	public final EnumSetting<Place> place = add(new EnumSetting<>("place", "Где показывать", Place.WORLD).showIf(chat::on));
 	public final EnumSetting<Side> side = add(new EnumSetting<>("side", "С какой стороны от тебя", Side.RIGHT).showIf(chat::on));
 	public final IntSetting count = add(new IntSetting("count", "Сколько сообщений сразу", 4, 1, 8).showIf(chat::on));
@@ -61,6 +61,9 @@ public final class StreamSettings extends SettingsGroup {
 			.showIf(tts::on));
 	public final TextSetting ttsVoice = add(new TextSetting("tts_voice", "Голос (часть названия, пусто — русский)", "", 60)
 			.hint("Например «Pavel» или «Irina». Список голосов — кнопка «Проверить озвучку».").showIf(tts::on));
+
+	public final BoolSetting avatarInput = add(new BoolSetting("avatar_input", "Аватар в OBS повторяет клавиатуру и мышь", true)
+			.hint("Мод отдаёт нажатия и движение мыши только на этот компьютер (127.0.0.1:4457), аватар в OBS их читает."));
 
 	public StreamSettings() {
 		super("stream", "Стрим: Twitch", "Чат Twitch рядом с тобой в мире и озвучка сообщений. Впиши ник своего канала.");

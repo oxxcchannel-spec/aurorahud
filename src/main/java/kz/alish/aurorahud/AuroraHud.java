@@ -104,7 +104,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
-		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> kz.alish.aurorahud.stream.Tts.shutdown());
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
@@ -211,6 +211,7 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
 			kz.alish.aurorahud.stream.TwitchChat.tick(mc);
 			kz.alish.aurorahud.stream.Tts.tick();
+			kz.alish.aurorahud.stream.AvatarBridge.tick(mc);
 			while (ttsSkipKey.consumeClick()) kz.alish.aurorahud.stream.Tts.skip();
 			while (ttsMuteKey.consumeClick()) {
 				kz.alish.aurorahud.stream.Tts.toggleMute();
