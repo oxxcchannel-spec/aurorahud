@@ -46,6 +46,7 @@ public class ConfigScreen extends UiScreen {
 			new Category("map", "⌖", "Карта", "Карта, метки, радар"),
 			new Category("cosmetics", "❀", "Косметика", "Плащи, крылья, питомцы"),
 			new Category("build", "⌂", "Стройка", "Схемы, голограмма, материалы"),
+			new Category("stream", "●", "Стрим", "Чат Twitch в мире, озвучка"),
 			new Category("profiles", "☰", "Профили", "Сохранение и обмен"));
 
 	private static final Map<String, String> GROUP_CAT = new LinkedHashMap<>();
@@ -61,6 +62,7 @@ public class ConfigScreen extends UiScreen {
 		for (String id : new String[]{"map", "markers", "minimap", "nearby", "compass"}) GROUP_CAT.put(id, "map");
 		GROUP_CAT.put("cosmetics", "cosmetics");
 		GROUP_CAT.put("build", "build");
+		GROUP_CAT.put("stream", "stream");
 		GROUP_CAT.put("build_hud", "build");
 		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
 				{"alerts", "♪"}, {"perf", "⚡"}, {"performance", "▲"}, {"combo", "✚"}, {"damage_dir", "➹"}, {"crosshair", "✛"}, {"ui_style", "▤"},
@@ -68,7 +70,7 @@ public class ConfigScreen extends UiScreen {
 				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
 				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
 				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
-				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}, {"build", "⌂"}, {"build_hud", "⌂"}};
+				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}, {"build", "⌂"}, {"build_hud", "⌂"}, {"stream", "●"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
@@ -471,6 +473,19 @@ public class ConfigScreen extends UiScreen {
 			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			bx += 134;
 		}
+		if (grp.id.equals("stream")) {
+			button(g, bx, y, 120, 15, "▶ Проверить озвучку", true, () -> {
+				kz.alish.aurorahud.stream.Tts.applyVoice();
+				kz.alish.aurorahud.stream.Tts.say("Проверка озвучки. Привет, чат!");
+			});
+			bx += 124;
+			button(g, bx, y, 130, 15, "💬 Тестовое сообщение", false, kz.alish.aurorahud.stream.TwitchChat::test);
+			bx += 134;
+			button(g, bx, y, 110, 15, "⏭ Пропустить", false, kz.alish.aurorahud.stream.Tts::skip);
+			bx += 114;
+			Draw.textScaled(g, "Twitch: " + kz.alish.aurorahud.stream.TwitchChat.status() + "   ·   Голос: " + kz.alish.aurorahud.stream.Tts.voice(),
+					x, y + 18, 0.7f, UI_DIM, false);
+		}
 		if (grp.id.equals("cosmetics")) {
 			button(g, bx, y, 130, 15, "🖼 Картинка на плащ…", true, this::pickCape);
 			bx += 134;
@@ -496,7 +511,7 @@ public class ConfigScreen extends UiScreen {
 				minecraft.setScreen(new EditorScreen(this));
 			});
 		}
-		y += grp.id.equals("perf") ? 32 : 22;
+		y += grp.id.equals("perf") || grp.id.equals("stream") ? 32 : 22;
 
 		// настройки — на подложке-карточке
 		int cardTop = y;

@@ -95,6 +95,7 @@ public final class Markers {
 		kz.alish.aurorahud.extras.ExtrasFx.renderHud(g, PROJ);
 		kz.alish.aurorahud.combat.CombatFx.frame(mc);
 		kz.alish.aurorahud.sort.ChestSorter.renderHud(g, PROJ);
+		kz.alish.aurorahud.stream.ChatBubbles.renderHud(g, PROJ, mc);
 		zoneTitle(g, mc);
 		if (!on()) return;
 		int w = PROJ.w, h = PROJ.h;

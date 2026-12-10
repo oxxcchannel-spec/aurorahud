@@ -103,6 +103,8 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
+		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> kz.alish.aurorahud.stream.Tts.shutdown());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		hud.load();
 		kz.alish.aurorahud.menu.MenuFx.register();
@@ -174,6 +176,8 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping hitboxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping voiceFxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping sortKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.chest_sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping ttsSkipKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_skip", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping ttsMuteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_mute", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping buildKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
@@ -205,6 +209,13 @@ public class AuroraHud implements ClientModInitializer {
 			while (pos1Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos1();
 			while (pos2Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos2();
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
+			kz.alish.aurorahud.stream.TwitchChat.tick(mc);
+			kz.alish.aurorahud.stream.Tts.tick();
+			while (ttsSkipKey.consumeClick()) kz.alish.aurorahud.stream.Tts.skip();
+			while (ttsMuteKey.consumeClick()) {
+				kz.alish.aurorahud.stream.Tts.toggleMute();
+				mc.gui.setOverlayMessage(Component.literal(kz.alish.aurorahud.stream.Tts.muted() ? "🔇 Озвучка чата выключена" : "🔊 Озвучка чата включена"), false);
+			}
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
 			kz.alish.aurorahud.perf.Prof.end(2, tickA);
