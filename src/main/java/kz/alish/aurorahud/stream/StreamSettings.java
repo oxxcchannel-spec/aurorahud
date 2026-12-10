@@ -39,7 +39,7 @@ public final class StreamSettings extends SettingsGroup {
 
 	public final TextSetting channel = add(new TextSetting("channel", "Твой канал Twitch (ник)", "finioxx", 40)
 			.hint("Например: finioxx. Вход не нужен — чат читается как у гостя."));
-	public final BoolSetting chat = add(new BoolSetting("chat", "Показывать чат Twitch в игре", false));
+	public final BoolSetting chat = add(new BoolSetting("chat_world", "Показывать чат Twitch в игре", true));
 	public final EnumSetting<Place> place = add(new EnumSetting<>("place", "Где показывать", Place.WORLD).showIf(chat::on));
 	public final EnumSetting<Side> side = add(new EnumSetting<>("side", "С какой стороны от тебя", Side.RIGHT).showIf(chat::on));
 	public final IntSetting count = add(new IntSetting("count", "Сколько сообщений сразу", 4, 1, 8).showIf(chat::on));
