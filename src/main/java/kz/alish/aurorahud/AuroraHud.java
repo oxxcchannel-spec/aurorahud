@@ -182,6 +182,7 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.extras.InvMove.tick(mc);
 			kz.alish.aurorahud.extras.AutoRefill.tick(mc);
 			kz.alish.aurorahud.extras.AutoTool.tick(mc);
+			kz.alish.aurorahud.extras.ScreenshotClipboard.tick(mc);
 			kz.alish.aurorahud.net.PingTracker.tick(mc);
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {

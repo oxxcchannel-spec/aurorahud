@@ -35,6 +35,8 @@ public final class ExtrasSettings extends SettingsGroup {
 	public final BoolSetting autoToolBack = add(new BoolSetting("auto_tool_back", "…потом вернуть прежний слот", true).showIf(autoTool::on));
 	public final BoolSetting autoToolInventory = add(new BoolSetting("auto_tool_inv", "…искать и в инвентаре (не только в хотбаре)", false).showIf(autoTool::on));
 	public final IntSetting autoToolKeep = add(new IntSetting("auto_tool_keep", "Не брать инструмент, если прочности осталось меньше", 5, 0, 50).showIf(autoTool::on));
+	public final BoolSetting screenshotClipboard = add(new BoolSetting("screenshot_clipboard", "Скриншот (F2) сразу в буфер обмена", true)
+			.hint("Файл сохраняется как обычно, а картинка ещё и копируется — вставляй Ctrl+V в Discord или Telegram."));
 	public final BoolSetting offlineBanner = add(new BoolSetting("offline_banner", "Предупреждать, если пропала связь с сервером", true));
 	public final BoolSetting clearWeather = add(new BoolSetting("clear_weather", "Всегда ясно (без дождя и снега)", false));
 
