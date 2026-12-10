@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 
 public class FoodModule extends BarModule {
+	final BoolSetting shanks = add(new BoolSetting("shanks_units", "Считать в окорочках, как в игре", true)
+			.hint("10 окорочков вместо 20 очков сытости, с половинками."));
 	final BoolSetting saturation = add(new BoolSetting("saturation", "Показывать насыщение", true)
 			.hint("Скрытый запас сытости — тратится раньше, чем видимая еда."));
 	final ColorSetting satColor = add(new ColorSetting("sat_color", "Цвет насыщения", Theme.Slot.SATURATION));
@@ -38,6 +40,11 @@ public class FoodModule extends BarModule {
 	@Override
 	protected float max(HudContext ctx) {
 		return 20;
+	}
+
+	@Override
+	protected String format(float v) {
+		return shanks.on() ? kz.alish.aurorahud.render.Draw.num(v / 2f) : kz.alish.aurorahud.render.Draw.num(v);
 	}
 
 	@Override

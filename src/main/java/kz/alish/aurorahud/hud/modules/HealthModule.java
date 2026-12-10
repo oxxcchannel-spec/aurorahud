@@ -19,6 +19,8 @@ public class HealthModule extends BarModule {
 	final IntSetting lowBelow = add(new IntSetting("low_below", "«Мало здоровья» ниже", 30, 0, 80).suffix("%"));
 	final ColorSetting lowColor = add(new ColorSetting("low_color", "Цвет при малом здоровье", Theme.Slot.HEALTH_LOW));
 	final BoolSetting effectTint = add(new BoolSetting("effect_tint", "Цвет от отравления/иссушения/холода", true));
+	final BoolSetting hearts = add(new BoolSetting("hearts_units", "Считать в сердцах, как в игре", true)
+			.hint("10 сердец вместо 20 очков, с половинками. Выключи — будут очки здоровья (HP)."));
 	final BoolSetting absorption = add(new BoolSetting("absorption", "Показывать поглощение", true));
 	final ColorSetting absorbColor = add(new ColorSetting("absorb_color", "Цвет поглощения", Theme.Slot.ABSORB));
 	final BoolSetting regenShine = add(new BoolSetting("regen_shine", "Блик при регенерации", true));
@@ -39,7 +41,14 @@ public class HealthModule extends BarModule {
 
 	@Override
 	protected float value(HudContext ctx) {
-		return ctx.player.getHealth();
+		// игра округляет здоровье вверх до половинки сердца — показываем так же
+		float hp = ctx.player.getHealth();
+		return hp > 0 ? (float) Math.ceil(hp) : 0f;
+	}
+
+	@Override
+	protected String format(float v) {
+		return hearts.on() ? Draw.num(v / 2f) : Draw.num(v);
 	}
 
 	@Override
@@ -109,6 +118,8 @@ public class HealthModule extends BarModule {
 	protected String extraText(HudContext ctx) {
 		if (!absorption.on()) return "";
 		float abs = ctx.player.getAbsorptionAmount();
-		return abs > 0 ? " +" + Draw.num(abs) : "";
+		if (abs <= 0) return "";
+		float a = (float) Math.ceil(abs);
+		return " +" + (hearts.on() ? Draw.num(a / 2f) : Draw.num(a));
 	}
 }
