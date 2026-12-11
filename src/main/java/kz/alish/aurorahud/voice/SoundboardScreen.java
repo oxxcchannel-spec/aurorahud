@@ -37,7 +37,7 @@ public class SoundboardScreen extends UiScreen {
 		Draw.round(g, x, y, x + ww, y + wh, 6, UI_BG);
 		Draw.outline(g, x, y, x + ww, y + wh, 6, Colors.withAlpha(accent(), 160));
 		Draw.textScaled(g, "♫ Саундборд", x + 10, y + 9, 1.3f, UI_TEXT, false);
-		Draw.textScaled(g, VoiceFx.available ? "звучит в твоём микрофоне" : "нужен Simple Voice Chat", x + 10, y + 23, 0.7f,
+		Draw.textScaled(g, VoiceFx.available ? (VoiceFx.settings != null && VoiceFx.settings.sbHearSelf.on() ? "слышат все рядом — и ты сам" : "слышат все рядом (себе выключено)") : "нужен Simple Voice Chat", x + 10, y + 23, 0.7f,
 				VoiceFx.available ? UI_DIM : 0xFFFF6A6A, false);
 		int by = y + 38;
 		if (files.isEmpty()) {

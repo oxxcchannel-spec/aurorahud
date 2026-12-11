@@ -34,6 +34,10 @@ public final class VoiceSettings extends SettingsGroup {
 			.hint("Шутка для себя: все вокруг говорят как роботы или бурундуки. Другие ничего не замечают."));
 	public final FloatSetting soundboardVolume = add(new FloatSetting("sb_volume", "Громкость саундборда", 0.8f, 0.1f, 1.5f, 0.05f).percent()
 			.hint("WAV-файлы из папки config/aurorahud/sounds проигрываются в твой микрофон. Окно саундборда — клавишей «Саундборд»."));
+	public final BoolSetting sbHearSelf = add(new BoolSetting("sb_hear_self", "Слышать саундборд самому", true)
+			.hint("Звук саундборда играет и у тебя в наушниках (на устройстве вывода Windows по умолчанию). Другие слышат его через голосовой чат."));
+	public final FloatSetting sbLocalVolume = add(new FloatSetting("sb_local_volume", "Громкость саундборда для себя", 0.6f, 0.05f, 1.5f, 0.05f).percent()
+			.showIf(sbHearSelf::on).hint("Меняет только то, как громко слышишь ты. Для других — «Громкость саундборда»."));
 	public final BoolSetting talkingHud = add(new BoolSetting("talking_hud", "Показывать, кто говорит (модуль «Голос»)", true));
 
 	public VoiceSettings() {

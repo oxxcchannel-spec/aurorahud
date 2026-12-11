@@ -11,7 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.SourceDataLine;
 
 /**
  * Всё, что делает мод с голосовым чатом, без прямых ссылок на API Simple Voice Chat
@@ -99,9 +104,13 @@ public final class VoiceFx {
 	public static void play(Path file) {
 		try {
 			short[] pcm = loadWav(file);
-			playPos = 0;
-			playing = pcm;
-			playingName = file.getFileName().toString().replaceAll("(?i)\\.wav$", "");
+			synchronized (VoiceFx.class) {
+				VOICE_Q.clear();
+				playPos = 0;
+				playing = pcm;
+				playingName = file.getFileName().toString().replaceAll("(?i)\\.wav$", "");
+				ensurePlayer();
+			}
 		} catch (Exception e) {
 			AuroraHud.LOGGER.warn("Саундборд: не удалось прочитать {}", file.getFileName(), e);
 			playingName = "Ошибка: нужен WAV 16 бит";
@@ -112,25 +121,129 @@ public final class VoiceFx {
 	public static void stop() {
 		playing = null;
 		playingName = null;
+		VOICE_Q.clear();
+		SourceDataLine l = line;
+		if (l != null) {
+			try {
+				l.flush();
+			} catch (Exception ignored) {
+			}
+		}
+	}
+
+	/** Кадры для голосового чата (их забирает Simple Voice Chat каждые 20 мс). */
+	private static final ArrayBlockingQueue<short[]> VOICE_Q = new ArrayBlockingQueue<>(25);
+	private static volatile SourceDataLine line;
+	private static Thread player;
+
+	/**
+	 * Один «часовой» поток: каждые 20 мс берёт следующий кадр звука, играет его у тебя в наушниках
+	 * (если включено) и кладёт копию в очередь для голосового чата. Так звук идёт в реальном времени,
+	 * даже когда микрофон молчит, и ты слышишь ровно то же, что и другие.
+	 */
+	private static void ensurePlayer() {
+		if (player != null && player.isAlive()) return;
+		player = new Thread(VoiceFx::playerLoop, "Aurora-Soundboard");
+		player.setDaemon(true);
+		player.start();
+	}
+
+	private static void playerLoop() {
+		long next = System.nanoTime();
+		long idleSince = 0;
+		byte[] bytes = new byte[960 * 2];
+		while (true) {
+			short[] p = playing;
+			int pos = playPos;
+			if (p == null || pos >= p.length) {
+				if (p != null) {
+					playing = null;
+					playingName = null;
+				}
+				if (idleSince == 0) idleSince = System.currentTimeMillis();
+				if (System.currentTimeMillis() - idleSince > 3000) {
+					closeLine();
+					synchronized (VoiceFx.class) {
+						if (playing == null) {
+							player = null;
+							return;
+						}
+					}
+				}
+				sleepMs(20);
+				next = System.nanoTime();
+				continue;
+			}
+			idleSince = 0;
+			float vol = settings != null ? settings.soundboardVolume.f() : 0.8f;
+			boolean hear = settings == null || settings.sbHearSelf.on();
+			float lvol = settings != null ? settings.sbLocalVolume.f() : 0.6f;
+			short[] voice = new short[960];
+			for (int i = 0; i < 960; i++) {
+				int s = pos + i < p.length ? p[pos + i] : 0;
+				voice[i] = (short) Math.max(-32767, Math.min(32767, Math.round(s * vol)));
+				int ls = Math.max(-32767, Math.min(32767, Math.round(s * lvol)));
+				bytes[i * 2] = (byte) ls;
+				bytes[i * 2 + 1] = (byte) (ls >> 8);
+			}
+			playPos = pos + 960;
+			if (!VOICE_Q.offer(voice)) {
+				VOICE_Q.poll();
+				VOICE_Q.offer(voice);
+			}
+			SourceDataLine l = hear ? openLine() : null;
+			if (l != null) {
+				if (!hear) closeLine();
+				l.write(bytes, 0, bytes.length);   // блокируется — это и есть темп реального времени
+				next = System.nanoTime();
+			} else {
+				if (line != null) closeLine();
+				next += 20_000_000L;
+				long wait = next - System.nanoTime();
+				if (wait > 0) sleepMs(wait / 1_000_000L);
+				else next = System.nanoTime();
+			}
+		}
+	}
+
+	private static SourceDataLine openLine() {
+		SourceDataLine l = line;
+		if (l != null) return l;
+		try {
+			AudioFormat fmt = new AudioFormat(48000f, 16, 1, true, false);
+			l = AudioSystem.getSourceDataLine(fmt);
+			l.open(fmt, 960 * 2 * 6);
+			l.start();
+			line = l;
+			return l;
+		} catch (Exception e) {
+			AuroraHud.LOGGER.warn("Саундборд: не удалось открыть звук для себя", e);
+			return null;
+		}
+	}
+
+	private static void closeLine() {
+		SourceDataLine l = line;
+		line = null;
+		if (l != null) {
+			try {
+				l.drain();
+				l.close();
+			} catch (Exception ignored) {
+			}
+		}
+	}
+
+	private static void sleepMs(long ms) {
+		try {
+			Thread.sleep(Math.max(1, ms));
+		} catch (InterruptedException ignored) {
+		}
 	}
 
 	/** Следующие 960 сэмплов саундборда для подмешивания в микрофон, или null. */
 	public static short[] soundboardFrame() {
-		short[] p = playing;
-		if (p == null) return null;
-		int pos = playPos;
-		if (pos >= p.length) {
-			playing = null;
-			playingName = null;
-			return null;
-		}
-		short[] f = new short[960];
-		float vol = settings != null ? settings.soundboardVolume.f() : 0.8f;
-		for (int i = 0; i < 960 && pos + i < p.length; i++) {
-			f[i] = (short) Math.max(-32767, Math.min(32767, Math.round(p[pos + i] * vol)));
-		}
-		playPos = pos + 960;
-		return f;
+		return VOICE_Q.poll();
 	}
 
 	/** WAV PCM 8/16 бит, моно/стерео, любая частота → 48 кГц моно. */
