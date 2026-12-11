@@ -41,8 +41,7 @@ public final class VoiceFx {
 	public record Sound(String name, short[] pcm) {
 	}
 
-	private static volatile short[] playing;
-	private static volatile int playPos;
+	private static volatile Stream current;
 	public static volatile String playingName;
 
 	private VoiceFx() {
@@ -94,32 +93,39 @@ public final class VoiceFx {
 		try {
 			Files.createDirectories(folder());
 			try (var s = Files.list(folder())) {
-				s.filter(p -> p.getFileName().toString().toLowerCase().endsWith(".wav")).sorted().forEach(l::add);
+				s.filter(p -> { String n = p.getFileName().toString().toLowerCase(); return n.endsWith(".wav") || n.endsWith(".mp3"); }).sorted().forEach(l::add);
 			}
 		} catch (Exception ignored) {
 		}
 		return l;
 	}
 
+	public static String displayName(Path file) {
+		return file.getFileName().toString().replaceAll("(?i)\\.(wav|mp3)$", "");
+	}
+
 	public static void play(Path file) {
 		try {
-			short[] pcm = loadWav(file);
+			Stream src = Stream.open(file);
 			synchronized (VoiceFx.class) {
+				Stream old = current;
+				current = src;
+				if (old != null) old.close();
 				VOICE_Q.clear();
-				playPos = 0;
-				playing = pcm;
-				playingName = file.getFileName().toString().replaceAll("(?i)\\.wav$", "");
+				playingName = displayName(file);
 				ensurePlayer();
 			}
 		} catch (Exception e) {
-			AuroraHud.LOGGER.warn("Саундборд: не удалось прочитать {}", file.getFileName(), e);
-			playingName = "Ошибка: нужен WAV 16 бит";
-			playing = null;
+			AuroraHud.LOGGER.warn("Саундборд: не удалось открыть {}", file.getFileName(), e);
+			playingName = "Ошибка: файл не читается (нужен MP3 или WAV)";
+			current = null;
 		}
 	}
 
 	public static void stop() {
-		playing = null;
+		Stream old = current;
+		current = null;
+		if (old != null) old.close();
 		playingName = null;
 		VOICE_Q.clear();
 		SourceDataLine l = line;
@@ -153,18 +159,23 @@ public final class VoiceFx {
 		long idleSince = 0;
 		byte[] bytes = new byte[960 * 2];
 		while (true) {
-			short[] p = playing;
-			int pos = playPos;
-			if (p == null || pos >= p.length) {
-				if (p != null) {
-					playing = null;
-					playingName = null;
+			Stream src = current;
+			short[] frame = src == null ? null : src.frame();
+			if (frame == null) {
+				if (src != null) {
+					synchronized (VoiceFx.class) {
+						if (current == src) {
+							current = null;
+							playingName = null;
+						}
+					}
+					src.close();
 				}
 				if (idleSince == 0) idleSince = System.currentTimeMillis();
 				if (System.currentTimeMillis() - idleSince > 3000) {
 					closeLine();
 					synchronized (VoiceFx.class) {
-						if (playing == null) {
+						if (current == null) {
 							player = null;
 							return;
 						}
@@ -180,20 +191,18 @@ public final class VoiceFx {
 			float lvol = settings != null ? settings.sbLocalVolume.f() : 0.6f;
 			short[] voice = new short[960];
 			for (int i = 0; i < 960; i++) {
-				int s = pos + i < p.length ? p[pos + i] : 0;
+				int s = frame[i];
 				voice[i] = (short) Math.max(-32767, Math.min(32767, Math.round(s * vol)));
 				int ls = Math.max(-32767, Math.min(32767, Math.round(s * lvol)));
 				bytes[i * 2] = (byte) ls;
 				bytes[i * 2 + 1] = (byte) (ls >> 8);
 			}
-			playPos = pos + 960;
 			if (!VOICE_Q.offer(voice)) {
 				VOICE_Q.poll();
 				VOICE_Q.offer(voice);
 			}
 			SourceDataLine l = hear ? openLine() : null;
 			if (l != null) {
-				if (!hear) closeLine();
 				l.write(bytes, 0, bytes.length);   // блокируется — это и есть темп реального времени
 				next = System.nanoTime();
 			} else {
@@ -202,6 +211,143 @@ public final class VoiceFx {
 				long wait = next - System.nanoTime();
 				if (wait > 0) sleepMs(wait / 1_000_000L);
 				else next = System.nanoTime();
+			}
+		}
+	}
+
+	/**
+	 * Звук, который читается по кусочку прямо во время проигрывания (MP3 декодируется на лету),
+	 * поэтому длинная музыка идёт до конца и не занимает память. На выходе — кадры по 960 сэмплов, 48 кГц моно.
+	 */
+	static final class Stream {
+		private final java.io.InputStream in;
+		private final kz.alish.aurorahud.lib.mp3.Sound mp3;
+		private final int channels, bits, rate;
+		private final double step;
+		private final float[] buf = new float[16384];
+		private final byte[] raw = new byte[8192];
+		private int n, carry = 0;
+		private final byte[] carryBytes = new byte[8];
+		private double t;
+		private boolean eof, closed;
+
+		private Stream(java.io.InputStream in, kz.alish.aurorahud.lib.mp3.Sound mp3, int channels, int bits, int rate) {
+			this.in = in;
+			this.mp3 = mp3;
+			this.channels = Math.max(1, channels);
+			this.bits = bits;
+			this.rate = Math.max(1, rate);
+			this.step = this.rate / 48000.0;
+		}
+
+		static Stream open(Path file) throws Exception {
+			String name = file.getFileName().toString().toLowerCase();
+			java.io.InputStream in = new java.io.BufferedInputStream(Files.newInputStream(file), 65536);
+			try {
+				if (name.endsWith(".mp3")) {
+					kz.alish.aurorahud.lib.mp3.Sound s = new kz.alish.aurorahud.lib.mp3.Sound(in);
+					return new Stream(s, s, s.isStereo() ? 2 : 1, 16, s.getSamplingFrequency());
+				}
+				// WAV: читаем заголовок до блока data, дальше поток PCM
+				java.io.DataInputStream d = new java.io.DataInputStream(in);
+				byte[] h = new byte[12];
+				d.readFully(h);
+				ByteBuffer hb = ByteBuffer.wrap(h).order(ByteOrder.LITTLE_ENDIAN);
+				if (hb.getInt(0) != 0x46464952 || hb.getInt(8) != 0x45564157) throw new IllegalArgumentException("не WAV");
+				int channels = 1, rate = 48000, bits = 16;
+				while (true) {
+					byte[] ch = new byte[8];
+					d.readFully(ch);
+					ByteBuffer cb = ByteBuffer.wrap(ch).order(ByteOrder.LITTLE_ENDIAN);
+					int id = cb.getInt(0), len = cb.getInt(4);
+					if (id == 0x20746D66) { // "fmt "
+						byte[] f = new byte[len + (len & 1)];
+						d.readFully(f);
+						ByteBuffer fb = ByteBuffer.wrap(f).order(ByteOrder.LITTLE_ENDIAN);
+						channels = fb.getShort(2);
+						rate = fb.getInt(4);
+						bits = fb.getShort(14);
+					} else if (id == 0x61746164) { // "data"
+						break;
+					} else {
+						d.skipNBytes(len + (len & 1));
+					}
+				}
+				if (bits != 16 && bits != 8) throw new IllegalArgumentException("WAV должен быть 8 или 16 бит");
+				return new Stream(in, null, channels, bits, rate);
+			} catch (Exception e) {
+				try {
+					in.close();
+				} catch (Exception ignored) {
+				}
+				throw e;
+			}
+		}
+
+		/** Дочитывает исходные сэмплы (моно, -1..1) в буфер. */
+		private void fill() {
+			int k = (int) t;
+			if (k > 0) {
+				System.arraycopy(buf, k, buf, 0, n - k);
+				n -= k;
+				t -= k;
+			}
+			int bpf = bits / 8 * channels;   // байт на кадр
+			int room = (buf.length - n) * bpf;
+			if (room < bpf * 64) return;
+			int want = Math.min(raw.length - carry, room);
+			want -= want % bpf;
+			if (want <= 0) want = bpf;
+			System.arraycopy(carryBytes, 0, raw, 0, carry);
+			int got;
+			try {
+				got = in.read(raw, carry, Math.max(1, want - carry));
+			} catch (Exception e) {
+				got = -1;
+			}
+			if (got < 0) {
+				eof = true;
+				return;
+			}
+			int total = carry + got;
+			int frames = total / bpf;
+			int bps = bits / 8;
+			for (int i = 0; i < frames; i++) {
+				float sum = 0;
+				for (int c = 0; c < channels; c++) {
+					int o = i * bpf + c * bps;
+					sum += bits == 16 ? (short) ((raw[o] & 0xFF) | (raw[o + 1] << 8)) / 32768f : ((raw[o] & 0xFF) - 128) / 128f;
+				}
+				buf[n++] = sum / channels;
+			}
+			carry = total - frames * bpf;
+			System.arraycopy(raw, frames * bpf, carryBytes, 0, carry);
+		}
+
+		/** Следующие 960 сэмплов (48 кГц моно) или null, если звук кончился. */
+		synchronized short[] frame() {
+			if (closed) return null;
+			short[] out = new short[960];
+			int i = 0;
+			for (; i < 960; i++) {
+				while (!eof && t + 1 >= n) fill();
+				if (t + 1 >= n) break;
+				int i0 = (int) t;
+				float f = (float) (t - i0);
+				float v = buf[i0] + (buf[i0 + 1] - buf[i0]) * f;
+				out[i] = (short) Math.max(-32767, Math.min(32767, Math.round(v * 32767)));
+				t += step;
+			}
+			if (i == 0) return null;
+			return out;
+		}
+
+		synchronized void close() {
+			if (closed) return;
+			closed = true;
+			try {
+				in.close();
+			} catch (Exception ignored) {
 			}
 		}
 	}
@@ -244,51 +390,6 @@ public final class VoiceFx {
 	/** Следующие 960 сэмплов саундборда для подмешивания в микрофон, или null. */
 	public static short[] soundboardFrame() {
 		return VOICE_Q.poll();
-	}
-
-	/** WAV PCM 8/16 бит, моно/стерео, любая частота → 48 кГц моно. */
-	private static short[] loadWav(Path file) throws Exception {
-		byte[] data = Files.readAllBytes(file);
-		ByteBuffer b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
-		if (data.length < 44 || b.getInt(0) != 0x46464952 || b.getInt(8) != 0x45564157) throw new IllegalArgumentException("не WAV");
-		int pos = 12, channels = 1, rate = 48000, bits = 16, dataStart = -1, dataLen = 0;
-		while (pos + 8 <= data.length) {
-			int id = b.getInt(pos), len = b.getInt(pos + 4);
-			if (id == 0x20746D66) { // "fmt "
-				channels = b.getShort(pos + 10);
-				rate = b.getInt(pos + 12);
-				bits = b.getShort(pos + 22);
-			} else if (id == 0x61746164) { // "data"
-				dataStart = pos + 8;
-				dataLen = Math.min(len, data.length - dataStart);
-				break;
-			}
-			pos += 8 + len + (len & 1);
-		}
-		if (dataStart < 0 || (bits != 16 && bits != 8)) throw new IllegalArgumentException("формат");
-		int bytesPer = bits / 8 * channels;
-		int frames = dataLen / bytesPer;
-		float[] mono = new float[frames];
-		for (int i = 0; i < frames; i++) {
-			float s = 0;
-			for (int c = 0; c < channels; c++) {
-				int o = dataStart + i * bytesPer + c * (bits / 8);
-				s += bits == 16 ? b.getShort(o) / 32768f : ((data[o] & 0xFF) - 128) / 128f;
-			}
-			mono[i] = s / channels;
-		}
-		int outLen = (int) ((long) frames * 48000 / Math.max(1, rate));
-		outLen = Math.min(outLen, 48000 * 60); // не больше минуты
-		short[] out = new short[outLen];
-		double step = rate / 48000.0;
-		for (int i = 0; i < outLen; i++) {
-			double sp = i * step;
-			int i0 = (int) sp;
-			float f = (float) (sp - i0);
-			float a = mono[Math.min(i0, frames - 1)], c = mono[Math.min(i0 + 1, frames - 1)];
-			out[i] = (short) Math.max(-32767, Math.min(32767, Math.round((a + (c - a) * f) * 32767)));
-		}
-		return out;
 	}
 
 	/** Чистка «кто говорит». */

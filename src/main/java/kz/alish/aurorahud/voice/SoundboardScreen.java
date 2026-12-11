@@ -41,13 +41,13 @@ public class SoundboardScreen extends UiScreen {
 				VoiceFx.available ? UI_DIM : 0xFFFF6A6A, false);
 		int by = y + 38;
 		if (files.isEmpty()) {
-			wrappedText(g, "Положи WAV-файлы (16 бит) в папку config/aurorahud/sounds — они появятся здесь.", x + 10, by, ww - 20, UI_DIM);
+			wrappedText(g, "Положи MP3 или WAV в папку config/aurorahud/sounds — они появятся здесь. Музыка играет до конца.", x + 10, by, ww - 20, UI_DIM);
 		}
 		for (int i = 0; i < files.size(); i++) {
 			Path f = files.get(i);
-			String n = f.getFileName().toString().replaceAll("(?i)\\.wav$", "");
-			if (n.length() > 16) n = n.substring(0, 15) + "…";
+			String n = VoiceFx.displayName(f);
 			boolean now = n.equals(VoiceFx.playingName);
+			if (n.length() > 16) n = n.substring(0, 15) + "…";
 			int bx = x + 10 + (i % cols) * (bw + gap), yy = by + (i / cols) * (bh + gap);
 			button(g, bx, yy, bw, bh, (now ? "♫ " : "▶ ") + n, now, () -> VoiceFx.play(f));
 		}
