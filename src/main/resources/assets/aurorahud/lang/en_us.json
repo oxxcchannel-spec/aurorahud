@@ -15,7 +15,5 @@
   "key.aurorahud.build_pos1": "Build: corner 1",
   "key.aurorahud.build_pos2": "Build: corner 2",
   "key.aurorahud.tts_skip": "Stream: skip TTS",
-  "key.aurorahud.tts_mute": "Stream: TTS on/off",
-  "key.aurorahud.dig": "Digger: start / pause",
-  "key.aurorahud.dig_stop": "Digger: stop"
+  "key.aurorahud.tts_mute": "Stream: TTS on/off"
 }
