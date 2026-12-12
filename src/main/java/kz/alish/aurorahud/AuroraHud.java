@@ -103,6 +103,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.trade.AutoTrade.settings = hud.registerGroup(new kz.alish.aurorahud.trade.AutoTradeSettings());
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
+		kz.alish.aurorahud.dig.Digger.settings = hud.registerGroup(new kz.alish.aurorahud.dig.DigSettings());
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
@@ -114,7 +115,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
 		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.schem.BuildFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.schem.BuildFx.renderWorld(c); kz.alish.aurorahud.dig.Digger.frame(); kz.alish.aurorahud.dig.Digger.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.sort.ChestSorter.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
@@ -179,8 +180,10 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping ttsSkipKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_skip", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping ttsMuteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_mute", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping buildKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, category));
+		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, category));
+		KeyMapping digKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.dig", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
+		KeyMapping digStopKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.dig_stop", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			kz.alish.aurorahud.extras.InvMove.tick(mc);
@@ -209,6 +212,9 @@ public class AuroraHud implements ClientModInitializer {
 			while (pos1Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos1();
 			while (pos2Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos2();
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
+			while (digKey.consumeClick()) if (mc.screen == null) kz.alish.aurorahud.dig.Digger.toggle();
+			while (digStopKey.consumeClick()) kz.alish.aurorahud.dig.Digger.stop("Копатель остановлен");
+			kz.alish.aurorahud.dig.Digger.tick(mc);
 			kz.alish.aurorahud.stream.TwitchChat.tick(mc);
 			kz.alish.aurorahud.stream.Tts.tick();
 			kz.alish.aurorahud.stream.AvatarBridge.tick(mc);

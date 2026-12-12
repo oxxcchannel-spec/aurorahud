@@ -28,6 +28,26 @@ public final class AutoTool {
 		return speed;
 	}
 
+	/** Для копателя: поставить в руку лучший инструмент для блока (без возврата слота). */
+	public static void equipBest(Minecraft mc, BlockState st, boolean fromInventory) {
+		LocalPlayer p = mc.player;
+		if (p == null || mc.gameMode == null || ExtrasFx.settings == null) return;
+		Inventory inv = p.getInventory();
+		int cur = inv.getSelectedSlot();
+		float bestScore = Math.max(score(inv.getItem(cur), st), 1f) + 0.01f;
+		int best = -1;
+		for (int i = 0; i < (fromInventory ? 36 : 9); i++) {
+			float sc = score(inv.getItem(i), st);
+			if (sc > bestScore) {
+				bestScore = sc;
+				best = i;
+			}
+		}
+		if (best < 0 || best == cur) return;
+		if (best < 9) inv.setSelectedSlot(best);
+		else mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, best, cur, ClickType.SWAP, p);
+	}
+
 	public static void tick(Minecraft mc) {
 		var set = ExtrasFx.settings;
 		LocalPlayer p = mc.player;

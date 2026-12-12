@@ -64,13 +64,14 @@ public class ConfigScreen extends UiScreen {
 		GROUP_CAT.put("build", "build");
 		GROUP_CAT.put("stream", "stream");
 		GROUP_CAT.put("build_hud", "build");
+		GROUP_CAT.put("dig", "build");
 		String[][] ic = {{"general", "⚙"}, {"theme", "◐"}, {"extras", "✦"}, {"world", "◈"}, {"screen_fx", "◎"}, {"zoom", "⌕"}, {"freelook", "◉"},
 				{"alerts", "♪"}, {"perf", "⚡"}, {"performance", "▲"}, {"combo", "✚"}, {"damage_dir", "➹"}, {"crosshair", "✛"}, {"ui_style", "▤"},
 				{"inventory", "▣"}, {"menu", "☰"}, {"vanilla_ui", "▭"}, {"map", "⌖"}, {"markers", "⚑"}, {"minimap", "◍"}, {"nearby", "☺"},
 				{"compass", "➤"}, {"cosmetics", "❀"}, {"health", "♥"}, {"food", "☕"}, {"armor", "⛨"}, {"air", "○"}, {"xp", "✧"}, {"mount", "♞"},
 				{"hotbar", "▬"}, {"effects", "☄"}, {"equipment", "⚒"}, {"target", "⌖"}, {"info", "ℹ"}, {"clock", "☀"}, {"session", "⌛"},
 				{"keystrokes", "⌨"}, {"server", "☁"}, {"block_info", "■"}, {"flight", "✈"}, {"biome_title", "⛰"}, {"pickup_feed", "⇣"},
-				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}, {"build", "⌂"}, {"build_hud", "⌂"}, {"stream", "●"}};
+				{"consumables", "☕"}, {"combat", "⚔"}, {"combat_hud", "⚔"}, {"voice", "♫"}, {"voice_hud", "☊"}, {"autotrade", "⇄"}, {"chest_sort", "⇅"}, {"build", "⌂"}, {"build_hud", "⌂"}, {"dig", "⛏"}, {"stream", "●"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
@@ -472,6 +473,21 @@ public class ConfigScreen extends UiScreen {
 		if (grp.id.equals("build")) {
 			button(g, bx, y, 130, 15, "⌂ Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			bx += 134;
+		}
+		if (grp.id.equals("dig")) {
+			boolean run = kz.alish.aurorahud.dig.Digger.state == kz.alish.aurorahud.dig.Digger.State.RUNNING;
+			button(g, bx, y, 120, 15, run ? "⏸ Пауза" : "⛏ Копать область", true, () -> {
+				minecraft.setScreen(null);
+				kz.alish.aurorahud.dig.Digger.toggle();
+			});
+			bx += 124;
+			button(g, bx, y, 70, 15, "■ Стоп", false, () -> kz.alish.aurorahud.dig.Digger.stop("Копатель остановлен"));
+			bx += 74;
+			button(g, bx, y, 90, 15, "⌖ Точка 1 тут", false, kz.alish.aurorahud.schem.BuildFx::setPos1);
+			bx += 94;
+			button(g, bx, y, 90, 15, "⌖ Точка 2 тут", false, kz.alish.aurorahud.schem.BuildFx::setPos2);
+			bx += 94;
+			Draw.textScaled(g, kz.alish.aurorahud.dig.Digger.statusLine(), x, y + 18, 0.7f, UI_DIM, false);
 		}
 		if (grp.id.equals("stream")) {
 			button(g, bx, y, 120, 15, "▶ Проверить озвучку", true, () -> {
