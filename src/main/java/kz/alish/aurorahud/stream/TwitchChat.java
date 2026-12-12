@@ -38,8 +38,9 @@ public final class TwitchChat {
 
 	public static void tick(Minecraft mc) {
 		if (settings == null) return;
+		ChatEffects.tick(mc);
 		String ch = settings.channel.s().trim().toLowerCase(Locale.ROOT).replace("#", "").replace("https://www.twitch.tv/", "").replace("twitch.tv/", "");
-		boolean need = !ch.isEmpty() && (settings.chat.on() || settings.tts.on());
+		boolean need = !ch.isEmpty() && (settings.chat.on() || settings.tts.on() || settings.commands.on());
 		if (!need) {
 			if (ws != null) close();
 			status = ch.isEmpty() ? "впиши ник канала" : "выключено";
@@ -53,6 +54,7 @@ public final class TwitchChat {
 		while ((m = INBOX.poll()) != null) {
 			RECENT.add(m);
 			if (RECENT.size() > 30) RECENT.remove(0);
+			if (ChatEffects.onMessage(mc, m)) continue;   // команда зрителя — эффект вместо карточки
 			ChatBubbles.onMessage(mc, m);
 			Tts.onChat(m);
 		}
