@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
           python3 pvp/gen.py; export AURORA_PACK=$PWD/pvp/aurora_pvp
           for try in 1 2 3; do
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
+          LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
           grep -q 'Timeout loading world' /tmp/game.log || break
           done
       - name: publish

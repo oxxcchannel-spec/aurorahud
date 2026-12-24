@@ -52,6 +52,7 @@ public class BotsShots implements FabricClientGameTest {
 			mc.options.simulationDistance().set(5);
 			mc.options.framerateLimit().set(10);
 		});
+		c.getInput().resizeWindow(320, 240);
 		c.waitTicks(20);
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(true).adjustSettings(s -> {
 			s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
