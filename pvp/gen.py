@@ -422,7 +422,11 @@ execute if loaded -80 100 -95 if loaded 80 100 -95 if loaded -80 100 80 if loade
 execute unless score #built {NS}.sys matches 1 run schedule function {NS}:setup/try 10t
 """)
 
+fn("build/clear_old", [fill((x0, y0, z0), (x1, y1, z1), "minecraft:air")
+                       for x0, z0, x1, z1 in ((-21, 39, 21, 81), (47, -13, 73, 13), (-76, -16, -44, 16), (-9, -96, 9, -44), (44, 44, 76, 76), (-81, 39, -39, 81), (-15, -15, 15, 18))
+                       for y0, y1 in ((99, 114), (115, 131))])
 fn("build/all", f"""
+function {NS}:build/clear_old
 function {NS}:build/lobby
 function {NS}:build/arena
 function {NS}:build/dummies
