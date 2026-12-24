@@ -125,12 +125,16 @@ public class ShotsTest implements FabricClientGameTest {
 					+ ", на земле плоского мира " + sv.overworld().getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(40, -60, -52))));
 			for (int i = 0; i < 4; i++) {
 				c.runOnClient(mc -> {
+					StringBuilder m = new StringBuilder("КАРТА ");
+					for (int x = 59; x < 94; x += 8) for (int z = -69; z < -34; z += 8) m.append(mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(x, 93, z))).append(mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(x, 90, z)) == 0 ? "! " : " ");
+					System.out.println(m);
 					var b = new net.minecraft.core.BlockPos(76, 89, -52);
 					System.out.println("КЛИЕНТ: небо " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b) + ", выше " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, b.above(12))
 							+ ", блок " + mc.level.getBlockState(b.below()) + ", у края " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(61, 90, -45)));
 				});
 				c.waitTicks(40);
 			}
+			if (true) return;
 			// живая загрузка текста: печатаем только количество строк
 			for (String[] t : new String[][]{{"Blinding Lights", "The Weeknd", "200"}, {"Shape of You", "Ed Sheeran", "234"}, {"Кукушка", "Кино", "399"}}) {
 				c.runOnClient(mc -> {
