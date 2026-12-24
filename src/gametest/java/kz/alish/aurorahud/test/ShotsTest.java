@@ -80,9 +80,9 @@ public class ShotsTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext c) {
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);
-			mc.options.renderDistance().set(3);
+			mc.options.renderDistance().set(2);
 			mc.options.simulationDistance().set(5);
-			mc.options.framerateLimit().set(20);
+			mc.options.framerateLimit().set(10);
 		});
 		c.waitTicks(20);
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -93,6 +93,7 @@ public class ShotsTest implements FabricClientGameTest {
 			c.getInput().resizeWindow(1366, 768);
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(6);
+				mc.options.framerateLimit().set(30);
 				mc.resizeDisplay();
 			});
 			w.getServer().runCommand("gamerule minecraft:advance_time false");
