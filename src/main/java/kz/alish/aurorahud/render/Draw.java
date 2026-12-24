@@ -48,8 +48,8 @@ public final class Draw {
 	public static boolean smoothShapes = true;
 	public static boolean smoothFont = true;
 
-	private static final Style UI_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos")));
-	private static final Style BOLD_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos_bold")));
+	private static final Style UI_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos"))).withoutShadow();
+	private static final Style BOLD_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos_bold"))).withoutShadow();
 
 	private record Line(FormattedCharSequence seq, int width) {
 	}

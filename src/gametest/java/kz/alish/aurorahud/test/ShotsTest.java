@@ -159,6 +159,7 @@ public class ShotsTest implements FabricClientGameTest {
 			play(c, 18_200);
 			beats(c, 30);
 			shot(c, "aurora");
+			c.runOnClient(mc -> System.out.println("НАГРУЗКА мс: HUD " + kz.alish.aurorahud.perf.Prof.ms(0) + ", мир " + kz.alish.aurorahud.perf.Prof.ms(1) + ", тик " + kz.alish.aurorahud.perf.Prof.ms(2)));
 			c.runOnClient(mc -> {
 				mc.player.setXRot(12);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

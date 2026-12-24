@@ -40,7 +40,7 @@ public final class LyricWorld {
 	private record Layout(Lyrics.Line line, List<Row> rows) {
 	}
 
-	private record Stamp(Glyphs g, Vec3 at, Vec3 r, Vec3 u, Vec3 n, float scale, long start, long end, long born) {
+	private record Stamp(Glyphs g, Vec3 at, Vec3 r, Vec3 u, Vec3 n, float scale, long start, long end, long born, long[] cut) {
 	}
 
 	private static final Map<String, Glyphs> GLYPHS = new HashMap<>();
@@ -307,7 +307,24 @@ public final class LyricWorld {
 	private static void ground(Minecraft mc, MultiBufferSource buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt) {
 		if (cur != gLine) {
 			gLine = cur;
-			if (cur >= 0 && now < song.lines().get(cur).end()) place(mc, song.lines().get(cur), pt);
+			if (cur >= 0 && now < song.lines().get(cur).end()) {
+				int old = STAMPS.size();
+				place(mc, song.lines().get(cur), pt);
+				// новая строка легла поверх прежней (игрок стоит на месте) — прежняя тает
+				List<Stamp> fresh = STAMPS.subList(Math.min(old, STAMPS.size()), STAMPS.size());
+				for (int i = 0; i < Math.min(old, STAMPS.size()); i++) {
+					Stamp o = STAMPS.get(i);
+					if (o.cut[0] > 0) continue;
+					for (Stamp n : fresh) {
+						double far = (o.g.width * o.scale + n.g.width * n.scale) * 0.5 + 0.2;
+						Vec3 d = o.at.subtract(n.at);
+						if (Math.abs(d.dot(n.r)) < far && Math.abs(d.dot(n.u)) < 11 * n.scale && Math.abs(d.dot(n.n)) < 0.6) {
+							o.cut[0] = System.currentTimeMillis();
+							break;
+						}
+					}
+				}
+			}
 		}
 		int col = Music.color();
 		long real = System.currentTimeMillis(), life = s().gLife.i() * 1000L;
@@ -322,6 +339,11 @@ public final class LyricWorld {
 			if (now < t.start) continue;
 			float in = Math.min(1, (now - t.start) / 320f);
 			float out = Math.min(1, (t.start + life - now) / 900f);
+			if (t.cut[0] > 0) out = Math.min(out, 1 - (real - t.cut[0]) / 450f);
+			if (out <= 0) {
+				if (t.cut[0] > 0) it.remove();
+				continue;
+			}
 			float sc = t.scale * (0.35f + 0.65f * Anim.easeOutBack(in));
 			float f = now >= t.end ? 1 : (now - t.start) / (float) Math.max(1, t.end - t.start);
 			Vec3 at = t.at.add(t.n.scale(0.03 + (1 - in) * 0.35)).subtract(cam);
@@ -357,7 +379,7 @@ public final class LyricWorld {
 						Glyphs g = glyphs(w.text());
 						double x = (row.xs.get(k) + g.width / 2f - row.width / 2f) * ws;
 						Vec3 at = h.getLocation().add(r.scale(x)).add(0, y0 - i * ws * 11, 0);
-						STAMPS.add(new Stamp(g, at, r, u, n, ws, w.start(), w.end(), born));
+						STAMPS.add(new Stamp(g, at, r, u, n, ws, w.start(), w.end(), born, new long[1]));
 					}
 				}
 				return;
@@ -377,7 +399,7 @@ public final class LyricWorld {
 				Vec3 from = new Vec3(at.x, eye.y + 0.6, at.z);
 				BlockHitResult h = mc.level.clip(new ClipContext(from, from.add(0, -9, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, p));
 				double y = h.getType() == HitResult.Type.BLOCK ? h.getLocation().y : feet.y - 0.4;
-				STAMPS.add(new Stamp(g, new Vec3(at.x, y, at.z), right, f, new Vec3(0, 1, 0), scale, w.start(), w.end(), born));
+				STAMPS.add(new Stamp(g, new Vec3(at.x, y, at.z), right, f, new Vec3(0, 1, 0), scale, w.start(), w.end(), born, new long[1]));
 			}
 		}
 		while (STAMPS.size() > 160) STAMPS.remove(0);
