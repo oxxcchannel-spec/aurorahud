@@ -1,12 +1,20 @@
 package kz.alish.aurorahud.render;
 
 import kz.alish.aurorahud.config.Labeled;
+import kz.alish.aurorahud.AuroraHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Примитивы рисования поверх GuiGraphics. Все цвета проходят через {@link #alpha},
@@ -34,6 +42,48 @@ public final class Draw {
 	public static PanelStyle panelStyle = PanelStyle.GLASS;
 	public static int radius = 2;
 	public static boolean panelShadow = true;
+	/** Свечение панелей в такт музыке (0 — нет). */
+	public static int panelGlow = 0;
+	/** Гладкие углы и шрифт; выключено — «пиксельный» вид. */
+	public static boolean smoothShapes = true;
+	public static boolean smoothFont = true;
+
+	private static final Style UI_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos")));
+	private static final Style BOLD_STYLE = Style.EMPTY.withFont(new FontDescription.Resource(AuroraHud.id("golos_bold")));
+
+	private record Line(FormattedCharSequence seq, int width) {
+	}
+
+	private static final class Lru extends LinkedHashMap<String, Line> {
+		Lru() {
+			super(256, 0.75f, true);
+		}
+
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, Line> e) {
+			return size() > 1500;
+		}
+	}
+
+	private static final Lru UI_LINES = new Lru(), BOLD_LINES = new Lru();
+
+	private static Line line(String s, boolean bold) {
+		return (bold ? BOLD_LINES : UI_LINES).computeIfAbsent(s, k -> {
+			FormattedCharSequence q = Component.literal(k).withStyle(bold ? BOLD_STYLE : UI_STYLE).getVisualOrderText();
+			return new Line(q, font().width(q));
+		});
+	}
+
+	/** Сбросить ширины строк (после перезагрузки ресурсов). */
+	public static void clearTextCache() {
+		UI_LINES.clear();
+		BOLD_LINES.clear();
+	}
+
+	/** Обычный текст → компонент в шрифте интерфейса (для переноса строк и подсказок). */
+	public static Component ui(String s) {
+		return smoothFont ? Component.literal(s).withStyle(UI_STYLE) : Component.literal(s);
+	}
 
 	private Draw() {
 	}
@@ -81,6 +131,11 @@ public final class Draw {
 			rect(g, x1, y1, x2, y2, c);
 			return;
 		}
+		if (smoothShapes) {
+			int cc = col(c);
+			if (Colors.a(cc) > 0) Shapes.round(g, x1, y1, x2, y2, r, cc);
+			return;
+		}
 		rect(g, x1, y1 + r, x2, y2 - r, c);
 		for (int i = 0; i < r; i++) {
 			int inset = inset(r, i);
@@ -97,6 +152,12 @@ public final class Draw {
 	/** Контур 1px со срезанными углами. */
 	public static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
 		if (x2 - x1 < 2 || y2 - y1 < 2) return;
+		int sr = Math.min(r, Math.min(x2 - x1, y2 - y1) / 2);
+		if (smoothShapes && sr > 0) {
+			int cc = col(c);
+			if (Colors.a(cc) > 0) Shapes.outline(g, x1, y1, x2, y2, sr, cc);
+			return;
+		}
 		int k = Math.min(r, 2);
 		rect(g, x1 + k, y1, x2 - k, y1 + 1, c);
 		rect(g, x1 + k, y2 - 1, x2 - k, y2, c);
@@ -116,8 +177,10 @@ public final class Draw {
 	}
 
 	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2, int bg, int border) {
+		if (panelGlow != 0 && smoothShapes) Shapes.glow(g, x1 + 1, y1 + 1, x2 - 1, y2 - 1, 6, panelGlow);
 		if (panelShadow && panelStyle != PanelStyle.NONE && panelStyle != PanelStyle.UNDERLINE) {
-			round(g, x1 + 1, y1 + 2, x2 + 1, y2 + 2, radius, 0x33000000);
+			if (smoothShapes) Shapes.glow(g, x1 + 2, y1 + 3, x2 - 2, y2 + 1, 5, 0x50000000);
+			else round(g, x1 + 1, y1 + 2, x2 + 1, y2 + 2, radius, 0x33000000);
 		}
 		switch (panelStyle) {
 			case GLASS -> {
@@ -176,6 +239,11 @@ public final class Draw {
 	}
 
 	public static void disc(GuiGraphics g, float cx, float cy, float radius, int c) {
+		if (smoothShapes) {
+			int cc = col(c);
+			if (Colors.a(cc) > 0) Shapes.disc(g, cx, cy, radius, cc);
+			return;
+		}
 		ring(g, cx, cy, radius, radius + 1, 0, 1, c);
 	}
 
@@ -184,15 +252,41 @@ public final class Draw {
 	public static void text(GuiGraphics g, String s, int x, int y, int c) {
 		int cc = col(c);
 		if (Colors.a(cc) < 4) return; // почти прозрачный текст не рисуем
-		g.drawString(font(), s, x, y, cc, textShadow);
+		if (smoothFont) g.drawString(font(), line(s, false).seq, x, y, cc, textShadow);
+		else g.drawString(font(), s, x, y, cc, textShadow);
+	}
+
+	/** Жирный текст (заголовки). */
+	public static void bold(GuiGraphics g, String s, float x, float y, float scale, int c, boolean centered) {
+		int cc = col(c);
+		if (Colors.a(cc) < 4) return;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(scale, scale);
+		int dx = centered ? -boldWidth(s) / 2 : 0;
+		if (smoothFont) g.drawString(font(), line(s, true).seq, dx, 0, cc, textShadow);
+		else g.drawString(font(), s, dx, 0, cc, textShadow);
+		g.pose().popMatrix();
+	}
+
+	public static int boldWidth(String s) {
+		return smoothFont ? line(s, true).width : font().width(s);
+	}
+
+	/** Обрезать строку под ширину, добавив «…». */
+	public static String fit(String s, int max) {
+		if (width(s) <= max) return s;
+		int n = s.length();
+		while (n > 1 && width(s.substring(0, n) + "…") > max) n--;
+		return s.substring(0, n).stripTrailing() + "…";
 	}
 
 	public static void textCentered(GuiGraphics g, String s, int cx, int y, int c) {
-		text(g, s, cx - font().width(s) / 2, y, c);
+		text(g, s, cx - width(s) / 2, y, c);
 	}
 
 	public static void textRight(GuiGraphics g, String s, int rightX, int y, int c) {
-		text(g, s, rightX - font().width(s), y, c);
+		text(g, s, rightX - width(s), y, c);
 	}
 
 	/** Текст с масштабом (для крупных заголовков и мелких подписей). */
@@ -200,13 +294,13 @@ public final class Draw {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
-		int w = font().width(s);
+		int w = width(s);
 		text(g, s, centered ? -w / 2 : 0, 0, c);
 		g.pose().popMatrix();
 	}
 
 	public static int width(String s) {
-		return font().width(s);
+		return smoothFont ? line(s, false).width : font().width(s);
 	}
 
 	// ---------- предметы и спрайты ----------

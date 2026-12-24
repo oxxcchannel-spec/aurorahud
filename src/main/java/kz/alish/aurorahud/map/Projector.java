@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 /** Перевод мировых координат в экранные (для подписей поверх мира). Настраивается раз в кадр. */
 public final class Projector {
 	public double camX, camY, camZ;
-	private double fx, fy, fz, rx, ry, rz, ux, uy, uz, f, aspect;
+	private double fx, fy, fz, rx, ry, rz, ux, uy, uz, f, aspect, rollC = 1, rollS, dip;
 	public int w, h;
 
 	public void setup(Minecraft mc, int w, int h) {
@@ -43,12 +43,18 @@ public final class Projector {
 		double fov = Math.toRadians(mc.options.fov().get() / Math.max(1f, ZoomFx.currentDivisor()));
 		f = 1 / Math.tan(fov / 2);
 		aspect = w / (double) h;
+		double roll = Math.toRadians(kz.alish.aurorahud.motion.MotionFx.roll());
+		rollC = Math.cos(roll);
+		rollS = Math.sin(roll);
+		dip = kz.alish.aurorahud.motion.MotionFx.dip();
 	}
 
 	/** {sx, sy, depth}; depth < 0.1 — точка за спиной (тогда sx/sy указывают направление). */
 	public double[] project(double x, double y, double z) {
 		double dx = x - camX, dy = y - camY, dz = z - camZ;
-		double cx = dx * rx + dy * ry + dz * rz, cy = dx * ux + dy * uy + dz * uz, cz = dx * fx + dy * fy + dz * fz;
+		double vx = dx * rx + dy * ry + dz * rz, vy = dx * ux + dy * uy + dz * uz;
+		// тот же наклон, что у камеры, — подписи не отстают от мира
+		double cx = vx * rollC - vy * rollS, cy = vx * rollS + vy * rollC - dip, cz = dx * fx + dy * fy + dz * fz;
 		if (cz < 0.1) {
 			return new double[]{w / 2.0 + (cx >= 0 ? 1 : -1) * w, h / 2.0 + (cy >= 0 ? -1 : 1) * h * 0.2, cz};
 		}

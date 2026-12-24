@@ -13,7 +13,13 @@ public final class GeneralSettings extends SettingsGroup {
 			.hint("Главный выключатель. Когда выключен, возвращается обычный ванильный интерфейс."));
 	public final FloatSetting animSpeed = add(new FloatSetting("anim_speed", "Скорость анимаций", 1f, 0.25f, 3f, 0.05f).suffix("×"));
 	public final EnumSetting<Draw.PanelStyle> panelStyle = add(new EnumSetting<>("panel_style", "Стиль панелей", Draw.PanelStyle.GLASS));
-	public final IntSetting radius = add(new IntSetting("radius", "Скругление углов", 2, 0, 4).suffix("px"));
+	public final IntSetting radius = add(new IntSetting("radius", "Скругление углов", 5, 0, 12).suffix("px"));
+	public final EnumSetting<FontStyle> fontStyle = add(new EnumSetting<>("font_style", "Шрифт", FontStyle.SMOOTH)
+			.hint("Гладкий читается легче. Minecraft — обычные пиксельные буквы."));
+	public final BoolSetting smoothShapes = add(new BoolSetting("smooth_shapes", "Гладкие углы и тени", true)
+			.hint("Выключи, если хочешь пиксельный вид."));
+	public final BoolSetting blur = add(new BoolSetting("menu_blur", "Размытие за меню", true)
+			.hint("Эффект матового стекла. Если на слабой видеокарте меню тормозит — выключи."));
 	public final BoolSetting textShadow = add(new BoolSetting("text_shadow", "Тень у текста", true));
 	public final FloatSetting globalScale = add(new FloatSetting("global_scale", "Общий масштаб HUD", 1f, 0.5f, 2f, 0.05f).suffix("×")
 			.hint("Умножается на масштаб каждого модуля. Удобно, чтобы разом сделать всё крупнее или мельче."));
@@ -42,6 +48,13 @@ public final class GeneralSettings extends SettingsGroup {
 			.hint("0 — без сетки. В редакторе сетка включается клавишей G."));
 	public final ColorSetting editorColor = add(new ColorSetting("editor_color", "Редактор: цвет рамок", Theme.Slot.ACCENT));
 
+	public enum FontStyle implements kz.alish.aurorahud.config.Labeled {
+		SMOOTH("Гладкий"), MINECRAFT("Minecraft");
+		private final String l;
+		FontStyle(String l) { this.l = l; }
+		@Override public String label() { return l; }
+	}
+
 	public enum Appear implements kz.alish.aurorahud.config.Labeled {
 		FADE("Растворение"), SLIDE("Выезд"), SCALE("Увеличение"), NONE("Мгновенно");
 		private final String l;
@@ -59,6 +72,8 @@ public final class GeneralSettings extends SettingsGroup {
 		Draw.radius = radius.i();
 		Draw.textShadow = textShadow.on();
 		Draw.panelShadow = panelShadow.on();
+		Draw.smoothFont = fontStyle.is(FontStyle.SMOOTH);
+		Draw.smoothShapes = smoothShapes.on();
 		Theme.rainbow = rainbowAccent.on();
 		Theme.rainbowSpeed = rainbowSpeed.f();
 	}

@@ -56,6 +56,7 @@ public class AuroraHud implements ClientModInitializer {
 		HudManager hud = HudManager.get();
 		// Порядок = порядок отрисовки (нижние — поверх верхних)
 		hud.register(new ScreenFxModule());
+		hud.register(new kz.alish.aurorahud.music.MusicModule());
 		hud.register(new CompassModule());
 		hud.register(new InfoModule());
 		hud.register(new BiomeTitleModule());
@@ -106,7 +107,19 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
+		kz.alish.aurorahud.music.Music.settings = hud.registerGroup(new kz.alish.aurorahud.music.MusicSettings());
+		kz.alish.aurorahud.music.Beat.settings = hud.registerGroup(new kz.alish.aurorahud.music.BeatSettings());
+		kz.alish.aurorahud.ambient.AmbientFx.settings = hud.registerGroup(new kz.alish.aurorahud.ambient.AmbientSettings());
+		kz.alish.aurorahud.motion.MotionFx.hands = hud.registerGroup(new kz.alish.aurorahud.motion.MotionSettings());
+		kz.alish.aurorahud.motion.MotionFx.camera = hud.registerGroup(new kz.alish.aurorahud.motion.CameraSettings());
 		hud.load();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> kz.alish.aurorahud.music.Music.stop());
+		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
+			long t0 = kz.alish.aurorahud.perf.Prof.start();
+			kz.alish.aurorahud.ambient.AmbientFx.render(c);
+			kz.alish.aurorahud.music.LyricWorld.render(c);
+			kz.alish.aurorahud.perf.Prof.end(1, t0);
+		});
 		kz.alish.aurorahud.menu.MenuFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.map.Markers.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.extras.ExtrasFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
@@ -182,6 +195,25 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+		KeyMapping playKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping prevKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping lyricsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_lyrics", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			kz.alish.aurorahud.music.Music.tick(mc);
+			kz.alish.aurorahud.ambient.AmbientFx.tick(mc);
+			while (playerKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.music.MusicScreen(null));
+			while (playKey.consumeClick()) kz.alish.aurorahud.music.Music.toggle();
+			while (nextKey.consumeClick()) kz.alish.aurorahud.music.Music.next();
+			while (prevKey.consumeClick()) kz.alish.aurorahud.music.Music.prev();
+			while (lyricsKey.consumeClick()) {
+				var k = kz.alish.aurorahud.music.Music.settings.karaoke;
+				k.toggle();
+				hud.save();
+				mc.gui.setOverlayMessage(Component.literal(k.on() ? "Караоке в мире включено" : "Караоке в мире выключено"), false);
+			}
+		});
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
 			kz.alish.aurorahud.extras.InvMove.tick(mc);
 			kz.alish.aurorahud.extras.AutoRefill.tick(mc);

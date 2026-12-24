@@ -15,5 +15,10 @@
   "key.aurorahud.build_pos1": "Стройка: точка 1",
   "key.aurorahud.build_pos2": "Стройка: точка 2",
   "key.aurorahud.tts_skip": "Стрим: пропустить озвучку",
-  "key.aurorahud.tts_mute": "Стрим: озвучка вкл/выкл"
+  "key.aurorahud.tts_mute": "Стрим: озвучка вкл/выкл",
+  "key.aurorahud.music": "Плеер и текст песни",
+  "key.aurorahud.music_play": "Музыка: пауза",
+  "key.aurorahud.music_next": "Музыка: следующий трек",
+  "key.aurorahud.music_prev": "Музыка: предыдущий трек",
+  "key.aurorahud.music_lyrics": "Караоке в мире: вкл/выкл"
 }

@@ -1,0 +1,15 @@
+name: media
+on:
+  push:
+    branches: [dev]
+    paths: ['src/main/resources/assets/aurorahud/media/**', '.github/workflows/media.yml', '.github/media-test.ps1']
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .github/media-test.ps1

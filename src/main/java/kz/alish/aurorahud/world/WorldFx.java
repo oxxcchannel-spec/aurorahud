@@ -66,6 +66,15 @@ public final class WorldFx {
 			edge = (edge & 0xFF000000) | rgb;
 			fillC = (fillC & 0xFF000000) | rgb;
 		}
+		var bs = kz.alish.aurorahud.music.Beat.settings;
+		if (bs != null && bs.outline.on()) {
+			float b = kz.alish.aurorahud.music.Beat.pulse();
+			if (b > 0) {
+				edge = Colors.lerp(edge, kz.alish.aurorahud.music.Music.color(), Math.min(1, b));
+				fillC = Colors.withAlpha(Colors.lerp(fillC, kz.alish.aurorahud.music.Music.color(), Math.min(1, b)), Math.min(150, Colors.a(fillC) + Math.round(70 * b)));
+				pulse = 1f;
+			}
+		}
 		edge = Colors.mulAlpha(edge, pulse);
 
 		PoseStack ps = new PoseStack();

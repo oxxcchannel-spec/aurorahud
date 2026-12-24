@@ -13,6 +13,7 @@ public class GameRendererFovMixin {
 	@Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
 	private void aurora$zoom(Camera camera, float partialTick, boolean useFovSetting, CallbackInfoReturnable<Float> cir) {
 		float d = ZoomFx.divisor();
-		if (d > 1.001f) cir.setReturnValue(cir.getReturnValue() / d);
+		float k = useFovSetting ? kz.alish.aurorahud.motion.MotionFx.fov() : 1f;
+		if (d > 1.001f || k < 0.9999f) cir.setReturnValue(cir.getReturnValue() / d * k);
 	}
 }

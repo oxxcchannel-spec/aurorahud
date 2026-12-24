@@ -15,5 +15,10 @@
   "key.aurorahud.build_pos1": "Build: corner 1",
   "key.aurorahud.build_pos2": "Build: corner 2",
   "key.aurorahud.tts_skip": "Stream: skip TTS",
-  "key.aurorahud.tts_mute": "Stream: TTS on/off"
+  "key.aurorahud.tts_mute": "Stream: TTS on/off",
+  "key.aurorahud.music": "Player and lyrics",
+  "key.aurorahud.music_play": "Music: play/pause",
+  "key.aurorahud.music_next": "Music: next track",
+  "key.aurorahud.music_prev": "Music: previous track",
+  "key.aurorahud.music_lyrics": "Toggle world karaoke"
 }

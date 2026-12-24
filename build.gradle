@@ -29,6 +29,16 @@ dependencies {
 	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "aurorahud-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version

@@ -119,6 +119,9 @@ public final class HudManager {
 		ctx.screenW = g.guiWidth();
 		ctx.screenH = g.guiHeight();
 		general.applyToDraw();
+		var beat = kz.alish.aurorahud.music.Beat.settings;
+		float glow = beat != null && beat.hud.on() ? kz.alish.aurorahud.music.Beat.pulse() : 0;
+		Draw.panelGlow = glow > 0.02f ? kz.alish.aurorahud.render.Colors.withAlpha(kz.alish.aurorahud.music.Music.color(), Math.round(Math.min(1, glow) * 120)) : 0;
 
 		boolean idle = clock - lastActivity > general.idleDelay.i();
 		boolean screenHide = !editing && general.hideInScreens.on() && mc.screen != null
@@ -179,6 +182,8 @@ public final class HudManager {
 			g.pose().popMatrix();
 		}
 		Draw.alpha = 1f;
+		Draw.panelGlow = 0;
+		kz.alish.aurorahud.music.MusicToast.render(g, dt);
 		kz.alish.aurorahud.fx.ZoomFx.renderOverlay(g);
 		if (!editing) kz.alish.aurorahud.map.Markers.renderHud(g);
 	}
@@ -203,7 +208,7 @@ public final class HudManager {
 
 	public JsonObject toJson() {
 		JsonObject root = new JsonObject();
-		root.addProperty("format", 2);
+		root.addProperty("format", 3);
 		JsonObject gs = new JsonObject();
 		for (SettingsGroup g : groups()) gs.add(g.id, g.toJson());
 		root.add("groups", gs);
@@ -220,10 +225,12 @@ public final class HudManager {
 		for (SettingsGroup g : groups()) g.afterLoad();
 		// формат 1 → 2: переход на фиолетовую тему по умолчанию
 		int format = root.has("format") ? root.get("format").getAsInt() : 1;
-		if (format < 2) {
-			theme.preset.set(kz.alish.aurorahud.render.Theme.Preset.AMETHYST);
+		// формат 3: Aurora 2.0 — «Тёмное стекло». Свою палитру, если её меняли, не трогаем
+		if (format < 2 || (format < 3 && theme.untouched(kz.alish.aurorahud.render.Theme.Preset.AMETHYST))) {
+			theme.preset.set(kz.alish.aurorahud.render.Theme.Preset.GLASS);
 			theme.applyPreset();
 		}
+		if (format < 3 && general.radius.i() == 2) general.radius.set(5);
 	}
 
 	public String exportString() {
@@ -252,7 +259,14 @@ public final class HudManager {
 		Path f = mainFile();
 		if (Files.exists(f)) {
 			try {
-				fromJson(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
+				JsonObject o = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
+				if (!o.has("format") || o.get("format").getAsInt() < 3) {
+					// перед обновлением до 2.0 сохраняем прежние настройки
+					Path old = dir().resolve("backup-1.x.json");
+					Files.createDirectories(dir());
+					if (!Files.exists(old)) Files.copy(f, old);
+				}
+				fromJson(o);
 				return;
 			} catch (Exception e) {
 				AuroraHud.LOGGER.warn("Не удалось прочитать конфиг, будут настройки по умолчанию", e);

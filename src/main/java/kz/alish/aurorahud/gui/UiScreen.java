@@ -29,8 +29,11 @@ public abstract class UiScreen extends Screen {
 	protected DoubleConsumer activeDrag;
 	protected int mouseX, mouseY;
 	private String tooltip;
+	/** Плавные состояния элементов (наведение, переключатели) по ключу. */
+	private final java.util.HashMap<String, Float> anims = new java.util.HashMap<>();
+	protected float dt;
+	private long lastNs;
 
-	// палитра интерфейса настроек
 	// палитра интерфейса — пересчитывается из темы каждый кадр (см. refreshPalette)
 	protected static int UI_BG = 0xE6101316;
 	protected static int UI_BG2 = 0xF0181C20;
@@ -42,10 +45,11 @@ public abstract class UiScreen extends Screen {
 
 	protected static void refreshPalette() {
 		int panel = Theme.get(Theme.Slot.PANEL);
-		UI_BG = Colors.withAlpha(Colors.shade(panel, -0.45f), 0xF4);
-		UI_BG2 = Colors.withAlpha(Colors.shade(panel, -0.2f), 0xF6);
-		UI_CARD = Colors.withAlpha(Colors.shade(panel, -0.05f), 0xF0);
-		UI_LINE = Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 0x45);
+		boolean glass = kz.alish.aurorahud.hud.HudManager.get().general.blur.on();
+		UI_BG = Colors.withAlpha(Colors.shade(panel, -0.25f), glass ? 0xB4 : 0xF2);
+		UI_BG2 = Colors.withAlpha(Colors.shade(panel, 0.04f), 0xF6);
+		UI_CARD = Colors.withAlpha(Colors.lerp(0xFFFFFFFF, Theme.get(Theme.Slot.ACCENT) | 0xFF000000, 0.35f), 0x12);
+		UI_LINE = Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 0x2A);
 		UI_TEXT = Colors.withAlpha(Theme.get(Theme.Slot.TEXT), 255);
 		UI_DIM = Colors.withAlpha(Theme.get(Theme.Slot.TEXT_DIM), 255);
 		UI_HOVER = Colors.withAlpha(Theme.get(Theme.Slot.ACCENT), 0x1C);
@@ -75,38 +79,104 @@ public abstract class UiScreen extends Screen {
 		if (tip != null && hovered(x1, y1, x2, y2)) tooltip = tip;
 	}
 
+	/** Плавное 0..1 для ключа. */
+	protected float anim(String key, boolean on, float speed) {
+		float v = anims.getOrDefault(key, on ? 1f : 0f);
+		v = kz.alish.aurorahud.render.Anim.approach(v, on ? 1 : 0, speed, dt);
+		anims.put(key, v);
+		return v;
+	}
+
+	/** Плавное число, стремящееся к цели. */
+	protected float glide(String key, float target, float speed) {
+		float v = anims.getOrDefault(key, target);
+		v = kz.alish.aurorahud.render.Anim.approach(v, target, speed, dt);
+		anims.put(key, v);
+		return v;
+	}
+
+	protected void setAnim(String key, float v) {
+		anims.put(key, v);
+	}
+
+	/** Матовое стекло: размытый мир под окном. */
+	protected void glassBackground(GuiGraphics g, int mx, int my, float partial) {
+		if (minecraft == null || minecraft.level == null) {
+			super.renderBackground(g, mx, my, partial);
+			return;
+		}
+		if (kz.alish.aurorahud.hud.HudManager.get().general.blur.on()) renderBlurredBackground(g);
+		g.fillGradient(0, 0, width, height, 0x38080512, 0x70080512);
+	}
+
+	/** Окно: мягкая тень, стекло, тонкая рамка и отсвет акцента сверху. */
+	protected void window(GuiGraphics g, int x1, int y1, int x2, int y2, int accent) {
+		int r = 12;
+		kz.alish.aurorahud.render.Shapes.glow(g, x1 + 8, y1 + 12, x2 - 8, y2 + 2, 22, 0x90000000);
+		Draw.round(g, x1, y1, x2, y2, r, UI_BG);
+		Draw.gradientV(g, x1 + r, y1 + 1, x2 - r, y1 + 46, Colors.withAlpha(accent, 26), Colors.withAlpha(accent, 0));
+		Draw.outline(g, x1, y1, x2, y2, r, Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 0x40));
+		Draw.rect(g, x1 + r, y1 + 1, x2 - r, y1 + 2, 0x1EFFFFFF);
+	}
+
 	// ---------- виджеты ----------
 
 	protected void button(GuiGraphics g, int x, int y, int w, int h, String label, boolean primary, Runnable onClick) {
-		boolean hov = hovered(x, y, x + w, y + h);
-		int bg = primary ? Colors.mulAlpha(accent(), hov ? 0.6f : 0.4f) : (hov ? Colors.withAlpha(accent(), 0x30) : UI_CARD);
-		Draw.round(g, x, y, x + w, y + h, 3, bg);
-		Draw.outline(g, x, y, x + w, y + h, 3, primary || hov ? accent() : UI_LINE);
-		Draw.textCentered(g, label, x + w / 2, y + (h - 8) / 2, primary || hov ? 0xFFFFFFFF : UI_TEXT);
+		float hv = anim("b" + label + w, hovered(x, y, x + w, y + h), 14);
+		int r = Math.min(6, h / 2);
+		int acc = accent();
+		if (primary) {
+			if (hv > 0.02f) kz.alish.aurorahud.render.Shapes.glow(g, x + 3, y + 3, x + w - 3, y + h - 1, 7, Colors.withAlpha(acc, Math.round(80 * hv)));
+			Draw.round(g, x, y, x + w, y + h, r, Colors.lerp(Colors.shade(acc, -0.38f), Colors.shade(acc, -0.22f), hv));
+		} else {
+			Draw.round(g, x, y, x + w, y + h, r, Colors.lerp(Colors.withAlpha(0xFFFFFF, 0x14), Colors.withAlpha(acc, 0x4A), hv));
+			Draw.outline(g, x, y, x + w, y + h, r, Colors.lerp(UI_LINE, Colors.withAlpha(acc, 0xA0), hv));
+		}
+		Draw.textCentered(g, Draw.fit(label, w - 4), x + w / 2, y + (h - 8) / 2, Colors.lerp(primary ? 0xFFFFFFFF : UI_TEXT, 0xFFFFFFFF, hv));
 		region(x, y, x + w, y + h, onClick, null);
 	}
 
+	/** Круглая кнопка с иконкой. */
+	protected void iconButton(GuiGraphics g, String icon, int cx, int cy, int r, boolean filled, int color, String tip, Runnable onClick) {
+		float hv = anim("i" + icon + cx, hovered(cx - r, cy - r, cx + r, cy + r), 14);
+		if (filled) {
+			kz.alish.aurorahud.render.Shapes.glow(g, cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3, 8, Colors.withAlpha(color, 60 + Math.round(70 * hv)));
+			Draw.disc(g, cx, cy, r + hv, color);
+			kz.alish.aurorahud.render.Icons.center(g, icon, cx + (icon.equals("play") ? 1 : 0), cy, r * 1.05f, 0xFF14101C);
+		} else {
+			if (hv > 0.02f) Draw.disc(g, cx, cy, r, Colors.withAlpha(0xFFFFFF, Math.round(34 * hv)));
+			kz.alish.aurorahud.render.Icons.center(g, icon, cx, cy, r * 1.2f, Colors.lerp(color, 0xFFFFFFFF, hv * 0.6f));
+		}
+		region(cx - r, cy - r, cx + r, cy + r, onClick, null);
+		tooltipRegion(cx - r, cy - r, cx + r, cy + r, tip);
+	}
+
 	protected void toggle(GuiGraphics g, int x, int y, boolean on) {
-		int w = 18, h = 10;
-		Draw.round(g, x, y, x + w, y + h, 5, on ? accent() : Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), 0.25f), 0xFF));
-		int kx = on ? x + w - 9 : x + 1;
-		Draw.round(g, kx, y + 1, kx + 8, y + 9, 4, on ? 0xFFFFFFFF : 0xFFB8B0C8);
+		toggle(g, "t" + x + ":" + y, x, y, on);
+	}
+
+	protected void toggle(GuiGraphics g, String key, int x, int y, boolean on) {
+		int w = 19, h = 10;
+		float t = anim(key, on, 16);
+		Draw.round(g, x, y, x + w, y + h, 5, Colors.lerp(0x30FFFFFF, accent(), t));
+		Draw.disc(g, x + 5 + (w - 10) * t, y + 5, 3.6f, Colors.lerp(0xFFC9C2D8, 0xFFFFFFFF, t));
 	}
 
 	/** Ползунок: t — положение 0..1, onDrag получает новое t. */
 	protected void slider(GuiGraphics g, int x, int y, int w, float t, java.util.function.Consumer<Float> onDrag) {
 		t = Math.max(0, Math.min(1, t));
-		boolean hov = hovered(x - 2, y - 4, x + w + 2, y + 6);
-		Draw.round(g, x, y - 1, x + w, y + 3, 2, Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), 0.2f), 0xFF));
-		Draw.gradientH(g, x, y - 1, x + Math.round(w * t), y + 3, Colors.withAlpha(accent(), 140), accent());
+		boolean hov = hovered(x - 2, y - 5, x + w + 2, y + 7);
+		int acc = accent();
+		Draw.round(g, x, y - 1, x + w, y + 2, 1, 0x2EFFFFFF);
 		int kx = x + Math.round(w * t);
-		Draw.round(g, kx - 3, y - 3, kx + 4, y + 5, 3, hov ? 0xFFFFFFFF : 0xFFDADCE0);
-		int fx = x, fw = w;
-		dragRegion(x - 4, y - 5, x + w + 4, y + 7, mx -> onDrag.accept((float) Math.max(0, Math.min(1, (mx - fx) / fw))));
+		if (kx > x + 1) Draw.round(g, x, y - 1, kx, y + 2, 1, acc);
+		if (hov) Draw.disc(g, kx, y + 0.5f, 6.5f, Colors.withAlpha(acc, 70));
+		Draw.disc(g, kx, y + 0.5f, 3.8f, 0xFFFFFFFF);
+		dragRegion(x - 4, y - 6, x + w + 4, y + 8, mx -> onDrag.accept((float) Math.max(0, Math.min(1, (mx - x) / w))));
 	}
 
 	protected int wrappedText(GuiGraphics g, String s, int x, int y, int w, int color) {
-		List<FormattedCharSequence> lines = font.split(Component.literal(s), w);
+		List<FormattedCharSequence> lines = font.split(Draw.ui(s), w);
 		for (FormattedCharSequence l : lines) {
 			g.drawString(font, l, x, y, color, false);
 			y += 10;
@@ -122,16 +192,22 @@ public abstract class UiScreen extends Screen {
 	public void render(GuiGraphics g, int mx, int my, float partial) {
 		mouseX = mx;
 		mouseY = my;
+		long now = System.nanoTime();
+		dt = Math.min(0.1f, (now - lastNs) / 1e9f);
+		lastNs = now;
 		regions.clear();
 		tooltip = null;
 		float oldAlpha = Draw.alpha;
 		Draw.alpha = 1f;
 		refreshPalette();
+		boolean shadow = Draw.textShadow;
+		if (Draw.smoothFont) Draw.textShadow = false; // гладкому шрифту тень в меню только мешает
 		draw(g);
+		Draw.textShadow = shadow;
 		Draw.alpha = oldAlpha;
 		super.render(g, mx, my, partial);
 		if (tooltip != null) {
-			g.setTooltipForNextFrame(font, font.split(Component.literal(tooltip), 220), mx, my);
+			g.setTooltipForNextFrame(font, font.split(Draw.ui(tooltip), 220), mx, my);
 		}
 	}
 
