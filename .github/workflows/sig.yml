@@ -15,11 +15,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: |
           chmod +x gradlew && ./gradlew compileJava --no-configuration-cache -q || true
-          JAR=$(find ~/.gradle .gradle -name "minecraft-merged*.jar" -size +5M | grep -v sources | grep -iv intermediary | head -1)
-          [ -z "$JAR" ] && find ~/.gradle .gradle -name "*minecraft*.jar" | head -30
-          echo "$JAR"
+          for j in $(find ~/.gradle .gradle -name "*.jar" -size +8M | grep -v sources); do if unzip -l "$j" | grep -q "net/minecraft/client/player/LocalPlayer.class"; then JAR=$j; fi; done
+          echo "JAR $JAR"
+          for c in $(cat .github/sig.txt); do f=$(echo $c | tr . /); unzip -l "$JAR" "$f.class" >/dev/null 2>&1 || echo "MISSING $c" >> /tmp/miss; done
           mkdir -p /tmp/out
-          while read c; do [ -n "$c" ] && javap -p -cp "$JAR" "$c" | grep -v '^Compiled' >> /tmp/out/sig.txt 2>&1; done < .github/sig.txt
+          set +e; for c in $(cat .github/sig.txt); do javap -p -cp "$JAR" "$c" 2>&1 | grep -v '^Compiled' >> /tmp/out/sig.txt; done; cat /tmp/miss >> /tmp/out/sig.txt
           wc -l /tmp/out/sig.txt
           cd /tmp/out && git init -q -b ci-sig && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm sig
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-sig
