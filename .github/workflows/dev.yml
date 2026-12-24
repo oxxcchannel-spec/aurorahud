@@ -17,13 +17,13 @@ jobs:
       - name: compat mods
         run: |
           mkdir -p compat
-          for m in sodium iris immediatelyfast entityculling simple-voice-chat ferrite-core modmenu; do
+          for m in sodium iris immediatelyfast simple-voice-chat ferrite-core modmenu; do
             case $m in iris) want='^1.10.8';; sodium) want='0.8.15-beta.1';; immediatelyfast) want='1.14.3';; *) want='.';; esac
             j=$(curl -s -A "aurorahud-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
             u=$(echo "$j" | jq -r --arg w "$want" '([.[]|select(.version_number|test($w))][0] // .[0]).files[0].url')
             echo "$m $u"; curl -sL -A "aurorahud-ci" -o "compat/$m.jar" "$u"
           done
-          for m in immediatelyfast entityculling iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
+          for m in immediatelyfast iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
       - name: build
         run: |
           chmod +x gradlew
