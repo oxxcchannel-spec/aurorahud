@@ -121,6 +121,8 @@ public class ShotsTest implements FabricClientGameTest {
 			w.getServer().runCommand("fill 70 89 -66 78 92 -66 minecraft:stone_bricks");
 			w.getServer().runCommand("fill 60 89 -60 62 89 -40 minecraft:sand");
 			c.waitTicks(60);
+			System.out.println("СВЕТ на сервере: " + w.getServer().computeOnServer(sv -> sv.overworld().getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(76, 89, -52))
+					+ ", на земле плоского мира " + sv.overworld().getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(40, -60, -52))));
 			// живая загрузка текста: печатаем только количество строк
 			for (String[] t : new String[][]{{"Blinding Lights", "The Weeknd", "200"}, {"Shape of You", "Ed Sheeran", "234"}, {"Кукушка", "Кино", "399"}}) {
 				c.runOnClient(mc -> {
