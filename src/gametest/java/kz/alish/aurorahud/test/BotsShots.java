@@ -120,10 +120,21 @@ public class BotsShots implements FabricClientGameTest {
 			c.waitTicks(20);
 			save = w.getWorldSave();
 		}
+		c.getInput().resizeWindow(320, 240);
+		c.runOnClient(mc -> {
+			mc.options.renderDistance().set(2);
+			mc.options.framerateLimit().set(10);
+		});
 		c.waitTicks(20);
 		// окна меню игра читает только при входе в мир
 		try (TestSingleplayerContext w = save.open()) {
 			this.w = w;
+			c.getInput().resizeWindow(1366, 768);
+			c.runOnClient(mc -> {
+				mc.options.renderDistance().set(5);
+				mc.options.framerateLimit().set(20);
+				mc.resizeDisplay();
+			});
 			c.waitTicks(60);
 			c.takeScreenshot("p30_reopen");
 			for (String d : new String[]{"menu", "bots", "setup", "kits"}) {
