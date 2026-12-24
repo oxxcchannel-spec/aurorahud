@@ -18,6 +18,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Появление, учёт и уборка ботов-игроков. */
 public final class BotManager {
+	/** -Daurora.botdebug=true: писать в лог, отчего погиб бот. */
+	static final boolean DEBUG = Boolean.getBoolean("aurora.botdebug");
 	static final List<AuroraBot> BOTS = new CopyOnWriteArrayList<>();
 	private static final String[] NAMES = {"Stormy", "CritKing", "ShieldMain", "PotGod", "AxeEnjoyer", "Ghost_W", "Tapper", "ComboLord",
 			"Sk1lledBot", "NoDelay", "Strafer", "Kirill_PvP", "Dimas_228", "Arsen_Top", "TotemPopper", "PearlMan", "Sanya_GG", "Nurik_KZ",
@@ -83,6 +85,7 @@ public final class BotManager {
 	/** Убрать погибших (игрок удаляется из мира через 20 тиков после смерти). */
 	public static void tick(MinecraftServer server) {
 		for (AuroraBot b : BOTS) {
+			if (DEBUG && b.getY() < 20) System.out.println("DEBUGBOT упал " + b.kit + " " + b.position() + " " + b.stats.acts);
 			if (b.isRemoved() || b.deathTime >= 19 || b.getY() < 20) remove(b);
 		}
 	}

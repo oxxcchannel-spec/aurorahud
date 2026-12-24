@@ -1,7 +1,7 @@
 """Бои бот против бота на настоящем сервере: печатает, чем пользовались боты каждого набора."""
 import subprocess, time, re, sys, os
 LOG = "log.txt"
-p = subprocess.Popen(["java", "-Xmx3G", "-jar", "server.jar", "nogui"], stdin=subprocess.PIPE, stdout=open(LOG, "w"), stderr=subprocess.STDOUT, text=True)
+p = subprocess.Popen(["java", "-Xmx3G", "-Daurora.botdebug=true", "-jar", "server.jar", "nogui"], stdin=subprocess.PIPE, stdout=open(LOG, "w"), stderr=subprocess.STDOUT, text=True)
 def log(): return open(LOG, encoding="utf-8", errors="replace").read()
 def cmd(s, w=0.15):
     p.stdin.write(s + "\n"); p.stdin.flush(); time.sleep(w)
@@ -37,9 +37,12 @@ for k in kits.split():
             m0 = len(log()); cmd("aurorabot report", 0.5)
             r = re.findall(r"BOT (.*)", log()[m0:])
             if r: last = r
+            if os.environ.get("TRACE"): print("    ~", " || ".join(re.sub(r"ур.*?хп|удары.*сейчас:|\\|.*", "", x) for x in r))
             if len(r) < 2: break
         print(f"бой {fight+1}: {(time.time()-t0)*5:.0f} игровых секунд, живых {len(r)}")
         for l in last: print("  ", l)
+    for l in log()[n0:].split("\n"):
+        if "DEBUGBOT" in l: print("  ", l[-300:])
     err = [l for l in log()[n0:].split("\n") if re.search(r"ERROR|Exception|^\s+at kz\.", l)]
     for l in err[:12]: print("  !!", l[:240])
 cmd("stop", 1)

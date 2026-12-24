@@ -68,6 +68,7 @@ public final class AuroraBot extends ServerPlayer {
 	@Override
 	public void die(DamageSource source) {
 		super.die(source);
+		if (BotManager.DEBUG) System.out.println("DEBUGBOT погиб " + kit + " от " + source.getMsgId() + " y=" + getY() + " высота " + fallDistance);
 		if (duel) return;
 		ServerPlayer killer = source.getEntity() instanceof ServerPlayer sp ? sp : null;
 		if (killer == null && getKillCredit() instanceof ServerPlayer sp2) killer = sp2;

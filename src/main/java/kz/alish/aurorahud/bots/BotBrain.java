@@ -52,7 +52,7 @@ public final class BotBrain {
 	// ближний бой
 	float strafeDir = 1f;
 	int strafeTimer, tapTimer, shieldTimer, shieldRest, pearlCooldown, stuck, detour;
-	private boolean backTap, critPlan, swordNext;
+	private boolean wasBlock, axeIdea, backTap, critPlan, swordNext;
 	private int shieldAge, critJump, lastHurt, axeOpen, whiff;
 	private Vec3 lastPos = Vec3.ZERO;
 
@@ -354,7 +354,9 @@ public final class BotBrain {
 	/** Чем бить вблизи прямо сейчас. */
 	private Predicate<ItemStack> weapon() {
 		boolean block = target.isBlocking();
-		if (block && body.has(Gear.AXE) && chance(0.4f + 0.6f * d.tricks)) return Gear.AXE;
+		if (block && !wasBlock) axeIdea = body.has(Gear.AXE) && chance(0.35f + 0.65f * d.tricks);
+		wasBlock = block;
+		if (block && axeIdea) return Gear.AXE;
 		if (Gear.AXE.test(body.main()) && block) return Gear.AXE;
 		if (kit.equals("axe") && !swordNext) return Gear.AXE;
 		if (body.has(Gear.KB_SWORD) && survival.wantsSpace()) return Gear.KB_SWORD;
@@ -385,7 +387,7 @@ public final class BotBrain {
 			return;
 		}
 		// топор снимает щит при любом замахе — не ждём
-		if (Gear.AXE.test(body.main()) && target.isBlocking() && strength > 0.5f) {
+		if (Gear.AXE.test(body.main()) && target.isBlocking()) {
 			body.attack(target);
 			axeOpen = 80;
 			swordNext = true;
@@ -418,7 +420,10 @@ public final class BotBrain {
 		if (Gear.SWORD.test(body.main()) && !target.isBlocking() && slotOf(Gear.BREACH) >= 0 && chance(0.75f * d.tricks)) {
 			body.attackSwap(target, Gear.BREACH);
 			bot.stats.act("подмена на пробитие");
-		} else body.attack(target);
+		} else {
+			if (Gear.KB_SWORD.test(body.main())) bot.stats.act("отбросил мечом");
+			body.attack(target);
+		}
 		if (kit.equals("axe")) swordNext = !swordNext && chance(0.7f);
 		critPlan = chance(d.crit * critLove);
 		critJump = critPlan ? 30 : 0;
