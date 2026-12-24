@@ -101,8 +101,7 @@ public class ShotsTest implements FabricClientGameTest {
 			w.getServer().runCommand("give @a diamond_sword");
 			w.getServer().runCommand("gamemode survival @a");
 			w.getServer().runCommand("effect give @a minecraft:resistance infinite 5 true");
-			c.waitTicks(60);
-			w.getClientWorld().waitForChunksRender();
+			c.waitTicks(200);
 			MixinEnvironment.getCurrentEnvironment().audit();
 			c.runOnClient(mc -> {
 				if (mc.player != null) {
