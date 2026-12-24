@@ -26,6 +26,8 @@ dependencies {
 	// Mod Menu нужен только для кнопки «Настройки» в списке модов — в сборку не входит
 	modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
 	// API Simple Voice Chat: изменение голоса, саундборд, «кто говорит». Нужен только при компиляции
+	// Моды для проверки совместимости: папка есть только на сервере сборки
+	if (file("compat").isDirectory()) modRuntimeOnly fileTree(dir: "compat", include: "*.jar")
 	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
 }
 
