@@ -262,3 +262,4 @@ public class ShotsTest implements FabricClientGameTest {
 		}
 	}
 }
+// 1
