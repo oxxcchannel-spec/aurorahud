@@ -3,6 +3,7 @@ package kz.alish.aurorahud.music;
 import kz.alish.aurorahud.AuroraHud;
 import kz.alish.aurorahud.render.Anim;
 import kz.alish.aurorahud.render.Colors;
+import kz.alish.aurorahud.render.TextBatch;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -56,6 +57,8 @@ public final class LyricWorld {
 	private static long lastNs, lastMs;
 	private static final List<Stamp> STAMPS = new ArrayList<>();
 	private static boolean failed;
+	/** Боковые слои рисуются раньше лицевых, чтобы края букв смешивались правильно. */
+	private static final TextBatch SIDE = new TextBatch(), FRONT = new TextBatch();
 
 	private LyricWorld() {
 	}
@@ -95,6 +98,8 @@ public final class LyricWorld {
 			SKY.clear();
 			kLine = gLine = -2;
 			STAMPS.clear();
+			SIDE.reset();
+			FRONT.reset();
 		}
 		boolean has = song != null && !song.lines().isEmpty() && Music.track() != null;
 		shown = Anim.approach(shown, has && Music.playing() ? 1 : has ? 0.45f : 0, 5, dt);
@@ -109,10 +114,18 @@ public final class LyricWorld {
 		int cur = song.at(now);
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
-		MultiBufferSource buf = ctx.consumers();
+		MultiBufferSource buf = FRONT;
 		if (s().sky.on()) sky(mc, buf, cam, song, cur, now, pt, dt);
+		flush();
 		if (s().ground.on()) ground(mc, buf, cam, song, cur, now, pt);
+		flush();
 		if (s().karaoke.on()) karaoke(mc, buf, cam, song, cur, now, pt, dt);
+		flush();
+	}
+
+	private static void flush() {
+		SIDE.flush();
+		FRONT.flush();
 	}
 
 	// ------------------------------------------------------------------ буквы
@@ -183,7 +196,7 @@ public final class LyricWorld {
 			Matrix4f bm = new Matrix4f(m);
 			for (int i = 2; i >= 1; i--) {
 				Matrix4f lm = bm.translate(0, 0, -depth * 0.65f * i, new Matrix4f());
-				text(buf, lm, g.all, x + depth * 0.33f * i, y + depth * 0.33f * i, side, through);
+				text(SIDE, lm, g.all, x + depth * 0.33f * i, y + depth * 0.33f * i, side, through);
 			}
 		}
 		if (front != 0) {
