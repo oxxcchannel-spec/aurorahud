@@ -399,7 +399,7 @@ public final class BotBrain {
 		if (critPlan) {
 			boolean falling = !bot.onGround() && bot.fallDistance > 0 && bot.getDeltaMovement().y < 0;
 			if (!falling) {
-				if (bot.onGround() && critJump <= 0) critPlan = false;
+				if (critJump <= 0 || bot.isInWater()) critPlan = false;
 				else return;
 			}
 			bot.setSprinting(false);
@@ -425,7 +425,7 @@ public final class BotBrain {
 			body.attack(target);
 		}
 		if (kit.equals("axe")) swordNext = !swordNext && chance(0.7f);
-		critPlan = chance(d.crit * critLove);
+		critPlan = !bot.isInWater() && chance(d.crit * critLove);
 		critJump = critPlan ? 30 : 0;
 		if (sprintHit && chance(d.wtap)) {
 			tapTimer = 2 + rnd.nextInt(3);

@@ -76,7 +76,8 @@ final class BotBody {
 		}
 		bot.xxa = mx * 0.98f;
 		bot.zza = mz * 0.98f;
-		bot.setJumping(jump);
+		// в воде пробел держат зажатым, иначе тонешь и не выбраться на берег
+		bot.setJumping(jump || bot.isInWater() && bot.getFluidHeight(net.minecraft.tags.FluidTags.WATER) > 0.4);
 		bot.setSprinting(sprint && mz > 0.5f && bot.getFoodData().getFoodLevel() > 6 && !bot.horizontalCollision);
 	}
 
