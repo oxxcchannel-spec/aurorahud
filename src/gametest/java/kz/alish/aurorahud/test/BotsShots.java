@@ -77,7 +77,7 @@ public class BotsShots implements FabricClientGameTest {
 		menus(save);
 	}
 
-	private static final boolean MENU_ONLY = true;
+	private static final boolean MENU_ONLY = false;
 
 	private void fights() {
 			me("tp @s 0 101 5 90 0");
@@ -152,13 +152,26 @@ public class BotsShots implements FabricClientGameTest {
 				c.waitTicks(20);
 				c.takeScreenshot("p31_" + d);
 				if (d.equals("setup")) {
-					c.clickScreenButton("⚔ В бой!");
+					c.getInput().setCursorPos(682, 498);
+					c.waitTicks(3);
+					c.getInput().pressMouse(0);
 					c.waitTicks(100);
 					c.takeScreenshot("p32_from_menu");
 					me("aurorabot leave");
 				} else c.setScreen(() -> null);
 				c.waitTicks(10);
 			}
+			me("function pvp:wave/start");
+			c.waitTicks(260);
+			cmd("aurorabot report");
+			c.takeScreenshot("p34_wave");
+			me("function pvp:wave/stop");
+			c.waitTicks(10);
+			cmd("aurorabot count");
+			cmd("scoreboard players get kills pvp.side");
+			me("function pvp:tp/uhc");
+			c.waitTicks(40);
+			c.takeScreenshot("p35_uhc");
 			me("tp @s -60 101 5 0 0");
 			c.waitTicks(40);
 			c.takeScreenshot("p33_signs");
