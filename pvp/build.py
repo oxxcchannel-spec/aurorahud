@@ -416,7 +416,7 @@ for x in range(41, 80):
     for z in range(41, 80):
         dx, dz = x - MX, z - MZ
         m, r = max(abs(dx), abs(dz)), math.hypot(dx, dz)
-        if m > 15 and r > 19.4:
+        if m > 16 and r > 19.4:
             continue
         v.set(x, 99, z, M("tuff_bricks"))
         if m <= 15:

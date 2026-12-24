@@ -1,8 +1,12 @@
 {
-	"schemaVersion": 1,
-	"id": "aurorahud-test",
-	"version": "1.0.0",
-	"name": "Aurora HUD test",
-	"environment": "*",
-	"entrypoints": { "fabric-client-gametest": ["kz.alish.aurorahud.test.ShotsTest"] }
+ "schemaVersion": 1,
+ "id": "aurorahud-test",
+ "version": "1.0.0",
+ "name": "Aurora HUD test",
+ "environment": "*",
+ "entrypoints": {
+  "fabric-client-gametest": [
+   "kz.alish.aurorahud.test.BotsShots"
+  ]
+ }
 }

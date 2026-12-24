@@ -2,7 +2,7 @@ name: dev
 on:
   push:
     branches: [dev]
-    paths: ['src/**', 'build.gradle', 'gradle.properties', '.github/workflows/dev.yml']
+    paths: ['src/**', 'pvp/**', 'build.gradle', 'gradle.properties', '.github/workflows/dev.yml']
 permissions:
   contents: write
 jobs:
@@ -33,6 +33,7 @@ jobs:
         run: |
           [ -f /tmp/fail ] && exit 0
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          python3 pvp/gen.py; export AURORA_PACK=$PWD/pvp/aurora_pvp
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
       - name: publish
         if: always()

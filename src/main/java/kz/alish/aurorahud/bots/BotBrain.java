@@ -53,7 +53,8 @@ public final class BotBrain {
 	float strafeDir = 1f;
 	int strafeTimer, tapTimer, shieldTimer, shieldRest, pearlCooldown, stuck, detour;
 	private boolean wasBlock, axeIdea, backTap, critPlan, swordNext;
-	private int shieldAge, critJump, lastHurt, axeOpen, whiff;
+	private boolean evading;
+	private int dodge, shieldAge, critJump, lastHurt, axeOpen, whiff;
 	private Vec3 lastPos = Vec3.ZERO;
 
 	BotBrain(AuroraBot bot, Skill d, String kit, String mode) {
@@ -198,11 +199,12 @@ public final class BotBrain {
 			return;
 		}
 		if (act != null && act.urgent() && survival.critical()) dropAct();
+		evading = false;
 		if (act == null) choose();
 		if (act != null) {
 			act.t++;
 			if (act.tick() || act.t > 400) dropAct();
-		} else {
+		} else if (!evading) {
 			melee();
 		}
 		body.end();
@@ -215,6 +217,7 @@ public final class BotBrain {
 
 	private void timers() {
 		if (strafeTimer > 0) strafeTimer--;
+		if (dodge > 0) dodge--;
 		if (shieldRest > 0) shieldRest--;
 		if (pearlCooldown > 0) pearlCooldown--;
 		if (axeOpen > 0) axeOpen--;
@@ -248,7 +251,8 @@ public final class BotBrain {
 		start(uhc.escape());
 		if (act == null) start(survival.pick());
 		if (act != null) return;
-		if (dodgeSmash()) return;
+		evading = dodgeSmash();
+		if (evading) return;
 		if (think > 0) {
 			think--;
 			return;
@@ -282,8 +286,9 @@ public final class BotBrain {
 		body.go(away);
 		body.sprint(true);
 		if (bot.isUsingItem()) bot.stopUsingItem();
-		bot.stats.act("ушёл от булавы");
-		return false;
+		if (dodge == 0) bot.stats.act("ушёл от булавы");
+		dodge = 12;
+		return true;
 	}
 
 	// ------------------------------------------------------------------ щит
