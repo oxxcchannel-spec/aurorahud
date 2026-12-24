@@ -53,7 +53,7 @@ public final class BotBrain {
 	float strafeDir = 1f;
 	int strafeTimer, tapTimer, shieldTimer, shieldRest, pearlCooldown, stuck, detour;
 	private boolean backTap, critPlan, swordNext;
-	private int critJump, lastHurt, axeOpen, whiff;
+	private int shieldAge, critJump, lastHurt, axeOpen, whiff;
 	private Vec3 lastPos = Vec3.ZERO;
 
 	BotBrain(AuroraBot bot, Skill d, String kit, String mode) {
@@ -324,13 +324,17 @@ public final class BotBrain {
 			boolean spearRun = dist < 9 && target.isUsingItem() && Gear.SPEAR.test(target.getUseItem());
 			float p = d.shield * shieldLove * (axe ? 0.45f : 1f);
 			if ((swing && chance(p * 0.5f)) || (shot && chance(p)) || (spearRun && chance(p))) {
-				shieldTimer = shot ? 14 + rnd.nextInt(10) : 7 + rnd.nextInt(9);
+				shieldTimer = shot ? 16 + rnd.nextInt(10) : 10 + rnd.nextInt(8);
+				shieldAge = 0;
 				bot.stats.act("щит");
 			} else if (swing || shot) shieldRest = 6;
 		}
 		if (shieldTimer > 0) {
 			shieldTimer--;
-			if (canHit && strength >= d.minStrength && !arrowComing()) shieldTimer = 0;
+			shieldAge++;
+			// опускаем, когда противник уже отмахнулся, а мы готовы ответить
+			boolean spent = target.getAttackStrengthScale(0.5f) < 0.6f && !target.isUsingItem();
+			if (canHit && strength >= d.minStrength && shieldAge > 4 && spent && !arrowComing()) shieldTimer = 0;
 			if (shieldTimer > 0) {
 				raise();
 				return;

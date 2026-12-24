@@ -29,8 +29,9 @@ final class DuelManager {
 				if (v != null) v.blocked++;
 				return;
 			}
-			if (v != null && by != null) v.taken(taken);
-			if (a != null) a.dealt(taken);
+			if (v != null && by != null) v.gotHit();
+			if (a != null) a.hit();
+			if (by instanceof AuroraBot b && b.isUsingItem() && Gear.SPEAR.test(b.getUseItem())) b.stats.act("попал с разгона");
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> {
 			if (!(e instanceof ServerPlayer p) || p instanceof AuroraBot) return true;

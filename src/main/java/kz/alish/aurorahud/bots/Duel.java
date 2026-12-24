@@ -34,7 +34,7 @@ final class Duel {
 
 	static Arena arenaFor(String kit) {
 		return switch (kit) {
-			case "uhc" -> new Arena("uhc", new Vec3(0.5, 102, 106.5), 0, new Vec3(0.5, 102, 142.5), 180);
+			case "uhc" -> new Arena("uhc", new Vec3(0.5, 101, 106.5), 0, new Vec3(0.5, 101, 141.5), 180);
 			case "mace" -> new Arena("mace", new Vec3(60.5, 101, 71.5), 180, new Vec3(60.5, 101, 59.5), 0);
 			case "crystal", "cart" -> new Arena("crystal", new Vec3(-59.5, 101, 9.5), 180, new Vec3(-59.5, 101, -8.5), 0);
 			case "bow" -> new Arena("bow", new Vec3(0.5, 101, -50.5), 180, new Vec3(0.5, 101, -84.5), 0);
@@ -151,6 +151,7 @@ final class Duel {
 			}
 			case FIGHT -> {
 				fight++;
+				mine.track(p.getHealth() + p.getAbsorptionAmount());
 				if (fight % 4 == 0) bar();
 				boolean alive = false;
 				for (AuroraBot b : bots) {
@@ -247,18 +248,18 @@ final class Duel {
 		for (AuroraBot b : bots) {
 			e.hits += b.stats.hits;
 			e.crits += b.stats.crits;
-			e.dealt += b.stats.dealt;
+			e.taken += b.stats.taken;
 			e.pops += b.stats.pops;
 			e.bestCombo = Math.max(e.bestCombo, b.stats.bestCombo);
-			e.bestHit = Math.max(e.bestHit, b.stats.bestHit);
+			e.worst = Math.max(e.worst, b.stats.worst);
 			b.stats.acts.forEach((k, v) -> e.acts.merge(k, v, Integer::sum));
 		}
 		int s = fight / 20;
 		p.sendSystemMessage(Component.literal("── Разбор раунда · " + s / 60 + ":" + String.format("%02d", s % 60) + " ──").withStyle(ChatFormatting.LIGHT_PURPLE));
 		line("Удары", mine.hits, e.hits);
-		line("Урон", Math.round(mine.dealt), Math.round(e.dealt));
+		line("Урон", Math.round(e.taken), Math.round(mine.taken));
 		line("Лучшее комбо", mine.bestCombo, e.bestCombo);
-		line("Самый сильный удар", Math.round(mine.bestHit), Math.round(e.bestHit));
+		line("Самый сильный удар", Math.round(e.worst), Math.round(mine.worst));
 		if (mine.pops + e.pops > 0) line("Потрачено тотемов", mine.pops, e.pops);
 		StringBuilder a = new StringBuilder();
 		e.acts.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(5)

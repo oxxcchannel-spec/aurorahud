@@ -87,6 +87,18 @@ def pot(p, n=1):
 
 DIA_P4 = lambda: armor("diamond", 4)
 NETH_P4 = lambda: armor("netherite", 4)
+def mend(mat, blast=False):
+    """Броня без «неразрушимости»: чинится бутыльками опыта, как на турнирах."""
+    p = {"protection": 4, "unbreaking": 3, "mending": 1}
+    out = []
+    for slot, part in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots")):
+        e = dict(p)
+        if blast and part == "leggings":
+            e = {"blast_protection": 4, "unbreaking": 3, "mending": 1}
+        out.append(f"item replace entity @s armor.{slot} with {item(mat + '_' + part, e, unbreakable=False)}")
+    return out
+
+
 def neth_ff():
     return armor("netherite", 4, boots_ff=4)
 
@@ -101,7 +113,7 @@ KITS = {
         hb(1, item("netherite_axe", {"sharpness": 5, "unbreaking": 3})),
         hb(2, item("netherite_sword", {"sharpness": 5, "fire_aspect": 2, "knockback": 1, "unbreaking": 3})),
         hb(3, GAPPLE, 64), inv(0, GAPPLE, 64), f"item replace entity @s weapon.offhand with {item('shield', {'unbreaking': 3})}"]),
-    "nethpot": ("🧪 NethPot", "red", ["Незерит, зелья", "тотемы, яблоки", "бутыльки опыта"], NETH_P4() + [
+    "nethpot": ("🧪 NethPot", "red", ["Незерит, зелья", "тотемы, яблоки", "опыт чинит"], mend("netherite") + [
         hb(0, item("netherite_sword", {"sharpness": 5, "fire_aspect": 2, "unbreaking": 3})), hb(1, GAPPLE, 64),
         hb(2, pot("strong_healing")), hb(3, pot("strong_healing")), hb(4, pot("strong_strength")), hb(5, pot("strong_swiftness")),
         hb(6, "minecraft:experience_bottle", 64), hb(7, pot("strong_healing")),
@@ -136,7 +148,7 @@ KITS = {
         f"item replace entity @s weapon.offhand with {item('shield')}",
         *[inv(i, "minecraft:totem_of_undying") for i in range(4)], inv(4, "minecraft:wind_charge", 64),
         inv(5, item("elytra", {"unbreaking": 3})), inv(6, "minecraft:firework_rocket[fireworks={flight_duration:2}]", 64)]),
-    "crystal": ("💎 Кристаллы", "light_purple", ["Кристаллы, якоря", "обсидиан", "тотемы"], armor("netherite", 4, legs_blast=True) + [
+    "crystal": ("💎 Кристаллы", "light_purple", ["Кристаллы, якоря", "обсидиан", "тотемы"], mend("netherite", True) + [
         hb(0, SWORD5), hb(1, "minecraft:end_crystal", 64), hb(2, "minecraft:obsidian", 64), hb(3, "minecraft:respawn_anchor", 64),
         hb(4, "minecraft:glowstone", 64), hb(5, "minecraft:totem_of_undying"), hb(6, GAPPLE, 64), hb(7, "minecraft:ender_pearl", 16),
         "item replace entity @s weapon.offhand with minecraft:totem_of_undying",
@@ -285,7 +297,7 @@ def cmd_block(cmd):
 
 
 def as_p(f):
-    return f"execute as @p at @s run function {NS}:{f}"
+    return f"execute as @p[tag=!pvp_pbot] at @s run function {NS}:{f}"
 
 
 def wall_station(x, z, facing, lines, func, color="gold"):
@@ -312,12 +324,13 @@ def floor_station(x, z, sign_dz, rot, lines, func, color="gold"):
 # ---------------------------------------------------------------- точки телепорта
 TP = {
     "lobby": ("0 101 3 180 0", "Лобби"),
-    "arena": ("0 101 45 0 0", "Арена 1×1"),
+    "arena": ("0 101 46 0 0", "Колизей"),
     "dummies": ("60 101 6 180 0", "Манекены"),
     "crystal": ("-60 101 10 180 0", "Кристаллы"),
     "bow": ("0 101 -49 180 0", "Тир"),
     "mace": ("60 101 70 180 0", "Булава"),
     "joust": ("-60 101 74 180 0", "Копья и кони"),
+    "uhc": ("0 101 106 0 0", "UHC-лес"),
 }
 
 # ================================================================= функции
@@ -341,9 +354,9 @@ scoreboard objectives add pvp.lives dummy
 scoreboard objectives add pvp.side dummy {text:"⚔ PvP тренировка",color:"light_purple",bold:true}
 scoreboard objectives setdisplay sidebar pvp.side
 scoreboard players set #10 pvp.sys 10
-execute unless score #ver pvp.sys matches 4.. run scoreboard players set #building pvp.sys 0
-execute unless score #ver pvp.sys matches 4.. run scoreboard players set #built pvp.sys 0
-scoreboard players set #ver pvp.sys 4
+execute unless score #ver pvp.sys matches 5.. run scoreboard players set #building pvp.sys 0
+execute unless score #ver pvp.sys matches 5.. run scoreboard players set #built pvp.sys 0
+scoreboard players set #ver pvp.sys 5
 scoreboard objectives add pvp.pk minecraft.custom:minecraft.player_kills
 execute unless data storage pvp:s kit run data modify storage pvp:s kit set value "sword"
 data modify storage pvp:s e set value ""
@@ -373,6 +386,7 @@ kill @e[tag=pvp_bot,y=-200,dy=285]
 kill @e[tag=pvp_dummy,y=-200,dy=285]
 scoreboard players add #sb {NS}.sys 1
 execute if score #sb {NS}.sys matches 10.. run function {NS}:sidebar
+execute if score #watch {NS}.sys matches 1 unless entity @e[tag=pvp_pbot] run function {NS}:util/unwatch
 """)
 
 fn("sidebar", f"""
@@ -400,11 +414,11 @@ effect give @a minecraft:resistance 30 4 true
 effect give @a minecraft:slow_falling 30 0 true
 title @a title {tc("Aurora PvP", "light_purple", True)}
 title @a subtitle {tc("Строю арены… пара секунд", "gray")}
-forceload add -96 -96 96 96
+forceload add -96 -96 96 160
 schedule function {NS}:setup/try 20t
 """)
 fn("setup/try", f"""
-execute if loaded -80 100 -95 if loaded 80 100 -95 if loaded -80 100 80 if loaded 80 100 80 if loaded 0 100 0 run function {NS}:build/all
+execute if loaded -80 100 -95 if loaded 80 100 -95 if loaded -80 100 80 if loaded 80 100 80 if loaded 0 100 0 if loaded -30 100 155 if loaded 30 100 155 run function {NS}:build/all
 execute unless score #built {NS}.sys matches 1 run schedule function {NS}:setup/try 10t
 """)
 
@@ -416,6 +430,7 @@ function {NS}:build/crystal
 function {NS}:build/bow
 function {NS}:build/mace
 function {NS}:build/joust
+function {NS}:build/uhc
 setworldspawn 0 101 3
 gamerule minecraft:keep_inventory true
 gamerule minecraft:advance_time false
@@ -452,208 +467,11 @@ tellraw @s [{tc("Север — наборы · Восток — боты · З�
 tellraw @s [{tc("Меню: Esc → «Aurora PvP», звезда в 9-м слоте (ПКМ) или /trigger pvp", "gray")}]
 """)
 
-# ---------------- лобби: компактная комната, таблички на 5–6 блоков от игрока, клик прямо по табличке
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "build.py"), encoding="utf-8").read(), "build.py", "exec"))
+
 kit_ids = list(KITS)
 
 
-def wsign(x, y, z, facing, lines, func=None, color="gold"):
-    return f"setblock {x} {y} {z} minecraft:dark_oak_wall_sign[facing={facing}]{sign_text(lines, color, func)}"
-
-
-lobby = [
-    fill((-14, 99, -14), (14, 113, 14), "minecraft:air"),
-    fill((-7, 99, -6), (7, 99, 8), "minecraft:deepslate_tiles"),
-    fill((-7, 100, -6), (7, 100, 8), "minecraft:polished_blackstone_bricks"),
-    fill((-2, 100, 1), (2, 100, 5), "minecraft:purpur_block"),
-    fill((-1, 100, 2), (1, 100, 4), "minecraft:amethyst_block"),
-]
-lobby += [fill((-7, 101, -6), (7, 105, -6), "minecraft:deepslate_tiles"), fill((-7, 101, 8), (7, 105, 8), "minecraft:deepslate_tiles"),
-          fill((-7, 101, -6), (-7, 105, 8), "minecraft:deepslate_tiles"), fill((7, 101, -6), (7, 105, 8), "minecraft:deepslate_tiles")]
-lobby += ring(-7, -6, 7, 8, 106, 106, "minecraft:purpur_block")
-lobby += ring(-7, -6, 7, 8, 107, 112, "minecraft:barrier")
-for x, z in ((-7, -6), (7, -6), (-7, 8), (7, 8)):
-    lobby.append(fill((x, 101, z), (x, 106, z), "minecraft:purpur_pillar"))
-    lobby.append(f"setblock {x} 107 {z} minecraft:end_rod")
-for x, z in ((-4, -3), (4, -3), (-4, 5), (4, 5), (0, -2)):
-    lobby.append(f"setblock {x} 100 {z} minecraft:sea_lantern")
-# полосы-подсветки под рядами табличек
-lobby.append(fill((-6, 101, -6), (6, 101, -6), "minecraft:purpur_block"))
-lobby.append(fill((7, 101, -5), (7, 101, 7), "minecraft:purpur_block"))
-lobby.append(fill((-7, 101, -5), (-7, 101, 7), "minecraft:purpur_block"))
-lobby.append(fill((-6, 101, 8), (6, 101, 8), "minecraft:purpur_block"))
-
-# СЕВЕР — наборы (12 шт., два ряда по 6)
-lobby.append(wsign(0, 104, -5, "south", ["⚔ НАБОРЫ", "ПКМ по табличке", "бот возьмёт", "такой же"], None, "light_purple"))
-lobby.append(wsign(-4, 104, -5, "south", ["💾 Раскладка", "разложи набор", "и нажми —", "сохранится"], "kit/save_layout", "light_purple"))
-lobby.append(wsign(4, 104, -5, "south", ["↺ Раскладка", "вернуть", "обычную", ""], "kit/reset_layout", "gray"))
-for i, k in enumerate(kit_ids):
-    title, color, lines, _ = KITS[k]
-    x = -5 + (i % 6) * 2
-    y = 103 if i < 6 else 102
-    lobby.append(wsign(x, y, -5, "south", [title] + lines, f"kit/{k}", color))
-
-# ВОСТОК — боты (справа)
-lobby.append(wsign(6, 104, 1, "west", ["🤖 БОТЫ", "игроки-боты", "с твоим", "набором"], None, "light_purple"))
-east = [("pbot/easy", "Лёгкий", ["медленный,", "мажет"], "green"),
-        ("pbot/normal", "Средний", ["стрейф, щит,", "яблоки"], "yellow"),
-        ("pbot/hard", "Сложный", ["криты, w-tap,", "топор на щит"], "red"),
-        ("pbot/master", "Мастер", ["почти без", "ошибок"], "dark_red"),
-        ("pbot/two", "2 × Сложный", ["бой 1 на 2", ""], "red"),
-        ("pbot/ffa", "Бот vs бот", ["дерутся между", "собой"], "light_purple"),
-        ("wave/start", "🌊 Волны", ["всё больше и", "сильнее"], "aqua"),
-        ("wave/stop", "■ Стоп волн", ["", ""], "gray"),
-        ("util/clear_bots", "✖ Убрать всех", ["ботов и", "манекены"], "red")]
-for i, (f, t, lines, color) in enumerate(east):
-    z = -4 + (i % 5) * 2
-    y = 103 if i < 5 else 102
-    lobby.append(wsign(6, y, z, "west", [t] + lines, f, color))
-
-# ЗАПАД — арены и полезное (слева)
-lobby.append(wsign(-6, 104, 1, "east", ["🗺 АРЕНЫ", "клик —", "телепорт", ""], None, "light_purple"))
-west = [("tp/arena", "▶ Арена 1×1", ["бои с ботами", "и волны"], "gold"),
-        ("tp/dummies", "▶ Манекены", ["урон и комбо", ""], "gold"),
-        ("tp/crystal", "▶ Кристаллы", ["обсидиан", ""], "light_purple"),
-        ("tp/bow", "▶ Тир", ["лук, мишени", ""], "green"),
-        ("tp/mace", "▶ Булава", ["башни", ""], "aqua"),
-        ("tp/joust", "▶ Копья", ["кони", ""], "aqua"),
-        ("util/heal", "❤ Лечение", ["", ""], "red"),
-        ("util/reset_all", "↺ Сброс арен", ["блоки, лава,", "кристаллы"], "yellow"),
-        ("util/daynight", "☀ День/ночь", ["", ""], "yellow"),
-        ("util/reset_stats", "⟲ Статистика", ["обнулить", ""], "gray")]
-for i, (f, t, lines, color) in enumerate(west):
-    z = 6 - (i % 5) * 2
-    y = 103 if i < 5 else 102
-    lobby.append(wsign(-6, y, z, "east", [t] + lines, f, color))
-
-# ЮГ — настройки и подсказки (за спиной)
-south = [("util/keepinv", "Вещи", ["после смерти", "вкл/выкл"], "yellow"),
-         ("util/regen", "Регенерация", ["вкл/выкл", "(для UHC)"], "yellow"),
-         ("util/clear_inv", "Очистить", ["инвентарь", ""], "gray"),
-         ("util/horse", "🐎 Конь", ["в броне", ""], "aqua"),
-         ("util/menu", "☰ Меню", ["окно со всеми", "кнопками"], "light_purple")]
-for i, (f, t, lines, color) in enumerate(south):
-    x = 4 - i * 2
-    lobby.append(wsign(x, 103, 7, "north", [t] + lines, f, color))
-lobby.append(wsign(3, 102, 7, "north", ["Меню всегда", "Esc → Aurora PvP", "или звезда (ПКМ)", ""], "util/menu", "light_purple"))
-lobby.append(wsign(-1, 102, 7, "north", ["Правила", "смерть — сюда,", "вещи остаются,", "боты исчезают"], None, "light_purple"))
-lobby.append(wsign(-5, 102, 7, "north", ["С другом", "Открыть для", "сети (LAN)", "или Playit"], None, "light_purple"))
-fn("build/lobby", lobby)
-
-# ---------------- арена 1×1: x -20..20, z 40..80
-A = (-20, 40, 20, 80)
-
-
-def arena_floor(x0, z0, x1, z1, top, under="minecraft:smooth_stone_slab[type=double]"):
-    out = [fill((x0, 99, z0), (x1, 99, z1), "minecraft:deepslate_tiles"),
-           fill((x0, 100, z0), (x1, 100, z1), top),
-           fill((x0, 101, z0), (x1, 113, z1), "minecraft:air"),
-           fill((x0, 114, z0), (x1, 126, z1), "minecraft:air")]
-    out += ring(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 99, 100, "minecraft:deepslate_tiles")
-    out += ring(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 101, 103, "minecraft:purple_stained_glass")
-    out += ring(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 104, 130, "minecraft:barrier")
-    return out
-
-
-arena = arena_floor(*A, "minecraft:smooth_stone")
-for x in range(-18, 19, 6):
-    for z in range(42, 79, 6):
-        arena.append(f"setblock {x} 100 {z} minecraft:sea_lantern")
-arena.append(fill((-2, 100, 58), (2, 100, 62), "minecraft:purpur_block"))
-arena.append(fill((-20, 100, 60), (20, 100, 60), "minecraft:polished_andesite"))
-arena.append("setblock 0 100 60 minecraft:amethyst_block")
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("util/reset_arena", "↺ Сброс", ["Убрать блоки", "и лаву"], "yellow"),
-                                          ("pbot/hard", "Бот: Сложный", ["твоим набором", ""], "red"),
-                                          ("pbot/master", "Бот: Мастер", ["твоим набором", ""], "dark_red"),
-                                          ("wave/start", "🌊 Волны", ["Старт", ""], "aqua"),
-                                          ("wave/stop", "■ Стоп", ["волн", ""], "gray"),
-                                          ("util/heal", "❤ Лечение", ["", ""], "red")]):
-    arena += floor_station(-9 + i * 3, 42, -1, 0, [t] + lines, f, color)
-fn("build/arena", arena)
-
-# ---------------- манекены: x 48..72, z -12..12
-D = (48, -12, 72, 12)
-dm = arena_floor(*D, "minecraft:polished_andesite")
-for x in range(50, 71, 5):
-    dm.append(f"setblock {x} 100 -6 minecraft:red_concrete")
-for x in range(50, 71, 6):
-    dm.append(f"setblock {x} 100 0 minecraft:sea_lantern")
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("dummy/spawn_row", "Манекены", ["5 штук", "без брони"], "gold"),
-                                          ("dummy/spawn_armored", "В броне", ["Незерит", "Защита IV"], "gold"),
-                                          ("dummy/spawn_moving", "Бегающий", ["Ходит", "сам по себе"], "gold"),
-                                          ("dummy/clear", "✖ Убрать", ["манекены", ""], "red"),
-                                          ("util/reset_combo", "⟲ Рекорд", ["комбо", ""], "gray")]):
-    dm += floor_station(53 + i * 3, 10, 1, 8, [t] + lines, f, color)
-fn("build/dummies", dm)
-
-# ---------------- кристаллы: x -75..-45, z -15..15
-C = (-75, -15, -45, 15)
-cr = arena_floor(*C, "minecraft:obsidian")
-cr.append(fill((-75, 99, -15), (-45, 99, 15), "minecraft:bedrock"))
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("util/reset_crystal", "↺ Сброс", ["арены", ""], "yellow"),
-                                          ("dummy/spawn_crystal", "Цель", ["Незерит, тотемы", "стоит на месте"], "light_purple"),
-                                          ("pbot/crystal_hard", "Бот", ["Сложный,", "тотемы"], "light_purple"),
-                                          ("kit/crystal", "Набор", ["Кристаллы", ""], "light_purple"),
-                                          ("util/heal", "❤ Лечение", ["", ""], "red")]):
-    x = -68 + i * 3
-    cr += [f"setblock {x} 99 13 minecraft:command_block{cmd_block(as_p(f))}",
-           f"setblock {x} 101 13 minecraft:polished_blackstone_button[face=floor,facing=north]",
-           f"setblock {x} 101 14 minecraft:dark_oak_sign[rotation=8]{sign_text([t] + lines, color, f)}"]
-fn("build/crystal", cr)
-
-# ---------------- тир: x -8..8, z -95..-45
-B = (-8, -95, 8, -45)
-bw = arena_floor(*B, "minecraft:mossy_stone_bricks")
-for z in (-60, -75, -90):
-    bw.append(fill((-8, 100, z), (8, 100, z), "minecraft:polished_andesite"))
-for x in range(-6, 7, 3):
-    bw.append(fill((x, 101, -94), (x, 104, -94), "minecraft:target"))
-for x, z in ((-5, -62), (0, -77), (5, -92), (4, -62), (-4, -77)):
-    bw.append(f"setblock {x} 101 {z} minecraft:target")
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("dummy/spawn_targets", "Мишени", ["15, 30, 45", "блоков"], "green"),
-                                          ("dummy/spawn_moving_targets", "Бегающие", ["мишени", ""], "green"),
-                                          ("pbot/bow_duel", "Дуэль", ["с ботом-", "лучником"], "aqua"),
-                                          ("dummy/clear", "✖ Убрать", ["мишени", ""], "red"),
-                                          ("kit/bow", "Набор", ["Лук", ""], "green")]):
-    bw += floor_station(-7 + i * 3, -47, 1, 8, [t] + lines, f, color)
-fn("build/bow", bw)
-
-# ---------------- булава: x 45..75, z 45..75
-M = (45, 45, 75, 75)
-mc_ = arena_floor(*M, "minecraft:polished_tuff")
-for cx, cz in ((52, 52), (68, 52)):
-    mc_.append(fill((cx - 1, 101, cz - 1), (cx + 1, 115, cz + 1), "minecraft:stone_bricks"))
-    mc_.append(fill((cx, 101, cz + 2), (cx, 115, cz + 2), "minecraft:ladder[facing=south]"))
-    mc_.append(fill((cx - 2, 116, cz - 2), (cx + 2, 116, cz + 2), "minecraft:smooth_stone"))
-mc_.append(fill((58, 101, 50), (62, 108, 54), "minecraft:stone_bricks"))
-mc_.append(fill((60, 101, 55), (60, 108, 55), "minecraft:ladder[facing=south]"))
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("dummy/spawn_mace", "Манекены", ["3 штуки", "под башнями"], "aqua"),
-                                          ("pbot/mace_hard", "Бот с булавой", ["Сложный", ""], "red"),
-                                          ("dummy/clear", "✖ Убрать", ["", ""], "red"),
-                                          ("kit/mace", "Набор", ["Булава", ""], "aqua"),
-                                          ("util/heal", "❤ Лечение", ["", ""], "red")]):
-    mc_ += floor_station(52 + i * 3, 72, 1, 8, [t] + lines, f, color)
-fn("build/mace", mc_)
-
-# ---------------- копья и кони: x -80..-40, z 40..80
-J = (-80, 40, -40, 80)
-jo = arena_floor(*J, "minecraft:coarse_dirt")
-jo.append(fill((-80, 100, 60), (-40, 100, 60), "minecraft:dirt_path"))
-for x in range(-78, -41, 6):
-    jo.append(f"setblock {x} 101 59 minecraft:oak_fence")
-    jo.append(f"setblock {x} 101 61 minecraft:oak_fence")
-for i, (f, t, lines, color) in enumerate([("tp/lobby", "◀ Лобби", ["", ""], "gray"),
-                                          ("util/horse", "🐎 Конь", ["В броне", ""], "aqua"),
-                                          ("bot/spawn_rider", "Всадник", ["Бот на", "коне-зомби"], "red"),
-                                          ("dummy/spawn_joust", "Манекены", ["у дорожки", ""], "gold"),
-                                          ("dummy/clear", "✖ Убрать", ["", ""], "red"),
-                                          ("kit/spear", "Набор", ["Копьё", ""], "aqua")]):
-    jo += floor_station(-68 + i * 3, 76, 1, 8, [t] + lines, f, color)
-fn("build/joust", jo)
 
 # ---------------- телепорты
 for k, (pos, label) in TP.items():
@@ -707,20 +525,18 @@ scoreboard players set #waves_on pvp.sys 0
 title @s actionbar {text:"Все боты убраны",color:"red"}
 """)
 fn("util/clean_junk", "kill @e[type=#pvp:junk]")
-fn("util/reset_arena", [fill((-20, 101, 40), (20, 113, 80), "minecraft:air"), fill((-20, 114, 40), (20, 126, 80), "minecraft:air"),
-                        f"execute positioned 0 100 60 run kill @e[type=#pvp:junk,distance=..40]",
-                        'title @s actionbar {text:"Арена очищена",color:"yellow"}'])
-fn("util/reset_crystal", [fill((-75, 101, -15), (-45, 125, 15), "minecraft:air"),
-                          fill((-75, 100, -15), (-45, 100, 15), "minecraft:obsidian"),
-                          f"execute positioned -60 100 0 run kill @e[type=#pvp:junk,distance=..30]",
-                          'title @s actionbar {text:"Кристальная арена очищена",color:"yellow"}'])
-fn("util/reset_all", f"""
-function {NS}:util/reset_arena
-function {NS}:util/reset_crystal
-{fill((-80, 101, 40), (-40, 115, 58), "minecraft:air")}
-{fill((-80, 102, 59), (-40, 115, 80), "minecraft:air")}
-function {NS}:util/clean_junk
-title @s actionbar {{text:"Все арены очищены",color:"yellow"}}
+for a, t in (("arena", "Колизей очищен"), ("crystal", "Кристальная арена очищена")):
+    fn(f"util/reset_{a}", [f"function {NS}:duel/prepare_{a}", f"title @s actionbar {tc(t, 'yellow')}"])
+fn("util/reset_all", [f"function {NS}:duel/prepare_{a}" for a in ("arena", "crystal", "bow", "mace", "joust", "uhc")] +
+   [f"function {NS}:util/clean_junk", f"title @s actionbar {tc('Все арены очищены', 'yellow')}"])
+fn("util/score", "aurorabot score")
+fn("util/setup", "dialog show @s pvp:setup")
+fn("duel/clear", """
+kill @e[tag=pvp_bot]
+kill @e[tag=pvp_dummy]
+kill @e[tag=pvp_ctarget]
+kill @e[tag=pvp_horse]
+scoreboard players set #waves_on pvp.sys 0
 """)
 fn("util/daynight", """
 execute store result score #t pvp.sys run time query daytime
@@ -879,6 +695,7 @@ title @s subtitle {tc("Продержись как можно дольше", "gr
 """)
 fn("wave/stop", f"""
 scoreboard players set #waves_on {NS}.sys 0
+function {NS}:pbot/clear with storage pvp:s
 kill @e[tag=pvp_wave]
 tellraw @a [{tc("🌊 Волны остановлены. Дошёл до волны ", "aqua")},{{score:{{name:"#wave",objective:"pvp.sys"}},color:"gold",bold:true}}]
 """)
@@ -964,39 +781,57 @@ title @s subtitle {tc("Возвращение в лобби", "gray")}
 # ---------------- боты-игроки (нужен мод Aurora; без него — мобы)
 SPAWN_P = "0 101 74"
 fn("pbot/do", ["$return run execute positioned $(x) $(y) $(z) rotated 180 0 run aurorabot spawn $(kit) $(diff) $(mode) $(count)"])
+fn("duel/go", ["$return run aurorabot duel $(kit) $(diff) $(style) $(count) $(rounds)"])
 
 
-def pbot(name, diff, mode="duel", count=1, pos=SPAWN_P, tp="tp/arena", fallback="bot/spawn_hard", kit=None, msg=None):
-    x, y, z = pos.split()
-    lines = [f"function {NS}:util/clear_quiet"]
-    if tp:
-        lines.append(f"execute unless entity @s[x=-20,y=95,z=40,dx=40,dy=40,dz=40] run function {NS}:{tp}")
-    if kit:
-        lines.append(f'data modify storage pvp:b kit set value "{kit}"')
-    else:
-        lines.append("data modify storage pvp:b kit set from storage pvp:s kit")
-    lines += [f'data modify storage pvp:b diff set value "{diff}"', f'data modify storage pvp:b mode set value "{mode}"',
-              f"data modify storage pvp:b count set value {count}", f"data modify storage pvp:b x set value {x}",
-              f"data modify storage pvp:b y set value {y}", f"data modify storage pvp:b z set value {z}",
+def duel(name, diff, style="duel", count=1, rounds=3, fallback="bot/spawn_hard", kit=None):
+    """Бой по раундам ведёт мод Aurora; без него выходят мобы."""
+    fn(name, [f'data modify storage pvp:b kit set value "{kit}"' if kit else "data modify storage pvp:b kit set from storage pvp:s kit",
+              f'data modify storage pvp:b diff set value "{diff}"', f'data modify storage pvp:b style set value "{style}"',
+              f"data modify storage pvp:b count set value {count}", f"data modify storage pvp:b rounds set value {rounds}",
               f"scoreboard players set #ok {NS}.sys 0",
-              f"execute store success score #ok {NS}.sys run function {NS}:pbot/do with storage pvp:b",
+              f"execute store success score #ok {NS}.sys run function {NS}:duel/go with storage pvp:b",
               f"execute unless score #ok {NS}.sys matches 1 run function {NS}:{fallback}",
-              f"execute unless score #ok {NS}.sys matches 1 run tellraw @s {tc('Боты-игроки работают с модом Aurora — пока вместо них мобы', 'gray')}",
-              f"execute if score #ok {NS}.sys matches 1 run title @s actionbar {tc(msg or ('Бот: ' + {'easy': 'Лёгкий', 'normal': 'Средний', 'hard': 'Сложный', 'master': 'Мастер'}[diff] + ' — в бой!'), 'gold', True)}"]
-    fn(name, lines)
+              f"execute unless score #ok {NS}.sys matches 1 run tellraw @s {tc('Боты-игроки работают с модом Aurora — пока вместо них мобы', 'gray')}"])
 
 
-pbot("pbot/easy", "easy", fallback="bot/spawn_easy")
-pbot("pbot/normal", "normal", fallback="bot/spawn_medium")
-pbot("pbot/hard", "hard")
-pbot("pbot/master", "master", fallback="bot/spawn_totem")
-pbot("pbot/two", "hard", count=2, fallback="bot/spawn_crowd", msg="Двое против тебя!")
-pbot("pbot/ffa", "master", mode="bots", count=2, fallback="bot/spawn_crowd", msg="Бот против бота — смотри со стороны")
-pbot("pbot/mace_hard", "hard", pos="60 101 48", tp=None, kit="mace", msg="Бот с булавой!")
-pbot("pbot/crystal_hard", "hard", pos="-60 101 -10", tp=None, kit="crystal", msg="Бот с тотемами идёт к тебе")
-pbot("pbot/bow_duel", "hard", pos="0 101 -85", tp=None, kit="bow", fallback="bot/spawn_archer_bow", msg="Дуэль на луках!")
+duel("pbot/smart", "smart")
+duel("pbot/easy", "easy", fallback="bot/spawn_easy")
+duel("pbot/normal", "normal", fallback="bot/spawn_medium")
+duel("pbot/hard", "hard")
+duel("pbot/master", "master", fallback="bot/spawn_totem")
+duel("pbot/two", "hard", count=2, fallback="bot/spawn_crowd")
+for k_ in ("mace", "crystal", "cart", "spear", "uhc"):
+    duel(f"pbot/{k_}_hard", "hard", kit=k_)
+    duel(f"pbot/{k_}_smart", "smart", kit=k_)
+duel("pbot/bow_duel", "hard", kit="bow", fallback="bot/spawn_archer_bow")
+duel("pbot/bow_smart", "smart", kit="bow", fallback="bot/spawn_archer_bow")
+duel("drill/shield", "hard", style="shield", rounds=5)
+duel("drill/dodge", "master", style="dodge", rounds=5)
+duel("drill/mace_shield", "hard", style="shield", rounds=5, kit="mace")
+fn("pbot/ffa", f"""
+function {NS}:tp/arena
+data modify storage pvp:b kit set from storage pvp:s kit
+data modify storage pvp:b diff set value "master"
+data modify storage pvp:b mode set value "bots"
+data modify storage pvp:b count set value 2
+data modify storage pvp:b x set value 0
+data modify storage pvp:b y set value 101
+data modify storage pvp:b z set value 66
+gamemode spectator @s
+tp @s 0 108 46 0 25
+scoreboard players set #ok {NS}.sys 0
+execute store success score #ok {NS}.sys run function {NS}:pbot/do with storage pvp:b
+scoreboard players set #watch {NS}.sys 1
+title @s actionbar {tc("Бот против бота — летай и смотри", "gold", True)}
+""")
+fn("util/unwatch", f"""
+scoreboard players set #watch {NS}.sys 0
+gamemode survival @a[gamemode=spectator]
+""")
 fn("pbot/clear", ["$aurorabot clear silent$(e)"])
 fn("util/clear_quiet", f"""
+execute if score #watch {NS}.sys matches 1 run function {NS}:util/unwatch
 kill @e[tag=pvp_bot]
 kill @e[tag=pvp_dummy]
 kill @e[tag=pvp_ctarget]
@@ -1045,11 +880,11 @@ fn("menu", [
     row("Наборы:", kit_btns[:6]),
     row("        ", kit_btns[6:]),
     row("Раскладка:", [("kit/save_layout", "💾 Сохранить", "light_purple"), ("kit/reset_layout", "↺ Сбросить", "gray")]),
-    row("Боты:  ", [("pbot/easy", "Лёгкий", "green"), ("pbot/normal", "Средний", "yellow"), ("pbot/hard", "Сложный", "red"),
+    row("Боты:  ", [("pbot/smart", "Умный", "aqua"), ("pbot/easy", "Лёгкий", "green"), ("pbot/normal", "Средний", "yellow"), ("pbot/hard", "Сложный", "red"),
                    ("pbot/master", "Мастер", "dark_red"), ("pbot/two", "2×Сложный", "red")]),
     row("        ", [("pbot/ffa", "Бот vs бот", "light_purple"), ("wave/start", "Волны", "aqua"), ("wave/stop", "Стоп", "gray"),
                    ("bot/spawn_crowd", "Мобы", "gold"), ("util/clear_bots", "Убрать всех", "red")]),
-    row("Арены: ", [("tp/lobby", "Лобби", "gray"), ("tp/arena", "1×1", "gold"), ("tp/dummies", "Манекены", "gold"),
+    row("Арены: ", [("tp/lobby", "Лобби", "gray"), ("tp/arena", "Колизей", "gold"), ("tp/uhc", "UHC", "green"), ("tp/dummies", "Манекены", "gold"),
                    ("tp/crystal", "Кристаллы", "light_purple"), ("tp/bow", "Тир", "green"), ("tp/mace", "Булава", "aqua"),
                    ("tp/joust", "Копья", "aqua")]),
     row("Разное:", [("util/heal", "Лечение", "red"), ("util/reset_all", "Сброс арен", "yellow"), ("util/daynight", "День/ночь", "yellow"),
@@ -1105,19 +940,45 @@ dialog("kits", "⚔ Наборы", "Турнирные составы. Бот в
        [dbtn(KITS[k][0], f"kit/{k}", KITS[k][1], ", ".join(l for l in KITS[k][2] if l)) for k in kit_ids] +
        [dbtn("💾 Сохранить раскладку", "kit/save_layout", "light_purple", "Разложи предметы и нажми — дальше набор будет выдаваться так"),
         dbtn("↺ Обычная раскладка", "kit/reset_layout", "gray")])
-dialog("bots", "🤖 Боты", "Боты — игроки с твоим набором: кулдаун, криты, щит, тотемы, яблоки.", [
+dialog("bots", "🤖 Боты", "Бой до 3 побед с набором, который у тебя сейчас. Боты пользуются всем инвентарём: копьё, булава, кристаллы, вёдра, зелья.", [
+    dbtn("🧠 Умный бот", "pbot/smart", "aqua", "Становится сильнее, когда ты выигрываешь, и слабее, когда проигрываешь"),
     dbtn("Лёгкий", "pbot/easy", "green", "Медленно поворачивается и мажет"),
     dbtn("Средний", "pbot/normal", "yellow", "Стрейф, щит, яблоки"),
-    dbtn("Сложный", "pbot/hard", "red", "Криты, w-tap, топор против щита"),
+    dbtn("Сложный", "pbot/hard", "red", "Криты, w-tap, приёмы набора"),
     dbtn("Мастер", "pbot/master", "dark_red", "Почти без ошибок"),
     dbtn("2 × Сложный", "pbot/two", "red", "Бой один против двух"),
-    dbtn("Бот против бота", "pbot/ffa", "light_purple", "Двое мастеров дерутся между собой"),
+    nav("⚙ Свой бой", "setup", "gold"),
+    dbtn("🛡 Бот за щитом", "drill/shield", "aqua", "Не бьёт, держит щит: учим топор и булаву"),
+    dbtn("🏃 Уклонист", "drill/dodge", "green", "Не бьёт, уворачивается: учим прицел"),
+    dbtn("Бот против бота", "pbot/ffa", "light_purple", "Двое мастеров дерутся, ты летаешь рядом"),
     dbtn("🌊 Волны", "wave/start", "aqua", "С каждой волной ботов больше и они сильнее"),
+    dbtn("🏆 Мои бои", "util/score", "gold", "Победы и поражения по наборам"),
     dbtn("■ Стоп волн", "wave/stop", "gray"),
     dbtn("✖ Убрать всех", "util/clear_bots", "red"),
 ])
+
+
+def choice(key, label, opts, first=0):
+    return {"type": "minecraft:single_option", "key": key, "label": jtext(label), "width": 220,
+            "options": [{"id": i, "display": jtext(t), **({"initial": True} if n == first else {})} for n, (i, t) in enumerate(opts)]}
+
+
+files[f"data/{NS}/dialog/setup.json"] = json.dumps({
+    "type": "minecraft:multi_action", "title": jtext("⚙ Свой бой", "gold", True), "pause": False, "columns": 1,
+    "body": [{"type": "minecraft:plain_message", "contents": jtext("Нажимай на строку, чтобы переключить значение.", "gray"), "width": 300}],
+    "inputs": [
+        choice("kit", "Набор", [(k, KITS[k][0]) for k in kit_ids]),
+        choice("diff", "Уровень", [("smart", "🧠 Умный"), ("easy", "Лёгкий"), ("0.5", "Между лёгким и средним"), ("normal", "Средний"), ("1.5", "Между средним и сложным"),
+                                    ("hard", "Сложный"), ("2.5", "Между сложным и мастером"), ("master", "Мастер")], 3),
+        choice("style", "Поведение", [("duel", "Обычный бой"), ("shield", "Только щит"), ("dodge", "Только уворачивается")]),
+        choice("count", "Ботов", [("1", "1"), ("2", "2"), ("3", "3"), ("4", "4")]),
+        choice("rounds", "До скольких побед", [("1", "1"), ("2", "2"), ("3", "3"), ("5", "5"), ("10", "10")], 2),
+    ],
+    "actions": [{"label": jtext("⚔ В бой!", "green", True), "width": 220,
+                 "action": {"type": "minecraft:dynamic/run_command", "template": "aurorabot duel $(kit) $(diff) $(style) $(count) $(rounds)"}}],
+    "exit_action": {"label": jtext("◀ Назад"), "width": 220, "action": {"type": "minecraft:show_dialog", "dialog": "pvp:bots"}}}, ensure_ascii=False, indent=1)
 dialog("arenas", "🗺 Арены", "Телепорт на площадки.", [
-    dbtn("Лобби", "tp/lobby", "gray"), dbtn("Арена 1×1", "tp/arena", "gold"), dbtn("Манекены", "tp/dummies", "gold", "Урон и комбо"),
+    dbtn("Лобби", "tp/lobby", "gray"), dbtn("Колизей", "tp/arena", "gold"), dbtn("UHC-лес", "tp/uhc", "green"), dbtn("Манекены", "tp/dummies", "gold", "Урон и комбо"),
     dbtn("Кристаллы", "tp/crystal", "light_purple"), dbtn("Тир", "tp/bow", "green"), dbtn("Булава", "tp/mace", "aqua"),
     dbtn("Копья и кони", "tp/joust", "aqua"),
 ])
@@ -1131,7 +992,7 @@ dialog("misc", "⚙ Разное", "Правила мира и полезное.
 files["data/minecraft/tags/dialog/pause_screen_additions.json"] = json.dumps({"values": ["pvp:menu"]})
 files["data/minecraft/tags/dialog/quick_actions.json"] = json.dumps({"values": ["pvp:menu"]})
 
-trig = [f"execute if score @s pvp matches 1 run function {NS}:menu"]
+trig = [f"execute if score @s pvp matches 1 run function {NS}:util/menu"]
 for f_, v in TRIG.items():
     trig.append(f"execute if score @s pvp matches {v} run function {NS}:{f_}")
 trig += ["scoreboard players set @s pvp 0"]

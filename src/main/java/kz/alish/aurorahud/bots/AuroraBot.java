@@ -57,6 +57,7 @@ public final class AuroraBot extends ServerPlayer {
 		if (isAlive()) brain.tick();
 		super.tick();
 		doTick();
+		stats.track(getHealth() + getAbsorptionAmount());
 		Vec3 p = position();
 		// телепорт (жемчуг) — это не скорость
 		moved = lastPos == null || p.distanceToSqr(lastPos) > 25 ? Vec3.ZERO : p.subtract(lastPos);

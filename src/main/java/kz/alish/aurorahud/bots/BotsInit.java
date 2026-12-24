@@ -121,8 +121,8 @@ public final class BotsInit implements ModInitializer {
 	private static int report(CommandContext<CommandSourceStack> c) {
 		for (AuroraBot b : BotManager.BOTS) {
 			FightStats s = b.stats;
-			c.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT, "BOT %s %s ур %.1f хп %.1f удары %d криты %d урон %.0f макс %.1f комбо %d тотемы %d щит %d сейчас: %s | %s",
-					b.getGameProfile().name(), b.kit, b.brain.skill().level, b.getHealth(), s.hits, s.crits, s.dealt, s.bestHit, s.bestCombo, s.pops, s.blocked, b.brain.doing(), s.acts)), false);
+			c.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT, "BOT %s %s ур %.1f хп %.1f удары %d криты %d потерял %.0f худший %.1f комбо %d тотемы %d щит %d сейчас: %s | %s",
+					b.getGameProfile().name(), b.kit, b.brain.skill().level, b.getHealth(), s.hits, s.crits, s.taken, s.worst, s.bestCombo, s.pops, s.blocked, b.brain.doing(), s.acts)), false);
 		}
 		return BotManager.BOTS.size();
 	}
