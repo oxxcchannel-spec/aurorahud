@@ -91,9 +91,8 @@ public class ShotsTest implements FabricClientGameTest {
 			mc.options.framerateLimit().set(10);
 		});
 		c.waitTicks(20);
-		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(true).adjustSettings(s -> {
 			s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
-			s.setSeed("aurora");
 			s.setAllowCommands(true);
 		}).create()) {
 			c.getInput().resizeWindow(1366, 768);
