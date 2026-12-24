@@ -37,7 +37,7 @@ public class ShotsTest implements FabricClientGameTest {
 			[00:33.00]И останется мотив
 			""";
 
-	private static byte[] cover() throws Exception {
+	private static byte[] cover() {
 		BufferedImage b = new BufferedImage(300, 300, BufferedImage.TYPE_INT_RGB);
 		var g = b.createGraphics();
 		g.setPaint(new GradientPaint(0, 0, new Color(0x2B1055), 300, 300, new Color(0xFF5E9C)));
@@ -48,7 +48,11 @@ public class ShotsTest implements FabricClientGameTest {
 		g.fillPolygon(new int[]{0, 90, 170, 240, 300, 300, 0}, new int[]{230, 160, 220, 170, 210, 300, 300}, 7);
 		g.dispose();
 		var o = new ByteArrayOutputStream();
-		ImageIO.write(b, "png", o);
+		try {
+			ImageIO.write(b, "png", o);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
 		return o.toByteArray();
 	}
 

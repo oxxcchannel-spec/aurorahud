@@ -9,10 +9,17 @@ $player = @'
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 [void][Windows.Media.Playback.MediaPlayer, Windows.Media.Playback, ContentType = WindowsRuntime]
 [void][Windows.Media.Core.MediaSource, Windows.Media.Core, ContentType = WindowsRuntime]
+[void][Windows.Media.MediaPlaybackStatus, Windows.Media, ContentType = WindowsRuntime]
+[void][Windows.Media.SystemMediaTransportControlsTimelineProperties, Windows.Media, ContentType = WindowsRuntime]
 $p = New-Object Windows.Media.Playback.MediaPlayer
-$i = New-Object Windows.Media.Playback.MediaPlaybackItem ([Windows.Media.Core.MediaSource]::CreateFromUri([Uri]"$env:TEMP\t.wav"))
-$d = $i.GetDisplayProperties(); $d.Type = 1; $d.MusicProperties.Title = 'Test Song'; $d.MusicProperties.Artist = 'Aurora'; $i.ApplyDisplayProperties($d)
-$p.Source = $i; $p.IsLoopingEnabled = $true; $p.Play(); Start-Sleep 40; "$($p.PlaybackSession.PlaybackState)"
+$p.CommandManager.IsEnabled = $false
+$c = $p.SystemMediaTransportControls
+$c.IsEnabled = $true; $c.IsPlayEnabled = $true; $c.IsPauseEnabled = $true; $c.IsNextEnabled = $true
+$d = $c.DisplayUpdater; $d.Type = [Windows.Media.MediaPlaybackType]::Music; $d.MusicProperties.Title = 'Test Song'; $d.MusicProperties.Artist = 'Aurora'; $d.Update()
+$t = New-Object Windows.Media.SystemMediaTransportControlsTimelineProperties
+$t.StartTime = [TimeSpan]::Zero; $t.EndTime = [TimeSpan]::FromSeconds(200); $t.Position = [TimeSpan]::FromSeconds(42); $c.UpdateTimelineProperties($t)
+$c.PlaybackStatus = [Windows.Media.MediaPlaybackStatus]::Playing
+Start-Sleep 40
 '@
 Set-Content "$env:TEMP\player.ps1" $player
 $pl = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', "$env:TEMP\player.ps1"
