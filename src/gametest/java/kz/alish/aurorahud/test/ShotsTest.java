@@ -78,19 +78,23 @@ public class ShotsTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c) {
-		c.getInput().resizeWindow(1600, 900);
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);
-			mc.options.renderDistance().set(8);
-			mc.resizeDisplay();
+			mc.options.renderDistance().set(3);
+			mc.options.simulationDistance().set(5);
+			mc.options.framerateLimit().set(20);
 		});
-		c.waitTicks(40);
-		shot(c, "title");
+		c.waitTicks(20);
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
 			s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
 			s.setSeed("aurora");
 			s.setAllowCommands(true);
 		}).create()) {
+			c.getInput().resizeWindow(1366, 768);
+			c.runOnClient(mc -> {
+				mc.options.renderDistance().set(6);
+				mc.resizeDisplay();
+			});
 			w.getServer().runCommand("gamerule minecraft:advance_time false");
 			w.getServer().runCommand("gamerule minecraft:advance_weather false");
 			w.getServer().runCommand("time set 1500");
