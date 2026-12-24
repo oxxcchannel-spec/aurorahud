@@ -18,7 +18,7 @@ if os.environ.get("OLD"):
     for x0, z0, x1, z1 in ((-21, 39, 21, 81), (44, 44, 76, 76), (-76, -16, -44, 16)):
         cmd(f"fill {x0} 104 {z0} {x1} 120 {z1} minecraft:barrier")
 cmd("function pvp:build/all", 15)
-time.sleep(5)
+cmd("forceload add -96 -96 96 160", 5)
 for x, y, z in ((20, 110, 40), (-20, 115, 80), (44, 104, 44), (0, 105, 60)):
     cmd(f"execute if block {x} {y} {z} minecraft:air run say CLEAN {x} {y} {z}", 0.3)
     cmd(f"execute if block {x} {y} {z} minecraft:barrier run say DIRTY {x} {y} {z}", 0.3)
