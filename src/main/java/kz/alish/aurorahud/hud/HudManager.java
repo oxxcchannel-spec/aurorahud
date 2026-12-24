@@ -226,7 +226,7 @@ public final class HudManager {
 		// формат 1 → 2: переход на фиолетовую тему по умолчанию
 		int format = root.has("format") ? root.get("format").getAsInt() : 1;
 		// формат 3: Aurora 2.0 — «Тёмное стекло». Свою палитру, если её меняли, не трогаем
-		if (format < 2 || (format < 3 && theme.untouched(kz.alish.aurorahud.render.Theme.Preset.AMETHYST))) {
+		if (format < 2 || (format < 3 && (theme.untouched(kz.alish.aurorahud.render.Theme.Preset.AMETHYST) || theme.untouched(kz.alish.aurorahud.render.Theme.Preset.VIOLET_NIGHT)))) {
 			theme.preset.set(kz.alish.aurorahud.render.Theme.Preset.GLASS);
 			theme.applyPreset();
 		}

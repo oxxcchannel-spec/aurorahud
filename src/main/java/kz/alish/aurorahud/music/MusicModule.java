@@ -38,7 +38,7 @@ public class MusicModule extends HudModule {
 	private String lastTitle = "";
 
 	public MusicModule() {
-		super("music_hud", "Сейчас играет", "Трек из Spotify или другого плеера: обложка, время, волна и текст.", true, Anchor.TOP_LEFT, 4, 80);
+		super("music_hud", "Сейчас играет", "Трек из Spotify или другого плеера: обложка, время, волна и текст.", true, Anchor.BOTTOM_RIGHT, -4, -4);
 		self = this;
 	}
 

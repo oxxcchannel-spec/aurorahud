@@ -208,6 +208,18 @@ public class ShotsTest implements FabricClientGameTest {
 			c.waitTicks(3);
 			shot(c, "swing");
 
+			// перенос настроек пользователя версии 1
+			c.runOnClient(mc -> {
+				String old = "{\"format\":2,\"groups\":{\"info\":{\"x\":77}}}";
+				var h = HudManager.get();
+				h.theme.preset.set(kz.alish.aurorahud.render.Theme.Preset.VIOLET_NIGHT);
+				h.theme.applyPreset();
+				h.importString(old);
+				if (!h.theme.preset.is(kz.alish.aurorahud.render.Theme.Preset.GLASS)) throw new AssertionError("тема не перенеслась");
+				for (var m : h.modules()) if (m.id.equals("info") && m.offX.i() != 77) throw new AssertionError("раскладка потерялась");
+				for (var m : h.modules()) if (m.id.equals("info")) m.offX.reset();
+				System.out.println("ПЕРЕНОС ок");
+			});
 			for (String s : new String[]{"music", "ambient", "theme", "hands", "music_hud", "hotbar"}) {
 				c.setScreen(() -> new ConfigScreen(null, s));
 				c.waitTicks(20);
