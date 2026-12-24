@@ -1,17 +1,13 @@
 package kz.alish.aurorahud.bots;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -19,474 +15,529 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Predicate;
 
 /**
- * Мозг бота. Каждый тик: выбрать цель, повернуться (с ограниченной скоростью и разбросом), двигаться со стрейфом,
- * бить по готовности кулдауна, w-tap, криты в прыжке, щит, топор против щита, яблоки/зелья, тотем, жемчуг, лук, булава.
+ * Голова бота: видит цель с задержкой, следит за здоровьем и тотемом, выбирает приём ({@link Act}) или дерётся вблизи.
+ * Приёмы лежат в Survival, Ranged, SpearPlay, MacePlay, BlastPlay и UhcPlay.
  */
 public final class BotBrain {
-	private final AuroraBot bot;
-	private final Difficulty d;
-	private final String kit;
+	/** Как бот ведёт себя: обычный бой или упражнение для игрока. */
+	enum Style {FIGHT, SHIELD, DODGE}
+
+	final AuroraBot bot;
+	final Skill d;
+	final BotBody body;
+	final String kit;
+	final RandomSource rnd;
 	private final boolean ffa, botsOnly;
-	private final RandomSource rnd;
+	final Style style;
+	/** Характер: напористость, любовь к критам и щиту — у каждого бота свои. */
+	final float aggression, critLove, shieldLove;
 
-	private @Nullable Player target;
-	private int retarget, strafeTimer, reactionTimer, wtapTimer, shieldTimer, healCooldown, pearlCooldown, totemTimer = -1;
-	private int windCooldown, bowTimer, jumpCooldown, idle;
-	private float strafeDir = 1f, aimNoiseYaw, aimNoisePitch;
-	private boolean eating, drawing, wantCrit;
-	private int retreatTicks, buffCooldown, foodCooldown;
-	private int mainSlot = 0;
+	public boolean frozen;
+	@Nullable Player target;
+	double dist, flat;
+	private int retarget, reactionTimer;
+	private final Vec3[] seen = new Vec3[16];
+	private int seenN;
+	Vec3 seenPos = Vec3.ZERO, seenVel = Vec3.ZERO;
 
-	BotBrain(AuroraBot bot, Difficulty d, String kit, String mode) {
+	private @Nullable Act act, next;
+	private int think;
+	final Survival survival;
+	final Ranged ranged;
+	final SpearPlay spear;
+	final MacePlay mace;
+	final BlastPlay blast;
+	final UhcPlay uhc;
+
+	// ближний бой
+	float strafeDir = 1f;
+	int strafeTimer, tapTimer, shieldTimer, shieldRest, pearlCooldown, stuck, detour;
+	private boolean backTap, critPlan, swordNext;
+	private int critJump, lastHurt, axeOpen, whiff;
+	private Vec3 lastPos = Vec3.ZERO;
+
+	BotBrain(AuroraBot bot, Skill d, String kit, String mode) {
 		this.bot = bot;
 		this.d = d;
 		this.kit = kit;
 		this.ffa = mode.equals("ffa") || mode.equals("bots");
 		this.botsOnly = mode.equals("bots");
+		this.style = mode.equals("shield") ? Style.SHIELD : mode.equals("dodge") ? Style.DODGE : Style.FIGHT;
 		this.rnd = bot.getRandom();
+		this.body = new BotBody(bot, d);
+		aggression = 0.55f + rnd.nextFloat() * 0.45f;
+		critLove = 0.6f + rnd.nextFloat() * 0.8f;
+		shieldLove = 0.6f + rnd.nextFloat() * 0.7f;
+		survival = new Survival(this);
+		ranged = new Ranged(this);
+		spear = new SpearPlay(this);
+		mace = new MacePlay(this);
+		blast = new BlastPlay(this);
+		uhc = new UhcPlay(this);
 	}
 
-	public Difficulty difficulty() {
+	public Skill skill() {
 		return d;
 	}
 
-	// ------------------------------------------------------------------ цель
+	public String doing() {
+		return act == null ? "бой" : act.name;
+	}
 
-	private boolean validTarget(Player p) {
+	// ------------------------------------------------------------------ цель и зрение
+
+	private boolean valid(Player p) {
 		if (p == bot || !p.isAlive() || p.isSpectator()) return false;
 		if (p instanceof ServerPlayer sp && sp.gameMode.getGameModeForPlayer() == GameType.CREATIVE) return false;
 		if (!ffa && p instanceof AuroraBot) return false;
 		if (botsOnly && !(p instanceof AuroraBot)) return false;
-		return p.distanceToSqr(bot) < 64 * 64;
+		return p.distanceToSqr(bot) < 72 * 72;
 	}
 
-	private void pickTarget() {
-		if (target != null && validTarget(target) && --retarget > 0) return;
-		retarget = 20;
-		Player best = null;
-		double bd = Double.MAX_VALUE;
-		for (Player p : bot.level().players()) {
-			if (!validTarget(p)) continue;
-			double dd = p.distanceToSqr(bot);
-			if (dd < bd) {
-				bd = dd;
-				best = p;
+	private void sense() {
+		if (target == null || !valid(target) || --retarget <= 0) {
+			retarget = 20;
+			Player best = null;
+			double bd = Double.MAX_VALUE;
+			for (Player p : bot.level().players()) {
+				if (!valid(p)) continue;
+				double q = p.distanceToSqr(bot);
+				if (q < bd) {
+					bd = q;
+					best = p;
+				}
 			}
+			if (best != target) {
+				reactionTimer = d.reaction + rnd.nextInt(d.reaction + 1);
+				seenN = 0;
+			}
+			target = best;
 		}
-		if (best != target) reactionTimer = d.reaction + rnd.nextInt(d.reaction + 1);
-		target = best;
+		if (target == null) return;
+		System.arraycopy(seen, 0, seen, 1, seen.length - 1);
+		seen[0] = target.position();
+		seenN = Math.min(seenN + 1, seen.length);
+		int lag = Math.min(d.ping, seenN - 1);
+		Vec3 p = seen[lag];
+		int back = Math.min(lag + 3, seenN - 1);
+		seenVel = back > lag ? p.subtract(seen[back]).scale(1.0 / (back - lag)) : Vec3.ZERO;
+		if (seenVel.lengthSqr() > 9) seenVel = Vec3.ZERO;
+		// опытный игрок ведёт прицел на опережение, новичок целится туда, где противник был
+		double lead = lag * (0.35 + 0.2 * d.level);
+		seenPos = p.add(seenVel.x * lead, seenVel.y * lead * 0.5, seenVel.z * lead);
+		dist = bot.distanceTo(target);
+		flat = Math.sqrt(Mth.square(target.getX() - bot.getX()) + Mth.square(target.getZ() - bot.getZ()));
 	}
 
-	// ------------------------------------------------------------------ инвентарь
-
-	private Inventory inv() {
-		return bot.getInventory();
+	/** Точка прицела на теле: глаза чуть ниже, а в прыжке — центр. */
+	Vec3 aimPoint() {
+		double h = target.getBbHeight();
+		double y = Mth.clamp(bot.getEyeY() - seenPos.y, h * 0.35, h * 0.85);
+		return seenPos.add(0, y, 0);
 	}
 
-	private int find(Predicate<ItemStack> p) {
-		Inventory inv = inv();
-		int sel = inv.getSelectedSlot();
-		if (p.test(inv.getItem(sel))) return sel;
-		for (int i = 0; i < 36; i++) if (p.test(inv.getItem(i))) return i;
-		return -1;
+	Vec3 toTarget() {
+		return new Vec3(seenPos.x - bot.getX(), 0, seenPos.z - bot.getZ());
 	}
 
-	/** Взять предмет в руку (из инвентаря — поменять местами со слотом хотбара). */
-	private boolean hold(Predicate<ItemStack> p) {
-		int s = find(p);
-		if (s < 0) return false;
-		Inventory inv = inv();
-		if (s >= 9) {
-			int hb = inv.getSelectedSlot();
-			ItemStack a = inv.getItem(hb), b = inv.getItem(s);
-			inv.setItem(hb, b);
-			inv.setItem(s, a);
-			return true;
-		}
-		if (inv.getSelectedSlot() != s) inv.setSelectedSlot(s);
-		return true;
+	float hp(Player p) {
+		return p.getHealth() + p.getAbsorptionAmount();
 	}
 
-	private static boolean isSword(ItemStack s) {
-		return s.is(ItemTags.SWORDS);
+	boolean sees() {
+		return body.clear(bot.getEyePosition(), target.getEyePosition()) || body.clear(bot.getEyePosition(), target.position().add(0, 0.4, 0));
 	}
 
-	private static boolean isAxe(ItemStack s) {
-		return s.is(ItemTags.AXES);
+	static boolean eating(Player p) {
+		if (!p.isUsingItem()) return false;
+		ItemUseAnimation a = p.getUseItem().getUseAnimation();
+		return a == ItemUseAnimation.EAT || a == ItemUseAnimation.DRINK;
 	}
 
-	private static boolean isSpear(ItemStack s) {
-		return BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().endsWith("_spear");
+	static boolean holds(Player p, Predicate<ItemStack> w) {
+		return w.test(p.getMainHandItem());
 	}
 
-	private static boolean isHealPotion(ItemStack s) {
-		if (!s.is(Items.SPLASH_POTION)) return false;
-		var pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-		return pc != null && (pc.is(net.minecraft.world.item.alchemy.Potions.STRONG_HEALING) || pc.is(net.minecraft.world.item.alchemy.Potions.HEALING));
-	}
-
-	private Predicate<ItemStack> weapon() {
-		if (kit.equals("mace") && find(s -> s.is(Items.MACE)) >= 0) return s -> s.is(Items.MACE);
-		return s -> isSword(s) || (find(BotBrain::isSword) < 0 && (isAxe(s) || isSpear(s) || s.is(Items.MACE)));
-	}
-
-
-	// ------------------------------------------------------------------ взгляд
-
-	private void lookAt(Vec3 p, float extraPitch) {
-		Vec3 eye = bot.getEyePosition();
-		double dx = p.x - eye.x, dy = p.y - eye.y, dz = p.z - eye.z;
-		double h = Math.sqrt(dx * dx + dz * dz);
-		float yaw = (float) (Mth.atan2(dz, dx) * (180 / Math.PI)) - 90f + aimNoiseYaw;
-		float pitch = (float) -(Mth.atan2(dy, h) * (180 / Math.PI)) + aimNoisePitch + extraPitch;
-		turnTo(yaw, pitch);
-	}
-
-	private void turnTo(float yaw, float pitch) {
-		float cy = bot.getYRot(), cp = bot.getXRot();
-		float dy = Mth.wrapDegrees(yaw - cy), dp = pitch - cp;
-		float t = d.turn;
-		cy += Mth.clamp(dy, -t, t);
-		cp += Mth.clamp(dp, -t, t);
-		bot.setYRot(cy);
-		bot.setXRot(Mth.clamp(cp, -90f, 90f));
-		bot.setYHeadRot(cy);
-		bot.yBodyRot = Mth.rotLerp(0.5f, bot.yBodyRot, cy);
-	}
-
-	private boolean aimedAt(Player t, float tolerance) {
-		Vec3 eye = bot.getEyePosition();
-		Vec3 to = t.getBoundingBox().getCenter().subtract(eye).normalize();
-		Vec3 look = bot.getLookAngle();
-		return look.dot(to) > Math.cos(Math.toRadians(tolerance));
+	boolean chance(float p) {
+		return rnd.nextFloat() < p;
 	}
 
 	// ------------------------------------------------------------------ тик
 
 	public void tick() {
-		bot.xxa = 0;
-		bot.zza = 0;
-		bot.setJumping(false);
-		if (healCooldown > 0) healCooldown--;
-		if (pearlCooldown > 0) pearlCooldown--;
-		if (buffCooldown > 0) buffCooldown--;
-		if (foodCooldown > 0) foodCooldown--;
-		if (windCooldown > 0) windCooldown--;
-		if (jumpCooldown > 0) jumpCooldown--;
-		if (rnd.nextInt(10) == 0) {
-			aimNoiseYaw = (rnd.nextFloat() - 0.5f) * 2 * d.jitter;
-			aimNoisePitch = (rnd.nextFloat() - 0.5f) * d.jitter;
+		body.begin();
+		timers();
+		if (frozen) {
+			sense();
+			if (target != null) body.look(aimPoint());
+			body.end();
+			return;
 		}
-		retotem();
-		pickTarget();
-		if (eating) {
-			tickEating();
+		sense();
+		survival.totem();
+		if (body.inInventory()) {
+			body.end();
 			return;
 		}
 		if (target == null) {
+			dropAct();
 			if (bot.isUsingItem()) bot.stopUsingItem();
-			bot.setSprinting(false);
+			survival.idle();
+			body.end();
 			return;
 		}
 		if (reactionTimer > 0) {
 			reactionTimer--;
-			lookAt(target.getEyePosition(), 0);
+			body.look(aimPoint());
+			body.end();
 			return;
 		}
-		double dist = bot.distanceTo(target);
-		if (tryHeal(dist)) return;
-		retreatTicks = 0;
-		if (tryBuff(dist)) return;
-		if (tryEatFood(dist)) return;
-		if (kit.equals("bow") || (dist > 9 && hasBow() && rnd.nextInt(3) > 0 && !kit.equals("mace"))) {
-			if (tickBow(dist)) return;
+		if (style != Style.FIGHT) {
+			drill();
+			body.end();
+			return;
 		}
-		if (d.pearls && dist > 16 && pearlCooldown == 0 && tryPearl(dist)) return;
-		if (kit.equals("mace") && tryWindJump(dist)) return;
-		melee(dist);
+		if (act != null && act.urgent() && survival.critical()) dropAct();
+		if (act == null) choose();
+		if (act != null) {
+			act.t++;
+			if (act.tick() || act.t > 400) dropAct();
+		} else {
+			melee();
+		}
+		body.end();
+	}
+
+	void dropAct() {
+		if (act != null) act.stop();
+		act = null;
+	}
+
+	private void timers() {
+		if (strafeTimer > 0) strafeTimer--;
+		if (shieldRest > 0) shieldRest--;
+		if (pearlCooldown > 0) pearlCooldown--;
+		if (axeOpen > 0) axeOpen--;
+		if (detour > 0) detour--;
+		if (whiff > 0) whiff--;
+		survival.timers();
+		ranged.timers();
+		spear.timers();
+		mace.timers();
+		blast.timers();
+		uhc.timers();
+		stuck = bot.position().distanceToSqr(lastPos) < 0.0025 ? stuck + 1 : 0;
+		lastPos = bot.position();
+	}
+
+	private void start(@Nullable Act a) {
+		if (a == null) return;
+		act = a;
+		shieldTimer = 0;
+		if (bot.isUsingItem() && !body.main().equals(bot.getUseItem())) bot.stopUsingItem();
+		bot.stats.act(a.name);
+	}
+
+	/** Что важнее прямо сейчас: спастись, усилиться, применить особый приём набора, стрелять, сблизиться. */
+	private void choose() {
+		if (next != null) {
+			start(next);
+			next = null;
+			return;
+		}
+		start(uhc.escape());
+		if (act == null) start(survival.pick());
+		if (act != null) return;
+		if (dodgeSmash()) return;
+		if (think > 0) {
+			think--;
+			return;
+		}
+		think = Math.max(0, 3 - (int) d.level) + rnd.nextInt(2);
+		start(mace.pick());
+		if (act == null) start(blast.pick());
+		if (act == null) start(spear.pick());
+		if (act == null) start(uhc.pick());
+		if (act == null) start(ranged.pick());
+		if (act == null && pearlCooldown == 0 && dist > 15 && d.level >= 0.8 && body.has(Gear.PEARL) && sees() && chance(0.12f + 0.1f * d.tricks))
+			start(ranged.pearlTo(seenPos, "жемчуг: догнать"));
+	}
+
+	/** Элитры сняты, падаем — сразу переходим к удару. */
+	void dropAndSmash() {
+		next = mace.smashNow();
+	}
+
+	/** Противник летит сверху с булавой — отбежать или подставить щит. */
+	private boolean dodgeSmash() {
+		if (!holds(target, Gear.MACE) && !holds(target, Gear.AXE)) return false;
+		if (target.onGround() || target.getY() < bot.getY() + 2.2 || flat > 5 || seenVel.y > 0.1) return false;
+		if (!chance(0.35f + 0.65f * d.tricks)) return false;
+		if (shieldReady() && bot.getId() % 2 == 0) {
+			shieldTimer = Math.max(shieldTimer, 8);
+			return false;
+		}
+		Vec3 away = body.safe(toTarget().scale(-1));
+		body.look(aimPoint());
+		body.go(away);
+		body.sprint(true);
+		if (bot.isUsingItem()) bot.stopUsingItem();
+		bot.stats.act("ушёл от булавы");
+		return false;
+	}
+
+	// ------------------------------------------------------------------ щит
+
+	boolean shieldReady() {
+		return Gear.SHIELD.test(body.off()) && !body.cooldown(body.off());
+	}
+
+	void raise() {
+		if (!bot.isUsingItem()) body.use(InteractionHand.OFF_HAND);
+	}
+
+	void lower() {
+		if (bot.isUsingItem() && bot.getUsedItemHand() == InteractionHand.OFF_HAND) bot.stopUsingItem();
+	}
+
+	private boolean arrowComing() {
+		for (AbstractArrow a : bot.level().getEntitiesOfClass(AbstractArrow.class, bot.getBoundingBox().inflate(14), a -> a.getOwner() != bot)) {
+			Vec3 v = a.getDeltaMovement();
+			if (v.lengthSqr() < 0.25) continue;
+			Vec3 to = bot.getBoundingBox().getCenter().subtract(a.position());
+			if (v.normalize().dot(to.normalize()) > 0.93) return true;
+		}
+		return false;
+	}
+
+	/** Решить, поднимать ли щит. */
+	private void shieldLogic(boolean canHit, float strength) {
+		if (!shieldReady()) {
+			shieldTimer = 0;
+			lower();
+			return;
+		}
+		if (shieldTimer <= 0 && shieldRest <= 0) {
+			boolean swing = dist < 3.9 && strength < 0.55f && target.getAttackStrengthScale(0.5f) > 0.8f && facingMe(35);
+			boolean axe = holds(target, Gear.AXE);
+			boolean shot = (target.isUsingItem() && dist > 5 && target.getUseItem().getUseAnimation() == ItemUseAnimation.BOW && facingMe(12)) || arrowComing();
+			boolean spearRun = dist < 9 && target.isUsingItem() && Gear.SPEAR.test(target.getUseItem());
+			float p = d.shield * shieldLove * (axe ? 0.45f : 1f);
+			if ((swing && chance(p * 0.5f)) || (shot && chance(p)) || (spearRun && chance(p))) {
+				shieldTimer = shot ? 14 + rnd.nextInt(10) : 7 + rnd.nextInt(9);
+				bot.stats.act("щит");
+			} else if (swing || shot) shieldRest = 6;
+		}
+		if (shieldTimer > 0) {
+			shieldTimer--;
+			if (canHit && strength >= d.minStrength && !arrowComing()) shieldTimer = 0;
+			if (shieldTimer > 0) {
+				raise();
+				return;
+			}
+			shieldRest = 8 + rnd.nextInt(14);
+		}
+		lower();
+	}
+
+	boolean facingMe(double deg) {
+		Vec3 to = bot.getEyePosition().subtract(target.getEyePosition()).normalize();
+		return target.getLookAngle().dot(to) > Math.cos(Math.toRadians(deg));
 	}
 
 	// ------------------------------------------------------------------ ближний бой
 
-	private void melee(double dist) {
-		Player t = target;
-		boolean canHit = t.getBoundingBox().distanceToSqr(bot.getEyePosition()) <= d.reach * d.reach && bot.hasLineOfSight(t);
+	/** Чем бить вблизи прямо сейчас. */
+	private Predicate<ItemStack> weapon() {
+		boolean block = target.isBlocking();
+		if (block && body.has(Gear.AXE) && chance(0.4f + 0.6f * d.tricks)) return Gear.AXE;
+		if (Gear.AXE.test(body.main()) && block) return Gear.AXE;
+		if (kit.equals("axe") && !swordNext) return Gear.AXE;
+		if (body.has(Gear.KB_SWORD) && survival.wantsSpace()) return Gear.KB_SWORD;
+		if (body.has(Gear.PLAIN_SWORD)) return Gear.PLAIN_SWORD;
+		if (body.has(Gear.SWORD)) return Gear.SWORD;
+		if (body.has(Gear.AXE)) return Gear.AXE;
+		if (body.has(Gear.MACE)) return Gear.MACE;
+		return s -> !s.isEmpty() && s.get(net.minecraft.core.component.DataComponents.WEAPON) != null;
+	}
+
+	void melee() {
 		float strength = bot.getAttackStrengthScale(0.5f);
+		body.look(aimPoint());
+		boolean armed = body.hold(weapon());
+		boolean canHit = body.aimed(target, d.reach) && bot.hasLineOfSight(target);
+		shieldLogic(canHit, strength);
+		boolean ready = strength >= d.minStrength;
+		walk(ready, strength);
+		if (bot.isUsingItem() || !armed) return;
 
-		// оружие: топор против поднятого щита, иначе меч
-		if (t.isBlocking() && find(BotBrain::isAxe) >= 0 && d != Difficulty.EASY) hold(BotBrain::isAxe);
-		else hold(weapon());
-
-		lookAt(t.getEyePosition().add(0, -0.25, 0), 0);
-
-		// щит: прикрыться, пока свой удар не готов, а противник замахнулся
-		boolean hasShield = bot.getOffhandItem().is(Items.SHIELD);
-		if (hasShield && shieldTimer <= 0 && strength < 0.6f && dist < 4 && t.getAttackStrengthScale(0.5f) > 0.85f
-				&& rnd.nextFloat() < d.shield * 0.25f) {
-			shieldTimer = 8 + rnd.nextInt(10);
+		// новичок иногда машет мимо
+		if (!canHit) {
+			if (ready && dist < d.reach + 0.9 && whiff == 0 && chance(0.05f * (1 - d.tricks))) {
+				bot.swing(InteractionHand.MAIN_HAND);
+				bot.resetAttackStrengthTicker();
+				whiff = 20;
+			}
+			return;
 		}
-		if (shieldTimer > 0) {
-			shieldTimer--;
-			if (!bot.isUsingItem()) bot.startUsingItem(InteractionHand.OFF_HAND);
-			bot.zza = dist > 2.2 ? 0.6f : 0;
+		// топор снимает щит при любом замахе — не ждём
+		if (Gear.AXE.test(body.main()) && target.isBlocking() && strength > 0.5f) {
+			body.attack(target);
+			axeOpen = 80;
+			swordNext = true;
+			bot.stats.act("топор по щиту");
+			return;
+		}
+		if (!ready) return;
+		if (target.isBlocking() && !Gear.AXE.test(body.main()) && facingTargetFront() && chance(0.5f + 0.4f * d.tricks)) return;
+		if (critPlan) {
+			boolean falling = !bot.onGround() && bot.fallDistance > 0 && bot.getDeltaMovement().y < 0;
+			if (!falling) {
+				if (bot.onGround() && critJump <= 0) critPlan = false;
+				else return;
+			}
 			bot.setSprinting(false);
-			if (shieldTimer == 0 || canHit && strength >= d.minStrength) {
-				shieldTimer = 0;
-				bot.stopUsingItem();
-			} else return;
-		} else if (bot.isUsingItem() && bot.getUsedItemHand() == InteractionHand.OFF_HAND) {
-			bot.stopUsingItem();
+			body.sprint(false);
 		}
+		hit();
+	}
 
-		// движение: сближение, отход когда кулдаун не готов (spacing), стрейф по кругу
-		if (--strafeTimer <= 0) {
-			strafeTimer = 12 + rnd.nextInt(30);
+	/** Мы спереди от противника — его щит нас закрывает. */
+	private boolean facingTargetFront() {
+		Vec3 look = target.getLookAngle();
+		Vec3 to = bot.position().subtract(target.position());
+		return look.x * to.x + look.z * to.z > 0;
+	}
+
+	private void hit() {
+		boolean sprintHit = bot.isSprinting();
+		if (Gear.SWORD.test(body.main()) && !target.isBlocking() && slotOf(Gear.BREACH) >= 0 && chance(0.75f * d.tricks)) {
+			body.attackSwap(target, Gear.BREACH);
+			bot.stats.act("подмена на пробитие");
+		} else body.attack(target);
+		if (kit.equals("axe")) swordNext = !swordNext && chance(0.7f);
+		critPlan = chance(d.crit * critLove);
+		critJump = critPlan ? 30 : 0;
+		if (sprintHit && chance(d.wtap)) {
+			tapTimer = 2 + rnd.nextInt(3);
+			backTap = dist < 2.3 || chance(0.35f);
+		}
+	}
+
+	int slotOf(Predicate<ItemStack> p) {
+		for (int i = 0; i < 9; i++) if (p.test(body.inv().getItem(i))) return i;
+		return -1;
+	}
+
+	/** Ноги: сближение, w-tap и s-tap, дистанция, обстрел по кругу, прыжки на крит. */
+	void walk(boolean ready, float strength) {
+		if (critJump > 0) critJump--;
+		if (strafeTimer <= 0) {
+			strafeTimer = 9 + rnd.nextInt((int) (34 - 6 * d.level));
 			strafeDir = rnd.nextBoolean() ? 1f : -1f;
 		}
-		boolean ready = strength >= d.minStrength;
-		if (dist > d.reach - 0.3) bot.zza = 1f;
-		else if (!ready && d.ordinal() >= Difficulty.HARD.ordinal() && dist < 2.2) bot.zza = -0.6f;
-		else bot.zza = ready ? 0.5f : 0.2f;
-		bot.xxa = strafeDir * d.strafe * (dist < 6 ? 1f : 0.3f);
-
-		// спринт и w-tap
-		if (wtapTimer > 0) {
-			wtapTimer--;
-			bot.setSprinting(false);
+		boolean justHit = bot.hurtTime > lastHurt;
+		lastHurt = bot.hurtTime;
+		if (justHit) {
+			if (chance(0.4f)) strafeDir = -strafeDir;
+			// прыжок в момент удара гасит отдачу
+			if (bot.onGround() && chance(d.jumpReset)) body.jump();
+		}
+		float x = chance(d.strafe) || strafeTimer % 2 == 0 ? strafeDir : 0;
+		float z;
+		boolean run = true;
+		if (tapTimer > 0) {
+			tapTimer--;
+			z = backTap ? -1 : 0;
+			run = false;
+		} else if (dist > d.reach + 0.1) {
+			z = 1;
+			if (dist > 6) x *= dist > 11 ? 0 : (strafeTimer & 8) == 0 ? 1 : 0;
+		} else if (!ready && dist < 2.4 && d.level > 1.2) {
+			z = -1;
+			run = false;
+		} else z = ready || strength > 0.7f ? 1 : 0;
+		if (detour > 0) {
+			body.go(toTarget().yRot(1.2f * strafeDir));
+			body.sprint(true);
 		} else {
-			bot.setSprinting(bot.zza > 0.6f && bot.getFoodData().getFoodLevel() > 6);
+			body.forward(z, x);
+			body.sprint(run && z > 0);
 		}
+		if (body.free(strafeSide(), 1.2) < 0.7) strafeDir = -strafeDir;
+		obstacle(z);
 
-		// прыжки: препятствие или крит
-		if (bot.horizontalCollision && bot.onGround()) bot.setJumping(true);
-		if (!wantCrit && ready && dist < d.reach + 1.2 && bot.onGround() && jumpCooldown == 0 && rnd.nextFloat() < d.crit) {
-			wantCrit = true;
-			jumpCooldown = 14;
-			bot.setJumping(true);
-		}
-		if (wantCrit && bot.onGround() && jumpCooldown < 10) wantCrit = false;
-
-		if (!canHit || !ready || !aimedAt(t, 25f + d.jitter * 3)) return;
-		// крит: бить на спуске; без крита — по готовности
-		if (wantCrit && !(bot.fallDistance > 0 && !bot.onGround() && bot.getDeltaMovement().y < 0)) return;
-		if (wantCrit) bot.setSprinting(false);
-		bot.attack(t);
-		bot.swing(InteractionHand.MAIN_HAND);
-		wantCrit = false;
-		if (rnd.nextFloat() < d.wtap) wtapTimer = 2 + rnd.nextInt(3);
-		mainSlot = inv().getSelectedSlot();
+		// на длинной дистанции бегут прыжками
+		if (dist > 9 && bot.onGround() && bot.isSprinting() && body.free(toTarget(), 3) >= 2.5) body.jump();
+		if (critPlan && bot.onGround() && strength > 0.45f && dist < d.reach + 1.4 && dist > 1.2) body.jump();
 	}
 
-	// ------------------------------------------------------------------ лечение
+	private Vec3 strafeSide() {
+		return toTarget().yRot(-90 * Mth.DEG_TO_RAD * -strafeDir);
+	}
 
-	private boolean tryHeal(double dist) {
-		if (healCooldown > 0) return false;
-		boolean low = bot.getHealth() <= d.healAt;
-		// вдали от противника — подлечиться заранее
-		boolean topUp = dist > 10 && bot.getHealth() <= bot.getMaxHealth() - 6 && d.ordinal() >= 1;
-		if (!low && !topUp) return false;
-		if (d == Difficulty.EASY && rnd.nextInt(4) == 0) return false;
-		boolean pots = find(BotBrain::isHealPotion) >= 0;
-		boolean apples = find(BotBrain::isApple) >= 0;
-		if (!pots && !apples) return false;
-		if (pots) {
-			// взрывное зелье бьёт всех в радиусе ~4 блоков — сначала отбежать, чтобы не лечить противника
-			if (dist < 5.2 && retreatTicks < 30) {
-				retreat();
-				return true;
+	/** Упёрся: перепрыгнуть, сломать чужой блок или обойти. */
+	void obstacle(float z) {
+		if (z <= 0) return;
+		if (bot.horizontalCollision && bot.onGround()) body.jump();
+		if (stuck > 14 && dist > 2.5) {
+			stuck = 0;
+			Act dig = uhc.dig();
+			if (dig != null) start(dig);
+			else {
+				detour = 18 + rnd.nextInt(14);
+				strafeDir = -strafeDir;
 			}
-			hold(BotBrain::isHealPotion);
-			bot.setXRot(90f);
-			use(InteractionHand.MAIN_HAND);
-			healCooldown = 5 + (3 - d.ordinal()) * 4;
-			retreatTicks = 0;
-			return true;
 		}
-		// яблоко: отойти и есть на ходу
-		if (dist < 3.5 && retreatTicks < 16) {
-			retreat();
-			return true;
-		}
-		hold(BotBrain::isApple);
-		use(InteractionHand.MAIN_HAND);
-		eating = bot.isUsingItem();
-		retreatTicks = 0;
-		if (!eating) healCooldown = 10;
-		return true;
 	}
 
-	private static boolean isApple(ItemStack s) {
-		return s.is(Items.GOLDEN_APPLE) || s.is(Items.ENCHANTED_GOLDEN_APPLE);
-	}
-
-	/** Отбежать от противника со спринтом и стрейфом. */
-	private void retreat() {
-		retreatTicks++;
-		if (bot.isUsingItem()) bot.stopUsingItem();
-		Vec3 away = bot.position().subtract(target.position());
+	/** Отбежать со спринтом туда, где есть место. */
+	void flee() {
+		lower();
+		Vec3 away = body.safe(toTarget().scale(-1));
 		float yaw = (float) (Mth.atan2(away.z, away.x) * (180 / Math.PI)) - 90f;
-		turnTo(yaw, 0f);
-		bot.zza = 1f;
-		bot.xxa = strafeDir * 0.4f;
-		bot.setSprinting(bot.getFoodData().getFoodLevel() > 6);
-		if ((bot.horizontalCollision || rnd.nextInt(12) == 0) && bot.onGround()) bot.setJumping(true);
-		// упёрся в стену — в сторону
-		if (bot.horizontalCollision) strafeDir = -strafeDir;
+		body.turn(yaw, 4f, 1.4f, true);
+		body.go(away);
+		body.sprint(true);
+		if (bot.onGround() && (bot.horizontalCollision || bot.isSprinting() && body.free(away, 4) > 3)) body.jump();
 	}
 
-	/** Сила/скорость/огнестойкость — бросить под себя, отойдя от противника. */
-	private boolean tryBuff(double dist) {
-		if (buffCooldown > 0 || dist < 5.5 || d == Difficulty.EASY) return false;
-		Predicate<ItemStack> need = null;
-		if (!bot.hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH)) need = potion(net.minecraft.world.item.alchemy.Potions.STRONG_STRENGTH);
-		else if (!bot.hasEffect(net.minecraft.world.effect.MobEffects.SPEED)) need = potion(net.minecraft.world.item.alchemy.Potions.STRONG_SWIFTNESS);
-		else if (bot.isOnFire() && !bot.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE))
-			need = potion(net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE);
-		if (need == null || find(need) < 0) {
-			if (bot.isOnFire() && !bot.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)
-					&& find(potion(net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE)) >= 0)
-				need = potion(net.minecraft.world.item.alchemy.Potions.LONG_FIRE_RESISTANCE);
-			else return false;
-		}
-		hold(need);
-		bot.setXRot(90f);
-		use(InteractionHand.MAIN_HAND);
-		buffCooldown = 20;
-		return true;
-	}
-
-	private static Predicate<ItemStack> potion(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> p) {
-		return s -> {
-			if (!s.is(Items.SPLASH_POTION) && !s.is(Items.POTION)) return false;
-			var pc = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-			return pc != null && pc.is(p);
-		};
-	}
-
-	/** Голод — поесть обычную еду, когда противник далеко. */
-	private boolean tryEatFood(double dist) {
-		if (foodCooldown > 0 || bot.getFoodData().getFoodLevel() > 13 || dist < 7) return false;
-		Predicate<ItemStack> food = s -> !isApple(s) && s.get(net.minecraft.core.component.DataComponents.FOOD) != null;
-		if (find(food) < 0) return false;
-		hold(food);
-		use(InteractionHand.MAIN_HAND);
-		eating = bot.isUsingItem();
-		foodCooldown = 40;
-		return eating;
-	}
-
-	private void tickEating() {
-		if (!bot.isUsingItem()) {
-			eating = false;
-			healCooldown = 30;
-			return;
-		}
-		if (target != null) {
-			// отходим и стрейфим, глядя на противника
-			lookAt(target.getEyePosition(), 0);
-			bot.zza = -0.8f;
-			bot.xxa = strafeDir * 0.7f;
-			if (bot.horizontalCollision && bot.onGround()) bot.setJumping(true);
-		}
-	}
-
-	private void use(InteractionHand hand) {
-		ItemStack st = bot.getItemInHand(hand);
-		if (st.isEmpty() || bot.getCooldowns().isOnCooldown(st)) return;
-		bot.gameMode.useItem(bot, bot.level(), st, hand);
-	}
-
-	// ------------------------------------------------------------------ тотем
-
-	private void retotem() {
-		if (bot.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
-			totemTimer = -1;
-			return;
-		}
-		if (!bot.getOffhandItem().isEmpty() && !bot.getOffhandItem().is(Items.TOTEM_OF_UNDYING)) {
-			// щит в левой руке — тотем держим только в наборах с тотемами, когда щита нет
-			if (!kit.equals("crystal") && !kit.equals("nethpot") && !kit.equals("cart")) return;
-			if (!bot.getOffhandItem().is(Items.SHIELD)) return;
-		}
-		int s = find(st -> st.is(Items.TOTEM_OF_UNDYING));
-		if (s < 0) return;
-		if (totemTimer < 0) totemTimer = d.retotem + rnd.nextInt(d.retotem + 1);
-		if (totemTimer-- > 0) return;
-		ItemStack totem = inv().getItem(s);
-		ItemStack off = bot.getOffhandItem();
-		inv().setItem(s, off);
-		bot.setItemSlot(EquipmentSlot.OFFHAND, totem);
-		totemTimer = -1;
-	}
-
-	// ------------------------------------------------------------------ жемчуг
-
-	private boolean tryPearl(double dist) {
-		if (find(s -> s.is(Items.ENDER_PEARL)) < 0) return false;
-		if (rnd.nextInt(20) != 0) return false;
-		hold(s -> s.is(Items.ENDER_PEARL));
-		lookAt(target.position(), (float) -Math.min(35, dist * 0.9));
-		use(InteractionHand.MAIN_HAND);
-		pearlCooldown = 80;
-		return true;
-	}
-
-	// ------------------------------------------------------------------ лук
-
-	private boolean hasBow() {
-		return find(s -> s.is(Items.BOW)) >= 0;
-	}
-
-	private boolean tickBow(double dist) {
-		if (!hasBow()) return false;
-		if (dist < 5 && find(weapon()) >= 0) {
-			if (drawing) {
-				bot.stopUsingItem();
-				drawing = false;
-			}
-			return false;
-		}
-		hold(s -> s.is(Items.BOW));
-		float drop = (float) (dist * 0.22 + dist * dist * 0.004);
-		lookAt(target.getEyePosition().add(target.getDeltaMovement().scale(dist / 3.0)), -drop);
-		// держим дистанцию, стрейф
-		bot.zza = dist > 16 ? 0.6f : dist < 9 ? -0.6f : 0;
-		bot.xxa = strafeDir * d.strafe;
-		if (--strafeTimer <= 0) {
-			strafeTimer = 15 + rnd.nextInt(25);
+	/** Держаться лицом к противнику и пятиться со стрейфом. */
+	void backOff() {
+		body.look(aimPoint());
+		Vec3 away = body.safe(toTarget().scale(-1).yRot(0.6f * strafeDir));
+		body.go(away);
+		if (strafeTimer <= 0) {
+			strafeTimer = 8 + rnd.nextInt(16);
 			strafeDir = -strafeDir;
 		}
-		if (!drawing) {
-			use(InteractionHand.MAIN_HAND);
-			drawing = bot.isUsingItem();
-			bowTimer = 0;
-		} else {
-			bowTimer++;
-			if (bowTimer >= 20 + (3 - d.ordinal()) * 4 && aimedAt(target, 8f + d.jitter)) {
-				bot.releaseUsingItem();
-				drawing = false;
-			}
+		if (bot.horizontalCollision && bot.onGround()) body.jump();
+	}
+
+	// ------------------------------------------------------------------ упражнения
+
+	private void drill() {
+		body.look(aimPoint());
+		if (style == Style.SHIELD) {
+			// стоит за щитом: тренировка «топор, потом булава»
+			body.hold(weapon());
+			if (shieldReady()) raise();
+			if (dist > 4) body.forward(1, 0);
+			else if (strafeTimer <= 0) {
+				strafeTimer = 20 + rnd.nextInt(30);
+				strafeDir = -strafeDir;
+			} else body.forward(0, strafeDir);
+			return;
 		}
-		return true;
+		// только уворачивается: тренировка прицела и дистанции
+		if (strafeTimer <= 0) {
+			strafeTimer = 6 + rnd.nextInt(18);
+			strafeDir = rnd.nextBoolean() ? 1 : -1;
+		}
+		Vec3 side = toTarget().normalize().yRot(1.57f * strafeDir);
+		Vec3 out = toTarget().normalize().scale(dist < 3 ? -1.2 : dist > 5 ? 1.2 : 0);
+		body.go(body.safe(side.add(out)));
+		body.sprint(true);
+		if (bot.onGround() && rnd.nextInt(14) == 0) body.jump();
 	}
-
-	// ------------------------------------------------------------------ булава: прыжок на заряде ветра
-
-	private boolean tryWindJump(double dist) {
-		// прыжок только когда булава заряжена, противник рядом и на земле — иначе бьём булавой с земли
-		if (windCooldown > 0 || !bot.onGround() || dist > 3.8 || dist < 1.2 || !target.onGround()) return false;
-		if (bot.getAttackStrengthScale(0.5f) < 0.9f) return false;
-		if (find(s -> s.is(Items.WIND_CHARGE)) < 0 || rnd.nextFloat() > 0.08f + d.ordinal() * 0.05f) return false;
-		int prev = inv().getSelectedSlot();
-		hold(s -> s.is(Items.WIND_CHARGE));
-		bot.setXRot(90f);
-		use(InteractionHand.MAIN_HAND);
-		bot.setJumping(true);
-		inv().setSelectedSlot(prev);
-		windCooldown = 80 - d.ordinal() * 12;
-		wantCrit = true;
-		jumpCooldown = 20;
-		return true;
-	}
-
 }

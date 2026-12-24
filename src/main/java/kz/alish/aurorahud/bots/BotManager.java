@@ -36,10 +36,10 @@ public final class BotManager {
 		return "Bot_" + ThreadLocalRandom.current().nextInt(1000, 9999);
 	}
 
-	public static AuroraBot spawn(ServerLevel level, Vec3 pos, float yaw, String kit, Difficulty diff, String mode, List<String> tags) {
+	public static AuroraBot spawn(ServerLevel level, Vec3 pos, float yaw, String kit, Skill skill, String mode, List<String> tags) {
 		MinecraftServer server = level.getServer();
 		GameProfile gp = new GameProfile(UUID.randomUUID(), name());
-		AuroraBot bot = new AuroraBot(server, level, gp, diff, kit, mode);
+		AuroraBot bot = new AuroraBot(server, level, gp, skill, kit, mode);
 		bot.setGameMode(GameType.SURVIVAL);
 		bot.snapTo(pos.x, pos.y, pos.z, yaw, 0f);
 		bot.setYHeadRot(yaw);
@@ -49,10 +49,16 @@ public final class BotManager {
 		level.addNewPlayer(bot);
 		BOTS.add(bot);
 		// набор выдаёт датапак тренировочного мира (если он есть)
-		var src = server.createCommandSourceStack().withEntity(bot).withPosition(bot.position()).withLevel(level).withSuppressedOutput();
-		server.getCommands().performPrefixedCommand(src, "function pvp:kit/" + kit);
+		function(bot, "kit/" + kit);
 		bot.setHealth(bot.getMaxHealth());
 		return bot;
+	}
+
+	/** Выполнить функцию датапака тренировки от имени игрока. */
+	static void function(ServerPlayer p, String name) {
+		MinecraftServer server = p.level().getServer();
+		var src = server.createCommandSourceStack().withEntity(p).withPosition(p.position()).withLevel(p.level()).withSuppressedOutput();
+		server.getCommands().performPrefixedCommand(src, "function pvp:" + name);
 	}
 
 	public static void remove(AuroraBot bot) {
@@ -77,7 +83,7 @@ public final class BotManager {
 	/** Убрать погибших (игрок удаляется из мира через 20 тиков после смерти). */
 	public static void tick(MinecraftServer server) {
 		for (AuroraBot b : BOTS) {
-			if (b.isRemoved() || b.deathTime >= 19) remove(b);
+			if (b.isRemoved() || b.deathTime >= 19 || b.getY() < 20) remove(b);
 		}
 	}
 

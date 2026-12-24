@@ -25,6 +25,12 @@ public final class BotConnection extends ServerGamePacketListenerImpl {
 		return true;
 	}
 
+	/** Без этого эндер-жемчуг бота разбивался, но не переносил его. */
+	@Override
+	public boolean isAcceptingMessages() {
+		return true;
+	}
+
 	@Override
 	public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
 		// У настоящего игрока отдачу применяет клиент. Сервер в Player.attack шлёт пакет и откатывает скорость —
