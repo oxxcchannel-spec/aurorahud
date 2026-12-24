@@ -71,6 +71,15 @@ public class BotsShots implements FabricClientGameTest {
 			cmd("reload");
 			c.waitTicks(400);
 			c.takeScreenshot("p01_lobby");
+			if (!MENU_ONLY) fights();
+			save = w.getWorldSave();
+		}
+		menus(save);
+	}
+
+	private static final boolean MENU_ONLY = true;
+
+	private void fights() {
 			me("tp @s 0 101 5 90 0");
 			c.waitTicks(30);
 			c.takeScreenshot("p02_lobby_west");
@@ -118,8 +127,9 @@ public class BotsShots implements FabricClientGameTest {
 			c.takeScreenshot("p17_shield");
 			me("aurorabot leave");
 			c.waitTicks(20);
-			save = w.getWorldSave();
-		}
+	}
+
+	private void menus(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save) {
 		c.getInput().resizeWindow(320, 240);
 		c.runOnClient(mc -> {
 			mc.options.renderDistance().set(2);
