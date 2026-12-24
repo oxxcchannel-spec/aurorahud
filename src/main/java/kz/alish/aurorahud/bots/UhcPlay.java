@@ -226,6 +226,21 @@ final class UhcPlay {
 		return null;
 	}
 
+	/** Блок прямо между глазами бота и противником. */
+	@Nullable Act digThrough() {
+		for (double h : new double[]{1.5, 0.4}) {
+			var hit = bot.level().clip(new net.minecraft.world.level.ClipContext(bot.getEyePosition(), br.target.position().add(0, h, 0),
+					net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, bot));
+			if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return null;
+			BlockPos p = hit.getBlockPos();
+			BlockState s = bot.level().getBlockState(p);
+			boolean placed = s.is(Blocks.OBSIDIAN) && p.getY() >= 101 || s.is(Blocks.COBBLESTONE) || s.is(net.minecraft.tags.BlockTags.PLANKS)
+					|| s.is(Blocks.GLOWSTONE) || s.is(Blocks.RESPAWN_ANCHOR);
+			if (placed && (!s.is(Blocks.OBSIDIAN) || b.has(Gear.PICKAXE))) return new Dig(p, "прокопал проход");
+		}
+		return null;
+	}
+
 	private final class Dig extends Act {
 		private final BlockPos at;
 		private float done;

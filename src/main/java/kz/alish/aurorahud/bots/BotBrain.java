@@ -54,6 +54,7 @@ public final class BotBrain {
 	int strafeTimer, tapTimer, shieldTimer, shieldRest, pearlCooldown, stuck, detour;
 	private boolean wasBlock, axeIdea, backTap, critPlan, swordNext;
 	private boolean evading;
+	private int noHit, regroup;
 	private int dodge, shieldAge, critJump, lastHurt, axeOpen, whiff;
 	private Vec3 lastPos = Vec3.ZERO;
 
@@ -372,7 +373,29 @@ public final class BotBrain {
 		return s -> !s.isEmpty() && s.get(net.minecraft.core.component.DataComponents.WEAPON) != null;
 	}
 
+	/** Стоим рядом, а ударить не выходит: между нами блок или нас зажало в углу. */
+	private boolean unstick() {
+		if (regroup > 0) {
+			regroup--;
+			flee();
+			return true;
+		}
+		if (dist > 5) noHit = 0;
+		else if (++noHit > 55) {
+			noHit = 0;
+			bot.stats.act("выбрался из угла");
+			Act dig = uhc.digThrough();
+			if (dig != null) {
+				start(dig);
+				return true;
+			}
+			regroup = 16 + rnd.nextInt(12);
+		}
+		return false;
+	}
+
 	void melee() {
+		if (unstick()) return;
 		float strength = bot.getAttackStrengthScale(0.5f);
 		body.look(aimPoint());
 		boolean armed = body.hold(weapon());
@@ -421,6 +444,7 @@ public final class BotBrain {
 	}
 
 	private void hit() {
+		noHit = 0;
 		boolean sprintHit = bot.isSprinting();
 		if (Gear.SWORD.test(body.main()) && !target.isBlocking() && slotOf(Gear.BREACH) >= 0 && chance(0.75f * d.tricks)) {
 			body.attackSwap(target, Gear.BREACH);
