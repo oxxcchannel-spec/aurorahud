@@ -506,7 +506,7 @@ public final class AmbientFx {
 		float t = (System.nanoTime() / 1_000_000L % 100_000_000L) / 1000f;
 		float d = Math.max(50, Math.min(150, mc.options.getEffectiveRenderDistance() * 16 * 0.62f));
 		int[] c = auroraColors();
-		int seg = 56;
+		int seg = 44;
 		for (int b = 0; b < 3; b++) {
 			double[] px = null;
 			int pMid = 0, pTop = 0;

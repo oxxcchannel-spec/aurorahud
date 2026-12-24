@@ -72,6 +72,12 @@ public class ShotsTest implements FabricClientGameTest {
 		}
 	}
 
+	private static void load(ClientGameTestContext c, String what) {
+		play(c, 18_200);
+		beats(c, 50);
+		c.runOnClient(mc -> System.out.printf("НАГРУЗКА %s: HUD %.2f мир %.2f тик %.2f%n", what, kz.alish.aurorahud.perf.Prof.ms(0), kz.alish.aurorahud.perf.Prof.ms(1), kz.alish.aurorahud.perf.Prof.ms(2)));
+	}
+
 	private static void shot(ClientGameTestContext c, String n) {
 		c.takeScreenshot(n);
 	}
@@ -160,7 +166,22 @@ public class ShotsTest implements FabricClientGameTest {
 			play(c, 18_200);
 			beats(c, 30);
 			shot(c, "aurora");
-			c.runOnClient(mc -> System.out.println("НАГРУЗКА мс: HUD " + kz.alish.aurorahud.perf.Prof.ms(0) + ", мир " + kz.alish.aurorahud.perf.Prof.ms(1) + ", тик " + kz.alish.aurorahud.perf.Prof.ms(2)));
+			load(c, "всё");
+			c.runOnClient(mc -> Music.settings.karaoke.set(false));
+			load(c, "без караоке");
+			c.runOnClient(mc -> AmbientFx.settings.aurora.set(false));
+			load(c, "без караоке и сияния");
+			c.runOnClient(mc -> {
+				AmbientFx.settings.enabled.set(false);
+				Beat.settings.enabled.set(false);
+			});
+			load(c, "без новых эффектов");
+			c.runOnClient(mc -> {
+				AmbientFx.settings.enabled.set(true);
+				AmbientFx.settings.aurora.set(true);
+				Beat.settings.enabled.set(true);
+				Music.settings.karaoke.set(true);
+			});
 			c.runOnClient(mc -> {
 				mc.player.setXRot(12);
 				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

@@ -178,12 +178,12 @@ public final class LyricWorld {
 		}
 		float depth = s().depth.f();
 		int front = fill >= 1 ? sung : fill <= 0 ? rest : 0;
-		if (depth > 0.01f) {
+		if (depth > 0.01f && alpha > 0.5f) {
 			int side = Colors.mulAlpha(Colors.shade(fill > 0 ? sung : 0xFF3A3150, fill > 0 ? -0.62f : -0.2f), alpha);
 			Matrix4f bm = new Matrix4f(m);
-			for (int i = 3; i >= 1; i--) {
-				Matrix4f lm = bm.translate(0, 0, -depth * 0.45f * i, new Matrix4f());
-				text(buf, lm, g.all, x + depth * 0.22f * i, y + depth * 0.22f * i, side, through);
+			for (int i = 2; i >= 1; i--) {
+				Matrix4f lm = bm.translate(0, 0, -depth * 0.65f * i, new Matrix4f());
+				text(buf, lm, g.all, x + depth * 0.33f * i, y + depth * 0.33f * i, side, through);
 			}
 		}
 		if (front != 0) {
