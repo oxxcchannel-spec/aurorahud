@@ -54,6 +54,7 @@ public class BotsShots implements FabricClientGameTest {
 		});
 		c.getInput().resizeWindow(320, 240);
 		c.waitTicks(20);
+		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(true).adjustSettings(s -> {
 			s.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
 			s.setAllowCommands(true);
@@ -75,28 +76,23 @@ public class BotsShots implements FabricClientGameTest {
 			c.takeScreenshot("p02_lobby_west");
 			view("p03_lobby_out", "-26 116 -24 -45 32");
 			view("p04_arena", "-26 118 34 -45 32");
-			view("p05_crystal", "-82 116 -24 -45 32");
 			view("p06_mace", "82 118 82 135 30");
-			view("p07_joust", "-84 116 84 -135 30");
-			view("p08_uhc", "-26 122 150 -135 35");
-			view("p09_bow", "0 112 -42 180 25");
-			view("p10_dummies", "44 110 14 -130 25");
 			cmd("gamemode survival @a");
 			me("function pvp:tp/lobby");
-			me("aurorabot duel sword easy duel 1 1");
+			me("aurorabot duel sword master duel 1 2");
 			c.waitTicks(35);
 			c.takeScreenshot("p11_countdown");
-			c.waitTicks(110);
-			c.takeScreenshot("p12_fight");
-			for (int i = 0; i < 80; i++) {
+			for (int i = 0; i < 90; i++) {
 				c.waitTicks(10);
-				boolean over = w.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getHealth() >= 19.9f);
-				if (over && i > 8) break;
+				boolean over = w.getServer().computeOnServer(sv -> java.nio.file.Files.exists(sv.getWorldPath(LevelResource.ROOT).resolve("aurora_duels.json")));
+				if (i == 8) c.takeScreenshot("p12_fight");
+				if (over) break;
 			}
 			c.waitTicks(8);
 			c.takeScreenshot("p13_lose");
-			c.waitTicks(90);
-			for (String k : new String[]{"mace", "crystal", "spear", "uhc", "nethpot"}) {
+			c.waitTicks(120);
+			c.takeScreenshot("p13_round2");
+			for (String k : new String[]{"mace", "spear"}) {
 				me("aurorabot duel " + k + " hard duel 1 1");
 				cmd("effect give @a minecraft:resistance infinite 4 true");
 				c.waitTicks(130);
@@ -112,28 +108,39 @@ public class BotsShots implements FabricClientGameTest {
 				cmd("effect clear @a minecraft:resistance");
 			}
 			me("aurorabot duel boxing master duel 1 1");
-			c.waitTicks(500);
+			c.waitTicks(200);
 			c.takeScreenshot("p15_boxing");
 			cmd("aurorabot report");
-			c.waitTicks(1300);
+			c.waitTicks(20);
 			c.takeScreenshot("p16_boxing_end");
 			me("aurorabot duel mace hard shield 1 1");
 			c.waitTicks(130);
 			c.takeScreenshot("p17_shield");
 			me("aurorabot leave");
 			c.waitTicks(20);
-			me("dialog show @s pvp:bots");
-			c.waitTicks(20);
-			c.takeScreenshot("p18_menu");
-			c.setScreen(() -> null);
-			me("dialog show @s pvp:setup");
-			c.waitTicks(20);
-			c.takeScreenshot("p19_setup");
-			c.setScreen(() -> null);
-			me("function pvp:pbot/ffa");
-			c.waitTicks(160);
-			c.takeScreenshot("p20_ffa");
-			cmd("aurorabot report");
+			save = w.getWorldSave();
+		}
+		c.waitTicks(20);
+		// окна меню игра читает только при входе в мир
+		try (TestSingleplayerContext w = save.open()) {
+			this.w = w;
+			c.waitTicks(60);
+			c.takeScreenshot("p30_reopen");
+			for (String d : new String[]{"menu", "bots", "setup", "kits"}) {
+				me("dialog show @s pvp:" + d);
+				c.waitTicks(20);
+				c.takeScreenshot("p31_" + d);
+				if (d.equals("setup")) {
+					c.clickScreenButton("⚔ В бой!");
+					c.waitTicks(100);
+					c.takeScreenshot("p32_from_menu");
+					me("aurorabot leave");
+				} else c.setScreen(() -> null);
+				c.waitTicks(10);
+			}
+			me("tp @s -60 101 5 0 0");
+			c.waitTicks(40);
+			c.takeScreenshot("p33_signs");
 		}
 	}
 }

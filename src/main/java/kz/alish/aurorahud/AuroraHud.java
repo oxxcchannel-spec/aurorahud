@@ -132,7 +132,9 @@ public class AuroraHud implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
-				if (!hud.masterOn() || !el.changed()) {
+				// компас вверху по центру закрывал полосу босса и боя — опускаем её под него
+				int under = el.id.equals(VanillaHudElements.BOSS_BAR) && hud.masterOn() ? kz.alish.aurorahud.vanilla.VanillaElementsSettings.underCompass(hud) : 0;
+				if (!hud.masterOn() || !el.changed() && under == 0) {
 					original.render(graphics, tracker);
 					return;
 				}
@@ -140,7 +142,7 @@ public class AuroraHud implements ClientModInitializer {
 				float px = el.pivotX * graphics.guiWidth(), py = el.pivotY * graphics.guiHeight();
 				float s = el.scale.f();
 				graphics.pose().pushMatrix();
-				graphics.pose().translate(px + el.dx.i(), py + el.dy.i());
+				graphics.pose().translate(px + el.dx.i(), py + el.dy.i() + (el.dy.i() == 0 ? under : 0));
 				graphics.pose().scale(s, s);
 				graphics.pose().translate(-px, -py);
 				try {

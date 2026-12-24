@@ -3,6 +3,9 @@ package kz.alish.aurorahud.vanilla;
 import kz.alish.aurorahud.config.BoolSetting;
 import kz.alish.aurorahud.config.FloatSetting;
 import kz.alish.aurorahud.config.IntSetting;
+import kz.alish.aurorahud.hud.Anchor;
+import kz.alish.aurorahud.hud.HudManager;
+import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.hud.SettingsGroup;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.resources.Identifier;
@@ -37,6 +40,15 @@ public final class VanillaElementsSettings extends SettingsGroup {
 		public boolean changed() {
 			return hide.on() || dx.i() != 0 || dy.i() != 0 || Math.abs(scale.f() - 1f) > 0.001f;
 		}
+	}
+
+	/** Насколько опустить полосу босса, чтобы её не закрывал компас. */
+	public static int underCompass(HudManager hud) {
+		for (HudModule m : hud.modules()) {
+			if (!m.id.equals("compass") || !m.enabled.on() || m.anchor.get() != Anchor.TOP_CENTER || m.offY.i() > 14 || Math.abs(m.offX.i()) > 150) continue;
+			return Math.round(m.offY.i() + m.scaledH(hud.ctx)) + 1;
+		}
+		return 0;
 	}
 
 	public final List<Element> elements = new ArrayList<>();

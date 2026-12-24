@@ -323,7 +323,7 @@ def floor_station(x, z, sign_dz, rot, lines, func, color="gold"):
 
 # ---------------------------------------------------------------- точки телепорта
 TP = {
-    "lobby": ("0 101 3 180 0", "Лобби"),
+    "lobby": ("0 101 0 180 0", "Лобби"),
     "arena": ("0 101 46 0 0", "Колизей"),
     "dummies": ("60 101 6 180 0", "Манекены"),
     "crystal": ("-60 101 10 180 0", "Кристаллы"),
@@ -431,7 +431,7 @@ function {NS}:build/bow
 function {NS}:build/mace
 function {NS}:build/joust
 function {NS}:build/uhc
-setworldspawn 0 101 3
+setworldspawn 0 101 0
 gamerule minecraft:keep_inventory true
 gamerule minecraft:advance_time false
 gamerule minecraft:advance_weather false
@@ -456,14 +456,14 @@ execute as @a run function {NS}:welcome
 """)
 
 fn("welcome", f"""
-tp @s 0 101 3 180 0
+tp @s 0 101 0 180 0
 effect clear @s
 function {NS}:util/give_menu
 title @s title {tc("⚔ Aurora PvP", "light_purple", True)}
 title @s subtitle {tc("ПКМ по табличкам · Esc → Aurora PvP", "gray")}
 playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1 1
 tellraw @s [{tc("\\n⚔ Добро пожаловать в Aurora PvP тренировку!", "light_purple", True)}]
-tellraw @s [{tc("Север — наборы · Восток — боты · Запад — арены и полезное · Юг — правила", "gray")}]
+tellraw @s [{tc("Впереди — наборы · Справа — боты · Слева — арены · Сзади — упражнения и настройки", "gray")}]
 tellraw @s [{tc("Меню: Esc → «Aurora PvP», звезда в 9-м слоте (ПКМ) или /trigger pvp", "gray")}]
 """)
 
@@ -531,6 +531,8 @@ fn("util/reset_all", [f"function {NS}:duel/prepare_{a}" for a in ("arena", "crys
    [f"function {NS}:util/clean_junk", f"title @s actionbar {tc('Все арены очищены', 'yellow')}"])
 fn("util/score", "aurorabot score")
 fn("util/setup", "dialog show @s pvp:setup")
+fn("duel/show", "scoreboard objectives setdisplay sidebar pvp.side")
+fn("duel/hide", "scoreboard objectives setdisplay sidebar")
 fn("duel/clear", """
 kill @e[tag=pvp_bot]
 kill @e[tag=pvp_dummy]
@@ -770,7 +772,7 @@ scoreboard players set @s pvp.died 0
 execute if score #waves_on {NS}.sys matches 1 run function {NS}:wave/stop
 execute if entity @e[tag=pvp_pbot] run tellraw @s {tc("☠ Бот победил. Ещё раз — табличка или меню.", "red")}
 function {NS}:pbot/clear with storage pvp:s
-tp @s 0 101 3 180 0
+tp @s 0 101 0 180 0
 effect give @s minecraft:instant_health 1 10 true
 effect give @s minecraft:saturation 1 20 true
 function {NS}:util/give_menu

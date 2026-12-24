@@ -96,6 +96,7 @@ final class Duel {
 		timer = 70;
 		fight = 0;
 		bar.addPlayer(p);
+		BotManager.function(p, "duel/hide");
 		bar();
 	}
 
@@ -291,6 +292,7 @@ final class Duel {
 	void end() {
 		clearBots();
 		bar.removeAllPlayers();
+		if (!p.isRemoved()) BotManager.function(p, "duel/show");
 		p.removeEffect(MobEffects.RESISTANCE);
 	}
 }
