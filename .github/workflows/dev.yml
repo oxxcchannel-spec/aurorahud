@@ -16,8 +16,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: compat mods
         run: |
-          true
-          exit 0
+          mkdir -p compat
           for m in sodium iris immediatelyfast simple-voice-chat ferrite-core modmenu; do
             case $m in iris) want='^1.10.8';; sodium) want='0.8.15-beta.1';; immediatelyfast) want='1.14.3';; *) want='.';; esac
             j=$(curl -s -A "aurorahud-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
