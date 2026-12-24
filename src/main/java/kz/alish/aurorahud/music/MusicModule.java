@@ -38,8 +38,12 @@ public class MusicModule extends HudModule {
 	private String lastTitle = "";
 
 	public MusicModule() {
-		super("music_hud", "Сейчас играет", "Трек из Spotify или другого плеера: обложка, время, волна и текст.", true, Anchor.TOP_LEFT, 6, 6);
+		super("music_hud", "Сейчас играет", "Трек из Spotify или другого плеера: обложка, время, волна и текст.", true, Anchor.TOP_LEFT, 4, 80);
 		self = this;
+	}
+
+	static boolean shownOnHud() {
+		return self != null && self.enabled.on();
 	}
 
 	static boolean visualizerOn() {

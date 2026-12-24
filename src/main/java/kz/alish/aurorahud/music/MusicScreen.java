@@ -54,7 +54,7 @@ public class MusicScreen extends UiScreen {
 	@Override
 	protected void draw(GuiGraphics g) {
 		int ww = Math.min(width - 20, 620), wh = Math.min(height - 16, 340), wx = (width - ww) / 2, wy = (height - wh) / 2;
-		int acc = Music.color();
+		int acc = tint = Music.color();
 		window(g, wx, wy, wx + ww, wy + wh, acc);
 		Shapes.glow(g, wx + 40, wy + 40, wx + ww / 3, wy + wh / 2, 60, Colors.withAlpha(acc, 34 + Math.round(40 * Beat.pulse())));
 		iconButton(g, "close", wx + ww - 17, wy + 17, 9, false, UI_TEXT, "Закрыть", this::onClose);

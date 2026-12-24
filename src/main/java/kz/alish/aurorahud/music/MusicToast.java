@@ -17,11 +17,11 @@ public final class MusicToast {
 
 	public static void render(GuiGraphics g, float dt) {
 		Music.Track t = Music.track();
-		boolean want = Music.on() && Music.settings.toast.on() && t != null && Music.playing() && Music.trackAge() > 350 && Music.trackAge() < LIFE;
+		boolean want = !MusicModule.shownOnHud() && Music.on() && Music.settings.toast.on() && t != null && Music.playing() && Music.trackAge() > 350 && Music.trackAge() < LIFE;
 		shown = Anim.approach(shown, want ? 1 : 0, 7, dt);
 		if (shown < 0.02f || t == null) return;
 		int acc = Music.color();
-		int tw = Math.min(190, Math.max(Draw.boldWidth(t.title()) * 13 / 10, Draw.width(t.artist())));
+		int tw = Math.min(190, Math.max((int) Math.ceil(Draw.boldWidth(t.title()) * 1.3f) + 2, Draw.width(t.artist())));
 		int w = 46 + tw + 12, h = 40, x = (g.guiWidth() - w) / 2;
 		int y = Math.round(-h + (h + 34) * Anim.easeOutBack(shown));
 		Draw.alpha = Math.min(1, shown * 1.4f);

@@ -348,6 +348,7 @@ public final class AmbientFx {
 			PRINTS.removeIf(p -> now - p.born > 14000);
 			RIPPLES.removeIf(r -> now - r.born > 1100);
 			RINGS.removeIf(r -> now - r.born > 850);
+			tri = false;
 			if (!PRINTS.isEmpty() || !RIPPLES.isEmpty()) {
 				VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.debugQuads());
 				for (Print p : PRINTS) drawPrint(v, id, cam, p, now);
@@ -359,7 +360,9 @@ public final class AmbientFx {
 			boolean au = on() && settings.aurora.on() && night(mc.level) > 0.02f && !mc.level.isRaining() && mc.level.dimensionType().hasSkyLight();
 			boolean star = on() && now - starAt < 900;
 			if (!MOTES.isEmpty() || !RINGS.isEmpty() || au || star) {
-				VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.lightning());
+				VertexConsumer v = ctx.consumers().getBuffer(RenderTypes.dragonRays());
+				tri = true;
+				qn = 0;
 				if (au) aurora(v, id, mc);
 				if (star) star(v, id, mc, now);
 				for (Ring r : RINGS) ring(v, id, cam, r, now);
@@ -374,8 +377,24 @@ public final class AmbientFx {
 		}
 	}
 
+	/** Свет рисуется треугольниками без записи глубины: ореолы не вырезают воду и текст за собой. */
+	private static boolean tri;
+	private static final float[] Q = new float[12];
+	private static final int[] QC = new int[4];
+	private static int qn;
+
 	private static void vtx(VertexConsumer v, Matrix4f m, double x, double y, double z, int c) {
-		v.addVertex(m, (float) x, (float) y, (float) z).setColor(c);
+		if (!tri) {
+			v.addVertex(m, (float) x, (float) y, (float) z).setColor(c);
+			return;
+		}
+		Q[qn * 3] = (float) x;
+		Q[qn * 3 + 1] = (float) y;
+		Q[qn * 3 + 2] = (float) z;
+		QC[qn] = c;
+		if (++qn < 4) return;
+		qn = 0;
+		for (int i : new int[]{0, 1, 2, 0, 2, 3}) v.addVertex(m, Q[i * 3], Q[i * 3 + 1], Q[i * 3 + 2]).setColor(QC[i]);
 	}
 
 	/** Четырёхугольник, видимый с обеих сторон. */
@@ -398,8 +417,8 @@ public final class AmbientFx {
 		else if (m.kind == Kind.DUST) a *= 0.4f;
 		if (a < 0.03f) return;
 		// яркое ядро и мягкий ореол
-		glow(v, id, x, y, z, r, u, m.size * (m.kind == Kind.DUST ? 1.6f : 4.2f), Colors.withAlpha(m.color, Math.round(70 * a)));
-		if (m.kind != Kind.DUST) glow(v, id, x, y, z, r, u, m.size * 1.5f, Colors.withAlpha(Colors.lerp(m.color, 0xFFFFFFFF, 0.5f), Math.round(230 * a)));
+		glow(v, id, x, y, z, r, u, m.size * (m.kind == Kind.DUST ? 1.6f : 3.4f), Colors.withAlpha(m.color, Math.round(62 * a)));
+		if (m.kind != Kind.DUST) glow(v, id, x, y, z, r, u, m.size * 1.1f, Colors.withAlpha(Colors.lerp(m.color, 0xFFFFFFFF, 0.5f), Math.round(230 * a)));
 	}
 
 	/** Пятно света: восьмиугольник, гаснущий к краям. */
@@ -503,8 +522,8 @@ public final class AmbientFx {
 				float edge = (float) Math.sin(Math.PI * u);
 				float a = k * edge * (float) (0.35 + 0.65 * ray) * (0.75f + beat) * (1 - b * 0.2f);
 				int bottom = Colors.lerp(0xFF000000 | c[0], 0xFF000000 | c[1], (float) (0.5 + 0.5 * w2));
-				int mid = Colors.withAlpha(bottom, Math.min(200, Math.round(118 * a)));
-				int top = Colors.withAlpha(Colors.lerp(bottom, 0xFF000000 | c[2], 0.75f), Math.min(140, Math.round(46 * a)));
+				int mid = Colors.withAlpha(bottom, Math.min(235, Math.round(210 * a)));
+				int top = Colors.withAlpha(Colors.lerp(bottom, 0xFF000000 | c[2], 0.75f), Math.min(170, Math.round(88 * a)));
 				double midY = low + tall * 0.12, topY = low + tall * 0.55, end = low + tall * 1.25;
 				if (px != null) {
 					int z0 = mid & 0xFFFFFF, zp = pMid & 0xFFFFFF;

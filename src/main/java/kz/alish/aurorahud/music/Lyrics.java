@@ -89,7 +89,7 @@ public final class Lyrics {
 		return Music.position() + (Music.settings == null ? 0 : Music.settings.offset.i());
 	}
 
-	static void load(Music.Track t) {
+	public static void load(Music.Track t) {
 		int my = ++gen;
 		song = null;
 		status = "ищу текст…";

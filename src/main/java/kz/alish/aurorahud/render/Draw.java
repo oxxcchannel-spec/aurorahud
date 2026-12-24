@@ -252,8 +252,19 @@ public final class Draw {
 	public static void text(GuiGraphics g, String s, int x, int y, int c) {
 		int cc = col(c);
 		if (Colors.a(cc) < 4) return; // почти прозрачный текст не рисуем
-		if (smoothFont) g.drawString(font(), line(s, false).seq, x, y, cc, textShadow);
+		if (smoothFont) smooth(g, line(s, false).seq, x, y, cc);
 		else g.drawString(font(), s, x, y, cc, textShadow);
+	}
+
+	/** Гладкий шрифт с тонкой мягкой тенью: обычная тень игры для него слишком грубая. */
+	private static void smooth(GuiGraphics g, FormattedCharSequence q, int x, int y, int c) {
+		if (textShadow) {
+			g.pose().pushMatrix();
+			g.pose().translate(0.4f, 0.5f);
+			g.drawString(font(), q, x, y, Colors.withAlpha(0x0A0612, Colors.a(c) * 3 / 4), false);
+			g.pose().popMatrix();
+		}
+		g.drawString(font(), q, x, y, c, false);
 	}
 
 	/** Жирный текст (заголовки). */
@@ -264,7 +275,7 @@ public final class Draw {
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
 		int dx = centered ? -boldWidth(s) / 2 : 0;
-		if (smoothFont) g.drawString(font(), line(s, true).seq, dx, 0, cc, textShadow);
+		if (smoothFont) smooth(g, line(s, true).seq, dx, 0, cc);
 		else g.drawString(font(), s, dx, 0, cc, textShadow);
 		g.pose().popMatrix();
 	}

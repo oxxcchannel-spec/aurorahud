@@ -59,7 +59,12 @@ public abstract class UiScreen extends Screen {
 		super(title);
 	}
 
+	/** Свой цвет элементов на этом экране (0 — из темы). */
+	protected int tint;
+	private static int current;
+
 	protected static int accent() {
+		if (current != 0) return current;
 		return Colors.withAlpha(Theme.get(Theme.Slot.ACCENT), 255);
 	}
 
@@ -114,7 +119,7 @@ public abstract class UiScreen extends Screen {
 		int r = 12;
 		kz.alish.aurorahud.render.Shapes.glow(g, x1 + 8, y1 + 12, x2 - 8, y2 + 2, 22, 0x90000000);
 		Draw.round(g, x1, y1, x2, y2, r, UI_BG);
-		Draw.gradientV(g, x1 + r, y1 + 1, x2 - r, y1 + 46, Colors.withAlpha(accent, 26), Colors.withAlpha(accent, 0));
+		kz.alish.aurorahud.render.Shapes.glow(g, x1 + 70, y1 + 34, x2 - 70, y1 + 36, 32, Colors.withAlpha(accent, 16));
 		Draw.outline(g, x1, y1, x2, y2, r, Colors.withAlpha(Theme.get(Theme.Slot.BORDER), 0x40));
 		Draw.rect(g, x1 + r, y1 + 1, x2 - r, y1 + 2, 0x1EFFFFFF);
 	}
@@ -202,7 +207,9 @@ public abstract class UiScreen extends Screen {
 		refreshPalette();
 		boolean shadow = Draw.textShadow;
 		if (Draw.smoothFont) Draw.textShadow = false; // гладкому шрифту тень в меню только мешает
+		current = tint;
 		draw(g);
+		current = 0;
 		Draw.textShadow = shadow;
 		Draw.alpha = oldAlpha;
 		super.render(g, mx, my, partial);

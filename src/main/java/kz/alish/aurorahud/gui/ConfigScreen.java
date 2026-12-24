@@ -360,8 +360,8 @@ public class ConfigScreen extends UiScreen {
 			Draw.bold(g, "Aurora", x + 26, wy + 13, 1.25f, 0xFFFFFFFF, false);
 			Draw.textScaled(g, "версия 2.0", x + 26, wy + 26, 0.7f, UI_DIM, false);
 		}
-		int y0 = wy + 42, by = wy + wh - 50;
-		int rh = Math.max(17, Math.min(25, (by - y0 - 2) / CATEGORIES.size()));
+		int y0 = wy + (slim ? 36 : 42), by = wy + wh - (slim ? 44 : 50);
+		int rh = Math.max(11, Math.min(25, (by - y0 - 2) / CATEGORIES.size()));
 		int sel = 0;
 		for (int i = 0; i < CATEGORIES.size(); i++) if (CATEGORIES.get(i).id.equals(category)) sel = i;
 		float sy = glide("rail", y0 + sel * rh, 18);
@@ -375,7 +375,7 @@ public class ConfigScreen extends UiScreen {
 			boolean s = i == sel && query.isBlank();
 			float hv = anim("r" + c.id, hovered(x, y, x + w, y + rh - 2), 14);
 			if (!s && hv > 0.02f) Draw.round(g, x, y, x + w, y + rh - 2, 6, Colors.withAlpha(0xFFFFFF, Math.round(18 * hv)));
-			Icons.center(g, c.icon, x + 13, y + (rh - 2) / 2f, 11, s ? 0xFFFFFFFF : Colors.lerp(UI_DIM, 0xFFFFFFFF, hv));
+			Icons.center(g, c.icon, x + 13, y + (rh - 2) / 2f, Math.min(11, rh - 3), s ? 0xFFFFFFFF : Colors.lerp(UI_DIM, 0xFFFFFFFF, hv));
 			if (!slim) Draw.text(g, c.title, x + 26, y + (rh - 2) / 2 - 4, s ? 0xFFFFFFFF : Colors.lerp(UI_TEXT, 0xFFFFFFFF, hv));
 			else tooltipRegion(x, y, x + w, y + rh - 2, c.title);
 			region(x, y, x + w, y + rh - 2, () -> go(c.id, null), null);
@@ -417,7 +417,7 @@ public class ConfigScreen extends UiScreen {
 		Music.Track t = Music.track();
 		int mc = t != null ? Music.color() : acc;
 		card(g, "np", cX, y, cW, 44, false);
-		Draw.gradientH(g, cX + 8, y + 1, cX + Math.min(cW - 8, 200), y + 43, Colors.withAlpha(mc, 34), Colors.withAlpha(mc, 0));
+		if (t != null) Draw.round(g, cX, y, cX + cW, y + 44, 8, Colors.withAlpha(mc, 24));
 		MusicModule.coverArt(g, cX + 6, y + 6, 32, mc);
 		int bw = 92, tx = cX + 46, tw = cW - 46 - bw - 10;
 		if (t != null) {

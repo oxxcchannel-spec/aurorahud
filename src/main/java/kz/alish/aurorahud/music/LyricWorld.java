@@ -241,19 +241,23 @@ public final class LyricWorld {
 		Vec3 dir = new Vec3(-Math.sin(yr) * Math.cos(pr), -Math.sin(pr), Math.cos(yr) * Math.cos(pr));
 		Vec3 right = new Vec3(-Math.cos(yr), 0, -Math.sin(yr));
 		Vec3 up = right.cross(dir);
-		Vec3 eye = mc.options.getCameraType().isFirstPerson() ? cam : p.getEyePosition(pt);
+		boolean first = mc.options.getCameraType().isFirstPerson();
+		Vec3 eye = first ? cam : p.getEyePosition(pt);
 		float want = s().kDist.f();
-		Vec3 off = up.scale(s().kHeight.f()).add(right.scale(s().kSide.f()));
+		Vec3 off = up.scale(s().kHeight.f() + (first ? 0 : 1.1f)).add(right.scale(s().kSide.f()));
 		if (!s().kThrough.on()) {
 			// у стены текст подплывает ближе, а не прячется в блоках
-			Vec3 end = eye.add(dir.scale(want + 0.5)).add(off);
-			BlockHitResult h = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p));
-			if (h.getType() != HitResult.Type.MISS) want = (float) Math.max(1.2, want * eye.distanceTo(h.getLocation()) / eye.distanceTo(end) - 0.35);
+			float full = want;
+			for (int i = -1; i <= 1; i++) {
+				Vec3 end = eye.add(dir.scale(full + 0.5)).add(off).add(right.scale(i * full * 0.42));
+				BlockHitResult h = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
+				if (h.getType() != HitResult.Type.MISS) want = (float) Math.min(want, Math.max(0.7, full * eye.distanceTo(h.getLocation()) / eye.distanceTo(end) - 0.3));
+			}
 		}
 		kDist = kDist < 0 ? want : Anim.approach(kDist, want, want < kDist ? 16 : 4, dt);
 		float ratio = kDist / s().kDist.f();
 		Vec3 at = eye.add(dir.scale(kDist)).add(off.scale(ratio)).subtract(cam);
-		float scale = 0.0085f * s().kSize.f() * kDist * (1 + Beat.pulse() * 0.035f);
+		float scale = 0.0085f * s().kSize.f() * (first ? kDist : (float) at.length() * 0.85f) * (1 + Beat.pulse() * 0.035f);
 		Matrix4f m = basis(at, right, up, dir.scale(-1), scale);
 
 		int max = 170;
@@ -286,8 +290,8 @@ public final class LyricWorld {
 			ny += rows(buf, m, layout(song.lines().get(cur + i), max), ny, now, col, rest, op * (0.42f / i), th, false) + 2;
 		}
 		float py = scroll;
-		int first = gap && cur >= 0 ? 0 : 1;
-		for (int i = first; i < s().kLines.i() + first && cur - i >= 0; i++) {
+		int from = gap && cur >= 0 ? 0 : 1;
+		for (int i = from; i < s().kLines.i() + from && cur - i >= 0; i++) {
 			Layout l = layout(song.lines().get(cur - i), max);
 			py -= height(l);
 			rows(buf, m, l, py, Long.MAX_VALUE, Colors.lerp(col, 0xFFB9B0CC, 0.5f), rest, op * (0.32f / Math.max(1, i)), th, false);
@@ -401,7 +405,7 @@ public final class LyricWorld {
 		if (cur < 0) return;
 		Lyrics.Line line = song.lines().get(cur);
 		if (SKY.size() > 60) SKY.clear();
-		Layout l = SKY.computeIfAbsent(line, k -> rowsFor(line, 120));
+		Layout l = SKY.computeIfAbsent(line, k -> rowsFor(line, 160));
 		float dist = Math.max(38, Math.min(84, mc.options.getEffectiveRenderDistance() * 16 * 0.55f));
 		int w = 1;
 		for (Row r : l.rows) w = Math.max(w, r.width);

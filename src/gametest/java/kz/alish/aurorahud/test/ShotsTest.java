@@ -109,6 +109,26 @@ public class ShotsTest implements FabricClientGameTest {
 					mc.player.setYRot(20);
 				}
 			});
+			// ровная площадка на берегу, чтобы было видно эффекты
+			w.getServer().runCommand("tp @a 76 90 -52");
+			w.getServer().runCommand("fill 58 88 -70 94 88 -34 minecraft:grass_block");
+			w.getServer().runCommand("fill 70 89 -66 78 92 -66 minecraft:stone_bricks");
+			w.getServer().runCommand("fill 60 89 -60 62 89 -40 minecraft:sand");
+			c.waitTicks(60);
+			// живая загрузка текста: печатаем только количество строк
+			for (String[] t : new String[][]{{"Blinding Lights", "The Weeknd", "200"}, {"Shape of You", "Ed Sheeran", "234"}, {"Кукушка", "Кино", "399"}}) {
+				c.runOnClient(mc -> {
+					Music.demo(new Music.Track(t[0], t[1], "", "Spotify"), null, null, 0, Long.parseLong(t[2]) * 1000, true);
+					Lyrics.load(Music.track());
+				});
+				c.waitTicks(100);
+				c.runOnClient(mc -> System.out.println("LRCLIB " + t[1] + ": строк " + (Lyrics.song() == null ? 0 : Lyrics.song().lines().size())
+						+ ", по словам " + (Lyrics.song() != null && Lyrics.song().wordSync()) + ", статус «" + Lyrics.status() + "»"));
+			}
+			c.runOnClient(mc -> MotionFx.hands.enabled.set(false));
+			c.waitTicks(10);
+			shot(c, "hand_vanilla");
+			c.runOnClient(mc -> MotionFx.hands.enabled.set(true));
 			play(c, 4_000);
 			beats(c, 24);
 			shot(c, "karaoke_day");
@@ -146,7 +166,20 @@ public class ShotsTest implements FabricClientGameTest {
 			play(c, 21_100);
 			beats(c, 40);
 			shot(c, "third_person");
-			c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			c.runOnClient(mc -> {
+				mc.options.setCameraType(CameraType.FIRST_PERSON);
+				Music.settings.ground.set(true);
+				Music.settings.karaoke.set(false);
+				mc.player.setXRot(4);
+			});
+			w.getServer().runCommand("tp @a 74 89 -61 180 4");
+			play(c, 9_800);
+			beats(c, 60);
+			shot(c, "wall");
+			c.runOnClient(mc -> {
+				Music.settings.ground.set(false);
+				Music.settings.karaoke.set(true);
+			});
 			w.getServer().runCommand("time set 1500");
 			c.waitTicks(20);
 			c.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));

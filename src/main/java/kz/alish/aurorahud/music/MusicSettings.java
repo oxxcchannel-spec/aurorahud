@@ -71,7 +71,8 @@ public final class MusicSettings extends SettingsGroup {
 	public final FloatSetting opacity = add(new FloatSetting("opacity", "Непрозрачность", 1f, 0.2f, 1f, 0.05f).percent());
 	public final BoolSetting stopGameMusic = add(new BoolSetting("stop_game_music", "Глушить музыку Minecraft", true)
 			.hint("Пока играет твой трек, музыка самой игры выключается."));
-	public final BoolSetting toast = add(new BoolSetting("toast", "Показывать название при смене трека", true));
+	public final BoolSetting toast = add(new BoolSetting("toast", "Название при смене трека", true)
+			.hint("Плашка сверху. Появляется, если карточка «Сейчас играет» выключена."));
 
 	public MusicSettings() {
 		super("music", "Spotify и текст песен", "Берёт трек из Windows: вход в аккаунт не нужен. Текст песни появляется прямо в мире.");
