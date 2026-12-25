@@ -84,9 +84,11 @@ final class MacePlay {
 			if (t > 160) return true;
 			switch (phase) {
 				case 0 -> {
-					// заряд под ноги на бегу
-					b.go(br.toTarget());
-					b.sprint(br.dist > 2.5);
+					// заряд под ноги на бегу; с копьём — с места, дистанцию закроет рывок
+					if (!combo() || br.dist > 11) {
+						b.go(br.toTarget());
+						b.sprint(br.dist > 2.5);
+					}
 					b.turn(bot.getYRot(), 89f, 2.2f, false);
 					if (t > 25 || br.dist > (combo() ? 14 : 9)) return true;
 					if (!b.hold(Gear.WIND) || bot.getXRot() < 74 || b.cooldown(b.main())) return false;
@@ -95,7 +97,7 @@ final class MacePlay {
 					phase = 1;
 				}
 				case 1 -> {
-					b.go(br.toTarget());
+					if (!combo()) b.go(br.toTarget());
 					b.turn(bot.getYRot(), 89f, 2f, false);
 					if (b.hold(Gear.WIND) && b.use()) {
 						phase = 2;

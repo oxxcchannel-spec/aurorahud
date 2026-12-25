@@ -139,6 +139,7 @@ def place(name, v, extra=(), reset=None, area=None):
         fn(f"duel/prepare_{name}", lines + reset)
 
 
+# За стенами с табличками стоит барьер: проломанная стена не должна выпускать с арены.
 # То, что бойцы оставляют на поле. Стены и декор в список не входят.
 files[f"data/{NS}/tags/block/mess.json"] = json.dumps({"values": [
     "minecraft:cobblestone", "#minecraft:planks", "minecraft:obsidian", "minecraft:cobweb", "minecraft:lava", "minecraft:water", "minecraft:fire",
@@ -383,6 +384,7 @@ CR_SIGNS = board(-67, 102, 15, "north", [("tp/lobby", "◀ Лобби", ["", ""]
 v.box((-68, 101, 16), (-52, 103, 16), M("obsidian"))
 v.box((-68, 104, 16), (-52, 104, 16), M("purpur_slab[type=bottom]"))
 v.box((-68, 105, 16), (-52, 130, 16), BAR)
+v.box((-68, 101, 17), (-52, 105, 17), BAR)
 place("crystal", v, CR_SIGNS, [fill((-75, 101, -15), (-45, 125, 15), "minecraft:air"), fill((-75, 100, -15), (-45, 100, 15), "minecraft:obsidian")] + CR_SIGNS, (-75, -15, -45, 15))
 
 # ================================================================= тир: x -12..12, z -95..-45
@@ -414,7 +416,8 @@ BOW_SIGNS = board(-6, 102, -45, "north", [("tp/lobby", "◀ Лобби", ["", ""
                                          ("pbot/bow_smart", "🧠 Умный", ["лучник", ""], "aqua"), ("dummy/spawn_targets", "Мишени", ["15, 30, 45", "блоков"], "green"),
                                          ("dummy/spawn_moving_targets", "Бегающие", ["мишени", ""], "green"), ("dummy/clear", "✖ Убрать", ["мишени", ""], "red"),
                                          ("kit/bow", "Набор", ["лук", ""], "green")])
-v.box((-7, 101, -44), (7, 103, -44), M("dark_oak_planks"))
+v.box((-7, 101, -44), (7, 103, -44), M("mud_bricks"))
+v.box((-8, 101, -43), (8, 104, -43), BAR)
 place("bow", v, BOW_SIGNS, BOW_SIGNS, (-12, -95, 12, -46))
 
 # ================================================================= булава: зал испытаний под открытым небом
@@ -457,6 +460,7 @@ for cx, cz, h in ((49, 49, 112), (71, 49, 108), (49, 66, 106)):
         v.set(cx, y, cz + 1, M("tuff_bricks"))
 v.box((53, 101, 76), (67, 103, 76), M("tuff_bricks"))
 v.box((53, 103, 76), (67, 103, 76), M("waxed_cut_copper"))
+v.box((52, 101, 77), (68, 104, 77), BAR)
 MACE_SIGNS = board(54, 102, 75, "north", [("tp/lobby", "◀ Лобби", ["", ""], "gray"), ("pbot/mace_hard", "Бой", ["булава,", "сложный"], "red"),
                                           ("pbot/mace_smart", "🧠 Умный", ["булава", ""], "aqua"), ("drill/mace_shield", "Бот за щитом", ["топор, потом", "булава"], "aqua"),
                                           ("dummy/spawn_mace", "Манекены", ["у башен", ""], "gold"), ("kit/mace", "Набор", ["булава", ""], "aqua"),
@@ -493,8 +497,9 @@ for i, (x, z) in enumerate(((-83, 48), (-83, 60), (-83, 72), (-38, 48), (-38, 60
     for a, q in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
         v.box((x + a + (1 if x < -60 else -1), 101, z + q), (x + a + (1 if x < -60 else -1), 102, z + q), M("oak_fence"))
     v.set(x + (1 if x < -60 else -1), 106, z, M("ochre_froglight"))
-v.box((-67, 101, 81), (-53, 103, 81), M("dark_oak_planks"))
-v.box((-67, 103, 81), (-53, 103, 81), M("stripped_dark_oak_log[axis=x]"))
+v.box((-67, 101, 81), (-53, 103, 81), M("mud_bricks"))
+v.box((-67, 103, 81), (-53, 103, 81), M("packed_mud"))
+v.box((-68, 101, 82), (-52, 105, 82), BAR)
 JO_SIGNS = board(-66, 102, 80, "north", [("tp/lobby", "◀ Лобби", ["", ""], "gray"), ("pbot/spear_hard", "Бой", ["копья,", "сложный"], "red"),
                                          ("pbot/spear_smart", "🧠 Умный", ["копья", ""], "aqua"), ("util/horse", "🐎 Конь", ["в броне", ""], "aqua"),
                                          ("bot/spawn_rider", "Всадник", ["на коне-зомби", ""], "red"), ("dummy/spawn_joust", "Манекены", ["у дорожки", ""], "gold"),
@@ -550,10 +555,11 @@ for x, z in ((-4, 122), (11, 129), (-11, 119)):
 for a in range(0, 360, 14):
     x, z = round(UX + 25.6 * math.cos(math.radians(a))), round(UZ + 25.6 * math.sin(math.radians(a)))
     cherry(v, x, 101 + uh(x, z), z, R.randint(4, 6), "spruce_log", "spruce_leaves[persistent=true]", 2.7)
-v.box((-6, 101, 101), (6, 103, 101), M("spruce_planks"))
+v.box((-6, 101, 101), (6, 103, 101), M("mossy_stone_bricks"))
 v.box((-6, 101, 102), (6, 104, 104), AIR)
 v.box((-6, 100, 101), (6, 100, 104), M("grass_block"))
 v.box((-6, 104, 101), (6, 128, 101), BAR)
+v.box((-7, 101, 100), (7, 104, 100), BAR)
 UHC_SIGNS = board(-5, 102, 102, "south", [("tp/lobby", "◀ Лобби", ["", ""], "gray"), ("pbot/uhc_hard", "Бой", ["UHC,", "сложный"], "red"),
                                          ("pbot/uhc_smart", "🧠 Умный", ["UHC", ""], "aqua"), ("build/uhc", "↺ Сброс", ["поля", ""], "yellow"),
                                          ("kit/uhc", "Набор", ["UHC", ""], "yellow"), ("util/heal", "❤ Лечение", ["", ""], "red")])
