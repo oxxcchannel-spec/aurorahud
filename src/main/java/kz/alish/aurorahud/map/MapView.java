@@ -39,6 +39,21 @@ public final class MapView {
 		storage.release();
 	}
 
+	/** Середина записанного в ближайшем к центру регионе; null — ещё не загружен. */
+	public double[] filled(int layer) {
+		double[] c = center();
+		MapRegion r = storage.region(layer, (int) Math.floor(c[0] / 512), (int) Math.floor(c[1] / 512), true);
+		int[] px = r == null ? null : r.colors;
+		if (px == null) return null;
+		long n = 0, sx = 0, sz = 0;
+		for (int i = 0; i < px.length; i++) if (px[i] != 0) {
+			n++;
+			sx += i & 511;
+			sz += i >> 9;
+		}
+		return n == 0 ? c : new double[]{r.rx * 512 + sx / (double) n, r.rz * 512 + sz / (double) n};
+	}
+
 	/** С какого слоя начать: где был игрок, иначе самый заполненный. */
 	public int layer() {
 		int[] p = entry.pos.get(dim);

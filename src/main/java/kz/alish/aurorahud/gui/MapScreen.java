@@ -176,6 +176,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	private Integer viewAuto;
+	private boolean needCenter;
 	private long viewAt;
 
 	/** Старый Незер раскладывается по слоям в фоне, поэтому начальный слой и центр уточняем на ходу. */
@@ -183,12 +184,16 @@ public class MapScreen extends UiScreen {
 		if (viewAuto == null || System.currentTimeMillis() - viewAt > 500) {
 			viewAt = System.currentTimeMillis();
 			int l = view.layer();
-			if (viewAuto != null && viewAuto != l && !dragging) {
-				double[] c = view.center();
+			if (viewAuto == null || viewAuto != l) needCenter = !view.entry.pos.containsKey(view.dim);
+			viewAuto = l;
+		}
+		if (needCenter && !moved) {
+			double[] c = view.filled(viewAuto);
+			if (c != null) {
 				camX = c[0];
 				camZ = c[1];
+				needCenter = false;
 			}
-			viewAuto = l;
 		}
 		return viewAuto;
 	}
