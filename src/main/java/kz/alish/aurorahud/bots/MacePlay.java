@@ -213,6 +213,7 @@ final class MacePlay {
 					if (bot.onGround()) b.jump();
 					if (b.use()) {
 						cd = (int) (40 + (3 - d.level) * 25) + br.rnd.nextInt(30);
+						bot.stats.act("взлетел с рывка");
 						br.dropAndSmash();
 						return true;
 					}
