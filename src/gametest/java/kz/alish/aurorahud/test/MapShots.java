@@ -18,6 +18,7 @@ public class MapShots implements FabricClientGameTest {
 
 	/** Холмы: у каждого номера мира свои. */
 	private void terrain(int n) {
+		c.runOnClient(mc -> kz.alish.aurorahud.map.MapScanner.settings.enabled.set(false));
 		w.getServer().runOnServer(s -> {
 			var lv = s.overworld();
 			BlockState[] top = {Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState()};
@@ -39,6 +40,7 @@ public class MapShots implements FabricClientGameTest {
 			MapWorlds.debugServer = server;
 			MapWorlds.debugSeed = seed;
 			MapWorlds.reenter();
+			kz.alish.aurorahud.map.MapScanner.settings.enabled.set(true);
 		});
 		c.waitTicks(ticks);
 		return c.computeOnClient(mc -> MapWorlds.currentId());
