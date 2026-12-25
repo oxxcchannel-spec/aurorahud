@@ -127,8 +127,13 @@ public class StreamShots implements FabricClientGameTest {
 			w.getServer().runCommand("give @a totem_of_undying");
 			w.getServer().runCommand("item replace entity @a weapon.offhand with totem_of_undying");
 			c.waitTicks(5);
-			w.getServer().runCommand("damage @a 100 minecraft:generic");
+			System.out.println("MAPTEST перед: " + c.computeOnClient(mc -> mc.player.getOffhandItem() + " hp " + mc.player.getHealth() + " " + mc.gameMode.getPlayerMode()));
+			w.getServer().runOnServer(s -> {
+				var pl = s.getPlayerList().getPlayers().getFirst();
+				System.out.println("MAPTEST урон " + pl.hurtServer(pl.level(), pl.level().damageSources().generic(), 100) + " hp " + pl.getHealth() + " " + pl.getOffhandItem());
+			});
 			c.waitTicks(20);
+			System.out.println("MAPTEST после: " + c.computeOnClient(mc -> mc.player.getOffhandItem() + " hp " + mc.player.getHealth()) + " " + marks());
 			check("метка тотема", marks().contains("\"totem\""));
 			w.getServer().runCommand("clear @a");
 			c.waitTicks(25);
