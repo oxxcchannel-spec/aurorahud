@@ -1,7 +1,6 @@
 package kz.alish.aurorahud.bots;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -17,7 +16,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
@@ -198,18 +196,17 @@ final class Duel {
 
 	/** Игрока добили: вместо смерти раунд проигран. */
 	boolean lose() {
-		if (state == State.FIGHT) finish(false);
+		if (state == State.FIGHT) {
+			// последний удар снял всё, что оставалось
+			mine.track(0);
+			finish(false);
+		}
 		p.setHealth(p.getMaxHealth());
 		return true;
 	}
 
 	boolean fighting() {
 		return state == State.FIGHT;
-	}
-
-	boolean holdsTotem() {
-		for (InteractionHand h : InteractionHand.values()) if (p.getItemInHand(h).has(DataComponents.DEATH_PROTECTION)) return true;
-		return false;
 	}
 
 	private void finish(boolean win) {

@@ -34,16 +34,27 @@ final class DuelManager {
 			if (by instanceof AuroraBot b && b.isUsingItem() && Gear.SPEAR.test(b.getUseItem())) b.stats.act("попал с разгона");
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((e, src, amount) -> {
-			if (!(e instanceof ServerPlayer p) || p instanceof AuroraBot) return true;
+			if (!(e instanceof ServerPlayer p)) return true;
+			// добивающий удар в AFTER_DAMAGE не приходит — считаем его здесь
+			if (!holdsTotem(p) && src.getEntity() instanceof ServerPlayer by && by != p) {
+				FightStats a = stats(by);
+				if (a != null) a.hit();
+			}
+			if (p instanceof AuroraBot) return true;
 			Duel d = DUELS.get(p.getUUID());
 			if (d == null) return true;
-			if (d.fighting() && d.holdsTotem()) {
+			if (d.fighting() && holdsTotem(p)) {
 				d.mine.pops++;
 				return true;
 			}
 			d.lose();
 			return false;
 		});
+	}
+
+	private static boolean holdsTotem(ServerPlayer p) {
+		for (var h : net.minecraft.world.InteractionHand.values()) if (p.getItemInHand(h).has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION)) return true;
+		return false;
 	}
 
 	private static FightStats stats(ServerPlayer p) {

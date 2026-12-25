@@ -231,7 +231,7 @@ for i, k in enumerate(KITS):
     title, color, lines, _ = KITS[k]
     if k == "spearmace":
         # тринадцатый набор — по центру, над остальными
-        lob += [wsign(0, 104, -5, "south", [title] + lines, f"kit/{k}", color), deco_item(-1.2, 104.5, -4.93, "netherite_spear", 0, 0.42),
+        lob += [wsign(0, 104, -5, "south", ["Копьё+булава"] + lines, f"kit/{k}", color), deco_item(-1.2, 104.5, -4.93, "netherite_spear", 0, 0.42),
                 deco_item(2.0, 104.5, -4.93, "mace", 0, 0.42)]
         continue
     i -= i > list(KITS).index("spearmace")
