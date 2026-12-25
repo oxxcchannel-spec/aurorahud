@@ -56,11 +56,11 @@ final class CaveScan {
 			pos.set(bx + x, y, bz + z);
 			BlockState st = chunk.getBlockState(pos);
 			int q = (z >> 2) * 4 + (x >> 2);
-			if (biomes[q] < 0) biomes[q] = pal.biome(level.getBiome(pos).unwrapKey().map(b -> b.identifier().toString()).orElse(""));
+			if (biomes[q] < 0) biomes[q] = MapScanner.biome(chunk, pal, pos);
 			int block = pal.block(BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString());
 			int rgb = BlockTextures.color(st, level, pos, st.getMapColor(level, pos));
 			if (wall) {
-				col[i] = 0xFF000000 | MapScanner.grade(MapScanner.shade(rgb, 0.32f));
+				col[i] = 0xFF000000 | MapScanner.grade(MapScanner.shade(rgb, 0.42f));
 				info[i] = MapPalette.packWall(block, biomes[q]);
 				continue;
 			}

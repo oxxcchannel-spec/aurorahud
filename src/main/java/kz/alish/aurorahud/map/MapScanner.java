@@ -109,8 +109,8 @@ public final class MapScanner {
 		int[] info = new int[16 * 16];
 		boolean[] water = new boolean[16 * 16];
 		MapPalette pal = MapPalette.get();
-		String lastBiomeKey = null;
-		int lastBiome = 0;
+		int[] biomes = new int[16];
+		java.util.Arrays.fill(biomes, -1);
 
 		for (int i = 0; i < 17; i++) {
 			h[i] = neighbourHeight(level, bx - 1 + i, bz - 1, minY);
@@ -152,14 +152,9 @@ public final class MapScanner {
 				// данные для подсказки, биомов и высот
 				pos.set(x, surfaceY, z);
 				String blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();
-				int biomeIdx = 0;
-				if ((lx & 3) == 0 && (lz & 3) == 0 || lastBiomeKey == null) {
-					String b = level.getBiome(pos).unwrapKey().map(k -> k.identifier().toString()).orElse("");
-					lastBiomeKey = b;
-					lastBiome = pal.biome(b);
-				}
-				biomeIdx = lastBiome;
-				info[idx] = MapPalette.pack(pal.block(blockId), biomeIdx, surfaceY);
+				int q = (lz >> 2) * 4 + (lx >> 2);
+				if (biomes[q] < 0) biomes[q] = biome(chunk, pal, pos);
+				info[idx] = MapPalette.pack(pal.block(blockId), biomes[q], surfaceY);
 			}
 		}
 
@@ -229,6 +224,11 @@ public final class MapScanner {
 		int g = Math.min(255, Math.max(0, Math.round(((rgb >> 8) & 255) * f)));
 		int b = Math.min(255, Math.max(0, Math.round((rgb & 255) * f)));
 		return (r << 16) | (g << 8) | b;
+	}
+
+	/** Биом из самого чанка: level.getBiome на краю прорисовки заглядывает к соседям и отвечает «равнины». */
+	static int biome(ChunkAccess chunk, MapPalette pal, BlockPos pos) {
+		return pal.biome(chunk.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).unwrapKey().map(k -> k.identifier().toString()).orElse(""));
 	}
 
 	/** Вода: ищем дно и смешиваем — на мелководье видно песок, на глубине тёмная синева. */

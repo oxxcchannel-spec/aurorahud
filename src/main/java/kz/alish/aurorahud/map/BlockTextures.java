@@ -65,7 +65,7 @@ public final class BlockTextures {
 			// вода и лава — без квадов модели; вода красится цветом биома
 			if (!st.getFluidState().isEmpty() && st.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
 				boolean water = st.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
-				return new Entry(water ? 0xFFFFFF : brighten(fb, 1f), water ? 0 : -1);
+				return new Entry(water ? 0xFFFFFF : 0xE0641A, water ? 0 : -1);
 			}
 			BlockStateModel model = mc.getBlockRenderer().getBlockModel(st);
 			TextureAtlasSprite sprite = null;

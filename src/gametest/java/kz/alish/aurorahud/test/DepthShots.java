@@ -87,6 +87,9 @@ public class DepthShots implements FabricClientGameTest {
 			});
 			w.getServer().runCommand("tp @a 0.5 62 0.5");
 			c.waitTicks(120);
+			// гора появилась уже после первого прохода — перечитать всё
+			c.runOnClient(mc -> MapWorlds.reenter());
+			c.waitTicks(160);
 			check("на горе — поверхность", c.computeOnClient(mc -> MapDepth.current()) == MapDepth.SURFACE);
 			int[] top = layer(MapDepth.SURFACE);
 			w.getServer().runCommand("tp @a 0.5 40 0.5");
@@ -106,7 +109,7 @@ public class DepthShots implements FabricClientGameTest {
 			shot("d3_minimap", false);
 			check("верхний этаж не затёрт", differ(l2, layer(2)) == 0);
 			check("средний этаж не затёрт", differ(l1, layer(1)) == 0);
-			check("поверхность не затёрта", differ(top, layer(MapDepth.SURFACE)) == 0);
+			check("поверхность не затёрта (отличий " + differ(top, layer(MapDepth.SURFACE)) + ")", differ(top, layer(MapDepth.SURFACE)) == 0);
 			check("этажи разные", differ(l0, l1) > 200 && differ(l1, l2) > 200);
 
 			// настоящий Незер
@@ -159,6 +162,7 @@ public class DepthShots implements FabricClientGameTest {
 			});
 			c.waitTicks(40);
 			c.takeScreenshot("d6_old_nether");
+			check("старый Незер открылся на своём слое", c.computeOnClient(mc -> ((MapScreen) mc.screen).shownLayer()) == 2);
 			var dir = c.computeOnClient(mc -> kz.alish.aurorahud.hud.HudManager.get().dataDir().resolve("maps/mp_nether.test/minecraft_the_nether"));
 			System.out.println("MAPTEST старый Незер: " + List.of(dir.toFile().list()));
 			check("старый Незер разложен по слоям, исходник сохранён", Files.exists(dir.resolve("y32/r.0.0.bin")) && Files.exists(dir.resolve("old/r.0.0.bin")) && !Files.exists(dir.resolve("r.0.0.bin")));

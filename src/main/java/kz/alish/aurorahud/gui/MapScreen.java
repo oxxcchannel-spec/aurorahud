@@ -72,7 +72,6 @@ public class MapScreen extends UiScreen {
 	protected void init() {
 		if (view != null) {
 			follow = false;
-			if (picked == null) picked = view.layer();
 			String vw = view.entry.id + "|" + view.dim;
 			if (!vw.equals(camWorld)) {
 				double[] c = view.center();
@@ -176,6 +175,24 @@ public class MapScreen extends UiScreen {
 		}
 	}
 
+	private Integer viewAuto;
+	private long viewAt;
+
+	/** Старый Незер раскладывается по слоям в фоне, поэтому начальный слой и центр уточняем на ходу. */
+	private int viewLayer() {
+		if (viewAuto == null || System.currentTimeMillis() - viewAt > 500) {
+			viewAt = System.currentTimeMillis();
+			int l = view.layer();
+			if (viewAuto != null && viewAuto != l && !dragging) {
+				double[] c = view.center();
+				camX = c[0];
+				camZ = c[1];
+			}
+			viewAuto = l;
+		}
+		return viewAuto;
+	}
+
 	private List<Integer> layerCache;
 	private long layerAt;
 
@@ -189,6 +206,10 @@ public class MapScreen extends UiScreen {
 			}
 		}
 		return layerCache;
+	}
+
+	public int shownLayer() {
+		return layer;
 	}
 
 	private void pick(int l) {
@@ -238,7 +259,7 @@ public class MapScreen extends UiScreen {
 		Draw.alpha = 1f;
 		if (minecraft == null || minecraft.player == null) return;
 		if (follow) centerOnPlayer();
-		layer = picked != null ? picked : MapDepth.current();
+		layer = picked != null ? picked : view != null ? viewLayer() : MapDepth.current();
 		if (MapScanner.settings != null) MapRegion.setMode(MapScanner.settings.layer.e().mode());
 		g.enableScissor(0, 0, width, height);
 		MapDraw.tiles(g, layer, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
