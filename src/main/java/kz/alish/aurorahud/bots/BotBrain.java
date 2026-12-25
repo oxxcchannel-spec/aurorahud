@@ -150,6 +150,13 @@ public final class BotBrain {
 		return body.clear(bot.getEyePosition(), target.getEyePosition()) || body.clear(bot.getEyePosition(), target.position().add(0, 0.4, 0));
 	}
 
+	private int maceSeen;
+
+	/** Противник недавно держал булаву. */
+	boolean macer() {
+		return maceSeen > 0 && d.level >= 1.4;
+	}
+
 	static boolean eating(Player p) {
 		if (!p.isUsingItem()) return false;
 		ItemUseAnimation a = p.getUseItem().getUseAnimation();
@@ -217,6 +224,8 @@ public final class BotBrain {
 	}
 
 	private void timers() {
+		if (target != null && holds(target, Gear.MACE)) maceSeen = 400;
+		else if (maceSeen > 0) maceSeen--;
 		if (strafeTimer > 0) strafeTimer--;
 		if (dodge > 0) dodge--;
 		if (shieldRest > 0) shieldRest--;
@@ -264,7 +273,7 @@ public final class BotBrain {
 		if (act == null) start(spear.pick());
 		if (act == null) start(uhc.pick());
 		if (act == null) start(ranged.pick());
-		if (act == null && pearlCooldown == 0 && dist > 15 && d.level >= 0.8 && body.has(Gear.PEARL) && sees() && chance(0.12f + 0.1f * d.tricks))
+		if (act == null && pearlCooldown == 0 && dist > (body.has(Gear.LUNGE) && body.has(Gear.MACE) ? 20 : 15) && d.level >= 0.8 && body.has(Gear.PEARL) && sees() && chance(0.12f + 0.1f * d.tricks))
 			start(ranged.pearlTo(seenPos, "жемчуг: догнать"));
 	}
 

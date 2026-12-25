@@ -169,7 +169,7 @@ KITS = {
         hb(3, "minecraft:arrow", 64), hb(4, GAPPLE, 16), hb(5, "minecraft:cooked_beef", 64),
         f"item replace entity @s weapon.offhand with {item('shield')}",
         inv(0, "minecraft:spectral_arrow", 64), inv(1, "minecraft:arrow", 64)]),
-    "spear": ("🔱 Копьё", "aqua", ["Незерит. копьё", "Рывок III", "+ конь"], NETH_P4() + [
+    "spear": ("🔱 Копьё", "aqua", ["Незерит. копьё", "Рывок III", "алмаз, конь"], armor("diamond", 2) + [
         hb(0, item("netherite_spear", {"lunge": 3, "unbreaking": 3})), hb(1, SWORD5), hb(2, GAPPLE, 16),
         hb(3, "minecraft:cooked_beef", 64), hb(4, "minecraft:ender_pearl", 16),
         f"item replace entity @s weapon.offhand with {item('shield')}"]),

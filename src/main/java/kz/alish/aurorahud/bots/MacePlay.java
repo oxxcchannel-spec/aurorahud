@@ -39,7 +39,7 @@ final class MacePlay {
 		if (!bot.onGround() && bot.fallDistance > 2 && br.flat < 5) return new Smash(true);
 		if (!b.has(Gear.WIND) || !bot.onGround() || roof(7)) return null;
 		if (flyCd == 0 && d.level >= 1.6 && b.has(Gear.ELYTRA) && b.has(Gear.ROCKET) && br.dist > 4 && !roof(24) && br.chance(0.25f)) return new Fly();
-		if (cd == 0 && br.dist > 1.5 && br.dist < (combo() ? 13 : 7.5) && br.chance(0.2f + 0.3f * d.tricks)) return new Smash(false);
+		if (cd == 0 && br.dist > 1.5 && br.dist < (combo() ? 13 : 7.5) && br.chance(combo() && br.dist > 5 ? 0.7f : 0.2f + 0.3f * d.tricks)) return new Smash(false);
 		return null;
 	}
 
@@ -126,7 +126,7 @@ final class MacePlay {
 		private boolean fly() {
 			air++;
 			boolean down = bot.getDeltaMovement().y < 0;
-			if (!lunged && combo() && br.flat > 4 && bot.fallDistance < 1.5 && lunge()) return false;
+			if (!lunged && combo() && br.flat > 4 && bot.fallDistance < 5 && height() > 2.5 && lunge()) return false;
 			if (bot.onGround() && air > 4) return true;
 			b.look(br.aimPoint());
 			// ведём себя туда, где противник окажется к моменту удара

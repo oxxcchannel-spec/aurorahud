@@ -51,8 +51,10 @@ final class Survival {
 		hadTotem = holding;
 		boolean shieldKit = b.has(Gear.SHIELD) || Gear.SHIELD.test(b.off());
 		float hp = br.hp(bot);
-		boolean want = !holding && b.has(Gear.TOTEM) && (!shieldKit || hp <= 9 || b.off().isEmpty());
-		boolean back = holding && shieldKit && hp >= 17 && d.level >= 1 && b.has(Gear.SHIELD);
+		// булава убивает с полного здоровья: против неё опытные держат тотем всегда, щит — когда тотемы кончились
+		boolean oneShot = br.kit.contains("mace") && d.level >= 0.8 || br.macer();
+		boolean want = !holding && b.has(Gear.TOTEM) && (!shieldKit || oneShot || hp <= 9 || b.off().isEmpty());
+		boolean back = holding && shieldKit && !oneShot && hp >= 17 && d.level >= 1 && b.has(Gear.SHIELD);
 		if (!want && !back) {
 			totemTimer = -1;
 			return;
