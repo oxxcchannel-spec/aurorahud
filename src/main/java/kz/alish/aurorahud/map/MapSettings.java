@@ -9,6 +9,10 @@ public final class MapSettings extends SettingsGroup {
 			.hint("Всё, где ты побывал, сохраняется отдельно для каждого сервера, мира и измерения. Большая карта — клавиша Y, список всех карт — кнопка с названием мира на ней."));
 	public final IntSetting chunksPerTick = add(new IntSetting("chunks_per_tick", "Скорость записи", 4, 1, 16).suffix(" чанков/тик")
 			.hint("Больше — карта заполняется быстрее, но чуть больше нагрузка на процессор."));
+	public final BoolSetting caves = add(new BoolSetting("caves", "Карта пещер по глубине", true)
+			.hint("Под землёй карта сама переключается на слой твоей высоты (по 16 блоков), каждый слой хранится отдельно. На некоторых серверах карта пещер запрещена — проверь правила. В Незере слои работают всегда."));
+	public final IntSetting caveRange = add(new IntSetting("cave_range", "Пещеры: дальность записи", 5, 1, 16).suffix(" чанков"));
+	public final BoolSetting caveBackdrop = add(new BoolSetting("cave_backdrop", "Пещеры: поверхность тускло под слоем", true));
 	public final BoolSetting deathMarker = add(new BoolSetting("death_marker", "Метка последней смерти", true));
 	public final BoolSetting players = add(new BoolSetting("players_radar", "Радар: игроки (головы)", true)
 			.hint("Игроки в пределах прорисовки, как в Xaero. На некоторых серверах радар запрещён — проверь правила."));

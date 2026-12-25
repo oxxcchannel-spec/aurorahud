@@ -18,7 +18,20 @@ public final class MapDraw {
 	 * Нарисовать область мира. Экранная точка (sx, sy) соответствует мировой (wx, wz); scale — пикселей на блок.
 	 * Рисует в прямоугольнике [x1,y1]-[x2,y2] (обрезка уже должна быть включена вызывающим).
 	 */
-	public static void tiles(GuiGraphics g, float sx, float sy, double wx, double wz, float scale,
+	public static void tiles(GuiGraphics g, int layer, float sx, float sy, double wx, double wz, float scale,
+							 int x1, int y1, int x2, int y2, boolean loadNew, int maxUploads) {
+		boolean cave = layer != MapDepth.SURFACE;
+		// под пещерами тускло видна поверхность — так проще понять, где ты
+		if (cave && !MapDepth.nether(MapStorage.get().dimension()) && (MapScanner.settings == null || MapScanner.settings.caveBackdrop.on())) {
+			float a = Draw.alpha;
+			Draw.alpha = a * 0.16f;
+			tiles(g, MapDepth.SURFACE, sx, sy, wx, wz, scale, x1, y1, x2, y2, false, maxUploads);
+			Draw.alpha = a;
+		}
+		layer(g, layer, sx, sy, wx, wz, scale, x1, y1, x2, y2, loadNew, maxUploads);
+	}
+
+	private static void layer(GuiGraphics g, int layer, float sx, float sy, double wx, double wz, float scale,
 							 int x1, int y1, int x2, int y2, boolean loadNew, int maxUploads) {
 		long now = System.nanoTime() / 16_000_000L;
 		if (now != frameStamp) {
@@ -34,8 +47,8 @@ public final class MapDraw {
 		int color = Colors.mulAlpha(0xFFFFFFFF, Draw.alpha);
 		for (int rx = rx0; rx <= rx1; rx++) {
 			for (int rz = rz0; rz <= rz1; rz++) {
-				MapRegion r = st.region(rx, rz, false);
-				if (r == null && (loadNew || st.existsOnDisk(rx, rz))) r = st.region(rx, rz, true);
+				MapRegion r = st.region(layer, rx, rz, false);
+				if (r == null && (loadNew || st.existsOnDisk(layer, rx, rz))) r = st.region(layer, rx, rz, true);
 				if (r == null || !r.loaded()) continue;
 				boolean allow = !r.needsUpload() || uploadsThisFrame < maxUploads;
 				if (r.needsUpload() && allow) uploadsThisFrame++;

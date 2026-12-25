@@ -39,11 +39,28 @@ public final class MapView {
 		storage.release();
 	}
 
+	/** С какого слоя начать: где был игрок, иначе самый заполненный. */
+	public int layer() {
+		int[] p = entry.pos.get(dim);
+		List<Integer> l = storage.layers();
+		if (p != null && p.length > 2 && l.contains(p[2])) return p[2];
+		int best = MapDepth.SURFACE, n = 0;
+		for (int k : l) {
+			int c = storage.regionsOnDisk(k).size();
+			if (k == MapDepth.SURFACE && !MapDepth.nether(dim)) return k;
+			if (c > n) {
+				n = c;
+				best = k;
+			}
+		}
+		return best;
+	}
+
 	/** Куда навести камеру: где был игрок, иначе середина записанного. */
 	public double[] center() {
 		int[] p = entry.pos.get(dim);
 		if (p != null) return new double[]{p[0], p[1]};
-		List<int[]> l = storage.regionsOnDisk();
+		List<int[]> l = storage.regionsOnDisk(layer());
 		if (l.isEmpty()) return new double[]{0, 0};
 		double x = 0, z = 0;
 		for (int[] r : l) {

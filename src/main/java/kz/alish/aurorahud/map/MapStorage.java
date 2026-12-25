@@ -34,11 +34,16 @@ public final class MapStorage {
 	private static final int MAGIC = 0x41524D32;
 	/** «ARM3»: то же, но уже прошедшее починку {@link MapRepair}. */
 	private static final int MAGIC3 = 0x41524D33;
-	private final Map<Long, MapRegion> regions = new HashMap<>();
+	/** Участок карты: слой глубины и номер региона. */
+	record Key(int layer, int rx, int rz) {
+	}
+
+	private final Map<Key, MapRegion> regions = new HashMap<>();
 	/** Какие регионы лежат на диске; null — ещё не смотрели. */
-	private volatile java.util.Set<Long> disk;
+	private volatile java.util.Set<Key> disk;
 	private String worldId, dimension;
 	private Path folder;
+	private boolean ceiling;
 	private long lastSave = System.currentTimeMillis();
 
 	/** Чужая карта, пока её рассматривают. */
@@ -58,6 +63,7 @@ public final class MapStorage {
 		worldId = id;
 		dimension = dim;
 		folder = MapWorlds.root().resolve(id).resolve(dim.replace(':', '_'));
+		splitOld(dim, false);
 	}
 
 	public static MapStorage get() {
@@ -75,10 +81,6 @@ public final class MapStorage {
 
 	MapPalette palette() {
 		return palette;
-	}
-
-	private static long key(int rx, int rz) {
-		return ((long) rx << 32) ^ (rz & 0xFFFFFFFFL);
 	}
 
 	/** Папка текущего мира. Метки, склад и стройка лежат там же. */
@@ -110,24 +112,30 @@ public final class MapStorage {
 		}
 	}
 
-	void open(String id, String dim) {
+	void open(String id, String dim, boolean ceiling) {
 		closeFiles();
 		worldId = id;
 		dimension = dim;
 		folder = MapWorlds.root().resolve(id).resolve(dim.replace(':', '_'));
 		disk = null;
+		this.ceiling = ceiling;
+		splitOld(dim, ceiling);
 		lastSave = System.currentTimeMillis();
 		Waypoints.live().load(id);
 		palette.load(id);
 	}
 
-	/** Регион по координатам блока (создаётся и грузится при первом обращении). */
 	public MapRegion region(int rx, int rz, boolean create) {
+		return region(MapDepth.SURFACE, rx, rz, create);
+	}
+
+	/** Регион слоя (создаётся и грузится при первом обращении). */
+	public MapRegion region(int layer, int rx, int rz, boolean create) {
 		if (folder == null) return null;
-		long k = key(rx, rz);
+		Key k = new Key(layer, rx, rz);
 		MapRegion r = regions.get(k);
 		if (r == null && create) {
-			r = new MapRegion(rx, rz);
+			r = new MapRegion(layer, rx, rz);
 			regions.put(k, r);
 			load(r);
 		}
@@ -135,43 +143,126 @@ public final class MapStorage {
 		return r;
 	}
 
-	/** Есть ли файл региона на диске (чтобы большая карта знала, что грузить). */
-	public boolean existsOnDisk(int rx, int rz) {
-		if (folder == null) return false;
-		java.util.Set<Long> d = disk;
+	private java.util.Set<Key> disk() {
+		java.util.Set<Key> d = disk;
 		if (d == null) {
 			d = java.util.concurrent.ConcurrentHashMap.newKeySet();
-			for (int[] r : regionsOnDisk()) d.add(key(r[0], r[1]));
+			for (Path p : files(folder)) {
+				Key k = keyOf(p);
+				if (k != null) d.add(k);
+			}
 			disk = d;
 		}
-		return d.contains(key(rx, rz));
+		return d;
 	}
 
-	public List<int[]> regionsOnDisk() {
+	/** Есть ли файл региона на диске (чтобы большая карта знала, что грузить). */
+	public boolean existsOnDisk(int layer, int rx, int rz) {
+		return folder != null && disk().contains(new Key(layer, rx, rz));
+	}
+
+	public List<int[]> regionsOnDisk(int layer) {
 		List<int[]> l = new ArrayList<>();
-		if (folder == null || !Files.isDirectory(folder)) return l;
-		try (var s = Files.list(folder)) {
-			s.forEach(p -> {
-				String n = p.getFileName().toString();
-				if (n.startsWith("r.") && n.endsWith(".bin")) {
-					String[] parts = n.substring(2, n.length() - 4).split("\\.");
-					try {
-						l.add(new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1])});
-					} catch (Exception ignored) {
-					}
-				}
-			});
-		} catch (IOException ignored) {
+		if (folder != null) for (Key k : disk()) if (k.layer == layer) l.add(new int[]{k.rx, k.rz});
+		return l;
+	}
+
+	/** Слои, где что-то записано: сверху вниз, поверхность первой. */
+	public List<Integer> layers() {
+		java.util.TreeSet<Integer> s = new java.util.TreeSet<>();
+		if (folder != null) for (Key k : disk()) s.add(k.layer);
+		for (MapRegion r : regions.values()) if (r.dirty) s.add(r.layer);
+		List<Integer> l = new ArrayList<>(s.descendingSet());
+		if (l.remove((Integer) MapDepth.SURFACE)) l.add(0, MapDepth.SURFACE);
+		return l;
+	}
+
+	/** Файлы регионов измерения: поверхность лежит в самой папке, слои — в «y…». */
+	private static List<Path> files(Path dim) {
+		List<Path> l = new ArrayList<>();
+		if (!Files.isDirectory(dim)) return l;
+		try (var s = Files.walk(dim, 2)) {
+			s.filter(p -> keyOf(p) != null && (p.getParent().equals(dim) || p.getParent().getFileName().toString().startsWith("y"))).forEach(l::add);
+		} catch (IOException | java.io.UncheckedIOException e) {
+			AuroraHud.LOGGER.warn("Не удалось прочитать папку карты", e);
 		}
 		return l;
 	}
 
-	private Path file(int rx, int rz) {
-		return folder.resolve("r." + rx + "." + rz + ".bin");
+	private static Key keyOf(Path f) {
+		String n = f.getFileName().toString(), dir = f.getParent().getFileName().toString();
+		if (!n.startsWith("r.") || !n.endsWith(".bin")) return null;
+		String[] p = n.split("\\.");
+		try {
+			int layer = dir.matches("y-?\\d+") ? Integer.parseInt(dir.substring(1)) / 16 : MapDepth.SURFACE;
+			return new Key(layer, Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	private static Path file(Path dim, Key k) {
+		return (k.layer == MapDepth.SURFACE ? dim : dim.resolve("y" + k.layer * 16)).resolve("r." + k.rx + "." + k.rz + ".bin");
+	}
+
+	private static final String MARK = "layers.v1";
+
+	/** До версии 2.3 все высоты Незера писались в одну карту. Раскладываем её по слоям: высота каждого пикселя известна. */
+	private void splitOld(String dim, boolean ceiling) {
+		if (!ceiling && !MapDepth.nether(dim)) return;
+		Path dir = folder;
+		IO.execute(() -> {
+			if (split(dir)) disk = null;
+		});
+	}
+
+	private static boolean split(Path dir) {
+		if (!Files.isDirectory(dir) || Files.exists(dir.resolve(MARK))) return false;
+		boolean any = false;
+		int size = MapRegion.SIZE * MapRegion.SIZE;
+		try {
+			for (Path f : files(dir)) {
+				if (!f.getParent().equals(dir)) continue;
+				Key k = keyOf(f);
+				int[] c = new int[size], inf = new int[size];
+				if (!readRaw(f, c, inf)) continue;
+				Map<Integer, int[][]> out = new HashMap<>();
+				for (int i = 0; i < size; i++) {
+					int y = MapPalette.heightOf(inf[i]);
+					if (c[i] == 0 || y == Integer.MIN_VALUE) continue;
+					int layer = y >= 126 ? MapDepth.SURFACE : MapDepth.of(y + 1);
+					int[][] o = out.computeIfAbsent(layer, l -> new int[2][size]);
+					o[0][i] = c[i];
+					o[1][i] = inf[i];
+				}
+				// исходник остаётся в папке old
+				Path keep = dir.resolve("old").resolve(f.getFileName().toString());
+				Files.createDirectories(keep.getParent());
+				if (!Files.exists(keep)) Files.copy(f, keep);
+				boolean ok = true;
+				for (var e : out.entrySet()) {
+					if (e.getKey() == MapDepth.SURFACE) continue;
+					Path to = file(dir, new Key(e.getKey(), k.rx, k.rz));
+					int[] c2 = new int[size], inf2 = new int[size];
+					if (Files.exists(to)) readRaw(to, c2, inf2);
+					fill(c2, inf2, e.getValue()[0], e.getValue()[1]);
+					ok &= write(to, c2, inf2);
+				}
+				if (!ok) return any;
+				int[][] roof = out.get(MapDepth.SURFACE);
+				if (roof == null) Files.delete(f);
+				else write(f, roof[0], roof[1]);
+				any = true;
+			}
+			Files.writeString(dir.resolve(MARK), "");
+		} catch (IOException e) {
+			AuroraHud.LOGGER.warn("Не удалось разложить карту по глубине", e);
+		}
+		return any;
 	}
 
 	private void load(MapRegion r) {
-		Path f = file(r.rx, r.rz);
+		Path f = file(folder, new Key(r.layer, r.rx, r.rz));
 		IO.execute(() -> {
 			int[] c = new int[MapRegion.SIZE * MapRegion.SIZE];
 			int[] inf = new int[MapRegion.SIZE * MapRegion.SIZE];
@@ -181,6 +272,19 @@ public final class MapStorage {
 			if (fixedNow) r.dirty = true;
 			r.texDirty = true;
 		});
+	}
+
+	/** Прочитать файл новых форматов как есть. false — старый формат без высот или повреждён. */
+	private static boolean readRaw(Path f, int[] c, int[] inf) {
+		try (DataInputStream din = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(Files.newInputStream(f)), 65536))) {
+			int first = din.readInt();
+			if (first != MAGIC && first != MAGIC3) return false;
+			for (int i = 0; i < c.length; i++) c[i] = din.readInt();
+			for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
+			return true;
+		} catch (Exception e) {
+			return false;
+		}
 	}
 
 	/** true — файл старого формата, цвета поправлены и его стоит пересохранить. */
@@ -219,9 +323,14 @@ public final class MapStorage {
 			r.dirty = false;
 			int[] snapshot = r.colors.clone();
 			int[] info = r.info == null ? new int[snapshot.length] : r.info.clone();
-			Path f = dir.resolve("r." + r.rx + "." + r.rz + ".bin");
-			IO.execute(() -> write(f, snapshot, info));
-			if (disk != null) disk.add(key(r.rx, r.rz));
+			Key k = new Key(r.layer, r.rx, r.rz);
+			boolean mark = MapDepth.nether(dimension) || ceiling;
+			IO.execute(() -> {
+				write(file(dir, k), snapshot, info);
+				if (mark) mark(dir);
+			});
+			java.util.Set<Key> d = disk;
+			if (d != null) d.add(k);
 		}
 		palette.save();
 	}
@@ -254,7 +363,16 @@ public final class MapStorage {
 		for (MapRegion r : regions.values()) r.texDirty = true;
 	}
 
-	private static void write(Path f, int[] c, int[] info) {
+	/** Эта папка уже разложена по слоям. */
+	private static void mark(Path dir) {
+		try {
+			if (!Files.exists(dir.resolve(MARK))) Files.writeString(dir.resolve(MARK), "");
+		} catch (IOException ignored) {
+			// в худшем случае проверим папку ещё раз
+		}
+	}
+
+	private static boolean write(Path f, int[] c, int[] info) {
 		try {
 			Files.createDirectories(f.getParent());
 			Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
@@ -265,8 +383,10 @@ public final class MapStorage {
 				for (int v : info) dout.writeInt(v);
 			}
 			Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
+			return true;
 		} catch (IOException e) {
 			AuroraHud.LOGGER.error("Не удалось сохранить карту", e);
+			return false;
 		}
 	}
 
@@ -291,10 +411,11 @@ public final class MapStorage {
 		palette.drop();
 	}
 
-	void erase(java.util.Set<Long> chunks) {
-		for (long k : chunks) {
-			int cx = (int) (k >> 32), cz = (int) k;
-			MapRegion r = region(cx >> 5, cz >> 5, false);
+	/** Ключ — слой и номер чанка. */
+	void erase(java.util.Set<Key> chunks) {
+		for (Key k : chunks) {
+			int cx = k.rx, cz = k.rz;
+			MapRegion r = region(k.layer, cx >> 5, cz >> 5, false);
 			if (r == null || !r.loaded()) continue;
 			for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
 				r.set(((cx & 31) << 4) + x, ((cz & 31) << 4) + z, 0);
@@ -340,16 +461,18 @@ public final class MapStorage {
 		palette.save();
 		Path src = MapWorlds.root().resolve(id), dst = MapWorlds.root().resolve(worldId);
 		String here = folder.getFileName().toString();
-		Map<Long, MapRegion> open = new HashMap<>(regions);
+		Map<Key, MapRegion> open = new HashMap<>(regions);
 		IO.execute(() -> {
 			if (!Files.isDirectory(src)) return;
 			try (var dims = Files.list(src)) {
 				for (Path d : dims.filter(Files::isDirectory).toList()) {
 					String name = d.getFileName().toString();
-					try (var files = Files.list(d)) {
-						for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".bin")).toList())
-							importRegion(f, dst.resolve(name), name.equals(here) ? open : Map.of(), from, blocks, biomes);
+					if (MapDepth.nether(name)) {
+						split(d);
+						split(dst.resolve(name));
 					}
+					for (Path f : files(d)) importRegion(f, dst.resolve(name), name.equals(here) ? open : Map.of(), from, blocks, biomes);
+					if (MapDepth.nether(name) && Files.isDirectory(dst.resolve(name))) mark(dst.resolve(name));
 				}
 			} catch (Exception e) {
 				AuroraHud.LOGGER.warn("Не всё удалось перенести из старой карты", e);
@@ -358,16 +481,15 @@ public final class MapStorage {
 		});
 	}
 
-	private void importRegion(Path f, Path dir, Map<Long, MapRegion> open, MapPalette from, int[] blocks, int[] biomes) {
-		String[] p = f.getFileName().toString().split("\\.");
-		int rx = Integer.parseInt(p[1]), rz = Integer.parseInt(p[2]);
+	private void importRegion(Path f, Path dir, Map<Key, MapRegion> open, MapPalette from, int[] blocks, int[] biomes) {
+		Key k = keyOf(f);
 		int[] c = new int[MapRegion.SIZE * MapRegion.SIZE], inf = new int[c.length];
 		read(f, c, inf, from);
 		for (int i = 0; i < inf.length; i++) {
 			int v = inf[i];
 			if (v != 0) inf[i] = blocks[MapPalette.blockOf(v)] | biomes[MapPalette.biomeOf(v)] << 12 | (v >>> 22) << 22;
 		}
-		MapRegion r = open.get(key(rx, rz));
+		MapRegion r = open.get(k);
 		if (r != null && r.loaded() && r.info != null) {
 			fill(r.colors, r.info, c, inf);
 			r.dirty = true;
@@ -375,7 +497,7 @@ public final class MapStorage {
 			return;
 		}
 		int[] c2 = new int[c.length], inf2 = new int[c.length];
-		Path to = dir.resolve(f.getFileName().toString());
+		Path to = file(dir, k);
 		read(to, c2, inf2, palette);
 		fill(c2, inf2, c, inf);
 		write(to, c2, inf2);
@@ -393,13 +515,13 @@ public final class MapStorage {
 	public void trim(int keepAroundRx, int keepAroundRz, int maxLoaded) {
 		if (regions.size() <= maxLoaded) return;
 		long now = System.currentTimeMillis();
-		List<Long> drop = new ArrayList<>();
-		for (Map.Entry<Long, MapRegion> e : regions.entrySet()) {
+		List<Key> drop = new ArrayList<>();
+		for (Map.Entry<Key, MapRegion> e : regions.entrySet()) {
 			MapRegion r = e.getValue();
-			if (Math.abs(r.rx - keepAroundRx) <= 1 && Math.abs(r.rz - keepAroundRz) <= 1) continue;
+			if (r.layer == MapDepth.current() && Math.abs(r.rx - keepAroundRx) <= 1 && Math.abs(r.rz - keepAroundRz) <= 1) continue;
 			if (now - r.lastUsed > 20_000 && !r.dirty) drop.add(e.getKey());
 		}
-		for (Long k : drop) {
+		for (Key k : drop) {
 			MapRegion r = regions.remove(k);
 			if (r != null) r.release();
 		}

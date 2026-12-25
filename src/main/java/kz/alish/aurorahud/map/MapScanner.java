@@ -16,8 +16,9 @@ import java.util.Map;
 /** Понемногу каждый тик сканирует загруженные чанки вокруг игрока и записывает цвета в регионы. */
 public final class MapScanner {
 	public static MapSettings settings;
-	private static final Map<Long, Long> lastScan = new HashMap<>();
+	private static final Map<Long, Long> lastScan = new HashMap<>(), lastCave = new HashMap<>();
 	private static String scanKey;
+	private static int caveLayer;
 
 	private MapScanner() {
 	}
@@ -28,38 +29,59 @@ public final class MapScanner {
 		if (settings == null || !settings.enabled.on() || mc.level == null || mc.player == null) return;
 		String key = MapStorage.get().worldId() + "|" + MapStorage.get().dimension();
 		if (!key.equals(scanKey)) {
-			lastScan.clear();
+			rescan();
 			scanKey = key;
 		}
 		ClientLevel level = mc.level;
-		int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+		MapDepth.tick(mc);
+		int layer = MapDepth.current();
+		boolean ceiling = level.dimensionType().hasCeiling();
 		int radius = Math.max(2, mc.options.getEffectiveRenderDistance());
 		int budget = kz.alish.aurorahud.perf.PerfFx.low() ? 1 : settings.chunksPerTick.i();
-		long now = System.currentTimeMillis();
+		if (layer != MapDepth.SURFACE) {
+			if (layer != caveLayer) {
+				caveLayer = layer;
+				lastCave.clear();
+			}
+			int left = spiral(mc, lastCave, ceiling ? radius : Math.min(radius, settings.caveRange.i()), budget, (cx, cz) -> CaveScan.scan(level, layer, cx, cz));
+			// под землёй поверхность тоже дописываем, но не в ущерб пещерам
+			budget = Math.max(1, left);
+		}
+		// из-под крыши Незера её верх не виден
+		if (!ceiling || layer == MapDepth.SURFACE) spiral(mc, lastScan, radius, budget, (cx, cz) -> scanChunk(mc, level, cx, cz));
+		MapStorage.live().trim(mc.player.getBlockX() >> 9, mc.player.getBlockZ() >> 9, 48);
+	}
 
-		// по спирали от игрока: ближние чанки обновляются чаще (там строят и ломают)
+	private interface Scan {
+		boolean run(int cx, int cz);
+	}
+
+	/** По спирали от игрока: ближние чанки обновляются чаще (там строят и ломают). Возвращает остаток бюджета. */
+	private static int spiral(Minecraft mc, Map<Long, Long> seen, int radius, int budget, Scan scan) {
+		int pcx = mc.player.getBlockX() >> 4, pcz = mc.player.getBlockZ() >> 4;
+		long now = System.currentTimeMillis();
 		for (int r = 0; r <= radius && budget > 0; r++) {
 			for (int dx = -r; dx <= r && budget > 0; dx++) {
 				for (int dz = -r; dz <= r && budget > 0; dz++) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
 					int cx = pcx + dx, cz = pcz + dz;
 					long k = ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
-					Long t = lastScan.get(k);
+					Long t = seen.get(k);
 					long interval = r <= 1 ? 3_000 : r <= 3 ? 10_000 : 60_000;
 					if (t != null && now - t < interval) continue;
-					if (scanChunk(mc, level, cx, cz)) {
-						lastScan.put(k, now);
+					if (scan.run(cx, cz)) {
+						seen.put(k, now);
 						budget--;
 					}
 				}
 			}
 		}
-		if (lastScan.size() > 20_000) lastScan.clear();
-		MapStorage.get().trim(mc.player.getBlockX() >> 9, mc.player.getBlockZ() >> 9, 48);
+		if (seen.size() > 20_000) seen.clear();
+		return budget;
 	}
 
 	/** Трава, цветы, папоротники и прочая мелочь без коллизии — смотрим сквозь неё (снег — нет). */
-	private static boolean seeThrough(BlockState st) {
+	static boolean seeThrough(BlockState st) {
 		if (st.isAir()) return true;
 		if (!st.getFluidState().isEmpty()) return false;
 		if (st.getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock) return false;
@@ -70,6 +92,7 @@ public final class MapScanner {
 	/** Пройти всё вокруг заново. */
 	static void rescan() {
 		lastScan.clear();
+		lastCave.clear();
 	}
 
 	private static boolean scanChunk(Minecraft mc, ClientLevel level, int cx, int cz) {
@@ -79,9 +102,7 @@ public final class MapScanner {
 		MapRegion region = MapStorage.get().region(bx >> 9, bz >> 9, true);
 		if (region == null || !region.loaded()) return false;
 
-		boolean ceiling = level.dimensionType().hasCeiling();
 		int minY = level.getMinY();
-		int caveTop = mc.player.getBlockY() + 2;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int[] h = new int[17 * 17];
 		int[] col = new int[16 * 16];
@@ -92,18 +113,18 @@ public final class MapScanner {
 		int lastBiome = 0;
 
 		for (int i = 0; i < 17; i++) {
-			h[i] = neighbourHeight(level, ceiling, pos, bx - 1 + i, bz - 1, caveTop, minY);
-			h[i * 17] = neighbourHeight(level, ceiling, pos, bx - 1, bz - 1 + i, caveTop, minY);
+			h[i] = neighbourHeight(level, bx - 1 + i, bz - 1, minY);
+			h[i * 17] = neighbourHeight(level, bx - 1, bz - 1 + i, minY);
 		}
 
 		for (int lz = 0; lz < 16; lz++) {
 			for (int lx = 0; lx < 16; lx++) {
 				int x = bx + lx, z = bz + lz;
 				int idx = lz * 16 + lx;
-				int y = ceiling ? findCaveFloor(level, pos, x, z, caveTop, minY)
+				int y =
 						// карта высот с сервера бывает ниже настоящей поверхности (тогда вместо травы видна земля под ней) —
 						// начинаем на несколько блоков выше и спускаемся сами
-						: Math.min(level.getMaxY(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) + 3);
+						Math.min(level.getMaxY(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz) + 3);
 				h[(lz + 1) * 17 + lx + 1] = Integer.MIN_VALUE;
 				if (y < minY) continue;
 				BlockState st = null;
@@ -122,28 +143,8 @@ public final class MapScanner {
 				int rgb = BlockTextures.color(st, level, pos, mcol);
 
 				if (!st.getFluidState().isEmpty() && st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
-					// вода: ищем дно и смешиваем — на мелководье видно песок, на глубине — тёмная синева
 					water[idx] = true;
-					int depth = 0;
-					BlockState bottom = null;
-					for (int d = 1; d < 24 && y - d >= minY; d++) {
-						pos.set(x, y - d, z);
-						BlockState b = chunk.getBlockState(pos);
-						if (b.getFluidState().isEmpty() || !b.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !b.isAir()) {
-							bottom = b;
-							break;
-						}
-						depth++;
-					}
-					float wa = Math.min(0.94f, 0.55f + depth * 0.06f);
-					if (bottom != null && !seeThrough(bottom)) {
-						int brgb = BlockTextures.color(bottom, level, pos, bottom.getMapColor(level, pos));
-						rgb = mix(rgb, brgb, wa);
-					} else {
-						rgb = mix(rgb, 0x10204A, wa);
-					}
-					float dark = 1.05f - Math.min(depth, 16) * 0.022f;
-					rgb = shade(rgb, dark);
+					rgb = water(level, chunk, pos, x, y, z, minY, rgb);
 				}
 				h[(lz + 1) * 17 + lx + 1] = surfaceY;
 				col[idx] = rgb;
@@ -163,7 +164,7 @@ public final class MapScanner {
 		}
 
 		MapProbe probe = MapWorlds.probe();
-		if (probe != null && !probe.offer(cx, cz, info, region, pal)) return true;
+		if (probe != null && !probe.offer(MapDepth.SURFACE, cx, cz, info, region, pal)) return true;
 
 		float relief = settings.relief.f();
 		for (int lz = 0; lz < 16; lz++) {
@@ -193,8 +194,7 @@ public final class MapScanner {
 		return true;
 	}
 
-	private static int neighbourHeight(ClientLevel level, boolean ceiling, BlockPos.MutableBlockPos pos, int x, int z, int caveTop, int minY) {
-		if (ceiling) return Integer.MIN_VALUE;
+	private static int neighbourHeight(ClientLevel level, int x, int z, int minY) {
 		ChunkAccess c = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
 		if (c == null || c instanceof EmptyLevelChunk) return Integer.MIN_VALUE;
 		int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) - 1;
@@ -202,7 +202,7 @@ public final class MapScanner {
 	}
 
 	/** Общая яркость и насыщенность карты (настройки). */
-	private static int grade(int rgb) {
+	static int grade(int rgb) {
 		float br = settings.brightness.f(), sat = settings.saturation.f();
 		if (br == 1f && sat == 1f) return rgb;
 		float r = ((rgb >> 16) & 255) * br, g = ((rgb >> 8) & 255) * br, b = (rgb & 255) * br;
@@ -224,22 +224,33 @@ public final class MapScanner {
 		return (r << 16) | (g << 8) | bl;
 	}
 
-	private static int shade(int rgb, float f) {
+	static int shade(int rgb, float f) {
 		int r = Math.min(255, Math.max(0, Math.round(((rgb >> 16) & 255) * f)));
 		int g = Math.min(255, Math.max(0, Math.round(((rgb >> 8) & 255) * f)));
 		int b = Math.min(255, Math.max(0, Math.round((rgb & 255) * f)));
 		return (r << 16) | (g << 8) | b;
 	}
 
-	/** Для Незера: от уровня игрока вниз — первый твёрдый блок под воздухом. */
-	private static int findCaveFloor(ClientLevel level, BlockPos.MutableBlockPos pos, int x, int z, int top, int minY) {
-		boolean seenAir = false;
-		for (int y = top; y >= Math.max(minY, top - 64); y--) {
-			pos.set(x, y, z);
-			BlockState s = level.getBlockState(pos);
-			if (s.isAir()) seenAir = true;
-			else if (seenAir) return y;
+	/** Вода: ищем дно и смешиваем — на мелководье видно песок, на глубине тёмная синева. */
+	static int water(ClientLevel level, ChunkAccess chunk, BlockPos.MutableBlockPos pos, int x, int y, int z, int minY, int rgb) {
+		int depth = 0;
+		BlockState bottom = null;
+		for (int d = 1; d < 24 && y - d >= minY; d++) {
+			pos.set(x, y - d, z);
+			BlockState b = chunk.getBlockState(pos);
+			if (b.getFluidState().isEmpty() || !b.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && !b.isAir()) {
+				bottom = b;
+				break;
+			}
+			depth++;
 		}
-		return minY - 1;
+		float wa = Math.min(0.94f, 0.55f + depth * 0.06f);
+		if (bottom != null && !seeThrough(bottom)) {
+			int brgb = BlockTextures.color(bottom, level, pos, bottom.getMapColor(level, pos));
+			rgb = mix(rgb, brgb, wa);
+		} else {
+			rgb = mix(rgb, 0x10204A, wa);
+		}
+		return shade(rgb, 1.05f - Math.min(depth, 16) * 0.022f);
 	}
 }

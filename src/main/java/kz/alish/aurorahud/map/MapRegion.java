@@ -10,6 +10,8 @@ import net.minecraft.resources.Identifier;
 public final class MapRegion {
 	public static final int SIZE = 512;
 
+	/** Слой глубины, см. {@link MapDepth}. */
+	public final int layer;
 	public final int rx, rz;
 	/** ARGB цвет каждого блока; null, пока регион грузится с диска. */
 	public volatile int[] colors;
@@ -37,7 +39,8 @@ public final class MapRegion {
 	private DynamicTexture texture;
 	private Identifier id;
 
-	public MapRegion(int rx, int rz) {
+	public MapRegion(int layer, int rx, int rz) {
+		this.layer = layer;
 		this.rx = rx;
 		this.rz = rz;
 	}

@@ -42,7 +42,7 @@ public final class MapWorlds {
 		/** Откуда уже перенесены карта и метки. */
 		public List<String> imported = new ArrayList<>();
 		public long created, last;
-		/** Где игрок был в последний раз: измерение → x, z. */
+		/** Где игрок был в последний раз: измерение → x, z, слой глубины. */
 		public Map<String, int[]> pos = new HashMap<>();
 		/** Ещё не попала в список: вдруг окажется, что мир уже знаком. */
 		transient boolean fresh;
@@ -251,13 +251,13 @@ public final class MapWorlds {
 		MapStorage.live().closeFiles();
 		live = e;
 		e.last = System.currentTimeMillis();
-		MapStorage.live().open(e.id, dim);
+		MapStorage.live().open(e.id, dim, mc.level.dimensionType().hasCeiling());
 		List<Entry> others = new ArrayList<>();
 		for (Entry o : all()) {
 			if (o == e || rejected.contains(o.id) || e.imported.contains(o.id)) continue;
 			if (o.legacy ? o.id.equals(oldId) : e.server.equals(o.server)) others.add(o);
 		}
-		probe = new MapProbe(e, others, dim, seed, oldId, rejected, mc.level.dimensionType().hasCeiling());
+		probe = new MapProbe(e, others, dim, seed, oldId, rejected);
 		if (!e.fresh) save();
 	}
 
@@ -277,7 +277,7 @@ public final class MapWorlds {
 	private static void rememberPos(Minecraft mc) {
 		String dim = MapStorage.live().dimension();
 		if (live == null || dim == null || mc.player == null || mc.level != level) return;
-		live.pos.put(dim, new int[]{mc.player.getBlockX(), mc.player.getBlockZ()});
+		live.pos.put(dim, new int[]{mc.player.getBlockX(), mc.player.getBlockZ(), MapDepth.current()});
 		live.last = System.currentTimeMillis();
 	}
 

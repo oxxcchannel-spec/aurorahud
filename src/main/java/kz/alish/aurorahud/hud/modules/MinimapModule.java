@@ -70,7 +70,7 @@ public class MinimapModule extends HudModule {
 		}
 		// с запасом по краям, чтобы при повороте не было пустых углов
 		int pad = rotate.on() ? s / 2 : 0;
-		MapDraw.tiles(g, c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, true, 2);
+		MapDraw.tiles(g, kz.alish.aurorahud.map.MapDepth.current(), c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, true, 2);
 
 		String dim = MapStorage.get().dimension();
 		if (dim != null && MapScanner.settings != null && MapScanner.settings.zones.on()) {
@@ -122,6 +122,13 @@ public class MinimapModule extends HudModule {
 		if (frame.on()) {
 			Draw.outline(g, -1, -1, s + 1, s + 1, 0, Theme.get(Theme.Slot.BORDER));
 			Draw.outline(g, -2, -2, s + 2, s + 2, 0, Colors.withAlpha(0x000000, 90));
+		}
+		int layer = kz.alish.aurorahud.map.MapDepth.current();
+		if (layer != kz.alish.aurorahud.map.MapDepth.SURFACE) {
+			String t = kz.alish.aurorahud.map.MapDepth.label(layer, dim);
+			int tw = Math.round(Draw.width(t) * 0.65f);
+			Draw.rect(g, 0, s - 8, tw + 5, s, 0xB0000000);
+			Draw.textScaled(g, t, 2, s - 6, 0.65f, Theme.get(Theme.Slot.TEXT), false);
 		}
 		if (coords.on()) {
 			String t = p.getBlockX() + ", " + p.getBlockY() + ", " + p.getBlockZ();

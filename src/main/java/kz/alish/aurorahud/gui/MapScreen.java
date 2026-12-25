@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.gui;
 
+import kz.alish.aurorahud.map.MapDepth;
 import kz.alish.aurorahud.map.MapDraw;
 import kz.alish.aurorahud.map.MapRegion;
 import kz.alish.aurorahud.map.MapScanner;
@@ -41,6 +42,10 @@ public class MapScreen extends UiScreen {
 	private String toast;
 	private long toastUntil;
 
+	/** Выбранный вручную слой глубины; null — тот, где игрок. */
+	private Integer picked;
+	private static int layer = MapDepth.SURFACE;
+
 	/** Чужая карта или другое измерение; null — та, где игрок сейчас. */
 	private final kz.alish.aurorahud.map.MapView view;
 
@@ -67,6 +72,7 @@ public class MapScreen extends UiScreen {
 	protected void init() {
 		if (view != null) {
 			follow = false;
+			if (picked == null) picked = view.layer();
 			String vw = view.entry.id + "|" + view.dim;
 			if (!vw.equals(camWorld)) {
 				double[] c = view.center();
@@ -80,7 +86,7 @@ public class MapScreen extends UiScreen {
 		if (Double.isNaN(camX) || !w.equals(camWorld)) centerOnPlayer();
 		camWorld = w;
 		// подгружаем все исследованные регионы этого измерения
-		for (int[] r : MapStorage.get().regionsOnDisk()) MapStorage.get().region(r[0], r[1], true);
+		for (int[] r : MapStorage.get().regionsOnDisk(MapDepth.SURFACE)) MapStorage.get().region(r[0], r[1], true);
 	}
 
 	private void centerOnPlayer() {
@@ -170,6 +176,52 @@ public class MapScreen extends UiScreen {
 		}
 	}
 
+	private List<Integer> layerCache;
+	private long layerAt;
+
+	private List<Integer> layers() {
+		if (layerCache == null || System.currentTimeMillis() - layerAt > 1000) {
+			layerAt = System.currentTimeMillis();
+			layerCache = new java.util.ArrayList<>(MapStorage.get().layers());
+			if (!layerCache.contains(layer)) {
+				layerCache.add(layer);
+				layerCache.sort((a, b) -> a == MapDepth.SURFACE ? -1 : b == MapDepth.SURFACE ? 1 : b - a);
+			}
+		}
+		return layerCache;
+	}
+
+	private void pick(int l) {
+		picked = l;
+		layerCache = null;
+	}
+
+	/** Слои глубины справа: сверху поверхность, ниже — этажи по 16 блоков. */
+	private void depthBar(GuiGraphics g) {
+		List<Integer> all = layers();
+		if (all.size() < 2 && picked == null && layer == MapDepth.SURFACE) return;
+		int w = 78, row = 13, x = width - w - 6 - (sidebar ? 184 : 0), y = 56;
+		int fit = Math.max(3, (height - 14 - 8 - y - 28) / row);
+		int at = Math.max(0, all.indexOf(layer)), from = Math.max(0, Math.min(at - fit / 2, all.size() - fit)), to = Math.min(all.size(), from + fit);
+		int auto = view == null ? row + 2 : 0;
+		Draw.panel(g, x - 4, y - 4, x + w + 4, y + 11 + auto + (to - from) * row + 3);
+		Draw.textScaled(g, "Глубина", x + w / 2f, y, 0.8f, UI_DIM, true);
+		y += 11;
+		if (view == null) {
+			button(g, x, y, w, 12, "Где я", picked == null, () -> {
+				picked = null;
+				layerCache = null;
+			});
+			y += auto;
+		}
+		String dim = MapStorage.get().dimension();
+		for (int i = from; i < to; i++, y += row) {
+			int l = all.get(i);
+			button(g, x, y, w, 12, MapDepth.label(l, dim), l == layer, () -> pick(l));
+			if (view == null && l == MapDepth.current()) Draw.disc(g, x + 6, y + 6, 1.8f, 0xFFFFFFFF);
+		}
+	}
+
 	private List<String> dimCache;
 	private long dimAt;
 
@@ -186,9 +238,10 @@ public class MapScreen extends UiScreen {
 		Draw.alpha = 1f;
 		if (minecraft == null || minecraft.player == null) return;
 		if (follow) centerOnPlayer();
+		layer = picked != null ? picked : MapDepth.current();
 		if (MapScanner.settings != null) MapRegion.setMode(MapScanner.settings.layer.e().mode());
 		g.enableScissor(0, 0, width, height);
-		MapDraw.tiles(g, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
+		MapDraw.tiles(g, layer, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
 
 		// сетка чанков/регионов
 		if (MapScanner.settings != null && MapScanner.settings.grid.on()) {
@@ -322,6 +375,7 @@ public class MapScreen extends UiScreen {
 		});
 		}
 		worldBar(g);
+		depthBar(g);
 		// масштабная линейка
 		int[] steps = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
 		int blocks = steps[steps.length - 1];
@@ -431,12 +485,12 @@ public class MapScreen extends UiScreen {
 	}
 
 	private static int infoAt(int wx, int wz) {
-		MapRegion r = MapStorage.get().region(wx >> 9, wz >> 9, false);
+		MapRegion r = MapStorage.get().region(layer, wx >> 9, wz >> 9, false);
 		return r == null ? 0 : r.info(wx & 511, wz & 511);
 	}
 
 	private static int colorAt(int wx, int wz) {
-		MapRegion r = MapStorage.get().region(wx >> 9, wz >> 9, false);
+		MapRegion r = MapStorage.get().region(layer, wx >> 9, wz >> 9, false);
 		return r == null ? 0 : r.get(wx & 511, wz & 511);
 	}
 
@@ -675,6 +729,14 @@ public class MapScreen extends UiScreen {
 		if (e.key() == GLFW.GLFW_KEY_ESCAPE && (zoneMode || selecting)) {
 			zoneMode = false;
 			selecting = false;
+			return true;
+		}
+		if (e.key() == GLFW.GLFW_KEY_PAGE_UP || e.key() == GLFW.GLFW_KEY_PAGE_DOWN) {
+			if (view != null) view.push();
+			List<Integer> l = layers();
+			kz.alish.aurorahud.map.MapView.pop();
+			int i = l.indexOf(layer) + (e.key() == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1);
+			if (i >= 0 && i < l.size()) pick(l.get(i));
 			return true;
 		}
 		if (e.key() == GLFW.GLFW_KEY_SPACE && view == null) {

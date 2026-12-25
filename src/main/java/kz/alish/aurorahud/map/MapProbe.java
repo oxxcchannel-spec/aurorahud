@@ -17,11 +17,12 @@ final class MapProbe {
 	private static final int ENOUGH = 6, CONFLICT = 8;
 
 	private static final class Sample {
-		final int cx, cz;
+		final int layer, cx, cz;
 		final int[] info;
 		final String[] names;
 
-		Sample(int cx, int cz, int[] info, MapPalette pal) {
+		Sample(int layer, int cx, int cz, int[] info, MapPalette pal) {
+			this.layer = layer;
 			this.cx = cx;
 			this.cz = cz;
 			this.info = info;
@@ -55,16 +56,16 @@ final class MapProbe {
 	final long seed, started = System.currentTimeMillis();
 	final List<String> rejected;
 	private final List<Candidate> others = new ArrayList<>();
-	private final Map<Long, Sample> samples = new HashMap<>();
+	private final Map<MapStorage.Key, Sample> samples = new HashMap<>();
 	/** Карта начата в этот заход: мир показался незнакомым. */
 	final boolean fresh;
 	/** Что записано до уверенности: если мир окажется чужим, это сотрут. */
-	final java.util.Set<Long> written = new java.util.HashSet<>();
+	final java.util.Set<MapStorage.Key> written = new java.util.HashSet<>();
 	private int same, other;
 	private long heldSince;
 	private boolean settled;
 
-	MapProbe(MapWorlds.Entry entry, List<MapWorlds.Entry> others, String dim, long seed, String oldId, List<String> rejected, boolean ceiling) {
+	MapProbe(MapWorlds.Entry entry, List<MapWorlds.Entry> others, String dim, long seed, String oldId, List<String> rejected) {
 		this.entry = entry;
 		this.dim = dim;
 		this.seed = seed;
@@ -72,8 +73,7 @@ final class MapProbe {
 		this.rejected = rejected;
 		this.fresh = entry.fresh;
 		for (MapWorlds.Entry e : others) this.others.add(new Candidate(e, dim));
-		// в Незере записан срез на высоте игрока — сравнивать нечего
-		settled = ceiling || fresh && this.others.isEmpty();
+		settled = fresh && this.others.isEmpty();
 	}
 
 	void settle() {
@@ -88,13 +88,13 @@ final class MapProbe {
 	}
 
 	/** Новый снимок чанка. false — этот участок пока не перезаписывать. */
-	boolean offer(int cx, int cz, int[] info, MapRegion region, MapPalette pal) {
+	boolean offer(int layer, int cx, int cz, int[] info, MapRegion region, MapPalette pal) {
 		if (settled) return true;
-		long k = ((long) cx << 32) ^ (cz & 0xFFFFFFFFL);
+		MapStorage.Key k = new MapStorage.Key(layer, cx, cz);
 		Sample s = samples.get(k);
 		boolean first = s == null;
 		if (first) {
-			s = new Sample(cx, cz, info.clone(), pal);
+			s = new Sample(layer, cx, cz, info.clone(), pal);
 			if (samples.size() < 400) samples.put(k, s);
 			for (Candidate c : others) c.queue.add(s);
 		}
@@ -132,7 +132,8 @@ final class MapProbe {
 		int n = 0, ok = 0;
 		java.util.HashSet<Integer> heights = new java.util.HashSet<>();
 		for (int i = 0; i < 256; i++) {
-			if (s.info[i] == 0 || had[i] == 0) continue;
+			// у стен пещер высоты нет
+			if (s.info[i] >>> 22 == 0 || had[i] >>> 22 == 0) continue;
 			n++;
 			int a = MapPalette.heightOf(s.info[i]), b = MapPalette.heightOf(had[i]);
 			heights.add(a);
@@ -165,11 +166,11 @@ final class MapProbe {
 			while (!c.queue.isEmpty() && budget > 0 && !c.fits() && !c.out()) {
 				Sample s = c.queue.peek();
 				int rx = s.cx >> 5, rz = s.cz >> 5;
-				if (!c.st.existsOnDisk(rx, rz)) {
+				if (!c.st.existsOnDisk(s.layer, rx, rz)) {
 					c.queue.poll();
 					continue;
 				}
-				MapRegion r = c.st.region(rx, rz, true);
+				MapRegion r = c.st.region(s.layer, rx, rz, true);
 				if (r == null || !r.loaded()) {
 					waiting = true;
 					break;

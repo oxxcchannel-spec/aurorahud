@@ -134,6 +134,11 @@ public final class MapPalette {
 		return (block & 0xFFF) | (biome & 0x3FF) << 12 | h << 22;
 	}
 
+	/** Стена вдоль прохода: высоты у неё нет. */
+	static int packWall(int block, int biome) {
+		return (block & 0xFFF) | (biome & 0x3FF) << 12;
+	}
+
 	public static int blockOf(int info) {
 		return info & 0xFFF;
 	}
