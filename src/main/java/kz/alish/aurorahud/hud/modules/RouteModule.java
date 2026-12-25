@@ -39,9 +39,27 @@ public class RouteModule extends HudModule {
 		return Route.goal() != null;
 	}
 
+	private String info(Route.Goal goal, double dx, double dz, HudContext ctx) {
+		double dist = Math.hypot(dx, dz);
+		String s = dist >= 1000 ? Draw.num((float) (dist / 1000)) + " км" : Math.round(dist) + " м";
+		if (goal != null && !goal.portal() && Math.abs(goal.y() - ctx.player.getY()) >= 6) {
+			long dy = Math.round(goal.y() - ctx.player.getY());
+			s += dy > 0 ? "  ↑" + dy : "  ↓" + -dy;
+		}
+		if (eta.on() && speed > 1.5) {
+			long sec = Math.round(dist / speed);
+			s += "  ·  " + (sec >= 60 ? sec / 60 + " мин" : sec + " с");
+		}
+		return s;
+	}
+
 	@Override
 	public int width(HudContext ctx) {
-		return Math.max(84, Draw.width(name()) + 32);
+		var goal = Route.goal();
+		String s = goal == null ? "224 м  ·  52 с" : info(goal, goal.x() - ctx.player.getX(), goal.z() - ctx.player.getZ(), ctx);
+		// шагами, чтобы панель не дрожала от каждой цифры
+		int w = Math.max(Draw.width(name()), Math.round(Draw.width(s) * 0.75f)) + 34;
+		return Math.max(96, (w + 7) / 8 * 8);
 	}
 
 	@Override
@@ -59,16 +77,7 @@ public class RouteModule extends HudModule {
 		float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
 		MapDraw.arrow(g, 13, 12.5f, bearing - ctx.player.getYRot(), 6, col, 0xB0000000);
 		Draw.text(g, name(), 26, 4, Theme.get(Theme.Slot.TEXT));
-		double dist = Math.hypot(dx, dz);
-		String s = dist >= 1000 ? Draw.num((float) (dist / 1000)) + " км" : Math.round(dist) + " м";
-		if (goal != null && !goal.portal() && Math.abs(goal.y() - ctx.player.getY()) >= 6) {
-			long dy = Math.round(goal.y() - ctx.player.getY());
-			s += dy > 0 ? "  ↑" + dy : "  ↓" + -dy;
-		}
-		if (eta.on() && speed > 1.5) {
-			long sec = Math.round(dist / speed);
-			s += "  ·  " + (sec >= 60 ? sec / 60 + " мин" : sec + " с");
-		}
+		String s = info(goal, dx, dz, ctx);
 		Draw.textScaled(g, s, 26, 15, 0.75f, Theme.get(Theme.Slot.TEXT_DIM), false);
 	}
 }

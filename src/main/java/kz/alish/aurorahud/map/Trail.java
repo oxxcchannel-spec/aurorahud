@@ -68,11 +68,13 @@ public final class Trail {
 			boolean in = Math.max(x, px) >= x1 && Math.min(x, px) <= x2 && Math.max(y, py) >= y1 && Math.min(y, py) <= y2;
 			if (in) {
 				boolean same = layer == MapDepth.SURFACE || Math.abs(MapDepth.of((int) Math.floor(p.y)) - layer) <= 0;
-				int a = Math.round((60 + 150 * (i / (float) n)) * (same ? 1f : 0.35f));
+				int a = Math.round((110 + 145 * (i / (float) n)) * (same ? 1f : 0.35f));
 				g.pose().pushMatrix();
 				g.pose().translate(px, py);
 				g.pose().rotate((float) Math.atan2(dy, dx));
-				Draw.rect(g, 0, 0, Math.max(1, Math.round(len)), 1, Colors.withAlpha(acc, a));
+				int ln = Math.max(1, Math.round(len));
+				Draw.rect(g, 0, -2, ln, 2, Colors.withAlpha(0xFF140A24, a / 2));
+				Draw.rect(g, 0, -1, ln, 1, Colors.withAlpha(acc, a));
 				g.pose().popMatrix();
 			}
 			px = x;
@@ -91,7 +93,7 @@ public final class Trail {
 			if (d > 40 * 40 || d < 2.5) continue;
 			PoseStack ps = new PoseStack();
 			ps.translate(dx, dy, dz);
-			float r = 0.07f;
+			float r = 0.1f;
 			// бегущая волна показывает направление назад
 			float w = 0.45f + 0.55f * (float) Math.max(0, Math.sin(t + i * 0.7));
 			Voxel.cube(v, ps.last().pose(), -r, -r, -r, r, r, r, Colors.withAlpha(acc, Math.round(220 * w)));

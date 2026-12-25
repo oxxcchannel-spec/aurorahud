@@ -79,10 +79,7 @@ public final class FpsCheck {
 		tips.clear();
 		failed = null;
 		if (hud.masterOn()) features.add(new Feature("Весь Aurora HUD", () -> hud.general.master.set(false), () -> hud.general.master.set(true), null, "для сравнения"));
-		features.add(new Feature("Элементы HUD на экране", () -> hideHud = true, () -> hideHud = false, PerfFx.settings.ecoHud.on() ? null : () -> {
-			PerfFx.settings.ecoHud.set(true);
-			hud.save();
-		}, PerfFx.settings.ecoHud.on() ? "экономный режим уже включён" : "кнопка включит экономный режим"));
+		features.add(new Feature("Элементы HUD на экране", () -> hideHud = true, () -> hideHud = false, null, "легче всего — «Экономный режим HUD» в «Оптимизации»"));
 		toggle("Миникарта", "minimap", "enabled", null);
 		toggle("Живой мир", "ambient", "enabled", null);
 		toggle("Караоке в мире", "music", "karaoke", null);

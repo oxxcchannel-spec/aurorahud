@@ -92,14 +92,15 @@ public class StreamShots implements FabricClientGameTest {
 			c.takeScreenshot("s5_filming_f3");
 			c.getInput().pressKey(GLFW.GLFW_KEY_F3);
 
+			String normal = c.computeOnClient(mc -> HudManager.get().exportString());
 			c.runOnClient(mc -> HudManager.get().readyProfiles());
 			String n1 = c.computeOnClient(mc -> HudManager.get().nextProfile());
 			boolean combo = c.computeOnClient(mc -> HudManager.get().modules().stream().filter(m -> m.id.equals("combo")).findFirst().orElseThrow().enabled.on());
 			check("F6 → PvP, комбо включено: " + n1, n1.contains("PvP") && combo);
 			check("режим съёмки пережил смену профиля", c.computeOnClient(mc -> Filming.on()));
 			String n2 = c.computeOnClient(mc -> HudManager.get().nextProfile() + HudManager.get().nextProfile() + HudManager.get().nextProfile());
-			boolean combo0 = c.computeOnClient(mc -> HudManager.get().modules().stream().filter(m -> m.id.equals("combo")).findFirst().orElseThrow().enabled.on());
-			check("по кругу до обычного: " + n2, n2.endsWith("Обычный") && !combo0);
+			boolean same = normal.equals(c.computeOnClient(mc -> HudManager.get().exportString()));
+			check("по кругу до обычного: " + n2, n2.endsWith("Обычный") && same);
 			c.runOnClient(mc -> Filming.toggle(mc));
 			c.setScreen(() -> ConfigScreen.at("profiles"));
 			c.waitTicks(20);
