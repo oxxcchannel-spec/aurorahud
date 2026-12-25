@@ -1,0 +1,59 @@
+package kz.alish.aurorahud.map;
+
+import java.util.List;
+
+/** Карта другого мира, открытая для просмотра. Запись в текущую карту при этом не прерывается. */
+public final class MapView {
+	public final MapWorlds.Entry entry;
+	public final String dim;
+	private final MapStorage storage;
+	private final Waypoints waypoints = new Waypoints();
+	private final Zones zones = new Zones();
+
+	public MapView(MapWorlds.Entry entry, String dim) {
+		this.entry = entry;
+		this.dim = dim;
+		// своя карта в другом измерении: последние шаги могли ещё не попасть на диск
+		if (entry == MapWorlds.live()) MapStorage.live().saveDirty();
+		storage = MapStorage.reader(entry.id, dim);
+		waypoints.read(entry.id);
+		zones.read(entry.id);
+	}
+
+	/** Пока идёт отрисовка, карта, палитра, метки и зоны берутся отсюда. */
+	public void push() {
+		MapStorage.shown = storage;
+		MapPalette.shown = storage.palette();
+		Waypoints.shown = waypoints;
+		Zones.shown = zones;
+	}
+
+	public static void pop() {
+		MapStorage.shown = null;
+		MapPalette.shown = null;
+		Waypoints.shown = null;
+		Zones.shown = null;
+	}
+
+	public void close() {
+		storage.release();
+	}
+
+	/** Куда навести камеру: где был игрок, иначе середина записанного. */
+	public double[] center() {
+		int[] p = entry.pos.get(dim);
+		if (p != null) return new double[]{p[0], p[1]};
+		List<int[]> l = storage.regionsOnDisk();
+		if (l.isEmpty()) return new double[]{0, 0};
+		double x = 0, z = 0;
+		for (int[] r : l) {
+			x += r[0] * 512 + 256;
+			z += r[1] * 512 + 256;
+		}
+		x /= l.size();
+		z /= l.size();
+		int[] best = l.getFirst();
+		for (int[] r : l) if (Math.hypot(r[0] * 512 + 256 - x, r[1] * 512 + 256 - z) < Math.hypot(best[0] * 512 + 256 - x, best[1] * 512 + 256 - z)) best = r;
+		return new double[]{best[0] * 512 + 256, best[1] * 512 + 256};
+	}
+}

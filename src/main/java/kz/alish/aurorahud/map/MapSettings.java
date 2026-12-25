@@ -6,7 +6,7 @@ import kz.alish.aurorahud.hud.SettingsGroup;
 
 public final class MapSettings extends SettingsGroup {
 	public final BoolSetting enabled = add(new BoolSetting("enabled", "Записывать карту мира", true)
-			.hint("Всё, где ты побывал, сохраняется по каждому серверу и измерению. Большая карта — клавиша Y."));
+			.hint("Всё, где ты побывал, сохраняется отдельно для каждого сервера, мира и измерения. Большая карта — клавиша Y, список всех карт — кнопка с названием мира на ней."));
 	public final IntSetting chunksPerTick = add(new IntSetting("chunks_per_tick", "Скорость записи", 4, 1, 16).suffix(" чанков/тик")
 			.hint("Больше — карта заполняется быстрее, но чуть больше нагрузка на процессор."));
 	public final BoolSetting deathMarker = add(new BoolSetting("death_marker", "Метка последней смерти", true));

@@ -67,6 +67,11 @@ public final class MapScanner {
 		return st.canBeReplaced();
 	}
 
+	/** Пройти всё вокруг заново. */
+	static void rescan() {
+		lastScan.clear();
+	}
+
 	private static boolean scanChunk(Minecraft mc, ClientLevel level, int cx, int cz) {
 		ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.FULL, false);
 		if (chunk == null || chunk instanceof EmptyLevelChunk) return false;
@@ -156,6 +161,9 @@ public final class MapScanner {
 				info[idx] = MapPalette.pack(pal.block(blockId), biomeIdx, surfaceY);
 			}
 		}
+
+		MapProbe probe = MapWorlds.probe();
+		if (probe != null && !probe.offer(cx, cz, info, region, pal)) return true;
 
 		float relief = settings.relief.f();
 		for (int lz = 0; lz < 16; lz++) {

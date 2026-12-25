@@ -35,7 +35,14 @@ public final class MapPalette {
 	private String world;
 	private boolean dirty;
 
+	/** Палитра чужой карты, пока её рассматривают. */
+	static MapPalette shown;
+
 	public static MapPalette get() {
+		return shown != null ? shown : INSTANCE;
+	}
+
+	static MapPalette live() {
 		return INSTANCE;
 	}
 
@@ -102,6 +109,19 @@ public final class MapPalette {
 
 	public synchronized String biomeId(int i) {
 		return i > 0 && i < data.biomes.size() ? data.biomes.get(i) : "";
+	}
+
+	/** Таблица: номер блока в другой палитре → номер в этой. */
+	synchronized int[] translateBlocks(MapPalette from) {
+		int[] t = new int[4096];
+		for (int i = 1; i < from.data.blocks.size() && i < t.length; i++) t[i] = block(from.data.blocks.get(i));
+		return t;
+	}
+
+	synchronized int[] translateBiomes(MapPalette from) {
+		int[] t = new int[1024];
+		for (int i = 1; i < from.data.biomes.size() && i < t.length; i++) t[i] = biome(from.data.biomes.get(i));
+		return t;
 	}
 
 	public static int pack(int block, int biome, int y) {

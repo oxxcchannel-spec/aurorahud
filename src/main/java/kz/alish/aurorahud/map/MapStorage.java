@@ -1,7 +1,6 @@
 package kz.alish.aurorahud.map;
 
 import kz.alish.aurorahud.AuroraHud;
-import kz.alish.aurorahud.hud.HudManager;
 import net.minecraft.client.Minecraft;
 
 import java.io.DataInputStream;
@@ -36,24 +35,60 @@ public final class MapStorage {
 	/** «ARM3»: то же, но уже прошедшее починку {@link MapRepair}. */
 	private static final int MAGIC3 = 0x41524D33;
 	private final Map<Long, MapRegion> regions = new HashMap<>();
+	/** Какие регионы лежат на диске; null — ещё не смотрели. */
+	private volatile java.util.Set<Long> disk;
 	private String worldId, dimension;
 	private Path folder;
 	private long lastSave = System.currentTimeMillis();
 
+	/** Чужая карта, пока её рассматривают. */
+	static MapStorage shown;
+	private final MapPalette palette;
+	private final boolean readOnly;
+
+	private MapStorage() {
+		palette = MapPalette.live();
+		readOnly = false;
+	}
+
+	private MapStorage(String id, String dim) {
+		palette = new MapPalette();
+		palette.load(id);
+		readOnly = true;
+		worldId = id;
+		dimension = dim;
+		folder = MapWorlds.root().resolve(id).resolve(dim.replace(':', '_'));
+	}
+
 	public static MapStorage get() {
+		return shown != null ? shown : INSTANCE;
+	}
+
+	static MapStorage live() {
 		return INSTANCE;
+	}
+
+	/** Другая карта только для чтения. */
+	static MapStorage reader(String id, String dim) {
+		return new MapStorage(id, dim);
+	}
+
+	MapPalette palette() {
+		return palette;
 	}
 
 	private static long key(int rx, int rz) {
 		return ((long) rx << 32) ^ (rz & 0xFFFFFFFFL);
 	}
 
+	/** Папка текущего мира. Метки, склад и стройка лежат там же. */
 	public static String worldId(Minecraft mc) {
-		String raw;
-		if (mc.getSingleplayerServer() != null) raw = "sp_" + mc.getSingleplayerServer().getWorldData().getLevelName();
-		else if (mc.getCurrentServer() != null) raw = "mp_" + mc.getCurrentServer().ip;
-		else raw = "unknown";
-		return raw.replaceAll("[^a-zA-Z0-9._-]", "_");
+		return MapWorlds.currentId();
+	}
+
+	/** В папку мира сейчас что-то запишут — внести его в список карт. */
+	public static void register() {
+		MapWorlds.registerLive();
 	}
 
 	public String worldId() {
@@ -64,26 +99,26 @@ public final class MapStorage {
 		return dimension;
 	}
 
-	/** Вызывать каждый тик: следит за сменой мира/измерения и периодически сохраняет. */
+	/** Вызывать каждый тик: следит за сменой мира и периодически сохраняет. */
 	public void tick(Minecraft mc) {
-		if (mc.level == null) {
-			if (worldId != null) close();
-			return;
-		}
-		String w = worldId(mc);
-		String d = mc.level.dimension().identifier().toString();
-		if (!w.equals(worldId) || !d.equals(dimension)) {
-			close();
-			worldId = w;
-			dimension = d;
-			folder = HudManager.get().dataDir().resolve("maps").resolve(w).resolve(d.replace(':', '_'));
-			Waypoints.get().load(w);
-			MapPalette.get().load(w);
-		}
+		MapWorlds.tick(mc);
+		if (worldId == null) return;
 		if (System.currentTimeMillis() - lastSave > 30_000) {
 			saveDirty();
+			MapWorlds.autosave(mc);
 			lastSave = System.currentTimeMillis();
 		}
+	}
+
+	void open(String id, String dim) {
+		closeFiles();
+		worldId = id;
+		dimension = dim;
+		folder = MapWorlds.root().resolve(id).resolve(dim.replace(':', '_'));
+		disk = null;
+		lastSave = System.currentTimeMillis();
+		Waypoints.live().load(id);
+		palette.load(id);
 	}
 
 	/** Регион по координатам блока (создаётся и грузится при первом обращении). */
@@ -102,7 +137,14 @@ public final class MapStorage {
 
 	/** Есть ли файл региона на диске (чтобы большая карта знала, что грузить). */
 	public boolean existsOnDisk(int rx, int rz) {
-		return folder != null && Files.exists(file(rx, rz));
+		if (folder == null) return false;
+		java.util.Set<Long> d = disk;
+		if (d == null) {
+			d = java.util.concurrent.ConcurrentHashMap.newKeySet();
+			for (int[] r : regionsOnDisk()) d.add(key(r[0], r[1]));
+			disk = d;
+		}
+		return d.contains(key(rx, rz));
 	}
 
 	public List<int[]> regionsOnDisk() {
@@ -132,35 +174,8 @@ public final class MapStorage {
 		Path f = file(r.rx, r.rz);
 		IO.execute(() -> {
 			int[] c = new int[MapRegion.SIZE * MapRegion.SIZE];
-			boolean repaired = false;
 			int[] inf = new int[MapRegion.SIZE * MapRegion.SIZE];
-			if (Files.exists(f)) {
-				try (InputStream in = Files.newInputStream(f);
-					 DataInputStream din = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(in), 65536))) {
-					int first = din.readInt();
-					if (first == MAGIC3) {
-						for (int i = 0; i < c.length; i++) c[i] = din.readInt();
-						for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
-						repaired = true;
-					} else if (first == MAGIC) {
-						for (int i = 0; i < c.length; i++) c[i] = din.readInt();
-						for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
-					} else {
-						// старый формат: только цвета
-						c[0] = first;
-						for (int i = 1; i < c.length; i++) c[i] = din.readInt();
-					}
-				} catch (Exception e) {
-					AuroraHud.LOGGER.warn("Регион карты {} повреждён, начинаю заново", f.getFileName());
-				}
-			}
-			boolean fixedNow = false;
-			if (!repaired && Files.exists(f)) {
-				try {
-					fixedNow = MapRepair.fix(c, inf);
-				} catch (Exception ignored) {
-				}
-			}
+			boolean fixedNow = read(f, c, inf, palette);
 			r.info = inf;
 			r.colors = c;
 			if (fixedNow) r.dirty = true;
@@ -168,18 +183,47 @@ public final class MapStorage {
 		});
 	}
 
+	/** true — файл старого формата, цвета поправлены и его стоит пересохранить. */
+	private static boolean read(Path f, int[] c, int[] inf, MapPalette pal) {
+		if (!Files.exists(f)) return false;
+		boolean repaired = false;
+		try (InputStream in = Files.newInputStream(f);
+			 DataInputStream din = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(in), 65536))) {
+			int first = din.readInt();
+			if (first == MAGIC3 || first == MAGIC) {
+				for (int i = 0; i < c.length; i++) c[i] = din.readInt();
+				for (int i = 0; i < inf.length; i++) inf[i] = din.readInt();
+				repaired = first == MAGIC3;
+			} else {
+				// старый формат: только цвета
+				c[0] = first;
+				for (int i = 1; i < c.length; i++) c[i] = din.readInt();
+			}
+		} catch (Exception e) {
+			AuroraHud.LOGGER.warn("Регион карты {} повреждён, начинаю заново", f.getFileName());
+		}
+		if (repaired) return false;
+		try {
+			return MapRepair.fix(c, inf, pal);
+		} catch (Exception e) {
+			return false;
+		}
+	}
+
 	public void saveDirty() {
-		if (folder == null) return;
+		if (folder == null || readOnly) return;
 		Path dir = folder;
 		for (MapRegion r : regions.values()) {
 			if (!r.dirty || r.colors == null) continue;
+			MapWorlds.registerLive();
 			r.dirty = false;
 			int[] snapshot = r.colors.clone();
 			int[] info = r.info == null ? new int[snapshot.length] : r.info.clone();
 			Path f = dir.resolve("r." + r.rx + "." + r.rz + ".bin");
 			IO.execute(() -> write(f, snapshot, info));
+			if (disk != null) disk.add(key(r.rx, r.rz));
 		}
-		MapPalette.get().save();
+		palette.save();
 	}
 
 	/** Перерисовать всё (сменились настройки цвета). */
@@ -226,15 +270,122 @@ public final class MapStorage {
 		}
 	}
 
-	/** Сохранить всё и выгрузить (выход из мира, смена измерения). */
+	/** Выход из мира. */
 	public void close() {
+		MapWorlds.leave();
+	}
+
+	/** Сохранить всё и выгрузить (выход из мира, смена измерения). */
+	void closeFiles() {
 		saveDirty();
-		Waypoints.get().save();
-		for (MapRegion r : regions.values()) r.release();
-		regions.clear();
+		if (!readOnly) Waypoints.live().save();
+		release();
 		worldId = null;
 		dimension = null;
 		folder = null;
+	}
+
+	/** Выгрузить, не сохраняя. */
+	void drop() {
+		for (MapRegion r : regions.values()) r.dirty = false;
+	}
+
+	void erase(java.util.Set<Long> chunks) {
+		for (long k : chunks) {
+			int cx = (int) (k >> 32), cz = (int) k;
+			MapRegion r = region(cx >> 5, cz >> 5, false);
+			if (r == null || !r.loaded()) continue;
+			for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+				r.set(((cx & 31) << 4) + x, ((cz & 31) << 4) + z, 0);
+				r.setInfo(((cx & 31) << 4) + x, ((cz & 31) << 4) + z, 0);
+			}
+		}
+	}
+
+	void release() {
+		for (MapRegion r : regions.values()) r.release();
+		regions.clear();
+	}
+
+	/** Дождаться записи на диск: игра закрывается. */
+	public static void shutdown() {
+		INSTANCE.close();
+		IO.shutdown();
+		try {
+			if (!IO.awaitTermination(15, java.util.concurrent.TimeUnit.SECONDS)) AuroraHud.LOGGER.warn("Карта не успела сохраниться полностью");
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	static void deleteFolder(Path dir) {
+		IO.execute(() -> {
+			if (!dir.normalize().startsWith(MapWorlds.root().normalize()) || dir.normalize().equals(MapWorlds.root().normalize())) return;
+			try (var s = Files.walk(dir)) {
+				for (Path p : s.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(p);
+			} catch (IOException e) {
+				AuroraHud.LOGGER.warn("Не удалось удалить карту {}", dir.getFileName(), e);
+			}
+		});
+	}
+
+	/** Дописать участки другой карты туда, где у нас пусто. Номера блоков и биомов у карт свои, поэтому переводим. */
+	void importFrom(String id) {
+		if (worldId == null) return;
+		saveDirty();
+		MapPalette from = new MapPalette();
+		from.load(id);
+		int[] blocks = palette.translateBlocks(from), biomes = palette.translateBiomes(from);
+		palette.save();
+		Path src = MapWorlds.root().resolve(id), dst = MapWorlds.root().resolve(worldId);
+		String here = folder.getFileName().toString();
+		Map<Long, MapRegion> open = new HashMap<>(regions);
+		IO.execute(() -> {
+			if (!Files.isDirectory(src)) return;
+			try (var dims = Files.list(src)) {
+				for (Path d : dims.filter(Files::isDirectory).toList()) {
+					String name = d.getFileName().toString();
+					try (var files = Files.list(d)) {
+						for (Path f : files.filter(p -> p.getFileName().toString().endsWith(".bin")).toList())
+							importRegion(f, dst.resolve(name), name.equals(here) ? open : Map.of(), from, blocks, biomes);
+					}
+				}
+			} catch (Exception e) {
+				AuroraHud.LOGGER.warn("Не всё удалось перенести из старой карты", e);
+			}
+			disk = null;
+		});
+	}
+
+	private void importRegion(Path f, Path dir, Map<Long, MapRegion> open, MapPalette from, int[] blocks, int[] biomes) {
+		String[] p = f.getFileName().toString().split("\\.");
+		int rx = Integer.parseInt(p[1]), rz = Integer.parseInt(p[2]);
+		int[] c = new int[MapRegion.SIZE * MapRegion.SIZE], inf = new int[c.length];
+		read(f, c, inf, from);
+		for (int i = 0; i < inf.length; i++) {
+			int v = inf[i];
+			if (v != 0) inf[i] = blocks[MapPalette.blockOf(v)] | biomes[MapPalette.biomeOf(v)] << 12 | (v >>> 22) << 22;
+		}
+		MapRegion r = open.get(key(rx, rz));
+		if (r != null && r.loaded() && r.info != null) {
+			fill(r.colors, r.info, c, inf);
+			r.dirty = true;
+			r.texDirty = true;
+			return;
+		}
+		int[] c2 = new int[c.length], inf2 = new int[c.length];
+		Path to = dir.resolve(f.getFileName().toString());
+		read(to, c2, inf2, palette);
+		fill(c2, inf2, c, inf);
+		write(to, c2, inf2);
+	}
+
+	private static void fill(int[] c, int[] inf, int[] c2, int[] inf2) {
+		for (int i = 0; i < c.length; i++) {
+			if (c[i] != 0 || c2[i] == 0) continue;
+			c[i] = c2[i];
+			inf[i] = inf2[i];
+		}
 	}
 
 	/** Выгрузить давно не используемые далёкие регионы, чтобы не копить память. */

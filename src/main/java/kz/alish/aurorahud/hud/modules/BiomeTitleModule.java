@@ -210,11 +210,7 @@ public class BiomeTitleModule extends HudModule {
 	// ---- открытые биомы по мирам ----
 
 	private static String worldId(Minecraft mc) {
-		String raw;
-		if (mc.getSingleplayerServer() != null) raw = "sp_" + mc.getSingleplayerServer().getWorldData().getLevelName();
-		else if (mc.getCurrentServer() != null) raw = "mp_" + mc.getCurrentServer().ip;
-		else raw = "unknown";
-		return raw.replaceAll("[^a-zA-Z0-9._-]", "_");
+		return kz.alish.aurorahud.map.MapStorage.worldId(mc);
 	}
 
 	private Path file() {
@@ -225,6 +221,9 @@ public class BiomeTitleModule extends HudModule {
 		discovered.clear();
 		try {
 			Path f = file();
+			// открытые биомы из прошлых версий
+			String old = kz.alish.aurorahud.map.MapWorlds.oldId();
+			if (!Files.exists(f) && old != null) f = f.resolveSibling(old + ".txt");
 			if (Files.exists(f)) discovered.addAll(Files.readAllLines(f, StandardCharsets.UTF_8));
 		} catch (Exception ignored) {
 		}

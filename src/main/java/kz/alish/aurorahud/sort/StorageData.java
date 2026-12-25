@@ -54,6 +54,12 @@ public final class StorageData {
 		return HudManager.get().dataDir().resolve("maps").resolve(world).resolve("storage.json");
 	}
 
+	/** Перечитать с диска: сюда перенесли данные другой карты. */
+	public static void reload() {
+		save();
+		world = null;
+	}
+
 	private static void ensure() {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
@@ -79,6 +85,7 @@ public final class StorageData {
 
 	public static void save() {
 		if (!dirty || world == null) return;
+		if (world.equals(MapStorage.worldId(Minecraft.getInstance()))) MapStorage.register();
 		try {
 			Path f = file();
 			Files.createDirectories(f.getParent());

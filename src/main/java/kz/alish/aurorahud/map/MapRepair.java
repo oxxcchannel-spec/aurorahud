@@ -63,8 +63,7 @@ public final class MapRepair {
 	}
 
 	/** true — что-то изменили. */
-	public static boolean fix(int[] colors, int[] info) {
-		MapPalette pal = MapPalette.get();
+	public static boolean fix(int[] colors, int[] info, MapPalette pal) {
 		int dirt = pal.block("minecraft:dirt"), grass = pal.block("minecraft:grass_block");
 		boolean changed = false;
 		float dirtLum = lum(0x8F613F); // средняя яркость «земли» у нового сканера

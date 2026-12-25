@@ -41,12 +41,41 @@ public class MapScreen extends UiScreen {
 	private String toast;
 	private long toastUntil;
 
+	/** Чужая карта или другое измерение; null — та, где игрок сейчас. */
+	private final kz.alish.aurorahud.map.MapView view;
+
 	public MapScreen() {
+		this(null);
+	}
+
+	public MapScreen(kz.alish.aurorahud.map.MapView view) {
 		super(Component.literal("Карта"));
+		this.view = view;
+	}
+
+	private void show(kz.alish.aurorahud.map.MapView v) {
+		minecraft.setScreen(new MapScreen(v));
+	}
+
+	@Override
+	public void removed() {
+		if (view != null) view.close();
+		super.removed();
 	}
 
 	@Override
 	protected void init() {
+		if (view != null) {
+			follow = false;
+			String vw = view.entry.id + "|" + view.dim;
+			if (!vw.equals(camWorld)) {
+				double[] c = view.center();
+				camX = c[0];
+				camZ = c[1];
+			}
+			camWorld = vw;
+			return;
+		}
 		String w = MapStorage.get().worldId() + "|" + MapStorage.get().dimension();
 		if (Double.isNaN(camX) || !w.equals(camWorld)) centerOnPlayer();
 		camWorld = w;
@@ -94,6 +123,66 @@ public class MapScreen extends UiScreen {
 
 	@Override
 	protected void draw(GuiGraphics g) {
+		if (view == null) {
+			drawMap(g);
+			return;
+		}
+		view.push();
+		try {
+			drawMap(g);
+		} finally {
+			kz.alish.aurorahud.map.MapView.pop();
+		}
+	}
+
+	/** Какая это карта, её измерения и список остальных. */
+	private void worldBar(GuiGraphics g) {
+		var e = view != null ? view.entry : kz.alish.aurorahud.map.MapWorlds.live();
+		if (e == null) return;
+		int x = 6, y = 22;
+		String t = e.title.length() > 40 ? e.title.substring(0, 39) + "…" : e.title;
+		int w = Draw.width(t) + 24;
+		button(g, x, y, w, 14, t + " ▾", view != null, () -> minecraft.setScreen(new MapWorldsScreen(this::show)));
+		x += w + 4;
+		String now = MapStorage.get().dimension();
+		for (String d : dims(e, now)) {
+			String n = kz.alish.aurorahud.map.MapWorlds.dimensionName(d);
+			int dw = Draw.width(n) + 12;
+			boolean on = d.equals(now);
+			button(g, x, y, dw, 14, n, on, () -> {
+				if (on) return;
+				boolean here = e == kz.alish.aurorahud.map.MapWorlds.live() && d.equals(minecraft.level.dimension().identifier().toString());
+				show(here ? null : new kz.alish.aurorahud.map.MapView(e, d));
+			});
+			x += dw + 2;
+		}
+		if (view != null) {
+			button(g, x + 4, y, Draw.width("Вернуться к себе") + 12, 14, "Вернуться к себе", false, () -> show(null));
+			return;
+		}
+		var old = kz.alish.aurorahud.map.MapWorlds.pendingLegacy();
+		if (old != null) {
+			String s = "Перенести старую карту и метки";
+			button(g, x + 4, y, Draw.width(s) + 12, 14, s, false, () -> {
+				kz.alish.aurorahud.map.MapWorlds.merge(old);
+				toast("Переношу. Новое поверх не затрётся");
+			});
+		}
+	}
+
+	private List<String> dimCache;
+	private long dimAt;
+
+	private List<String> dims(kz.alish.aurorahud.map.MapWorlds.Entry e, String now) {
+		if (dimCache == null || System.currentTimeMillis() - dimAt > 2000) {
+			dimAt = System.currentTimeMillis();
+			dimCache = kz.alish.aurorahud.map.MapWorlds.dimensions(e);
+			if (now != null && !dimCache.contains(now)) dimCache.add(0, now);
+		}
+		return dimCache;
+	}
+
+	private void drawMap(GuiGraphics g) {
 		Draw.alpha = 1f;
 		if (minecraft == null || minecraft.player == null) return;
 		if (follow) centerOnPlayer();
@@ -159,12 +248,12 @@ public class MapScreen extends UiScreen {
 			}
 		}
 		Optional<GlobalPos> death = minecraft.player.getLastDeathLocation();
-		if (death.isPresent() && death.get().dimension().equals(minecraft.player.level().dimension())) {
+		if (view == null && death.isPresent() && death.get().dimension().equals(minecraft.player.level().dimension())) {
 			BlockPos bp = death.get().pos();
 			Draw.textScaled(g, "☠", screenX(bp.getX() + 0.5), screenY(bp.getZ() + 0.5) - 4, 1.2f, Theme.get(Theme.Slot.WARN), true);
 		}
 		// радар
-		net.minecraft.world.entity.player.Player hp = kz.alish.aurorahud.map.MapRadar.draw(g, width / 2f, height / 2f, camX, camZ, scale,
+		net.minecraft.world.entity.player.Player hp = view != null ? null : kz.alish.aurorahud.map.MapRadar.draw(g, width / 2f, height / 2f, camX, camZ, scale,
 				0, 18, width, height - 14, true, mouseX, mouseY);
 		if (hp != null) {
 			float hx = screenX(hp.getX()), hy = screenY(hp.getZ());
@@ -174,22 +263,17 @@ public class MapScreen extends UiScreen {
 			Draw.text(g, info, Math.round(hx) + 12, Math.round(hy) - 4, 0xFFFFFFFF);
 		}
 		// игрок
-		MapDraw.arrow(g, screenX(minecraft.player.getX()), screenY(minecraft.player.getZ()), minecraft.player.getYRot() + 180, 5, 0xFFFFFFFF, 0xE0000000);
+		if (view == null) MapDraw.arrow(g, screenX(minecraft.player.getX()), screenY(minecraft.player.getZ()), minecraft.player.getYRot() + 180, 5, 0xFFFFFFFF, 0xE0000000);
 		g.disableScissor();
 
 		// верхняя панель
 		Draw.rect(g, 0, 0, width, 18, 0xCC0B0812);
 		Draw.text(g, "Карта мира", 6, 5, accent());
-		String dimName = switch (dim == null ? "" : dim) {
-			case "minecraft:overworld" -> "Верхний мир";
-			case "minecraft:the_nether" -> "Незер";
-			case "minecraft:the_end" -> "Энд";
-			default -> dim == null ? "" : dim;
-		};
-		Draw.text(g, dimName + "  ·  " + Math.round(scale * 100) / 100f + "×", 70, 5, UI_DIM);
+		String zoom = Math.round(scale * 100) / 100f + "×";
+		Draw.text(g, zoom, 70, 5, UI_DIM);
 		// переключатель слоёв
 		if (MapScanner.settings != null) {
-			int lx = 70 + Draw.width(dimName + "  ·  " + Math.round(scale * 100) / 100f + "×") + 12;
+			int lx = 70 + Draw.width("0.06×") + 12;
 			for (kz.alish.aurorahud.map.MapSettings.Layer l : kz.alish.aurorahud.map.MapSettings.Layer.values()) {
 				int lw = Draw.width(l.label()) + 12;
 				boolean on = MapScanner.settings.layer.e() == l;
@@ -203,6 +287,7 @@ public class MapScreen extends UiScreen {
 		int bx = width - 6;
 		bx -= 60;
 		button(g, bx, 2, 58, 14, "Закрыть", true, this::onClose);
+		if (view == null) {
 		bx -= 82;
 		button(g, bx, 2, 80, 14, "Импорт Xaero", false, () -> {
 			int n = XaeroImport.run(minecraft);
@@ -224,13 +309,17 @@ public class MapScreen extends UiScreen {
 				toast("Удалит участки старой версии (неверные цвета). Нажми ещё раз");
 			}
 		});
+		}
 		bx -= 62;
 		button(g, bx, 2, 60, 14, "☰ Список", sidebar, () -> sidebar = !sidebar);
+		if (view == null) {
 		bx -= 86;
 		button(g, bx, 2, 84, 14, zoneMode ? "✔ Выдели зону" : "⌂ Новая зона", zoneMode, () -> {
 			zoneMode = !zoneMode;
 			if (zoneMode) toast("Зажми ЛКМ и выдели территорию");
 		});
+		}
+		worldBar(g);
 		// масштабная линейка
 		int[] steps = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
 		int blocks = steps[steps.length - 1];
@@ -255,7 +344,7 @@ public class MapScreen extends UiScreen {
 			String zl = under.label() + "  ·  " + under.sizeX() + "×" + under.sizeZ();
 			Draw.text(g, zl, 6 + Draw.width("X " + wx + "   Z " + wz) + 14, height - 11, under.color);
 		}
-		String hint = hoveredWp != null ? "ЛКМ — изменить «" + hoveredWp.name + "»   ·   ПКМ — удалить"
+		String hint = view != null ? "Просмотр   ·   тащи — двигать   ·   колёсико — масштаб" : hoveredWp != null ? "ЛКМ — изменить «" + hoveredWp.name + "»   ·   ПКМ — удалить"
 				: hoveredZone != null ? "ЛКМ — изменить зону   ·   ПКМ — удалить"
 				: zoneMode ? "Зажми ЛКМ и выдели территорию   ·   Esc — выйти из режима"
 				: "Тащи — двигать   ·   колёсико — масштаб   ·   ПКМ — меню   ·   Shift+тащи — зона";
@@ -278,6 +367,12 @@ public class MapScreen extends UiScreen {
 	protected boolean onEmptyClick(double x, double y, int button) {
 		if (menuOpen) {
 			menuOpen = false;
+			return true;
+		}
+		if (view != null) {
+			dragging = button == 0;
+			lastMx = x;
+			lastMy = y;
 			return true;
 		}
 		if (button == 0) {
@@ -457,7 +552,7 @@ public class MapScreen extends UiScreen {
 		if (MapScanner.settings == null) return;
 		var layer = MapScanner.settings.layer.e();
 		if (layer == kz.alish.aurorahud.map.MapSettings.Layer.HEIGHT) {
-			int x = 8, y = 26, w = 12, h = 120;
+			int x = 8, y = 44, w = 12, h = 120;
 			Draw.panel(g, x - 4, y - 4, x + w + 40, y + h + 14);
 			for (int i = 0; i < h; i++) {
 				int yy = 260 - (int) (i / (float) h * 324);
@@ -499,21 +594,21 @@ public class MapScreen extends UiScreen {
 				col = wp.color;
 				cx = wp.x + 0.5;
 				cz = wp.z + 0.5;
-				edit = () -> minecraft.setScreen(MarkEditScreen.waypoint(this, wp, false));
+				edit = view != null ? null : () -> minecraft.setScreen(MarkEditScreen.waypoint(this, wp, false));
 			} else {
 				kz.alish.aurorahud.map.Zone z = (kz.alish.aurorahud.map.Zone) o;
 				label = z.label();
 				col = z.color;
 				cx = (z.x1 + z.x2 + 1) / 2.0;
 				cz = (z.z1 + z.z2 + 1) / 2.0;
-				edit = () -> minecraft.setScreen(MarkEditScreen.zone(this, z, false));
+				edit = view != null ? null : () -> minecraft.setScreen(MarkEditScreen.zone(this, z, false));
 			}
 			boolean hov = hovered(x + 2, iy, x + w - 2, iy + 13);
 			if (hov) Draw.round(g, x + 2, iy, x + w - 2, iy + 13, 2, Colors.withAlpha(col, 60));
 			if (label.length() > 22) label = label.substring(0, 21) + "…";
 			Draw.text(g, label, x + 6, iy + 3, col);
 			int d = (int) Math.hypot(cx - px, cz - pz);
-			Draw.textRight(g, d >= 1000 ? (d / 100) / 10f + "км" : d + "м", x + w - 6, iy + 3, UI_DIM);
+			if (view == null) Draw.textRight(g, d >= 1000 ? (d / 100) / 10f + "км" : d + "м", x + w - 6, iy + 3, UI_DIM);
 			double fcx = cx, fcz = cz;
 			region(x + 2, iy, x + w - 2, iy + 13, () -> {
 				follow = false;
@@ -580,7 +675,7 @@ public class MapScreen extends UiScreen {
 			selecting = false;
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_SPACE) {
+		if (e.key() == GLFW.GLFW_KEY_SPACE && view == null) {
 			centerOnPlayer();
 			return true;
 		}

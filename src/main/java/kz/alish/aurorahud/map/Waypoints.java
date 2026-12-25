@@ -22,8 +22,21 @@ public final class Waypoints {
 	private String world;
 	private boolean dirty;
 
+	/** Чужая карта, пока её рассматривают. */
+	static Waypoints shown;
+
 	public static Waypoints get() {
+		return shown != null ? shown : INSTANCE;
+	}
+
+	static Waypoints live() {
 		return INSTANCE;
+	}
+
+	/** Прочитать из другой карты, ничего не меняя. */
+	List<Waypoint> read(String w) {
+		load(w);
+		return list;
 	}
 
 	public List<Waypoint> all() {
@@ -49,7 +62,7 @@ public final class Waypoints {
 		save();
 		world = w;
 		list.clear();
-		Zones.get().load(w);
+		if (this == INSTANCE) Zones.live().load(w);
 		Path f = file(w);
 		if (Files.exists(f)) {
 			try {
@@ -80,8 +93,9 @@ public final class Waypoints {
 	}
 
 	public void save() {
-		Zones.get().save();
+		if (this == INSTANCE) Zones.live().save();
 		if (!dirty || world == null) return;
+		if (this == INSTANCE && world.equals(MapWorlds.currentId())) MapWorlds.registerLive();
 		try {
 			Path f = file(world);
 			Files.createDirectories(f.getParent());

@@ -21,8 +21,21 @@ public final class Zones {
 	private String world;
 	private boolean dirty;
 
+	/** Чужая карта, пока её рассматривают. */
+	static Zones shown;
+
 	public static Zones get() {
+		return shown != null ? shown : INSTANCE;
+	}
+
+	static Zones live() {
 		return INSTANCE;
+	}
+
+	/** Прочитать из другой карты, ничего не меняя. */
+	List<Zone> read(String w) {
+		load(w);
+		return list;
 	}
 
 	public List<Zone> all() {
@@ -83,6 +96,7 @@ public final class Zones {
 
 	public void save() {
 		if (!dirty || world == null) return;
+		if (this == INSTANCE && world.equals(MapWorlds.currentId())) MapWorlds.registerLive();
 		try {
 			Path f = file(world);
 			Files.createDirectories(f.getParent());

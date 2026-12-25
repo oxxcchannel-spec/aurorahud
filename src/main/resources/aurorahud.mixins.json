@@ -42,7 +42,8 @@
     "ClientWeatherMixin",
     "TotemMixin",
     "OverlayTextureMixin",
-    "MerchantScreenAccessor"
+    "MerchantScreenAccessor",
+    "BiomeManagerAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 0

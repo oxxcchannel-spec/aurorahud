@@ -113,7 +113,10 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.motion.MotionFx.hands = hud.registerGroup(new kz.alish.aurorahud.motion.MotionSettings());
 		kz.alish.aurorahud.motion.MotionFx.camera = hud.registerGroup(new kz.alish.aurorahud.motion.CameraSettings());
 		hud.load();
-		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> kz.alish.aurorahud.music.Music.stop());
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
+			kz.alish.aurorahud.music.Music.stop();
+			kz.alish.aurorahud.map.MapStorage.shutdown();
+		});
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
 			long t0 = kz.alish.aurorahud.perf.Prof.start();
 			kz.alish.aurorahud.ambient.AmbientFx.render(c);

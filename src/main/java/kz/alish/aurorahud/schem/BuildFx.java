@@ -209,11 +209,16 @@ public final class BuildFx {
 				o.addProperty("mirror", mirror);
 				o.addProperty("layer", layer);
 			}
+			MapStorage.register();
 			Path f = placementFile(mc);
 			Files.createDirectories(f.getParent());
 			Files.writeString(f, new Gson().toJson(o), StandardCharsets.UTF_8);
 		} catch (Exception ignored) {
 		}
+	}
+
+	public static void reloadPlacement() {
+		placementWorld = null;
 	}
 
 	private static void loadPlacement(Minecraft mc) {
