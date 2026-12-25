@@ -71,6 +71,11 @@ public final class MapPalette {
 		for (int i = 0; i < data.biomes.size(); i++) biomeIdx.put(data.biomes.get(i), i);
 	}
 
+	/** Не сохранять изменения. */
+	synchronized void drop() {
+		dirty = false;
+	}
+
 	public synchronized void save() {
 		if (!dirty || world == null) return;
 		try {

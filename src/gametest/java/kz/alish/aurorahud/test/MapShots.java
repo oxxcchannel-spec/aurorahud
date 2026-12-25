@@ -127,6 +127,7 @@ public class MapShots implements FabricClientGameTest {
 			c.setScreen(() -> null);
 			terrain(1);
 			check("другой адрес с тем же зерном и рельефом — своя карта", !join("other.test", 11, 160).equals(a));
+			check("в списке нет пустых карт", c.computeOnClient(mc -> MapWorlds.all().stream().noneMatch(e -> e != MapWorlds.live() && MapWorlds.dimensions(e).isEmpty())));
 			c.runOnClient(mc -> mc.setScreen(new MapWorldsScreen(v -> mc.setScreen(new MapScreen(v)))));
 			c.waitTicks(20);
 			c.takeScreenshot("m3_worlds");

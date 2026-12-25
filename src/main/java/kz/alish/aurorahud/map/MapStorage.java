@@ -288,6 +288,7 @@ public final class MapStorage {
 	/** Выгрузить, не сохраняя. */
 	void drop() {
 		for (MapRegion r : regions.values()) r.dirty = false;
+		palette.drop();
 	}
 
 	void erase(java.util.Set<Long> chunks) {

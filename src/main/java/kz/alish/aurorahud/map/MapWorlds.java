@@ -124,7 +124,7 @@ public final class MapWorlds {
 		try (var s = Files.list(root())) {
 			for (Path p : s.filter(Files::isDirectory).toList()) {
 				String n = p.getFileName().toString();
-				if (n.equals("unknown") || entries.stream().anyMatch(e -> e.id.equals(n))) continue;
+				if (n.equals("unknown") || emptyFolder(p) || entries.stream().anyMatch(e -> e.id.equals(n))) continue;
 				Entry e = new Entry();
 				e.id = n;
 				e.legacy = true;
@@ -134,6 +134,15 @@ public final class MapWorlds {
 			}
 		} catch (Exception e) {
 			AuroraHud.LOGGER.warn("Не удалось прочитать папку карт", e);
+		}
+	}
+
+	/** Одна палитра без карты и меток — след черновика, показывать нечего. */
+	private static boolean emptyFolder(Path p) {
+		try (var s = Files.list(p)) {
+			return s.allMatch(f -> f.getFileName().toString().equals("palette.json"));
+		} catch (Exception e) {
+			return false;
 		}
 	}
 
@@ -181,6 +190,7 @@ public final class MapWorlds {
 			return;
 		}
 		if (mc.level != level) enter(mc);
+		if (mc.player != null && mc.player.tickCount % 20 == 0) rememberPos(mc);
 		if (probe != null) probe.tick(mc);
 	}
 
