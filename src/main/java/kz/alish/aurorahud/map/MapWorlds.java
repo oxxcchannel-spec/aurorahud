@@ -184,6 +184,11 @@ public final class MapWorlds {
 		if (probe != null) probe.tick(mc);
 	}
 
+	/** Перечитать список с диска. */
+	public static void forget() {
+		entries = null;
+	}
+
 	public static void reenter() {
 		leave();
 	}
@@ -208,12 +213,21 @@ public final class MapWorlds {
 		open(mc, known, dim, seed, p.oldId, List.of());
 	}
 
+	private static boolean taken(String server, String title) {
+		for (Entry o : entries) if (!o.legacy && server.equals(o.server) && title.equals(o.title)) return true;
+		return false;
+	}
+
 	private static Entry fresh(String server, String title, long seed) {
 		Entry e = new Entry();
 		e.server = server;
-		int n = 1;
-		for (Entry o : entries) if (!o.legacy && server.equals(o.server)) n++;
-		e.title = n == 1 ? title : title + " · мир " + n;
+		int n = 0;
+		String t;
+		do {
+			n++;
+			t = n == 1 ? title : title + " · мир " + n;
+		} while (taken(server, t));
+		e.title = t;
 		String slug = old(server.replace(':', '_'));
 		e.id = (slug.length() > 40 ? slug.substring(0, 40) : slug) + "_" + UUID.randomUUID().toString().substring(0, 8);
 		e.seeds.add(seed);
@@ -281,9 +295,12 @@ public final class MapWorlds {
 		Entry was = live;
 		if (!known.seeds.contains(from.seed)) known.seeds.add(from.seed);
 		while (known.seeds.size() > 40) known.seeds.remove(0);
-		boolean marks = was != null && (!Waypoints.get().all().isEmpty() || !Zones.get().all().isEmpty());
-		if (was != null && was.fresh) MapStorage.live().drop();
-		boolean written = was != null && !was.fresh && was.created >= from.started - 1000;
+		// сливать и удалять можно только черновик этого захода, но никак не другую карту
+		boolean draft = was != null && from.fresh;
+		if (was != null && !draft) MapStorage.live().erase(from.written);
+		boolean marks = draft && (!Waypoints.get().all().isEmpty() || !Zones.get().all().isEmpty());
+		if (draft && was.fresh) MapStorage.live().drop();
+		boolean written = draft && !was.fresh;
 		open(mc, known, from.dim, from.seed, from.oldId, from.rejected);
 		probe.settle();
 		MapScanner.rescan();

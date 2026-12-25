@@ -56,7 +56,8 @@ final class MapProbe {
 	final List<String> rejected;
 	private final List<Candidate> others = new ArrayList<>();
 	private final Map<Long, Sample> samples = new HashMap<>();
-	private final boolean fresh;
+	/** Карта начата в этот заход: мир показался незнакомым. */
+	final boolean fresh;
 	/** Что записано до уверенности: если мир окажется чужим, это сотрут. */
 	final java.util.Set<Long> written = new java.util.HashSet<>();
 	private int same, other;

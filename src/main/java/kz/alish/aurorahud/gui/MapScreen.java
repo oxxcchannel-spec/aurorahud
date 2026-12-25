@@ -271,17 +271,19 @@ public class MapScreen extends UiScreen {
 		Draw.text(g, "Карта мира", 6, 5, accent());
 		String zoom = Math.round(scale * 100) / 100f + "×";
 		Draw.text(g, zoom, 70, 5, UI_DIM);
-		// переключатель слоёв
+		// переключатель слоёв — второй ряд справа
 		if (MapScanner.settings != null) {
-			int lx = 70 + Draw.width("0.06×") + 12;
-			for (kz.alish.aurorahud.map.MapSettings.Layer l : kz.alish.aurorahud.map.MapSettings.Layer.values()) {
+			int lx = width - 6;
+			var layers = kz.alish.aurorahud.map.MapSettings.Layer.values();
+			for (int i = layers.length - 1; i >= 0; i--) {
+				var l = layers[i];
 				int lw = Draw.width(l.label()) + 12;
-				boolean on = MapScanner.settings.layer.e() == l;
-				button(g, lx, 2, lw, 14, l.label(), on, () -> {
+				lx -= lw;
+				button(g, lx, 22, lw, 14, l.label(), MapScanner.settings.layer.e() == l, () -> {
 					MapScanner.settings.layer.set(l);
 					kz.alish.aurorahud.hud.HudManager.get().save();
 				});
-				lx += lw + 2;
+				lx -= 2;
 			}
 		}
 		int bx = width - 6;
@@ -333,7 +335,7 @@ public class MapScreen extends UiScreen {
 		Draw.rect(g, 8, ry - 3, 9, ry + 2, 0xFFFFFFFF);
 		Draw.rect(g, 7 + len, ry - 3, 8 + len, ry + 2, 0xFFFFFFFF);
 		Draw.textScaled(g, blocks + " бл", 8 + len / 2f, ry - 9, 0.7f, 0xFFFFFFFF, true);
-		Draw.textScaled(g, "N ▲", width - 16, 24, 0.8f, accent(), true);
+		Draw.textScaled(g, "N ▲", width - 16, 42, 0.8f, accent(), true);
 
 		// нижняя строка: координаты под курсором и подсказки
 		int wx = (int) Math.floor(worldX(mouseX)), wz = (int) Math.floor(worldZ(mouseY));
@@ -567,7 +569,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	private void sidebar(GuiGraphics g, String dim) {
-		int w = 180, x = width - w - 4, y = 22;
+		int w = 180, x = width - w - 4, y = 52;
 		java.util.List<Object> items = new java.util.ArrayList<>();
 		if (dim != null) {
 			items.addAll(Waypoints.get().inDimension(dim));

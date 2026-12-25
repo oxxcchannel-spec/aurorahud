@@ -101,6 +101,31 @@ public class MapShots implements FabricClientGameTest {
 			check("зерно первого, рельеф незнакомый — третий мир", !d.equals(a) && !d.equals(b));
 			terrain(1);
 			check("первая карта не испорчена", join("play.test", 33, 200).equals(a));
+			check("метка первой карты цела", c.computeOnClient(mc -> kz.alish.aurorahud.map.Waypoints.get().all().size() == 1));
+			// карта прошлой версии для этого адреса
+			c.runOnClient(mc -> {
+				MapWorlds.reenter();
+				var maps = kz.alish.aurorahud.hud.HudManager.get().dataDir().resolve("maps");
+				try (var st = java.nio.file.Files.walk(maps.resolve(a))) {
+					for (var q : st.toList()) {
+						var to = maps.resolve("mp_old.test").resolve(maps.resolve(a).relativize(q).toString());
+						if (java.nio.file.Files.isDirectory(q)) java.nio.file.Files.createDirectories(to);
+						else java.nio.file.Files.copy(q, to);
+					}
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+				MapWorlds.forget();
+			});
+			String o = join("old.test", 77, 220);
+			check("старая карта узнана по рельефу, метка перенесена", !o.equals("mp_old.test") && c.computeOnClient(mc -> kz.alish.aurorahud.map.Waypoints.get().all().size() == 1));
+			check("старая карта осталась архивом", c.computeOnClient(mc -> MapWorlds.all().stream().anyMatch(e -> e.id.equals("mp_old.test") && e.legacy)));
+			terrain(3);
+			join("old.test", 78, 220);
+			check("чужой мир старую карту не получил", c.computeOnClient(mc -> kz.alish.aurorahud.map.Waypoints.get().all().isEmpty()));
+			shot("m5_banner", MapScreen::new);
+			c.setScreen(() -> null);
+			terrain(1);
 			check("другой адрес с тем же зерном и рельефом — своя карта", !join("other.test", 11, 160).equals(a));
 			c.runOnClient(mc -> mc.setScreen(new MapWorldsScreen(v -> mc.setScreen(new MapScreen(v)))));
 			c.waitTicks(20);
