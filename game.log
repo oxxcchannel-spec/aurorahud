@@ -1,0 +1,400 @@
+[12:38:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Самый сильный удар: ты 0 · бот 20
+[12:38:25] [Render thread/INFO] (Minecraft) [System] [CHAT] Приёмы бота: удар с высоты ×3, удар булавой с воздуха ×2, достал из инвентаря ×1, тотем в руку ×1, элитры ×1
+[12:38:25] [Render thread/INFO] (Minecraft) [System] [CHAT] [↻ Реванш]  [▲ Сложнее]  [▼ Легче]  [☰ Меню]  [⌂ Лобби]
+[12:38:25] [Test thread/INFO] (Minecraft) [STDOUT]: PVPTEST ок   бот победил стоящего игрока за 12 с
+[12:38:29] [Test thread/INFO] (Minecraft) [STDOUT]: PVPTEST ок   после боя вернулся творческий
+[12:38:29] [Server thread/INFO] (Minecraft) Set Player0's game mode to Survival Mode
+[12:38:29] [Server thread/INFO] (Minecraft) Running function pvp:pbot/spearmace_hard
+[12:38:29] [Server thread/INFO] (Minecraft) Applied effect Resistance to Player0
+[12:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Survival Mode
+[12:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Survival Mode]
+[12:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Running function pvp:pbot/spearmace_hard]
+[12:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Applied effect Resistance to Player0]
+[12:38:34] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[12:38:40] [Server thread/INFO] (Minecraft) Removed effect Resistance from Player0
+[12:38:40] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Removed effect Resistance from Player0]
+[12:38:41] [Server thread/INFO] (Minecraft) Teleported Player0 to -59.500000, 101.000000, 74.500000
+[12:38:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Teleported Player0 to -59.500000, 101.000000, 74.500000]
+[12:38:43] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[12:38:43] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[12:38:43] [Server thread/INFO] (Minecraft) Player0 left the game
+[12:38:43] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[12:38:43] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[12:38:43] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[12:38:43] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:38:43] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[12:38:43] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:38:43] [Server thread/INFO] (Minecraft) Stopping server
+[12:38:43] [Server thread/INFO] (Minecraft) Saving players
+[12:38:43] [Server thread/INFO] (Minecraft) Saving worlds
+[12:38:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:38:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:38:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:38:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[12:38:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:38:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:38:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[12:38:44] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:38:47] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
+[12:38:47] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.BackupConfirmScreen@16341db
+[12:38:48] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 359.3 μs
+[12:38:48] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[12:38:48] [Server thread/INFO] (Minecraft) Generating keypair
+[12:38:48] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[12:38:48] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[12:38:48] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 36043
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Server thread/INFO] (Minecraft) Loading 49 chunks for player spawn...
+[12:38:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Server thread/INFO] (Minecraft) Time elapsed: 738 ms
+[12:38:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:48] [Server thread/INFO] (Minecraft) Player0[local:E:2eaed5c1] logged in with entity id 128 at (-59.5, 101.0, 74.5)
+[12:38:49] [Server thread/INFO] (Minecraft) Player0 joined the game
+[12:38:49] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:49] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:38:49] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[12:38:49] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[12:38:49] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[12:38:49] [VoicechatSoundManagerThread/WARN] (voicechat) [voicechat/SoundManager] Failed to open audio device '', falling back to default
+[12:38:49] [VoicechatSoundManagerThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open default audio device
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:171)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:108)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[12:38:49] [Render thread/INFO] (Minecraft) Loaded 11 advancements
+[12:38:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Speaker unavailable
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:38:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:49] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[12:38:49] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[12:38:49] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[12:38:49] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[12:38:49] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[12:38:49] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 1ms
+[12:38:49] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[12:38:49] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:36043'
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[12:38:49] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[12:38:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Press V to set up
+[12:38:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:49] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:38:49] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[12:38:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@3d2e7eb8
+[12:38:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[12:38:49] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 2
+[12:38:49] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:38:49] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:38:50] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[12:38:50] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:38:50] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:50] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[12:38:50] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[12:38:50] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:38:50] [MicrophoneThread/WARN] (voicechat) [voicechat/ALMicrophone] Failed to open microphone '', falling back to default microphone
+[12:38:50] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+[12:38:50] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Falling back to Java microphone implementation
+[12:38:50] [MicrophoneThread/WARN] (voicechat) [voicechat/JavaxMicrophone] Failed to open microphone '', falling back to default microphone
+[12:38:50] [MicrophoneThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:419)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131)
+	... 6 more
+[12:38:50] [MicrophoneThread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Microphone unavailable
+[12:38:50] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:50] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:50] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:52] [Server thread/INFO] (Minecraft) Displayed dialog to Player0
+[12:38:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Displayed dialog to Player0]
+[12:38:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2047ms or 40 ticks behind
+[12:38:56] [Server thread/INFO] (Minecraft) Displayed dialog to Player0
+[12:38:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Displayed dialog to Player0]
+[12:38:56] [Render thread/ERROR] (Minecraft) ########## GL ERROR ##########
+[12:38:56] [Render thread/ERROR] (Minecraft) @ Render
+[12:38:56] [Render thread/ERROR] (Minecraft) 65547: X11: Standard cursor shape unavailable
+[12:39:00] [Server thread/INFO] (Minecraft) Displayed dialog to Player0
+[12:39:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Displayed dialog to Player0]
+[12:39:03] [Render thread/INFO] (Minecraft) Loaded 18 advancements
+[12:39:09] [Server thread/INFO] (Minecraft) Displayed dialog to Player0
+[12:39:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Displayed dialog to Player0]
+[12:39:12] [Server thread/INFO] (Minecraft) Running function pvp:wave/start
+[12:39:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Running function pvp:wave/start]
+[12:39:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7741ms or 154 ticks behind
+[12:39:26] [Server thread/INFO] (Minecraft) BOT Sk1lledBot sword ур 0.0 хп 20.0 удары 6 криты 0 потерял 0 худший 0.0 комбо 6 тотемы 0 щит 0 сейчас: бой @7 101 42 цель 1.4 | {}
+[12:39:26] [Server thread/INFO] (Minecraft) Running function pvp:wave/stop
+[12:39:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Running function pvp:wave/stop]
+[12:39:26] [Render thread/INFO] (Minecraft) [System] [CHAT] 🌊 Волны остановлены. Дошёл до волны 1
+[12:39:26] [Server thread/INFO] (Minecraft) kills has 0 [⚔ PvP тренировка]
+[12:39:26] [Server thread/INFO] (Minecraft) Running function pvp:tp/uhc
+[12:39:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Running function pvp:tp/uhc]
+[12:39:29] [Server thread/INFO] (Minecraft) Teleported Player0 to -59.500000, 101.000000, 5.500000
+[12:39:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Player0: Teleported Player0 to -59.500000, 101.000000, 5.500000]
+[12:39:31] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[12:39:31] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[12:39:31] [Server thread/INFO] (Minecraft) Player0 left the game
+[12:39:31] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[12:39:31] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[12:39:31] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[12:39:31] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[12:39:31] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:39:31] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:39:31] [Server thread/INFO] (Minecraft) Stopping server
+[12:39:31] [Server thread/INFO] (Minecraft) Saving players
+[12:39:31] [Server thread/INFO] (Minecraft) Saving worlds
+[12:39:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:39:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:39:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:39:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[12:39:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:39:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:39:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[12:39:31] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:33] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
+[12:39:33] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@17d790b3
+[12:39:33] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 279.8 μs
+[12:39:33] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[12:39:33] [Server thread/INFO] (Minecraft) Generating keypair
+[12:39:33] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[12:39:33] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[12:39:33] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:39:33] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[12:39:33] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 36632
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:33] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[12:39:33] [Server thread/INFO] (Minecraft) Time elapsed: 513 ms
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Server thread/INFO] (Minecraft) Player0[local:E:dc784a5e] logged in with entity id 164 at (-7.5, -60.0, 10.5)
+[12:39:34] [Server thread/INFO] (Minecraft) Player0 joined the game
+[12:39:34] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:34] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[12:39:34] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[12:39:34] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:39:34] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[12:39:34] [VoicechatSoundManagerThread/WARN] (voicechat) [voicechat/SoundManager] Failed to open audio device '', falling back to default
+[12:39:34] [VoicechatSoundManagerThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open default audio device
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:171)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:108)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[12:39:34] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[12:39:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Speaker unavailable
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[12:39:34] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[12:39:34] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[12:39:34] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[12:39:34] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[12:39:34] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 1ms
+[12:39:34] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[12:39:34] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:36632'
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[12:39:34] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[12:39:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Press V to set up
+[12:39:34] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:34] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1b6afe46
+[12:39:34] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[12:39:34] [Server thread/INFO] (Minecraft) Set Player0's game mode to Creative Mode
+[12:39:34] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -60.000000, 0.500000
+[12:39:34] [Server thread/INFO] (Minecraft) Changing view distance to 4, from 2
+[12:39:35] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[12:39:35] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:35] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:39:35] [Server thread/INFO] (Minecraft) Teleported Player0 to 6.500000, -60.000000, 4.500000
+[12:39:35] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[12:39:35] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:39:35] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:35] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[12:39:35] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[12:39:35] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:39:35] [MicrophoneThread/WARN] (voicechat) [voicechat/ALMicrophone] Failed to open microphone '', falling back to default microphone
+[12:39:35] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+[12:39:35] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Falling back to Java microphone implementation
+[12:39:35] [MicrophoneThread/WARN] (voicechat) [voicechat/JavaxMicrophone] Failed to open microphone '', falling back to default microphone
+[12:39:35] [MicrophoneThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:419)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131)
+	... 6 more
+[12:39:35] [MicrophoneThread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Microphone unavailable
+[12:39:35] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:35] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:35] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:39:35] [Server thread/INFO] (Minecraft) Teleported Player0 to 12.500000, -60.000000, 6.500000
+[12:39:35] [Server thread/INFO] (Minecraft) Teleported Player0 to 18.500000, -60.000000, 2.500000
+[12:39:35] [Server thread/INFO] (Minecraft) Teleported Player0 to 24.500000, -60.000000, -6.500000
+[12:39:35] [Server thread/INFO] (Minecraft) Teleported Player0 to 28.500000, -60.000000, -14.500000
+[12:39:36] [Server thread/INFO] (Minecraft) Teleported Player0 to 26.500000, -60.000000, -22.500000
+[12:39:36] [Server thread/INFO] (Minecraft) Teleported Player0 to 18.500000, -60.000000, -26.500000
+[12:39:36] [Server thread/INFO] (Minecraft) Teleported Player0 to 10.500000, -60.000000, -24.500000
+[12:39:36] [Server thread/INFO] (Minecraft) Teleported Player0 to 4.500000, -60.000000, -18.500000
+[12:39:36] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   след записан
+[12:39:40] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   ручная метка
+[12:39:40] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   F7 включает режим съёмки
+[12:39:40] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   карта в режиме съёмки не открывается
+[12:39:44] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   F6 → PvP, комбо включено: Профиль: PvP
+[12:39:44] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   режим съёмки пережил смену профиля
+[12:39:44] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   по кругу до обычного: Профиль: СтройкаПрофиль: СтримПрофиль: Обычный
+[12:39:44] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[12:39:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:39:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:39:45] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:39:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2018ms or 40 ticks behind
+[12:39:50] [Server thread/INFO] (Minecraft) Set Player0's game mode to Spectator Mode
+[12:39:50] [Server thread/INFO] (Minecraft) Player0 has made the advancement [We Need to Go Deeper]
+[12:39:50] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, 60.000000, 0.500000
+[12:39:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Spectator Mode
+[12:39:50] [Render thread/INFO] (Iris) Reloading pipeline on dimension change: minecraft:overworld => minecraft:the_nether
+[12:39:50] [Render thread/INFO] (Iris) Destroying pipeline minecraft:overworld
+[12:39:50] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:the_nether
+[12:39:50] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:50] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:39:50] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:50] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:39:50] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [We Need to Go Deeper]
+[12:39:53] [Render thread/INFO] (Minecraft) Loaded 29 advancements
+[12:39:54] [Render thread/INFO] (Minecraft) Loaded 29 advancements
+[12:39:58] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   путь в Незере 1:8 (Goal[x=37.5, y=NaN, z=20.0, name=База, color=-11410, portal=true])
+[12:39:58] [Server thread/INFO] (Minecraft) Teleported Player0 to 0.500000, -60.000000, 0.500000
+[12:39:58] [Render thread/INFO] (Iris) Reloading pipeline on dimension change: minecraft:the_nether => minecraft:overworld
+[12:39:58] [Render thread/INFO] (Iris) Destroying pipeline minecraft:the_nether
+[12:39:58] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
+[12:39:58] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:58] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:39:58] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:39:58] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:40:01] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   путь вернулся в обычный мир
+[12:40:01] [Server thread/INFO] (Minecraft) Teleported Player0 to 300.500000, -50.000000, 160.500000
+[12:40:02] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   на месте путь убрался
+[12:40:02] [Server thread/INFO] (Minecraft) Set Player0's game mode to Survival Mode
+[12:40:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Survival Mode
+[12:40:02] [Server thread/INFO] (Minecraft) Gave 1 [Totem of Undying] to Player0
+[12:40:02] [Server thread/INFO] (Minecraft) Replaced a slot on Player0 with [Totem of Undying]
+[12:40:02] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST перед: 1 minecraft:totem_of_undying hp 20.0 SURVIVAL
+[12:40:02] [Server thread/INFO] (Minecraft) Player0 has reached the goal [Postmortal]
+[12:40:02] [Server thread/INFO] (Minecraft) [STDOUT]: MAPTEST урон true hp 1.0 1 minecraft:totem_of_undying
+[12:40:02] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has reached the goal [Postmortal]
+[12:40:02] [Render thread/INFO] (Minecraft) Loaded 32 advancements
+[12:40:03] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST после: 1 minecraft:totem_of_undying hp 3.5 {"t":1.798202379558E9,"kind":"manual","text":"Отмечено вручную"}
+{"t":1.798202402856E9,"kind":"totem","text":"Спас тотем"}
+[12:40:03] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   метка тотема
+[12:40:03] [Server thread/INFO] (Minecraft) Removed 1 item(s) from player Player0
+[12:40:05] [Server thread/INFO] (Minecraft) Player0 was killed
+[12:40:05] [Server thread/INFO] (Minecraft) Killed Player0
+[12:40:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 was killed
+[12:40:06] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   метка смерти
+[12:40:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 5659ms or 113 ticks behind
+[12:40:07] [Server thread/INFO] (Minecraft) Set Player0's game mode to Creative Mode
+[12:40:07] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Весь Aurora HUD 3.0080261 мс, +5 FPS
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Элементы HUD на экране 2.8258896 мс, +4 FPS
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Тени под мобами 1.2200108 мс, +2 FPS
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Запись карты 0.926918 мс, +1 FPS (в пределах скачков)
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Миникарта 0.56764984 мс, +1 FPS (в пределах скачков)
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Живой мир 0.21523476 мс, +0 FPS (в пределах скачков)
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Метки в мире -0.060329437 мс, +0 FPS (в пределах скачков)
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Косметика -0.5155983 мс, +-1 FPS (в пределах скачков)
+[12:40:45] [Render thread/INFO] (Aurora HUD) Проверка FPS: Караоке в мире -1.7059975 мс, +-2 FPS (в пределах скачков)
+[12:40:47] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST FPS: null 37 9
+[12:40:47] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   проверка FPS дошла до конца
+[12:40:47] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ок   после проверки настройки прежние
+[12:40:47] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[12:40:47] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[12:40:47] [Server thread/INFO] (Minecraft) Player0 left the game
+[12:40:47] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[12:40:47] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[12:40:47] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[12:40:47] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[12:40:47] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:40:47] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:40:47] [Server thread/INFO] (Minecraft) Stopping server
+[12:40:47] [Server thread/INFO] (Minecraft) Saving players
+[12:40:47] [Server thread/INFO] (Minecraft) Saving worlds
+[12:40:47] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:40:48] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:40:48] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:40:48] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World (1)): All chunks are saved
+[12:40:48] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[12:40:48] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[12:40:48] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[12:40:48] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: MAPTEST ИТОГ стрим, ошибок: 0
+[12:40:48] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798202191070.json
+BUILD SUCCESSFUL in 4m 19s
+11 actionable tasks: 8 executed, 3 up-to-date
