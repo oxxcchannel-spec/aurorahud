@@ -39,11 +39,12 @@ final class MacePlay {
 		if (!bot.onGround() && bot.fallDistance > 2 && br.flat < 5) return new Smash(true);
 		if (!b.has(Gear.WIND) || !bot.onGround() || roof(7)) return null;
 		if (flyCd == 0 && d.level >= 1.6 && b.has(Gear.ELYTRA) && b.has(Gear.ROCKET) && br.dist > 4 && !roof(24) && br.chance(0.25f)) return new Fly();
-		if (cd == 0 && br.dist > 1.5 && br.dist < (combo() ? 13 : 7.5) && br.chance(combo() && br.dist > 5 ? 0.7f : 0.2f + 0.3f * d.tricks)) return new Smash(false);
+		if (cd == 0 && br.dist > 1.5 && br.dist < 7.5 && br.chance(0.2f + 0.3f * d.tricks)) return new Smash(false);
+		if (cd == 0 && combo() && br.dist >= 6 && br.dist < 15 && br.chance(0.6f)) return new Rush();
 		return null;
 	}
 
-	/** Копьё с «Выпадом» в наборе: в воздухе можно рвануть к противнику. */
+	/** Копьё с «Выпадом» в наборе: рывок даёт скорость, на ней и взлетаем. */
 	private boolean combo() {
 		return b.has(Gear.LUNGE) && d.level >= 0.8 && bot.getFoodData().getFoodLevel() >= 7;
 	}
@@ -72,7 +73,7 @@ final class MacePlay {
 
 	private final class Smash extends Act {
 		private int phase, air;
-		private boolean stunned, clutch, lunged;
+		private boolean stunned, clutch;
 
 		Smash(boolean falling) {
 			super(MacePlay.this.br, "удар булавой с воздуха");
@@ -84,20 +85,18 @@ final class MacePlay {
 			if (t > 160) return true;
 			switch (phase) {
 				case 0 -> {
-					// заряд под ноги на бегу; с копьём — с места, дистанцию закроет рывок
-					if (!combo() || br.dist > 11) {
-						b.go(br.toTarget());
-						b.sprint(br.dist > 2.5);
-					}
+					// заряд под ноги на бегу
+					b.go(br.toTarget());
+					b.sprint(br.dist > 2.5);
 					b.turn(bot.getYRot(), 89f, 2.2f, false);
-					if (t > 25 || br.dist > (combo() ? 14 : 9)) return true;
+					if (t > 25 || br.dist > 9) return true;
 					if (!b.hold(Gear.WIND) || bot.getXRot() < 74 || b.cooldown(b.main())) return false;
 					if (!bot.onGround()) return false;
 					b.jump();
 					phase = 1;
 				}
 				case 1 -> {
-					if (!combo()) b.go(br.toTarget());
+					b.go(br.toTarget());
 					b.turn(bot.getYRot(), 89f, 2f, false);
 					if (b.hold(Gear.WIND) && b.use()) {
 						phase = 2;
@@ -111,26 +110,9 @@ final class MacePlay {
 			return false;
 		}
 
-		/** Копьё-булава: на взлёте копьё в руке, замах успел накопиться — рывок к противнику, дальше булава. */
-		private boolean lunge() {
-			if (!b.hold(Gear.LUNGE)) return true;
-			Vec3 at = br.seenPos.add(br.seenVel.scale(8));
-			// рывок идёт по взгляду: чем ровнее смотрим, тем дальше летим
-			b.flick(new Vec3(at.x, bot.getEyeY() + 0.3, at.z));
-			b.forward(1, 0);
-			b.sprint(true);
-			if (bot.cannotAttackWithItem(b.main(), 0) || b.aimError > 8) return true;
-			if (br.spear.jab()) bot.stats.act("рывок в воздухе");
-			lunged = true;
-			return true;
-		}
-
 		private boolean fly() {
 			air++;
-			if (BotManager.DEBUG && b.has(Gear.SPEAR) && (air == 1 || air == 12 || air == 24)) System.out.printf("DEBUGBOT взлёт air %d combo %b flat %.1f h %.1f vy %.2f fall %.1f сила %.2f рука %s нельзя %b err %.0f%n", air, combo(), br.flat, height(),
-					bot.getDeltaMovement().y, (double) bot.fallDistance, bot.getAttackStrengthScale(0), b.main(), bot.cannotAttackWithItem(b.main(), 0), b.aimError);
 			boolean down = bot.getDeltaMovement().y < 0;
-			if (!lunged && combo() && br.flat > 4 && bot.fallDistance < 5 && height() > 2.5 && lunge()) return false;
 			if (bot.onGround() && air > 4) return true;
 			b.look(br.aimPoint());
 			// ведём себя туда, где противник окажется к моменту удара
@@ -180,6 +162,59 @@ final class MacePlay {
 						clutch = true;
 						air = 0;
 						bot.stats.act("погасил падение ветром");
+					}
+				}
+			}
+			return false;
+		}
+	}
+
+	/**
+	 * Копьё-булава: рывок «Выпадом», на полной скорости заряд ветра под ноги, взлёт вперёд и вверх, булава сверху.
+	 * Замах копья копится дольше, чем длится полёт, поэтому рывок делают до взлёта.
+	 */
+	private final class Rush extends Act {
+		private int phase, k;
+
+		Rush() {
+			super(MacePlay.this.br, "рывок и взлёт");
+		}
+
+		@Override
+		boolean tick() {
+			Vec3 at = br.seenPos.add(br.seenVel.scale(6));
+			switch (phase) {
+				case 0 -> {
+					if (t > 40 || br.dist < 4.5) return true;
+					// взгляд ровно вперёд: рывок идёт по взгляду
+					b.look(new Vec3(at.x, bot.getEyeY(), at.z));
+					b.forward(1, 0);
+					b.sprint(true);
+					if (!b.hold(Gear.LUNGE) || bot.cannotAttackWithItem(b.main(), 0) || b.aimError > 6 + d.jitter || !bot.onGround()) return false;
+					b.jump();
+					phase = 1;
+				}
+				case 1 -> {
+					b.look(new Vec3(at.x, bot.getEyeY(), at.z));
+					b.forward(1, 0);
+					b.sprint(true);
+					if (++k > 6) return true;
+					if (bot.onGround() || bot.getDeltaMovement().y > 0.28) return false;
+					if (!br.spear.jab()) return true;
+					phase = 2;
+					k = 0;
+				}
+				default -> {
+					// доворот вниз и заряд у самой земли
+					b.forward(1, 0);
+					b.turn(bot.getYRot(), 89f, 2.6f, false);
+					if (++k > 16) return true;
+					if (!b.hold(Gear.WIND) || bot.getXRot() < 70 || height() > 1.1 || b.cooldown(b.main())) return false;
+					if (bot.onGround()) b.jump();
+					if (b.use()) {
+						cd = (int) (40 + (3 - d.level) * 25) + br.rnd.nextInt(30);
+						br.dropAndSmash();
+						return true;
 					}
 				}
 			}
