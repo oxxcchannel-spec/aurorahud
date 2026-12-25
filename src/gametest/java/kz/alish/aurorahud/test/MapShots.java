@@ -49,8 +49,8 @@ public class MapShots implements FabricClientGameTest {
 		if (!ok) failed++;
 	}
 
-	private void shot(String name, net.minecraft.client.gui.screens.Screen s) {
-		c.setScreen(() -> s);
+	private void shot(String name, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> s) {
+		c.setScreen(s);
 		c.waitTicks(25);
 		c.takeScreenshot(name);
 	}
@@ -80,13 +80,13 @@ public class MapShots implements FabricClientGameTest {
 			terrain(1);
 			String a = join("play.test", 11, 160);
 			c.runOnClient(mc -> kz.alish.aurorahud.map.Waypoints.get().add(new kz.alish.aurorahud.map.Waypoint("База", 5, 70, 5, 0xFFB388FF, "minecraft:overworld")));
-			shot("m1_first", new MapScreen());
+			shot("m1_first", MapScreen::new);
 			c.setScreen(() -> null);
 			terrain(2);
 			String b = join("play.test", 22, 160);
 			check("другое зерно и рельеф — новая карта", !b.equals(a));
 			check("метки первого мира не попали во второй", c.computeOnClient(mc -> kz.alish.aurorahud.map.Waypoints.get().all().isEmpty()));
-			shot("m2_second", new MapScreen());
+			shot("m2_second", MapScreen::new);
 			c.setScreen(() -> null);
 			terrain(1);
 			check("вернулся по зерну в первый", join("play.test", 11, 160).equals(a));
