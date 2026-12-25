@@ -315,6 +315,16 @@ public class MapScreen extends UiScreen {
 			int sx = (int) Math.abs(bx2 - ax) + 1, sz = (int) Math.abs(bz2 - az) + 1;
 			Draw.text(g, sx + " × " + sz + " бл", Math.round(x2) + 4, Math.round(y2) + 2, 0xFFFFFFFF);
 		}
+		// след и путь
+		if (view == null) {
+			kz.alish.aurorahud.map.Trail.draw(g, width / 2f, height / 2f, camX, camZ, scale, layer, 0, 18, width, height - 14);
+			var goal = kz.alish.aurorahud.map.Route.goal();
+			if (goal != null) {
+				float gx = screenX(goal.x()), gy = screenY(goal.z());
+				kz.alish.aurorahud.map.Route.line(g, screenX(minecraft.player.getX()), screenY(minecraft.player.getZ()), gx, gy, goal.color(), 4000);
+				if (goal.portal()) MapDraw.badge(g, gx, gy, goal.color(), "◎", "Портал → " + goal.name(), true, 1.15f);
+			}
+		}
 		// метки
 		hoveredWp = null;
 		if (dim != null) {
@@ -426,7 +436,7 @@ public class MapScreen extends UiScreen {
 			String zl = under.label() + "  ·  " + under.sizeX() + "×" + under.sizeZ();
 			Draw.text(g, zl, 6 + Draw.width("X " + wx + "   Z " + wz) + 14, height - 11, under.color);
 		}
-		String hint = view != null ? "Просмотр   ·   тащи — двигать   ·   колёсико — масштаб" : hoveredWp != null ? "ЛКМ — изменить «" + hoveredWp.name + "»   ·   ПКМ — удалить"
+		String hint = view != null ? "Просмотр   ·   тащи — двигать   ·   колёсико — масштаб" : hoveredWp != null ? "ЛКМ — открыть «" + hoveredWp.name + "» и проложить путь   ·   ПКМ — удалить"
 				: hoveredZone != null ? "ЛКМ — изменить зону   ·   ПКМ — удалить"
 				: zoneMode ? "Зажми ЛКМ и выдели территорию   ·   Esc — выйти из режима"
 				: "Тащи — двигать   ·   колёсико — масштаб   ·   ПКМ — меню   ·   Shift+тащи — зона";
@@ -481,6 +491,7 @@ public class MapScreen extends UiScreen {
 		if (button == 1) {
 			if (hoveredWp != null) {
 				toast("Метка «" + hoveredWp.name + "» удалена");
+				if (kz.alish.aurorahud.map.Route.isTarget(hoveredWp)) kz.alish.aurorahud.map.Route.clear();
 				Waypoints.get().remove(hoveredWp);
 				hoveredWp = null;
 			} else if (hoveredZone != null) {
@@ -522,7 +533,8 @@ public class MapScreen extends UiScreen {
 
 	private void contextMenu(GuiGraphics g) {
 		int wx = (int) Math.floor(menuWx), wz = (int) Math.floor(menuWz);
-		String[] labels = {"⚑ Поставить метку здесь", "⌂ Новая зона", "⎘ Копировать координаты", "✛ Центр сюда"};
+		boolean going = kz.alish.aurorahud.map.Route.active();
+		String[] labels = {going ? "✕ Убрать путь" : "➤ Вести сюда", "⚑ Поставить метку здесь", "⌂ Новая зона", "⎘ Копировать координаты", "✛ Центр сюда"};
 		int w = 0;
 		for (String l : labels) w = Math.max(w, Draw.width(l));
 		w += 16;
@@ -531,6 +543,15 @@ public class MapScreen extends UiScreen {
 		Draw.panel(g, x, y, x + w, y + h);
 		Draw.textScaled(g, "X " + wx + "  Z " + wz, x + 6, y + 4, 0.75f, UI_DIM, false);
 		Runnable[] acts = {
+				() -> {
+					if (going) {
+						kz.alish.aurorahud.map.Route.clear();
+						return;
+					}
+					int hh = kz.alish.aurorahud.map.MapPalette.heightOf(infoAt(wx, wz));
+					kz.alish.aurorahud.map.Route.set(new Waypoint(wx + " " + wz, wx, hh == Integer.MIN_VALUE ? minecraft.player.getBlockY() : hh + 1, wz, accent(), MapStorage.get().dimension()));
+					toast("Путь проложен. Стрелка — вверху экрана");
+				},
 				() -> placeWaypoint(wx, wz),
 				() -> {
 					zoneMode = true;

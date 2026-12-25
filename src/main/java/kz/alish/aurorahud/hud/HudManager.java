@@ -128,6 +128,10 @@ public final class HudManager {
 				&& !(mc.screen instanceof kz.alish.aurorahud.gui.UiScreen);
 		boolean f3Hide = !editing && general.hideInF3.on() && mc.getDebugOverlay().showDebugScreen();
 		for (HudModule m : modules) {
+			if (kz.alish.aurorahud.stream.Filming.hides(m.id) && !editing || kz.alish.aurorahud.perf.FpsCheck.hideHud) {
+				m.shown = 0;
+				continue;
+			}
 			if (!m.enabled.on()) {
 				m.shown = 0;
 				continue;
@@ -246,7 +250,11 @@ public final class HudManager {
 			return false;
 		}
 		if (!o.has("groups")) return false;
+		// чужой набор или профиль не должен посреди стрима открыть координаты
+		var film = kz.alish.aurorahud.stream.Filming.settings;
+		boolean filming = film != null && film.active.on();
 		fromJson(o);
+		if (film != null) film.active.set(filming);
 		try {
 			save();
 		} catch (Exception e) {
@@ -305,6 +313,108 @@ public final class HudManager {
 		} catch (IOException e) {
 			return false;
 		}
+	}
+
+	// ---------------- переключение профилей ----------------
+
+	/** 0 — обычный набор, которым пользовались до первого переключения. */
+	private int activeProfile = -1;
+	private final java.util.Map<Integer, String> profileNames = new java.util.TreeMap<>();
+
+	private Path profileState() {
+		return dir().resolve("profiles").resolve("state.json");
+	}
+
+	private void readState() {
+		if (activeProfile >= 0) return;
+		activeProfile = 0;
+		try {
+			if (!Files.exists(profileState())) return;
+			JsonObject o = JsonParser.parseString(Files.readString(profileState(), StandardCharsets.UTF_8)).getAsJsonObject();
+			activeProfile = o.get("active").getAsInt();
+			for (var e : o.getAsJsonObject("names").entrySet()) profileNames.put(Integer.parseInt(e.getKey()), e.getValue().getAsString());
+		} catch (Exception e) {
+			AuroraHud.LOGGER.warn("Не удалось прочитать состояние профилей", e);
+		}
+	}
+
+	private void writeState() {
+		JsonObject o = new JsonObject(), n = new JsonObject();
+		o.addProperty("active", activeProfile);
+		for (var e : profileNames.entrySet()) n.addProperty(e.getKey().toString(), e.getValue());
+		o.add("names", n);
+		try {
+			Files.createDirectories(profileState().getParent());
+			Files.writeString(profileState(), GSON.toJson(o), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			AuroraHud.LOGGER.error("Не удалось сохранить состояние профилей", e);
+		}
+	}
+
+	public int activeProfile() {
+		readState();
+		return activeProfile;
+	}
+
+	public String profileName(int slot) {
+		readState();
+		return profileNames.getOrDefault(slot, slot == 0 ? "Обычный" : "Профиль " + slot);
+	}
+
+	public void renameProfile(int slot, String name) {
+		readState();
+		if (name == null || name.isBlank()) profileNames.remove(slot);
+		else profileNames.put(slot, name.trim());
+		writeState();
+	}
+
+	/** Текущие настройки остаются в профиле, из которого уходим, поэтому ничего не теряется. */
+	public boolean switchProfile(int slot) {
+		readState();
+		if (slot == activeProfile) return true;
+		if (!Files.exists(profileFile(slot)) || !saveProfile(activeProfile) || !loadProfile(slot)) return false;
+		activeProfile = slot;
+		writeState();
+		return true;
+	}
+
+	/** Следующий по кругу. Возвращает текст для подсказки. */
+	public String nextProfile() {
+		readState();
+		for (int i = 1; i <= PROFILE_SLOTS; i++) {
+			int s = (activeProfile + i) % (PROFILE_SLOTS + 1);
+			if (s != activeProfile && Files.exists(profileFile(s))) return switchProfile(s) ? "Профиль: " + profileName(s) : "Профиль не загрузился";
+		}
+		return "Других профилей нет: Right Shift → Профили → «Готовые наборы»";
+	}
+
+	/** Готовые наборы на основе текущих настроек: отличаются тем, какие модули включены. */
+	public void readyProfiles() {
+		readState();
+		String now = exportString();
+		String[][] sets = {
+				{"PvP", "target combat_hud combo damage_dir keystrokes consumables equipment effects crosshair", "session nearby music_hud biome_title pickup_feed block_info clock server flight build_hud"},
+				{"Стройка", "block_info build_hud info minimap compass", "target combat_hud combo damage_dir keystrokes consumables session nearby"},
+				{"Стрим", "keystrokes music_hud", "performance session nearby server info minimap block_info clock"}};
+		int slot = 1;
+		for (String[] set : sets) {
+			while (slot <= PROFILE_SLOTS && Files.exists(profileFile(slot))) slot++;
+			if (slot > PROFILE_SLOTS) break;
+			List<String> on = List.of(set[1].split(" ")), off = List.of(set[2].split(" "));
+			JsonObject o = JsonParser.parseString(now).getAsJsonObject(), gs = o.getAsJsonObject("groups");
+			for (HudModule m : modules) {
+				if (!gs.has(m.id) || !on.contains(m.id) && !off.contains(m.id)) continue;
+				gs.getAsJsonObject(m.id).addProperty(m.enabled.key, on.contains(m.id));
+			}
+			try {
+				Files.createDirectories(profileFile(slot).getParent());
+				Files.writeString(profileFile(slot), GSON.toJson(o), StandardCharsets.UTF_8);
+				profileNames.put(slot, set[0]);
+			} catch (IOException e) {
+				AuroraHud.LOGGER.error("Не удалось сохранить профиль", e);
+			}
+		}
+		writeState();
 	}
 
 	public void resetEverything() {

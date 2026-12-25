@@ -6,8 +6,7 @@
  "environment": "*",
  "entrypoints": {
   "fabric-client-gametest": [
-   "kz.alish.aurorahud.test.DepthShots",
-   "kz.alish.aurorahud.test.MapShots"
+   "kz.alish.aurorahud.test.StreamShots"
   ]
  }
 }

@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class NameTagRangeMixin {
 	@Inject(method = "shouldShowName", at = @At("HEAD"), cancellable = true, require = 0)
 	private void aurora$range(Entity e, double distSq, CallbackInfoReturnable<Boolean> cir) {
-		if (PerfFx.hideName(distSq)) cir.setReturnValue(false);
+		if (e instanceof net.minecraft.world.entity.player.Player && kz.alish.aurorahud.stream.Filming.names()) cir.setReturnValue(false);
+		else if (PerfFx.hideName(distSq)) cir.setReturnValue(false);
 	}
 }

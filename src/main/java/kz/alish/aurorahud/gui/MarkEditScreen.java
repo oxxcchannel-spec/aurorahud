@@ -51,7 +51,7 @@ public class MarkEditScreen extends Screen {
 	@Override
 	protected void init() {
 		int rows = (Icons.ALL.length + COLS - 1) / COLS;
-		panelH = 24 + 22 + 12 + rows * CELL + 12 + CELL + 8 + (wp != null ? 34 : 14) + 26;
+		panelH = 24 + 22 + 12 + rows * CELL + 12 + CELL + 8 + (wp != null ? 34 : 14) + 26 + (wp != null ? 24 : 0);
 		panelX = (width - panelW) / 2;
 		panelY = Math.max(4, (height - panelH) / 2);
 		int x = panelX + 10, y = panelY + 22, w = panelW - 20;
@@ -80,11 +80,25 @@ public class MarkEditScreen extends Screen {
 			if (isNew) {
 				if (wp != null) Waypoints.get().remove(wp);
 				else Zones.get().remove(zone);
-			} else if (wp != null) Waypoints.get().remove(wp);
+			} else if (wp != null) {
+				Waypoints.get().remove(wp);
+				if (kz.alish.aurorahud.map.Route.isTarget(wp)) kz.alish.aurorahud.map.Route.clear();
+			}
 			else Zones.get().remove(zone);
 			onClose();
 		}).bounds(x + bw + 4, y, bw, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Назад"), b -> onClose()).bounds(x + 2 * (bw + 4), y, bw, 20).build());
+		if (wp != null) {
+			boolean going = kz.alish.aurorahud.map.Route.isTarget(wp);
+			addRenderableWidget(Button.builder(Component.literal(going ? "✕ Убрать путь" : "➤ Вести сюда"), b -> {
+				save();
+				if (going) kz.alish.aurorahud.map.Route.clear();
+				else {
+					kz.alish.aurorahud.map.Route.set(wp);
+					minecraft.setScreen(null);
+				}
+			}).bounds(x, y + 24, w, 20).build());
+		}
 		setInitialFocus(name);
 	}
 

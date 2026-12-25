@@ -128,9 +128,15 @@ public final class CombatFx {
 			if (e instanceof LivingEntity le && (le.isDeadOrDying() || le.getHealth() <= 0)) {
 				killShown = true;
 				killEffect(mc, e);
+				if (e instanceof Player kp) kz.alish.aurorahud.stream.Moments.kill(kp);
 			}
 		}
 		applyHitColor();
+	}
+
+	/** Этого игрока я бил последние несколько секунд. */
+	public static boolean recentTarget(Player p) {
+		return p.getId() == lastTargetId && System.currentTimeMillis() - lastTargetAt < 4000;
 	}
 
 	private static void killEffect(Minecraft mc, Entity e) {

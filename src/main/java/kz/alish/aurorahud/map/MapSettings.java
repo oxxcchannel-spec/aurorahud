@@ -13,6 +13,11 @@ public final class MapSettings extends SettingsGroup {
 			.hint("Под землёй карта сама переключается на слой твоей высоты (по 16 блоков), каждый слой хранится отдельно. На некоторых серверах карта пещер запрещена — проверь правила. В Незере слои работают всегда."));
 	public final IntSetting caveRange = add(new IntSetting("cave_range", "Пещеры: дальность записи", 5, 1, 16).suffix(" чанков"));
 	public final BoolSetting caveBackdrop = add(new BoolSetting("cave_backdrop", "Пещеры: поверхность тускло под слоем", true));
+	public final BoolSetting trail = add(new BoolSetting("trail", "След: где я ходил", true)
+			.hint("Линия на карте и миникарте. Хранится до выхода из игры, на диск не пишется."));
+	public final IntSetting trailMinutes = add(new IntSetting("trail_minutes", "След: сколько минут помнить", 60, 5, 240).suffix(" мин").showIf(trail::on));
+	public final BoolSetting trailWorld = add(new BoolSetting("trail_world", "След: огоньки в мире", false)
+			.hint("Огоньки там, где ты прошёл. По ним легко выйти из пещеры. Видишь только ты.").showIf(trail::on));
 	public final BoolSetting deathMarker = add(new BoolSetting("death_marker", "Метка последней смерти", true));
 	public final BoolSetting players = add(new BoolSetting("players_radar", "Радар: игроки (головы)", true)
 			.hint("Игроки в пределах прорисовки, как в Xaero. На некоторых серверах радар запрещён — проверь правила."));

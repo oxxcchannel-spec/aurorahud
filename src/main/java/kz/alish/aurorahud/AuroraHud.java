@@ -59,6 +59,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new kz.alish.aurorahud.music.MusicModule());
 		hud.register(new CompassModule());
 		hud.register(new InfoModule());
+		hud.register(new kz.alish.aurorahud.hud.modules.RouteModule());
 		hud.register(new BiomeTitleModule());
 		hud.register(new EffectsModule());
 		hud.register(new EquipmentModule());
@@ -106,6 +107,8 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
+		kz.alish.aurorahud.stream.Moments.settings = hud.registerGroup(new kz.alish.aurorahud.stream.MomentSettings());
+		kz.alish.aurorahud.stream.Filming.settings = hud.registerGroup(new kz.alish.aurorahud.stream.FilmingSettings());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
 		kz.alish.aurorahud.music.Music.settings = hud.registerGroup(new kz.alish.aurorahud.music.MusicSettings());
 		kz.alish.aurorahud.music.Beat.settings = hud.registerGroup(new kz.alish.aurorahud.music.BeatSettings());
@@ -166,6 +169,8 @@ public class AuroraHud implements ClientModInitializer {
 			hud.render(g, tr);
 			kz.alish.aurorahud.perf.Prof.end(0, t0);
 			kz.alish.aurorahud.perf.Prof.frame();
+			kz.alish.aurorahud.perf.FpsCheck.overlay(g);
+			kz.alish.aurorahud.perf.FpsCheck.frame();
 		});
 
 		// Ванильные элементы прячутся только если соответствующий модуль включён и «скрывать ванильный» = да
@@ -205,6 +210,16 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping prevKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping lyricsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_lyrics", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping momentKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.moment", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, category));
+		KeyMapping filmingKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.filming", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
+		KeyMapping profileKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.next_profile", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (momentKey.consumeClick()) kz.alish.aurorahud.stream.Moments.manual(mc);
+			while (filmingKey.consumeClick()) kz.alish.aurorahud.stream.Filming.toggle(mc);
+			while (profileKey.consumeClick()) if (!kz.alish.aurorahud.perf.FpsCheck.running()) mc.gui.setOverlayMessage(Component.literal(hud.nextProfile()), false);
+			kz.alish.aurorahud.stream.Moments.tick(mc);
+			kz.alish.aurorahud.perf.FpsCheck.tick(mc);
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			kz.alish.aurorahud.music.Music.tick(mc);
 			kz.alish.aurorahud.ambient.AmbientFx.tick(mc);
@@ -267,7 +282,9 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.cosmetics.CosmeticsFx.tick(mc);
 			kz.alish.aurorahud.fx.FreelookFx.tick(mc);
 			while (mapKey.consumeClick()) {
-				if (mc.screen == null && mc.player != null) mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
+				if (mc.screen != null || mc.player == null) continue;
+				if (kz.alish.aurorahud.stream.Filming.map()) mc.gui.setOverlayMessage(Component.literal("🎬 Режим съёмки: карта спрятана. Выключить — F7"), false);
+				else mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
 			}
 			while (waypointKey.consumeClick()) {
 				if (mc.player != null && kz.alish.aurorahud.map.MapStorage.get().dimension() != null) {

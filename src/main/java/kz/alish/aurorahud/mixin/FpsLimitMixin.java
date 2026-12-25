@@ -11,6 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class FpsLimitMixin {
 	@Inject(method = "getFramerateLimit", at = @At("RETURN"), cancellable = true)
 	private void aurora$limit(CallbackInfoReturnable<Integer> cir) {
+		if (kz.alish.aurorahud.perf.FpsCheck.running()) {
+			// 260 — «без ограничения»
+			cir.setReturnValue(260);
+			return;
+		}
 		int l = PerfFx.fpsLimit(cir.getReturnValue());
 		if (l > 0) cir.setReturnValue(l);
 	}

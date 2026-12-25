@@ -63,8 +63,8 @@ public class InfoModule extends HudModule {
 		List<Line> l = new ArrayList<>();
 		Player p = ctx.player;
 		Minecraft mc = ctx.mc;
-		if (coords.on()) l.add(new Line("XYZ", p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ()));
-		if (netherCoords.on() && mc.level != null) {
+		if (coords.on() && !kz.alish.aurorahud.stream.Filming.coords()) l.add(new Line("XYZ", p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ()));
+		if (netherCoords.on() && !kz.alish.aurorahud.stream.Filming.coords() && mc.level != null) {
 			String dim = mc.level.dimension().identifier().toString();
 			if (dim.equals("minecraft:the_nether")) l.add(new Line("Верх", (p.getBlockX() * 8) + " " + (p.getBlockZ() * 8)));
 			else if (dim.equals("minecraft:overworld")) l.add(new Line("Незер", Math.floorDiv(p.getBlockX(), 8) + " " + Math.floorDiv(p.getBlockZ(), 8)));

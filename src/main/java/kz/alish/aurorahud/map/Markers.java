@@ -36,6 +36,11 @@ public final class Markers {
 		if (dim != null) {
 			for (Waypoint w : Waypoints.get().inDimension(dim)) l.add(new M(w.name, w.icon(), w.x + 0.5, w.y + 1, w.z + 0.5, w.color, false));
 		}
+		Route.Goal r = Route.goal();
+		// цель пути, если такой метки в этом измерении нет: портал в Незере или точка с карты
+		if (r != null && l.stream().noneMatch(m -> m.x == r.x() && m.z == r.z())) {
+			l.add(new M(r.portal() ? "Портал → " + r.name() : r.name(), r.portal() ? "◎" : "➤", r.x(), Double.isNaN(r.y()) ? mc.player.getY() + 1 : r.y() + 1, r.z(), r.color(), false));
+		}
 		if (settings.death.on() && mc.player != null) {
 			Optional<GlobalPos> d = mc.player.getLastDeathLocation();
 			if (d.isPresent() && d.get().dimension().equals(mc.player.level().dimension())) {
@@ -47,16 +52,19 @@ public final class Markers {
 	}
 
 	private static boolean on() {
-		return settings != null && settings.enabled.on() && HudManager.get().masterOn();
+		return !kz.alish.aurorahud.stream.Filming.map() && settings != null && settings.enabled.on() && HudManager.get().masterOn();
 	}
 
 	// ---------------- столбы в мире ----------------
 
 	public static void renderWorld(WorldRenderContext ctx) {
-		if (!on() || !settings.beams.on()) return;
+		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
+		if (MapScanner.settings != null && MapScanner.settings.trail.on() && MapScanner.settings.trailWorld.on())
+			Trail.world(ctx.consumers().getBuffer(RenderTypes.debugFilledBox()), cam);
+		if (!settings.beams.on()) return;
 		VertexConsumer v = null;
 		int max = settings.maxDistance.i();
 		float t = (System.nanoTime() % 100_000_000_000L) / 1e9f;
@@ -150,7 +158,7 @@ public final class Markers {
 
 	/** Заголовок «Вы вошли в зону» при пересечении границы. */
 	private static void zoneTitle(GuiGraphics g, Minecraft mc) {
-		if (settings == null || !settings.zoneTitle.on()) return;
+		if (settings == null || !settings.zoneTitle.on() || kz.alish.aurorahud.stream.Filming.map()) return;
 		String dim = MapStorage.get().dimension();
 		Zone z = dim == null ? null : Zones.get().at(dim, mc.player.getX(), mc.player.getZ());
 		long now = System.currentTimeMillis();

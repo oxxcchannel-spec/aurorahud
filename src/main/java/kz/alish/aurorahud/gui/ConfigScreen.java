@@ -56,7 +56,7 @@ public class ConfigScreen extends UiScreen {
 			new Category("cosmetics", "cosmetics", "Косметика", "Плащи, крылья, ушки, питомцы"),
 			new Category("ui", "ui", "Интерфейс", "Тема, инвентарь, меню игры"),
 			new Category("tools", "tools", "Инструменты", "Стройка, склад, голос, скорость игры"),
-			new Category("stream", "stream", "Стрим", "Чат Twitch и озвучка"),
+			new Category("stream", "stream", "Стрим", "Чат Twitch, моменты для нарезок, режим съёмки"),
 			new Category("profiles", "profiles", "Профили", "Сохранить, загрузить, поделиться"));
 
 	private static final Map<String, String> GROUP_CAT = new HashMap<>();
@@ -71,11 +71,11 @@ public class ConfigScreen extends UiScreen {
 		cat("world", "ambient", "world", "extras", "alerts", "screen_fx");
 		cat("anim", "hands", "camera", "zoom", "freelook");
 		cat("combat", "combat", "combat_hud", "combo", "damage_dir", "crosshair", "target", "consumables");
-		cat("map", "map", "markers", "minimap", "nearby", "compass");
+		cat("map", "map", "markers", "minimap", "nearby", "compass", "route");
 		cat("cosmetics", "cosmetics");
 		cat("ui", "general", "theme", "ui_style", "inventory", "menu", "vanilla_ui");
 		cat("tools", "build", "build_hud", "chest_sort", "autotrade", "voice", "voice_hud", "perf", "performance");
-		cat("stream", "stream");
+		cat("stream", "stream", "moments", "filming");
 		String[][] ic = {{"music", "lyrics"}, {"beat", "beat"}, {"music_hud", "music"}, {"ambient", "ambient"}, {"world", "outline"}, {"extras", "extras"},
 				{"alerts", "alerts"}, {"screen_fx", "screenfx"}, {"hands", "hands"}, {"camera", "camera"}, {"zoom", "zoom"}, {"freelook", "freelook"},
 				{"combat", "combat"}, {"combat_hud", "combat"}, {"combo", "combo"}, {"damage_dir", "damage"}, {"crosshair", "crosshair"}, {"target", "target"},
@@ -85,12 +85,15 @@ public class ConfigScreen extends UiScreen {
 				{"voice_hud", "voice"}, {"perf", "perf"}, {"performance", "perf"}, {"stream", "stream"}, {"health", "health"}, {"food", "food"}, {"armor", "armor"},
 				{"air", "air"}, {"xp", "xp"}, {"mount", "mount"}, {"hotbar", "hotbar"}, {"effects", "effects"}, {"equipment", "equipment"}, {"info", "info"},
 				{"clock", "clock"}, {"session", "session"}, {"keystrokes", "keys"}, {"server", "server"}, {"block_info", "block"}, {"flight", "flight"},
-				{"biome_title", "biome"}, {"pickup_feed", "pickup"}};
+				{"moments", "stream"}, {"filming", "camera"}, {"route", "marker"}, {"biome_title", "biome"}, {"pickup_feed", "pickup"}};
 		for (String[] p : ic) ICONS.put(p[0], p[1]);
 	}
 
 	/** Настройки места и показа есть у каждого модуля — держим их отдельным блоком. */
 	private static final Set<String> PLACE = new HashSet<>(List.of("visibility", "scale", "opacity", "anchor", "x", "y", "hide_vanilla"));
+
+	private static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("aurorahud")
+			.map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
 
 	private static String category = "home";
 	private static String openGroupId;
@@ -358,7 +361,7 @@ public class ConfigScreen extends UiScreen {
 		Icons.center(g, "aurora", x + 13, wy + 22, 15, acc);
 		if (!slim) {
 			Draw.bold(g, "Aurora", x + 26, wy + 13, 1.25f, 0xFFFFFFFF, false);
-			Draw.textScaled(g, "версия 2.0", x + 26, wy + 26, 0.7f, UI_DIM, false);
+			Draw.textScaled(g, "версия " + VERSION, x + 26, wy + 26, 0.7f, UI_DIM, false);
 		}
 		int y0 = wy + (slim ? 36 : 42), by = wy + wh - (slim ? 44 : 50);
 		int rh = Math.max(11, Math.min(25, (by - y0 - 2) / CATEGORIES.size()));
@@ -625,7 +628,16 @@ public class ConfigScreen extends UiScreen {
 				bx = chip(g, bx, y, "Открыть плеер", true, () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 			}
 			case "perf" -> {
-				bx = chip(g, bx, y, "Жёсткий пресет", true, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, true)));
+				bx = chip(g, bx, y, "Проверить FPS", true, () -> {
+					if (minecraft.level == null) {
+						toast("Сначала зайди в мир");
+						return;
+					}
+					var mc = minecraft;
+					mc.setScreen(null);
+					kz.alish.aurorahud.perf.FpsCheck.start(mc);
+				});
+				bx = chip(g, bx, y, "Жёсткий пресет", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, true)));
 				bx = chip(g, bx, y, "Сбалансированный", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, false)));
 				if (kz.alish.aurorahud.perf.VanillaPreset.hasBackup()) bx = chip(g, bx, y, "Вернуть", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.restore(minecraft)));
 			}
@@ -648,6 +660,13 @@ public class ConfigScreen extends UiScreen {
 					net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.cosmetics.CapeImage.dir());
 				});
 			}
+			case "moments" -> bx = chip(g, bx, y, "Папка с метками", false, () -> {
+				try {
+					Files.createDirectories(kz.alish.aurorahud.stream.Moments.folder());
+				} catch (Exception ignored) {
+				}
+				net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.stream.Moments.folder());
+			});
 			case "voice" -> bx = chip(g, bx, y, "Саундборд", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen()));
 			default -> {
 			}
@@ -905,9 +924,17 @@ public class ConfigScreen extends UiScreen {
 
 	private void drawProfiles(GuiGraphics g) {
 		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
-		y += wrappedText(g, "Сохрани разные наборы настроек, например для боя и для стройки, и переключайся в один клик.", x, y, w, UI_DIM) + 6;
+		y += wrappedText(g, "Разные наборы для боя, стройки и стрима. Клавиша F6 переключает их по кругу, а изменения остаются в том профиле, который включён.", x, y, w, UI_DIM) + 6;
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(ZoneId.systemDefault());
-		for (int i = 1; i <= HudManager.PROFILE_SLOTS; i++) {
+		if (java.util.stream.IntStream.rangeClosed(1, HudManager.PROFILE_SLOTS).noneMatch(i -> Files.exists(hud().profileFile(i)))) {
+			button(g, x, y, w, 20, "Создать готовые наборы: PvP, Стройка, Стрим", true, () -> {
+				hud().readyProfiles();
+				toast("Готово. Переключай клавишей F6");
+			});
+			y += 28;
+		}
+		int act = hud().activeProfile();
+		for (int i = act == 0 && !Files.exists(hud().profileFile(0)) ? 1 : 0; i <= HudManager.PROFILE_SLOTS; i++) {
 			int slot = i;
 			Path f = hud().profileFile(i);
 			boolean ex = Files.exists(f);
@@ -921,10 +948,13 @@ public class ConfigScreen extends UiScreen {
 			}
 			card(g, "pr" + i, x, y, w, 28, false);
 			Icons.center(g, "profiles", x + 15, y + 14, 12, ex ? accent() : UI_DIM);
-			Draw.text(g, "Профиль " + i, x + 28, y + 6, UI_TEXT);
+			boolean cur = act == slot;
+			if (cur) info = "сейчас включён";
+			Draw.text(g, Draw.fit(hud().profileName(i), w - 240), x + 28, y + 6, cur ? accent() : UI_TEXT);
+			if (ex) region(x, y, x + 26 + Draw.width(hud().profileName(i)) + 10, y + 28, () -> minecraft.setScreen(new TextInputScreen(this, "Название профиля", hud().profileName(slot), 24, t -> hud().renameProfile(slot, t))), null);
 			Draw.textScaled(g, info, x + 28, y + 17, 0.75f, UI_DIM, false);
-			button(g, x + w - 76, y + 5, 70, 18, "Сохранить", false, () -> toast(hud().saveProfile(slot) ? "Сохранено в профиль " + slot : "Не удалось сохранить"));
-			if (ex) button(g, x + w - 152, y + 5, 70, 18, "Включить", true, () -> toast(hud().loadProfile(slot) ? "Профиль " + slot + " включён" : "Файл повреждён"));
+			button(g, x + w - 76, y + 5, 70, 18, "Сохранить", false, () -> toast(hud().saveProfile(slot) ? "Сохранено: " + hud().profileName(slot) : "Не удалось сохранить"));
+			if (ex && !cur) button(g, x + w - 152, y + 5, 70, 18, "Включить", true, () -> toast(hud().switchProfile(slot) ? "Включён: " + hud().profileName(slot) : "Файл повреждён"));
 			y += 34;
 		}
 		y = caption(g, "Поделиться", y + 4);

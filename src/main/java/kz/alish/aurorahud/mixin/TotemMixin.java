@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TotemMixin {
 	@Inject(method = "handleEntityEvent", at = @At("HEAD"), require = 0)
 	private void aurora$totem(byte id, CallbackInfo ci) {
-		if (id == 35 && ((LivingEntity) (Object) this).level().isClientSide()) CombatFx.onTotem((LivingEntity) (Object) this);
+		if (id == 35 && ((LivingEntity) (Object) this).level().isClientSide()) {
+			kz.alish.aurorahud.stream.Moments.totem((LivingEntity) (Object) this);
+			CombatFx.onTotem((LivingEntity) (Object) this);
+		}
 	}
 }

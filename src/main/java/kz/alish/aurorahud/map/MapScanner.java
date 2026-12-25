@@ -25,6 +25,10 @@ public final class MapScanner {
 
 	public static void tick(Minecraft mc) {
 		MapStorage.get().tick(mc);
+		if (settings != null) {
+			Trail.tick(mc);
+			Route.tick(mc);
+		}
 		if (settings != null) MapRegion.setMode(settings.layer.e().mode());
 		if (settings == null || !settings.enabled.on() || mc.level == null || mc.player == null) return;
 		String key = MapStorage.get().worldId() + "|" + MapStorage.get().dimension();

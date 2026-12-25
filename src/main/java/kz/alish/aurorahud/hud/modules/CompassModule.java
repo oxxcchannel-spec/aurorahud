@@ -106,7 +106,7 @@ public class CompassModule extends HudModule {
 			}
 		}
 		String dimKey = kz.alish.aurorahud.map.MapStorage.get().dimension();
-		if (waypoints.on() && dimKey != null) {
+		if (waypoints.on() && !kz.alish.aurorahud.stream.Filming.map() && dimKey != null) {
 			for (kz.alish.aurorahud.map.Waypoint w : kz.alish.aurorahud.map.Waypoints.get().inDimension(dimKey)) {
 				double dx = w.x + 0.5 - ctx.player.getX(), dz = w.z + 0.5 - ctx.player.getZ();
 				float x = xFor((float) Math.toDegrees(Math.atan2(-dx, dz)), yaw);

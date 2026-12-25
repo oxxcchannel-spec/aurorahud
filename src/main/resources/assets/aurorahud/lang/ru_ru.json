@@ -1,5 +1,8 @@
 {
   "key.category.aurorahud.main": "Aurora HUD",
+  "key.aurorahud.moment": "Стрим: отметить момент",
+  "key.aurorahud.filming": "Режим съёмки (спрятать координаты)",
+  "key.aurorahud.next_profile": "Следующий профиль HUD",
   "key.aurorahud.config": "Настройки HUD",
   "key.aurorahud.editor": "Редактор раскладки HUD",
   "key.aurorahud.toggle": "Включить/выключить HUD",

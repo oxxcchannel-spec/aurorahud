@@ -4,6 +4,7 @@
 	"package": "kz.alish.aurorahud.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
+		"ReducedDebugMixin",
 		"PingMonitorMixin",
 		"GameModeAccessor",
 		"ContainerScreenAccessor",

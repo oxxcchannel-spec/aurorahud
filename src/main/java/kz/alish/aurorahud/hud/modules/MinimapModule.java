@@ -78,6 +78,9 @@ public class MinimapModule extends HudModule {
 				MapDraw.zone(g, z, c, c, px, pz, sc, MapScanner.settings.zoneNames.on(), 0.7f);
 			}
 		}
+		kz.alish.aurorahud.map.Trail.draw(g, c, c, px, pz, sc, kz.alish.aurorahud.map.MapDepth.current(), -pad, -pad, s + pad, s + pad);
+		var goal = kz.alish.aurorahud.map.Route.goal();
+		if (goal != null) kz.alish.aurorahud.map.Route.line(g, c, c, c + (float) ((goal.x() - px) * sc), c + (float) ((goal.z() - pz) * sc), goal.color(), s);
 		if (waypoints.on() && dim != null) {
 			for (Waypoint w : Waypoints.get().inDimension(dim)) {
 				float mx = c + (float) ((w.x + 0.5 - px) * sc), mz = c + (float) ((w.z + 0.5 - pz) * sc);
