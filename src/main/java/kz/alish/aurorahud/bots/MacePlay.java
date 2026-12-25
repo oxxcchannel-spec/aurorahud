@@ -127,6 +127,8 @@ final class MacePlay {
 
 		private boolean fly() {
 			air++;
+			if (BotManager.DEBUG && b.has(Gear.SPEAR) && (air == 1 || air == 12 || air == 24)) System.out.printf("DEBUGBOT взлёт air %d combo %b flat %.1f h %.1f vy %.2f fall %.1f сила %.2f рука %s нельзя %b err %.0f%n", air, combo(), br.flat, height(),
+					bot.getDeltaMovement().y, (double) bot.fallDistance, bot.getAttackStrengthScale(0), b.main(), bot.cannotAttackWithItem(b.main(), 0), b.aimError);
 			boolean down = bot.getDeltaMovement().y < 0;
 			if (!lunged && combo() && br.flat > 4 && bot.fallDistance < 5 && height() > 2.5 && lunge()) return false;
 			if (bot.onGround() && air > 4) return true;
