@@ -96,7 +96,7 @@ final class DuelManager {
 
 	static void scoreboard(ServerPlayer p) {
 		p.sendSystemMessage(Component.literal("── Твои бои ──").withStyle(ChatFormatting.LIGHT_PURPLE));
-		for (String k : new String[]{"sword", "axe", "smp", "nethpot", "diapot", "uhc", "mace", "crystal", "cart", "bow", "spear", "boxing"}) {
+		for (String k : new String[]{"sword", "axe", "smp", "nethpot", "diapot", "uhc", "mace", "crystal", "cart", "bow", "spear", "spearmace", "boxing"}) {
 			int[] s = DuelBook.score(p, k);
 			if (s[0] + s[1] == 0) continue;
 			p.sendSystemMessage(Component.literal(KitNames.of(k) + ": ").withStyle(ChatFormatting.GRAY)

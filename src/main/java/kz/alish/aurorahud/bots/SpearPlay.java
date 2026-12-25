@@ -42,7 +42,7 @@ final class SpearPlay {
 	}
 
 	/** Укол по правилам копья: только с полного замаха. */
-	private boolean jab() {
+	boolean jab() {
 		var w = b.main().get(DataComponents.PIERCING_WEAPON);
 		if (w == null || bot.cannotAttackWithItem(b.main(), 0)) return false;
 		w.attack(bot, EquipmentSlot.MAINHAND);

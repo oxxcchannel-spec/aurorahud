@@ -29,6 +29,7 @@ final class Gear {
 	static final Predicate<ItemStack> KB_SWORD = s -> SWORD.test(s) && ench(s, Enchantments.KNOCKBACK) > 0;
 	static final Predicate<ItemStack> AXE = s -> s.is(ItemTags.AXES);
 	static final Predicate<ItemStack> SPEAR = s -> s.is(ItemTags.SPEARS);
+	static final Predicate<ItemStack> LUNGE = s -> SPEAR.test(s) && ench(s, Enchantments.LUNGE) > 0;
 	static final Predicate<ItemStack> MACE = s -> s.is(Items.MACE);
 	static final Predicate<ItemStack> BREACH = s -> MACE.test(s) && ench(s, Enchantments.BREACH) > 0;
 	static final Predicate<ItemStack> SMASH = s -> MACE.test(s) && ench(s, Enchantments.BREACH) == 0;

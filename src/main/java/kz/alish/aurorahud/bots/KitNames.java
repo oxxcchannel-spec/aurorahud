@@ -17,6 +17,7 @@ final class KitNames {
 			case "cart" -> "Вагонетки";
 			case "bow" -> "Лук";
 			case "spear" -> "Копьё";
+			case "spearmace" -> "Копьё+булава";
 			case "boxing" -> "Бокс";
 			default -> kit;
 		};

@@ -20,6 +20,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ final class Duel {
 			case "mace" -> new Arena("mace", new Vec3(60.5, 101, 71.5), 180, new Vec3(60.5, 101, 59.5), 0);
 			case "crystal", "cart" -> new Arena("crystal", new Vec3(-59.5, 101, 9.5), 180, new Vec3(-59.5, 101, -8.5), 0);
 			case "bow" -> new Arena("bow", new Vec3(0.5, 101, -50.5), 180, new Vec3(0.5, 101, -84.5), 0);
-			case "spear" -> new Arena("joust", new Vec3(-59.5, 101, 74.5), 180, new Vec3(-59.5, 101, 46.5), 0);
+			case "spear", "spearmace" -> new Arena("joust", new Vec3(-59.5, 101, 74.5), 180, new Vec3(-59.5, 101, 46.5), 0);
 			default -> new Arena("arena", new Vec3(0.5, 101, 48.5), 0, new Vec3(0.5, 101, 72.5), 180);
 		};
 	}
@@ -57,6 +58,8 @@ final class Duel {
 	private State state = State.OVER;
 	private int timer, wins, losses, fight;
 	private double level;
+	/** Из творческого вернём обратно после боя. */
+	private final boolean creative;
 
 	Duel(ServerPlayer p, String kit, String diff, String style, int count, int rounds) {
 		this.p = p;
@@ -66,13 +69,23 @@ final class Duel {
 		this.count = count;
 		this.rounds = rounds;
 		this.arena = arenaFor(kit);
+		creative = p.isCreative();
 	}
 
 	private boolean drill() {
 		return style.equals("shield") || style.equals("dodge");
 	}
 
+	/** В творческом бот игрока не видит и ранить не может — бой был бы ненастоящим. */
+	private void survival() {
+		if (p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) return;
+		boolean was = p.isCreative();
+		p.setGameMode(GameType.SURVIVAL);
+		if (was) p.sendSystemMessage(Component.literal("Бой идёт в выживании: в творческом бот тебя не видит. После боя верну как было.").withStyle(ChatFormatting.GRAY));
+	}
+
 	void round() {
+		survival();
 		clearBots();
 		ServerLevel lv = p.level();
 		BotManager.function(p, "duel/prepare_" + arena.id);
@@ -152,6 +165,7 @@ final class Duel {
 			}
 			case FIGHT -> {
 				fight++;
+				if (!p.isSpectator()) survival();
 				mine.track(p.getHealth() + p.getAbsorptionAmount());
 				if (fight % 4 == 0) bar();
 				boolean alive = false;
@@ -294,5 +308,6 @@ final class Duel {
 		bar.removeAllPlayers();
 		if (!p.isRemoved()) BotManager.function(p, "duel/show");
 		p.removeEffect(MobEffects.RESISTANCE);
+		if (creative && !p.isRemoved() && !p.hasDisconnected()) p.setGameMode(GameType.CREATIVE);
 	}
 }

@@ -173,6 +173,14 @@ KITS = {
         hb(0, item("netherite_spear", {"lunge": 3, "unbreaking": 3})), hb(1, SWORD5), hb(2, GAPPLE, 16),
         hb(3, "minecraft:cooked_beef", 64), hb(4, "minecraft:ender_pearl", 16),
         f"item replace entity @s weapon.offhand with {item('shield')}"]),
+    "spearmace": ("🔱🔨 Копьё+булава", "aqua", ["рывок в воздухе,", "удар с высоты,", "элитры"], neth_ff() + [
+        hb(0, item("netherite_spear", {"lunge": 3, "unbreaking": 3})), hb(1, item("mace", {"density": 5, "wind_burst": 1, "unbreaking": 3})),
+        hb(2, "minecraft:wind_charge", 64), hb(3, SWORD5), hb(4, "minecraft:ender_pearl", 16), hb(5, GAPPLE, 64),
+        hb(6, item("mace", {"breach": 4, "unbreaking": 3})), hb(7, item("netherite_axe", {"sharpness": 5})),
+        f"item replace entity @s weapon.offhand with {item('shield')}",
+        *[inv(i, "minecraft:totem_of_undying") for i in range(4)], inv(4, "minecraft:wind_charge", 64),
+        inv(5, item("elytra", {"unbreaking": 3})), inv(6, "minecraft:firework_rocket[fireworks={flight_duration:2}]", 64),
+        inv(7, "minecraft:cooked_beef", 64)]),
     "boxing": ("🥊 Бокс", "white", ["Без брони", "кто первым", "собьёт 100 раз"], [
         hb(0, item("diamond_sword")), "effect give @s saturation infinite 0 true"]),
 }
@@ -354,9 +362,9 @@ scoreboard objectives add pvp.lives dummy
 scoreboard objectives add pvp.side dummy {text:"⚔ PvP тренировка",color:"light_purple",bold:true}
 scoreboard objectives setdisplay sidebar pvp.side
 scoreboard players set #10 pvp.sys 10
-execute unless score #ver pvp.sys matches 5.. run scoreboard players set #building pvp.sys 0
-execute unless score #ver pvp.sys matches 5.. run scoreboard players set #built pvp.sys 0
-scoreboard players set #ver pvp.sys 5
+execute unless score #ver pvp.sys matches 6.. run scoreboard players set #building pvp.sys 0
+execute unless score #ver pvp.sys matches 6.. run scoreboard players set #built pvp.sys 0
+scoreboard players set #ver pvp.sys 6
 scoreboard objectives add pvp.pk minecraft.custom:minecraft.player_kills
 execute unless data storage pvp:s kit run data modify storage pvp:s kit set value "sword"
 data modify storage pvp:s e set value ""
@@ -391,6 +399,7 @@ execute if score #watch {NS}.sys matches 1 unless entity @e[tag=pvp_pbot] run fu
 
 fn("sidebar", f"""
 scoreboard players set #sb {NS}.sys 0
+execute positioned 0 103 1 run kill @e[type=minecraft:item,distance=..18]
 execute as @a[tag=!pvp_pbot,limit=1] run scoreboard players operation kills pvp.side = @s pvp.kills
 execute as @a[tag=!pvp_pbot,limit=1] run scoreboard players operation kills pvp.side += @s pvp.pk
 execute as @a[tag=!pvp_pbot,limit=1] run scoreboard players operation deaths pvp.side = @s pvp.deaths
@@ -409,6 +418,7 @@ execute unless score #building {NS}.sys matches 1 run function {NS}:setup/start
 fn("setup/start", f"""
 scoreboard players set #building {NS}.sys 1
 setblock 0 99 0 minecraft:barrier
+gamerule minecraft:block_drops false
 tp @a 0 101 0
 effect give @a minecraft:resistance 30 4 true
 effect give @a minecraft:slow_falling 30 0 true
@@ -446,6 +456,7 @@ gamerule minecraft:spawn_wandering_traders false
 gamerule minecraft:immediate_respawn true
 gamerule minecraft:mob_griefing false
 gamerule minecraft:mob_drops false
+gamerule minecraft:block_drops false
 gamerule minecraft:show_advancement_messages false
 gamerule minecraft:command_block_output false
 gamerule minecraft:respawn_radius 0
@@ -455,8 +466,16 @@ weather clear
 difficulty normal
 scoreboard players set #built {NS}.sys 1
 scoreboard players set #building {NS}.sys 0
-forceload remove all
 execute as @a run function {NS}:welcome
+kill @e[type=#pvp:junk]
+schedule function {NS}:setup/clean 40t
+schedule function {NS}:setup/done 160t
+""")
+# от старой карты на полу оставались выпавшие таблички и кнопки; сущности в дальних чанках подгружаются не сразу
+fn("setup/clean", "kill @e[type=#pvp:junk]")
+fn("setup/done", f"""
+kill @e[type=#pvp:junk]
+forceload remove all
 """)
 
 fn("welcome", f"""
@@ -693,6 +712,7 @@ title @a[distance=..24] actionbar [{tc("Урон ", "gray")},{{score:{{name:"@s"
 fn("wave/start", f"""
 function {NS}:util/clear_quiet
 function {NS}:tp/arena
+gamemode survival @s[gamemode=!survival]
 scoreboard players set #wave {NS}.sys 0
 scoreboard players set #wt {NS}.sys 40
 scoreboard players set #waves_on {NS}.sys 1
@@ -807,7 +827,7 @@ duel("pbot/normal", "normal", fallback="bot/spawn_medium")
 duel("pbot/hard", "hard")
 duel("pbot/master", "master", fallback="bot/spawn_totem")
 duel("pbot/two", "hard", count=2, fallback="bot/spawn_crowd")
-for k_ in ("mace", "crystal", "cart", "spear", "uhc"):
+for k_ in ("mace", "crystal", "cart", "spear", "uhc", "spearmace"):
     duel(f"pbot/{k_}_hard", "hard", kit=k_)
     duel(f"pbot/{k_}_smart", "smart", kit=k_)
 duel("pbot/bow_duel", "hard", kit="bow", fallback="bot/spawn_archer_bow")

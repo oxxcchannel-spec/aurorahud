@@ -222,12 +222,18 @@ for x, z in ((-10, -5), (10, -4), (-10, 7), (10, 8)):
 lob = ["kill @e[tag=pvp_deco,x=-20,y=80,z=-20,dx=40,dy=50,dz=45]"]
 lob.append(deco_text(0.5, 105.1, -4.4, '[{text:"AURORA ",color:"light_purple",bold:true},{text:"PvP",color:"white",bold:true}]', 0, 2.6))
 SHOW = {"sword": "diamond_sword", "axe": "diamond_axe", "smp": "netherite_sword", "nethpot": "splash_potion", "diapot": "splash_potion", "uhc": "lava_bucket",
-        "mace": "mace", "crystal": "end_crystal", "cart": "tnt_minecart", "bow": "bow", "spear": "netherite_spear", "boxing": "leather_boots"}
+        "mace": "mace", "crystal": "end_crystal", "cart": "tnt_minecart", "bow": "bow", "spear": "netherite_spear", "spearmace": "mace", "boxing": "leather_boots"}
 POTC = {"nethpot": "strong_strength", "diapot": "strong_healing"}
 lob += [wsign(-4, 104, -5, "south", ["💾 Раскладка", "разложи набор", "и нажми —", "сохранится"], "kit/save_layout", "light_purple"),
         wsign(4, 104, -5, "south", ["↺ Раскладка", "вернуть", "обычную", ""], "kit/reset_layout", "gray")]
 for i, k in enumerate(KITS):
     title, color, lines, _ = KITS[k]
+    if k == "spearmace":
+        # тринадцатый набор — по центру, над остальными
+        lob += [wsign(0, 104, -5, "south", [title] + lines, f"kit/{k}", color), deco_item(-1.2, 104.5, -4.93, "netherite_spear", 0, 0.42),
+                deco_item(2.0, 104.5, -4.93, "mace", 0, 0.42)]
+        continue
+    i -= i > list(KITS).index("spearmace")
     x, y = -5 + (i % 6) * 2, 103 if i < 6 else 102
     lob.append(wsign(x, y, -5, "south", [title] + lines, f"kit/{k}", color))
     ex = ',components:{"minecraft:potion_contents":{potion:"minecraft:%s"}}' % POTC[k] if k in POTC else ""
@@ -493,6 +499,8 @@ JO_SIGNS = board(-66, 102, 80, "north", [("tp/lobby", "◀ Лобби", ["", ""]
                                          ("pbot/spear_smart", "🧠 Умный", ["копья", ""], "aqua"), ("util/horse", "🐎 Конь", ["в броне", ""], "aqua"),
                                          ("bot/spawn_rider", "Всадник", ["на коне-зомби", ""], "red"), ("dummy/spawn_joust", "Манекены", ["у дорожки", ""], "gold"),
                                          ("kit/spear", "Набор", ["копьё", ""], "aqua")])
+JO_SIGNS += board(-62, 101, 80, "north", [("pbot/spearmace_hard", "🔱🔨 Бой", ["копьё+булава,", "сложный"], "red"),
+                                          ("pbot/spearmace_smart", "🔱🔨 Умный", ["копьё+булава", ""], "aqua"), ("kit/spearmace", "🔱🔨 Набор", ["копьё+булава", ""], "aqua")])
 place("joust", v, JO_SIGNS, JO_SIGNS, (-80, 40, -40, 80))
 
 # ================================================================= UHC-лес: центр (0, 124), радиус 23

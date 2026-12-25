@@ -26,15 +26,15 @@ print("расчистка:", re.findall("(?:CLEAN|DIRTY) [-0-9 ]+", log()))
 cmd("forceload add -96 -96 96 160", 3)
 cmd("gamerule minecraft:advance_time false")
 cmd("tick rate 100")
-AR = {"crystal": ("-60 101 8", "-60 101 -8"), "cart": ("-60 101 8", "-60 101 -8"), "spear": ("-60 101 72", "-60 101 48"), "bow": ("0 101 -52", "0 101 -84"),
+AR = {"crystal": ("-60 101 8", "-60 101 -8"), "cart": ("-60 101 8", "-60 101 -8"), "spearmace": ("-60 101 72", "-60 101 48"), "spear": ("-60 101 72", "-60 101 48"), "bow": ("0 101 -52", "0 101 -84"),
       "mace": ("60 101 70", "60 101 60"), "uhc": ("0 101 108", "0 101 140")}
-kits = os.environ.get("KITS") or "sword axe smp nethpot diapot uhc mace crystal cart bow spear boxing"
+kits = os.environ.get("KITS") or "sword axe smp nethpot diapot uhc mace crystal cart bow spear spearmace boxing"
 lv = (os.environ.get("LEVELS") or "hard hard").split()
 for k in kits.split():
     a, b = AR.get(k, ("0 101 48", "0 101 72"))
     n0 = len(log())
     print(f"##### {k}", flush=True)
-    ar = {"crystal":"crystal","cart":"crystal","spear":"joust","bow":"bow","mace":"mace","uhc":"uhc"}.get(k,"arena")
+    ar = {"crystal":"crystal","cart":"crystal","spear":"joust","spearmace":"joust","bow":"bow","mace":"mace","uhc":"uhc"}.get(k,"arena")
     for fight in range(int(os.environ.get("FIGHTS") or 2)):
         cmd("aurorabot clear silent"); cmd("kill @e[type=!player]"); cmd(f"function pvp:duel/prepare_{ar}", 0.5)
         cmd(f"execute positioned {a} rotated 180 0 run aurorabot spawn {k} {lv[0]} bots 1")
