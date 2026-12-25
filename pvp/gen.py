@@ -173,7 +173,7 @@ KITS = {
         hb(0, item("netherite_spear", {"lunge": 3, "unbreaking": 3})), hb(1, SWORD5), hb(2, GAPPLE, 16),
         hb(3, "minecraft:cooked_beef", 64), hb(4, "minecraft:ender_pearl", 16),
         f"item replace entity @s weapon.offhand with {item('shield')}"]),
-    "spearmace": ("🔱🔨 Копьё+булава", "aqua", ["рывок в воздухе,", "удар с высоты,", "элитры"], neth_ff() + [
+    "spearmace": ("🔱🔨 Копьё+булава", "aqua", ["рывок и взлёт,", "удар с высоты,", "элитры"], neth_ff() + [
         hb(0, item("netherite_spear", {"lunge": 3, "unbreaking": 3})), hb(1, item("mace", {"density": 5, "wind_burst": 1, "unbreaking": 3})),
         hb(2, "minecraft:wind_charge", 64), hb(3, SWORD5), hb(4, "minecraft:ender_pearl", 16), hb(5, GAPPLE, 64),
         hb(6, item("mace", {"breach": 4, "unbreaking": 3})), hb(7, item("netherite_axe", {"sharpness": 5})),
