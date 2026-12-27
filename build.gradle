@@ -22,7 +22,7 @@ dependencies {
 	// API Simple Voice Chat: голос в звонках. Нужен только при компиляции
 	// Моды для проверки совместимости: папка есть только на сервере сборки
 	if (file("compat").isDirectory()) modRuntimeOnly fileTree(dir: "compat", include: "*.jar")
-	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.0"
+	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.20"
 }
 
 fabricApi {

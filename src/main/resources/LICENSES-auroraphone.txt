@@ -1,0 +1,2 @@
+Иконки интерфейса: Lucide (лицензия ISC, https://lucide.dev). Шрифт: Golos Text (SIL OFL 1.1).
+Звуки созданы для этого мода.

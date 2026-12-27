@@ -1,0 +1,49 @@
+name: phone
+on:
+  push:
+    branches: [phone]
+    paths: ['src/**', 'build.gradle', 'gradle.properties', '.github/workflows/phone.yml']
+permissions:
+  contents: write
+jobs:
+  game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 25}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: compat mods
+        run: |
+          mkdir -p compat
+          for m in sodium iris immediatelyfast simple-voice-chat ferrite-core; do
+            case $m in iris) want='^1.10.8';; sodium) want='0.8.15-beta.1';; immediatelyfast) want='1.14.3';; *) want='.';; esac
+            j=$(curl -s -A "auroraphone-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
+            u=$(echo "$j" | jq -r --arg w "$want" '([.[]|select(.version_number|test($w))][0] // .[0]).files[0].url')
+            echo "$m $u"; curl -sL -A "auroraphone-ci" -o "compat/$m.jar" "$u"
+          done
+          for m in immediatelyfast iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
+      - name: build
+        run: |
+          chmod +x gradlew
+          ./gradlew build -x runClientGameTest --no-configuration-cache > /tmp/build.log 2>&1 || { echo FAIL > /tmp/fail; }
+          grep -E "error:|warning: \[|FAILED|BUILD|What went wrong|^>|\^|symbol|location" -A3 /tmp/build.log | head -400 > /tmp/build_short.log || true
+      - name: play
+        run: |
+          [ -f /tmp/fail ] && exit 0
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true
+          for try in 1 2 3; do
+          LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
+          grep -q 'Timeout loading world' /tmp/game.log || break
+          done
+      - name: publish
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp /tmp/build_short.log /tmp/out/ || true
+          [ -f /tmp/game.log ] && grep -vE "Downloading|^$" /tmp/game.log | tail -400 > /tmp/out/game.log || true
+          find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/out/ \; || true
+          cp build/libs/auroraphone-*.jar /tmp/out/ 2>/dev/null || true; rm -f /tmp/out/*-sources.jar
+          cd /tmp/out && git init -q -b phone-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" phone-out

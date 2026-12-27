@@ -1,1 +1,33 @@
-{"schemaVersion":1,"id":"auroraphone","version":"${version}"}
+{
+ "schemaVersion": 1,
+ "id": "auroraphone",
+ "version": "${version}",
+ "name": "Aurora Phone",
+ "description": "Телефон в Minecraft: звонки, видеозвонки, сообщения, фото. Голос — через Simple Voice Chat.",
+ "authors": [
+  "Alisher Bexeitov"
+ ],
+ "license": "MIT",
+ "icon": "assets/auroraphone/icon.png",
+ "environment": "*",
+ "entrypoints": {
+  "main": [
+   "kz.alish.auroraphone.AuroraPhone"
+  ],
+  "client": [
+   "kz.alish.auroraphone.client.PhoneClient"
+  ],
+  "voicechat": [
+   "kz.alish.auroraphone.voice.PhoneVoice"
+  ]
+ },
+ "depends": {
+  "fabricloader": ">=0.17.0",
+  "minecraft": "~1.21.11",
+  "java": ">=21",
+  "fabric-api": "*"
+ },
+ "suggests": {
+  "voicechat": ">=2.6.0"
+ }
+}

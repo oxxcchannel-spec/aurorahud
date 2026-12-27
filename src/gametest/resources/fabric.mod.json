@@ -1,0 +1,12 @@
+{
+ "schemaVersion": 1,
+ "id": "auroraphone-test",
+ "version": "1.0.0",
+ "name": "Aurora Phone test",
+ "environment": "*",
+ "entrypoints": {
+  "fabric-client-gametest": [
+   "kz.alish.auroraphone.test.PhoneShots"
+  ]
+ }
+}
