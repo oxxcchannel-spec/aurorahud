@@ -172,7 +172,28 @@ public class PhoneShots implements FabricClientGameTest {
 		if (failed > 0) throw new AssertionError("ошибок: " + failed);
 	}
 
+	/** Пройти первую настройку голосового чата и включить звук — как это делает игрок в его окне. */
+	private void enableVoice() {
+		c.runOnClient(mc -> {
+			try {
+				Object cfg = Class.forName("de.maxhenkel.voicechat.VoicechatClient").getField("CLIENT_CONFIG").get(null);
+				Object e = cfg.getClass().getField("onboardingFinished").get(cfg);
+				for (var m : e.getClass().getMethods()) if (m.getName().equals("set") && m.getParameterCount() == 1) {
+					m.setAccessible(true);
+					m.invoke(e, true);
+					break;
+				}
+				Object st = Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager").getMethod("getPlayerStateManager").invoke(null);
+				st.getClass().getMethod("setDisabled", boolean.class).invoke(st, false);
+			} catch (Exception e) {
+				System.out.println("PHONETEST ПЛОХО включить голос: " + e);
+			}
+		});
+		c.waitTicks(20);
+	}
+
 	private void run() throws Exception {
+		enableVoice();
 		check("сервер телефонии найден", cl(() -> PhoneState.serverHas));
 		check("голосовой чат на сервере есть", cl(() -> PhoneState.serverVoice));
 		c.getInput().pressKey(GLFW.GLFW_KEY_I);
