@@ -131,17 +131,28 @@ public class PhoneShots implements FabricClientGameTest {
 
 	/** Полсекунды тона 440 Гц через тот же путь, что и настоящий микрофон. */
 	private void speak(UUID from) {
-		w.getServer().runOnServer(s -> {
-			var api = PhoneVoice.server;
-			if (api == null) return;
+		var api = PhoneVoice.server;
+		Thread t = new Thread(() -> {
 			var enc = api.createEncoder();
-			for (int f = 0; f < 25; f++) {
+			for (int f = 0; f < 40; f++) {
 				short[] a = new short[960];
 				for (int i = 0; i < 960; i++) a[i] = (short) (9000 * Math.sin(2 * Math.PI * 440 * (f * 960 + i) / 48000.0));
 				PhoneVoice.route(api, from, numbered(api.createPacket(), seq++), enc.encode(a));
+				try {
+					Thread.sleep(20);
+				} catch (InterruptedException e) {
+					return;
+				}
 			}
 			enc.close();
 		});
+		t.setUncaughtExceptionHandler((x, e) -> System.out.println("PHONETEST ПЛОХО голос: " + e));
+		t.start();
+		try {
+			t.join(3000);
+		} catch (InterruptedException ignored) {
+		}
+		System.out.println("PHONETEST голос: отправлено " + VoiceBridge.SENT + ", получено " + VoiceBridge.GOT + ", прочее " + VoiceBridge.OTHER + ", каналы " + VoiceBridge.phoneChannels.size());
 	}
 
 	@Override

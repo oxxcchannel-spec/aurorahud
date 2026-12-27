@@ -33,6 +33,9 @@ public final class VoiceBridge {
 	public static volatile boolean phoneEffect = true;
 	public static volatile float phoneVolume = 1f;
 
+	/** Счётчики для диагностики: отправлено собеседникам, получено этим клиентом, получено не по телефону. */
+	public static final java.util.concurrent.atomic.AtomicInteger SENT = new java.util.concurrent.atomic.AtomicInteger(), GOT = new java.util.concurrent.atomic.AtomicInteger(), OTHER = new java.util.concurrent.atomic.AtomicInteger();
+
 	private VoiceBridge() {
 	}
 

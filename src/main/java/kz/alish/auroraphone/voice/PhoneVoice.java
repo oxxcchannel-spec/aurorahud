@@ -53,7 +53,11 @@ public class PhoneVoice implements VoicechatPlugin {
 		});
 		r.registerEvent(ClientReceiveSoundEvent.StaticSound.class, e -> {
 			UUID ch = e.getId();
-			if (ch == null || !VoiceBridge.phoneChannels.contains(ch)) return;
+			if (ch == null || !VoiceBridge.phoneChannels.contains(ch)) {
+				VoiceBridge.OTHER.incrementAndGet();
+				return;
+			}
+			VoiceBridge.GOT.incrementAndGet();
 			short[] in = e.getRawAudio();
 			if (in == null || in.length == 0) return;
 			VoiceBridge.HEARD.put(ch, System.currentTimeMillis());
@@ -97,5 +101,6 @@ public class PhoneVoice implements VoicechatPlugin {
 		b.channelId(channel);
 		b.category("auroraphone");
 		api.sendStaticSoundPacketTo(c, b.build());
+		VoiceBridge.SENT.incrementAndGet();
 	}
 }
