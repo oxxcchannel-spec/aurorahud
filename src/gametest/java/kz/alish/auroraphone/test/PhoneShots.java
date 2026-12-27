@@ -118,6 +118,17 @@ public class PhoneShots implements FabricClientGameTest {
 		return o.toByteArray();
 	}
 
+	private long seq = 1;
+
+	/** Пакет с порядковым номером, как у настоящего микрофона. */
+	private static de.maxhenkel.voicechat.api.packets.ConvertablePacket numbered(de.maxhenkel.voicechat.api.packets.ConvertablePacket p, long n) {
+		return (de.maxhenkel.voicechat.api.packets.ConvertablePacket) java.lang.reflect.Proxy.newProxyInstance(PhoneShots.class.getClassLoader(), new Class<?>[]{de.maxhenkel.voicechat.api.packets.ConvertablePacket.class}, (o, m, a) -> {
+			Object r = m.invoke(p, a);
+			if (r instanceof de.maxhenkel.voicechat.api.packets.SoundPacket.Builder<?, ?> b) b.sequenceNumber(n);
+			return r;
+		});
+	}
+
 	/** Полсекунды тона 440 Гц через тот же путь, что и настоящий микрофон. */
 	private void speak(UUID from) {
 		w.getServer().runOnServer(s -> {
@@ -127,7 +138,7 @@ public class PhoneShots implements FabricClientGameTest {
 			for (int f = 0; f < 25; f++) {
 				short[] a = new short[960];
 				for (int i = 0; i < 960; i++) a[i] = (short) (9000 * Math.sin(2 * Math.PI * 440 * (f * 960 + i) / 48000.0));
-				PhoneVoice.route(api, from, api.createPacket(), enc.encode(a));
+				PhoneVoice.route(api, from, numbered(api.createPacket(), seq++), enc.encode(a));
 			}
 			enc.close();
 		});
