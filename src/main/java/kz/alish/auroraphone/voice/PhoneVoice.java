@@ -8,7 +8,7 @@ import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
-import de.maxhenkel.voicechat.api.packets.MicrophonePacket;
+import de.maxhenkel.voicechat.api.packets.ConvertablePacket;
 
 import java.util.Map;
 import java.util.UUID;
@@ -49,7 +49,7 @@ public class PhoneVoice implements VoicechatPlugin {
 		});
 		r.registerEvent(MicrophonePacketEvent.class, e -> {
 			VoicechatConnection c = e.getSenderConnection();
-			if (c != null) route(e.getVoicechat(), c.getPlayer().getUuid(), e.getPacket());
+			if (c != null) route(e.getVoicechat(), c.getPlayer().getUuid(), e.getPacket(), null);
 		});
 		r.registerEvent(ClientReceiveSoundEvent.StaticSound.class, e -> {
 			UUID ch = e.getId();
@@ -62,17 +62,18 @@ public class PhoneVoice implements VoicechatPlugin {
 	}
 
 	/** Отправить голос всем, кто на линии. Вызывается на каждый кадр микрофона (20 мс). */
-	public static void route(VoicechatServerApi api, UUID from, MicrophonePacket p) {
+	public static void route(VoicechatServerApi api, UUID from, ConvertablePacket p, byte[] opus) {
 		VoiceBridge.Route r = VoiceBridge.ROUTES.get(from);
 		if (r == null || api == null) return;
 		UUID ch = VoiceBridge.channel(from);
-		for (UUID u : r.to()) send(api, u, ch, p);
+		for (UUID u : r.to()) send(api, u, ch, p, opus);
 		for (VoiceBridge.Speaker s : r.speakers()) {
 			UUID sc = UUID.nameUUIDFromBytes((ch + "@" + s.x()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			for (UUID u : s.near()) {
 				VoicechatConnection c = api.getConnectionOf(u);
 				if (c == null || !c.isConnected()) continue;
 				var b = p.locationalSoundPacketBuilder();
+				if (opus != null) b.opusEncodedData(opus);
 				b.channelId(sc);
 				b.position(api.createPosition(s.x(), s.y(), s.z()));
 				b.distance(10f);
@@ -83,15 +84,16 @@ public class PhoneVoice implements VoicechatPlugin {
 		if (r.echo()) {
 			// тестовый абонент: через секунду возвращает твой же голос
 			ECHO.schedule(() -> {
-				if (server != null) send(server, from, VoiceBridge.channel(kz.alish.auroraphone.server.PhoneServer.HELPER), p);
+				if (server != null) send(server, from, VoiceBridge.channel(kz.alish.auroraphone.server.PhoneServer.HELPER), p, opus);
 			}, 1200, TimeUnit.MILLISECONDS);
 		}
 	}
 
-	private static void send(VoicechatServerApi api, UUID to, UUID channel, MicrophonePacket p) {
+	private static void send(VoicechatServerApi api, UUID to, UUID channel, ConvertablePacket p, byte[] opus) {
 		VoicechatConnection c = api.getConnectionOf(to);
 		if (c == null || !c.isConnected() || c.isDisabled()) return;
 		var b = p.staticSoundPacketBuilder();
+		if (opus != null) b.opusEncodedData(opus);
 		b.channelId(channel);
 		b.category("auroraphone");
 		api.sendStaticSoundPacketTo(c, b.build());

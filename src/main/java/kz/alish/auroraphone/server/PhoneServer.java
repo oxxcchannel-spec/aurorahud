@@ -42,6 +42,8 @@ public final class PhoneServer {
 	private static final int RING_TICKS = 40 * 20, NEAR = 16;
 	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
 
+	/** Для проверок: «второй игрок» без настоящего подключения. */
+	public static final Map<UUID, java.util.function.Consumer<Pkt>> TAPS = new java.util.concurrent.ConcurrentHashMap<>();
 	private static PhoneServer current;
 	private final MinecraftServer srv;
 	private final Store store;
@@ -100,12 +102,17 @@ public final class PhoneServer {
 	}
 
 	private void send(UUID to, Pkt p) {
+		var tap = TAPS.get(to);
+		if (tap != null) {
+			tap.accept(p);
+			return;
+		}
 		ServerPlayer pl = player(to);
 		if (pl != null && ServerPlayNetworking.canSend(pl, Pkt.TYPE)) ServerPlayNetworking.send(pl, p);
 	}
 
 	private boolean hasPhone(UUID u) {
-		if (u.equals(HELPER)) return true;
+		if (u.equals(HELPER) || TAPS.containsKey(u)) return true;
 		ServerPlayer p = player(u);
 		return p != null && ServerPlayNetworking.canSend(p, Pkt.TYPE);
 	}
