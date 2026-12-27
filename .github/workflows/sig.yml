@@ -17,9 +17,10 @@ jobs:
       - run: |
           chmod +x gradlew; ./gradlew compileJava --no-configuration-cache > /tmp/b.log 2>&1 || tail -60 /tmp/b.log
           mkdir -p /tmp/out
-          MC=$(find . ~/.gradle -name "minecraft-merged*.jar" ! -name "*sources*" | grep -i 'loom.mappings\|layered\|mojang\|mojmap' | head -1); [ -z "$MC" ] && MC=$(find . ~/.gradle -name "minecraft-*.jar" ! -name "*sources*" | head -1)
-          CP=$(find . ~/.gradle -name "*.jar" ! -name "*sources*" | grep -E "minecraft-merged|voicechat-api|fabric-|joml|blaze" | grep -v intermediary | tr '\n' ':')
-          echo "$MC" > /tmp/out/sig.txt
-          while read c; do [ -n "$c" ] && { echo "=== $c"; javap -protected -cp "$MC:$CP" "$c" 2>&1; }; done < sig.list >> /tmp/out/sig.txt
+          set +e
+          for j in $(find ~/.gradle .gradle -name "*.jar" -size +8M | grep -v sources); do if unzip -l "$j" | grep -q "net/minecraft/client/player/LocalPlayer.class"; then MC=$j; fi; done
+          CP=$(find ~/.gradle .gradle -name "*.jar" ! -name "*sources*" | grep -E "voicechat-api|fabric-|joml|authlib|brigadier|fastutil" | tr '\n' ':')
+          while read c; do [ -n "$c" ] && { echo "=== $c"; javap -protected -cp "$MC:$CP" "$c" 2>&1 | grep -v '^Compiled'; }; done < sig.list > /tmp/out/sig.txt
+          tail -40 /tmp/b.log > /tmp/out/build.log; wc -l /tmp/out/sig.txt
           cd /tmp/out && git init -q -b phone-sig && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm sig
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" phone-sig
