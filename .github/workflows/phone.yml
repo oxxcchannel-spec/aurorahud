@@ -32,7 +32,10 @@ jobs:
       - name: play
         run: |
           [ -f /tmp/fail ] && exit 0
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins alsa-utils > /dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor; pactl info | tail -4
+          printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
+          for d in build/run/clientGameTest run; do mkdir -p $d/config/voicechat; printf 'onboarding_finished=true\ndisabled=false\nmuted=false\n' > $d/config/voicechat/voicechat-client.properties; done
           export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true
           for try in 1 2 3; do
           LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
@@ -42,7 +45,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp /tmp/build_short.log /tmp/out/ || true
-          [ -f /tmp/game.log ] && grep -vE "Downloading|^$" /tmp/game.log | tail -400 > /tmp/out/game.log || true
+          [ -f /tmp/game.log ] && grep -vE "Downloading|^$|resource path" /tmp/game.log | tail -400 > /tmp/out/game.log || true
           find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/out/ \; || true
           cp build/libs/auroraphone-*.jar /tmp/out/ 2>/dev/null || true; rm -f /tmp/out/*-sources.jar
           cd /tmp/out && git init -q -b phone-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out

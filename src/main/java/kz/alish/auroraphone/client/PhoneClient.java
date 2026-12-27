@@ -22,7 +22,7 @@ public class PhoneClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category cat = KeyMapping.Category.register(AuroraPhone.id("main"));
-		open = key("open", GLFW.GLFW_KEY_O, cat);
+		open = key("open", GLFW.GLFW_KEY_I, cat);
 		accept = key("accept", GLFW.GLFW_KEY_UNKNOWN, cat);
 		hangup = key("hangup", GLFW.GLFW_KEY_UNKNOWN, cat);
 		mute = key("mute", GLFW.GLFW_KEY_UNKNOWN, cat);

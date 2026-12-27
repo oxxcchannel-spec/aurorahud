@@ -175,9 +175,9 @@ public class PhoneShots implements FabricClientGameTest {
 	private void run() throws Exception {
 		check("сервер телефонии найден", cl(() -> PhoneState.serverHas));
 		check("голосовой чат на сервере есть", cl(() -> PhoneState.serverVoice));
-		c.getInput().pressKey(GLFW.GLFW_KEY_O);
+		c.getInput().pressKey(GLFW.GLFW_KEY_I);
 		c.waitTicks(15);
-		check("клавиша O открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().screen instanceof PhoneScreen));
+		check("клавиша I открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().screen instanceof PhoneScreen));
 		shot("p01_home");
 		String helper = PhoneServer.HELPER.toString();
 		screen("CONTACTS", null);
@@ -235,12 +235,14 @@ public class PhoneShots implements FabricClientGameTest {
 		check("звонок завершён", cl(() -> PhoneState.call == null));
 		w.getServer().runOnServer(s -> check("на сервере линия свободна", PhoneServer.of(s).lineSize(me) == 0));
 
+		c.waitTicks(60);
 		// второй игрок
 		UUID a = fake("Sasasako", 60, 60), b = fake("Danik", 5, 0);
 		check("новый контакт в сети", cl(() -> PhoneState.CONTACTS.containsKey(a.toString()) && PhoneState.CONTACTS.get(a.toString()).online));
 		act(a, "msg", null, "peer", me.toString(), "text", "Го на базу, я нашёл алмазы");
 		act(a, "msg", null, "peer", "all", "text", "Всем привет!");
 		check("непрочитанные", c.computeOnClient(mc -> PhoneState.unreadAll()) == 2);
+		c.waitTicks(10);
 		shot("p09_toast");
 		screen("HOME", null);
 		shot("p10_home_unread");
@@ -255,7 +257,7 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p11_ring_hud");
 		act(b, "call", null, "to", me.toString(), "video", false);
 		check("занято для третьего", lastOf(b, "ended") != null && Pkt.s(lastOf(b, "ended"), "why").equals("busy"));
-		c.getInput().pressKey(GLFW.GLFW_KEY_O);
+		c.getInput().pressKey(GLFW.GLFW_KEY_I);
 		c.waitTicks(12);
 		shot("p12_ring_phone");
 		c.runOnClient(mc -> PhoneState.accept(true));
@@ -318,6 +320,7 @@ public class PhoneShots implements FabricClientGameTest {
 		c.runOnClient(mc -> PhoneState.hangup());
 		c.waitTicks(5);
 
+		c.waitTicks(50);
 		// отклонил и пропустил
 		c.runOnClient(mc -> PhoneState.dial(a.toString(), false));
 		c.waitTicks(4);
@@ -346,6 +349,7 @@ public class PhoneShots implements FabricClientGameTest {
 		int spam = c.computeOnClient(mc -> PhoneState.CHATS.get(b.toString()).msgs.size());
 		check("защита от спама (" + spam + " из 30)", spam < 15);
 
+		c.waitTicks(50);
 		screen("CHAT", a.toString());
 		shot("p19_chat_calls");
 		screen("CHATS", null);

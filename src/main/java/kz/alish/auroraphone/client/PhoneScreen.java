@@ -658,8 +658,8 @@ public class PhoneScreen extends Screen {
 		if (me == null) return;
 		if (video) {
 			Draw.round(g, L, T, R, BOT, 14, 0xFF0B0714);
-			CallView.stage(g, L, T + 14, R - L, 190, k, ox, oy, true);
-			Draw.round(g, L, T, R, T + 24, 14, 0xFF0B0714);
+			CallView.stage(g, L, T + 14, R - L, 184, k, ox, oy, true);
+			Draw.rect(g, L, T + 14, R, T + 16, 0xFF0B0714);
 			Draw.gradient(g, L, T + 14, R, T + 40, 0xFF0B0714, 0x000B0714);
 			Draw.bold(g, Draw.fit(PhoneState.title(), 96, 0.9f), MID, T + 8, 0.9f, 0xFFFFFFFF, 1);
 			Draw.text(g, PhoneState.status(), MID, T + 19, 0.78f, 0xFF7AF0B0, 1);
@@ -678,7 +678,7 @@ public class PhoneScreen extends Screen {
 			if (talk && o != null && o.muted) Draw.text(g, "микрофон собеседника выключен", MID, 176, 0.68f, DIM, 1);
 		}
 		String warn = PhoneState.voiceWarning();
-		if (warn != null && !PhoneState.ringing()) Draw.text(g, Draw.fit(warn, 134, 0.68f), MID, 205, 0.68f, 0xFFFFC36B, 1);
+		if (warn != null && !PhoneState.ringing()) Draw.text(g, Draw.fit(warn, 134, 0.68f), MID, 206, 0.68f, 0xFFFFC36B, 1);
 
 		if (PhoneState.ringing()) {
 			round(g, "x", MID - 42, 236, 16, RED, 0xFFFFFFFF, PhoneState::hangup);

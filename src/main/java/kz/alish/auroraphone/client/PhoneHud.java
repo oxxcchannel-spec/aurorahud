@@ -51,7 +51,7 @@ final class PhoneHud {
 			Draw.text(g, Draw.fit(t.text(), 128, 0.8f), x + 35, y + 17, 0.8f, 0xFFCBB6F2, 0);
 		}
 		if (PhoneState.call == null && System.currentTimeMillis() - PhoneState.endAt < 2500) {
-			int bw = 150, x = w - bw - 6, y = 6;
+			int bw = 150, x = w - bw - 6, y = 6 + Math.round(38 * note);
 			Draw.round(g, x, y, x + bw, y + 26, 10, 0xE01A1030);
 			Draw.bold(g, Draw.fit(PhoneState.endName, 138, 0.8f), x + bw / 2f, y + 4, 0.8f, 0xFFFFFFFF, 1);
 			Draw.text(g, PhoneState.endText, x + bw / 2f, y + 14, 0.75f, 0xFFFF9AA6, 1);
@@ -77,7 +77,7 @@ final class PhoneHud {
 		}
 		if (m != null && m.muted) Draw.icon(g, "mic_off", x + bw - 10, y + (v ? 10 : 9), 8, 0xFFFF7A8A);
 		String warn = PhoneState.talking() ? PhoneState.voiceWarning() : null;
-		if (warn != null) Draw.text(g, warn, w - 6, y + bh + 3, 0.65f, 0xFFFFC36B, 2);
+		if (warn != null) Draw.text(g, warn, w - 6, y + bh + 3, 0.8f, 0xFFFFC36B, 2);
 		Draw.outline(g, x, y, x + bw, y + bh, 9, 0x907B3BEA);
 	}
 }

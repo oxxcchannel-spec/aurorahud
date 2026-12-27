@@ -3,12 +3,15 @@ package kz.alish.auroraphone.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import kz.alish.auroraphone.AuroraPhone;
 import kz.alish.auroraphone.Pkt;
 import kz.alish.auroraphone.render.Shapes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 import javax.imageio.IIOImage;
@@ -21,6 +24,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -101,8 +105,12 @@ public final class Cam {
 		RenderTarget t = TARGETS.computeIfAbsent(w * 10000 + h, k -> new TextureTarget("aurora phone " + w, w, h, false));
 		BUSY.incrementAndGet();
 		try {
-			RenderSystem.getDevice().createCommandEncoder().clearColorTexture(t.getColorTexture(), 0xFF000000);
-			main.blitAndBlendToTexture(t.getColorTextureView());
+			// без смешивания: у неба прозрачность кадра бывает нулевой, и оно стало бы чёрным
+			try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "aurora phone camera", t.getColorTextureView(), OptionalInt.empty())) {
+				p.setPipeline(RenderPipelines.TRACY_BLIT);
+				p.bindTexture("InSampler", main.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+				p.draw(0, 3);
+			}
 			Screenshot.takeScreenshot(t, img -> {
 				int[] px;
 				try (img) {
