@@ -20,7 +20,7 @@ jobs:
           set +e
           for j in $(find ~/.gradle .gradle -name "*.jar" -size +8M | grep -v sources); do if unzip -l "$j" | grep -q "net/minecraft/client/player/LocalPlayer.class"; then MC=$j; fi; done
           CP=$(find ~/.gradle .gradle -name "*.jar" ! -name "*sources*" | grep -E "voicechat-api|fabric-|joml|authlib|brigadier|fastutil" | tr '\n' ':')
-          while read c; do [ -n "$c" ] && { echo "=== $c"; javap -protected -cp "$MC:$CP" "$c" 2>&1 | grep -v '^Compiled'; }; done < sig.list > /tmp/out/sig.txt
+          while read c; do [ -n "$c" ] && { echo "=== $c"; javap -p -cp "$MC:$CP" "$c" 2>&1 | grep -v '^Compiled'; }; done < sig.list > /tmp/out/sig.txt
           tail -40 /tmp/b.log > /tmp/out/build.log; wc -l /tmp/out/sig.txt
           cd /tmp/out && git init -q -b phone-sig && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm sig
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" phone-sig
