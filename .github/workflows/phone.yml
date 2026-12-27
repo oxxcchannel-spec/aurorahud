@@ -32,7 +32,7 @@ jobs:
       - name: play
         run: |
           [ -f /tmp/fail ] && exit 0
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins alsa-utils > /dev/null
+          sudo apt-get update -qq > /dev/null; sudo apt-get install --no-install-recommends -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins libopenal1 pulseaudio-utils > /dev/null
           (pulseaudio --start --exit-idle-time=-1; sleep 2; pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor; pactl info) > /tmp/pulse.log 2>&1 || true
           printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
           for d in build/run/clientGameTest run; do mkdir -p $d/config/voicechat; printf 'onboarding_finished=true\ndisabled=false\nmuted=false\n' > $d/config/voicechat/voicechat-client.properties; done
