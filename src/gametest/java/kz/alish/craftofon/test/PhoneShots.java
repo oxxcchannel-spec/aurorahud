@@ -226,7 +226,7 @@ public class PhoneShots implements FabricClientGameTest {
 		int s1 = c.computeOnClient(mc -> PhoneScreen.score());
 		check("фигура поставлена мышкой, ряд исчез: " + s0 + " -> " + s1, s1 >= s0 + 14);
 		screen("BOOK", null);
-		mouse(60, 58);
+		mouse(60, 72);
 		c.waitTicks(3);
 		shot("p06e_hover");
 		c.getInput().pressMouse(0);
