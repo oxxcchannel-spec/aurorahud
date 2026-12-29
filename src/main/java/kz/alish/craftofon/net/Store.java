@@ -51,6 +51,13 @@ final class Store {
 		boolean saved, theirs;
 	}
 
+	/** Заблокированный: всё о нём хранится, чтобы разблокировать без потерь. */
+	static final class Banned {
+		Contact contact;
+		Chat chat;
+		List<String> groups = new ArrayList<>();
+	}
+
 	/** Кого я попросил добавить меня: ник или номер. */
 	static final class Ask {
 		String to, token;
@@ -65,6 +72,7 @@ final class Store {
 		Map<String, Group> groups = new LinkedHashMap<>();
 		List<Ask> asks = new ArrayList<>();
 		Set<String> blocked = new HashSet<>();
+		Map<String, Banned> banned = new LinkedHashMap<>();
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

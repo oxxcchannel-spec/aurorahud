@@ -27,6 +27,8 @@ public final class Voice implements PhoneNet.Media {
 	private static final byte[] END = {0};
 
 	public static volatile boolean phoneEffect, auto = true;
+	/** Убирать ли шум из моего микрофона. */
+	public static volatile boolean denoise = true;
 	public static volatile float volume = 1f, micGain = 1f;
 	/** Имя микрофона, пустое — тот, что выбран в системе. */
 	public static volatile String micName = "";
@@ -158,6 +160,7 @@ public final class Voice implements PhoneNet.Media {
 			return;
 		}
 		Level lvl = new Level(0.4f, 14);
+		Clean clean = new Clean();
 		String open = null;
 		long dev = 0;
 		short[] pcm = new short[FRAME];
@@ -184,7 +187,8 @@ public final class Voice implements PhoneNet.Media {
 					continue;
 				}
 				ALC11.alcCaptureSamples(dev, pcm, FRAME);
-				lvl.process(pcm, FRAME, micGain, auto);
+				clean.process(pcm, FRAME, denoise);
+				lvl.process(pcm, FRAME, micGain, auto, clean.voice);
 				level = Math.max(level * 0.8f, lvl.speech ? Math.min(1, lvl.rms * lvl.gain() * micGain * 5) : 0);
 				if (!lvl.speech) {
 					if (was) out.accept(END);
@@ -203,6 +207,7 @@ public final class Voice implements PhoneNet.Media {
 			micError = "Ошибка микрофона";
 			Craftofon.LOG.warn("Микрофон: {}", e.toString());
 		} finally {
+			clean.close();
 			if (dev != 0) {
 				ALC11.alcCaptureStop(dev);
 				ALC11.alcCaptureCloseDevice(dev);

@@ -66,6 +66,7 @@ public final class Face {
 
 	private static void face(GuiGraphics g, String id, int x, int y, int size, boolean dim) {
 		PhoneState.Contact c = PhoneState.CONTACTS.get(id);
+		if (c == null) for (PhoneState.Blocked b : PhoneState.BLOCKED) if (b.c().id.equals(id)) c = b.c();
 		Minecraft mc = Minecraft.getInstance();
 		boolean me = id.equals(PhoneState.me());
 		if (c == null && !(me && mc.player != null) || id.equals(PhoneState.HELPER)) {

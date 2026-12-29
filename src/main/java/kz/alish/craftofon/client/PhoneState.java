@@ -79,7 +79,13 @@ public final class PhoneState {
 	public static String endText = "", endName = "", endId = "";
 	public static long endAt;
 	public static boolean online, clockWrong;
-	public static int frames, blocked;
+	public static int frames;
+
+	/** Заблокированный человек. */
+	public record Blocked(String pub, Contact c) {
+	}
+
+	public static final List<Blocked> BLOCKED = new ArrayList<>();
 
 	public record Toast(String peer, String title, String text, long at) {
 	}
@@ -329,7 +335,17 @@ public final class PhoneState {
 				for (JsonElement e : o.getAsJsonArray("contacts")) contact(e.getAsJsonObject());
 				for (JsonElement e : o.getAsJsonArray("requests")) REQUESTS.add(new Request(s(e.getAsJsonObject(), "pub"), s(e.getAsJsonObject(), "id"), s(e.getAsJsonObject(), "name")));
 				for (JsonElement e : o.getAsJsonArray("asks")) ASKS.add(s(e.getAsJsonObject(), "to"));
-				blocked = (int) l(o, "blocked");
+				BLOCKED.clear();
+				for (JsonElement e : o.getAsJsonArray("blocked")) {
+					JsonObject x = e.getAsJsonObject();
+					Contact c = new Contact();
+					c.id = s(x, "id");
+					c.name = s(x, "name");
+					c.uuid = s(x, "uuid");
+					c.tex = s(x, "tex");
+					c.sig = s(x, "sig");
+					BLOCKED.add(new Blocked(s(x, "pub"), c));
+				}
 			}
 			case "contact" -> contact(o.getAsJsonObject("c"));
 			case "groups" -> {
@@ -465,5 +481,7 @@ public final class PhoneState {
 		Snd.tick();
 		Holding.tick();
 		Games.tick();
+		ClipRec.tick();
+		Fx.tick(Cam.mode());
 	}
 }

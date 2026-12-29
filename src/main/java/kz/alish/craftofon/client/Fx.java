@@ -14,7 +14,23 @@ public final class Fx {
 	/** Что выбрано сейчас: действует на фото, кружки и видеозвонок. */
 	public static int mask, filter, pose;
 
+	private static int was;
+
 	private Fx() {
+	}
+
+	public static void reset() {
+		mask = filter = pose = 0;
+	}
+
+	/** Камеру переключили или выключили — маска, фильтр и поза снимаются. */
+	static void tick(int mode) {
+		if (mode == was) return;
+		if (was != 0) {
+			reset();
+			PhoneScreen.trayOff();
+		}
+		was = mode;
 	}
 
 	private static int rgb(float r, float g, float b) {

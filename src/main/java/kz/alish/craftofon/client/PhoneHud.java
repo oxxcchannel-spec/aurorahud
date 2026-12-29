@@ -26,6 +26,7 @@ final class PhoneHud {
 			return;
 		}
 		way(g, mc);
+		ClipRec.hud(g);
 		boolean rg = PhoneState.ringing();
 		ring += ((rg ? 1 : 0) - ring) * Math.min(1, dt * 10);
 		PhoneState.Toast t = PhoneState.toast;

@@ -11,6 +11,7 @@ public final class Holding {
 	private static final Map<String, Integer> OTHERS = new HashMap<>();
 	private static int told;
 	private static long toldAt;
+	private static boolean sure = true;
 
 	private Holding() {
 	}
@@ -33,6 +34,7 @@ public final class Holding {
 	}
 
 	private static int me() {
+		if (Cam.clipping()) return Cam.mode() == 1 ? 2 + Fx.pose : 1;
 		if (Minecraft.getInstance().screen instanceof PhoneScreen s) return s.selfie() ? 2 + Fx.pose : PhoneState.streaming() == 1 ? 2 : 1;
 		return PhoneState.call == null || !Cfg.get().overlay ? 0 : PhoneState.streaming() == 1 ? 2 : 1;
 	}
@@ -41,7 +43,10 @@ public final class Holding {
 	static void tick() {
 		int v = Minecraft.getInstance().player == null ? 0 : me();
 		long now = System.currentTimeMillis();
-		if (v == told || now - toldAt < 300) return;
+		// каждая перемена повторяется ещё раз через три секунды: записка могла потеряться
+		boolean again = !sure && now - toldAt > 3000;
+		if (v == told && !again || now - toldAt < 300) return;
+		sure = v == told;
 		told = v;
 		toldAt = now;
 		PhoneState.net().hold(v);

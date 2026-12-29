@@ -524,17 +524,58 @@ public final class PhoneNet {
 		return store.dirty = true;
 	}
 
-	public void remove(String id, boolean block) {
-		Store.Contact c = store.data.contacts.get(id);
+	/** Удалить из телефона совсем. */
+	public void remove(String id) {
+		Store.Contact c = gone(id);
 		if (c == null) return;
-		if (call != null && call.peers.containsKey(id)) hangup();
 		for (Store.Group g : store.data.groups.values()) g.members.remove(id);
-		to(id, "off");
-		if (block) store.data.blocked.add(c.pub);
 		store.forget(id);
-		live.remove(id);
 		store.save();
 		sync();
+	}
+
+	/** Попрощаться с человеком: звонок закончен, для него меня нет в сети. */
+	private Store.Contact gone(String id) {
+		Store.Contact c = store.data.contacts.get(id);
+		if (c == null) return null;
+		if (call != null && call.peers.containsKey(id)) hangup();
+		to(id, "off");
+		emit("hold", "name", c.name, "v", 0);
+		live.remove(id);
+		return c;
+	}
+
+	/** Заблокировать: он не видит меня и не может писать и звонить. Переписка прячется и вернётся вместе с ним. */
+	public void block(String id) {
+		Store.Contact c = gone(id);
+		if (c == null) return;
+		Store.Banned b = new Store.Banned();
+		b.contact = c;
+		b.chat = store.data.chats.remove(id);
+		for (Store.Group g : store.data.groups.values()) if (g.members.remove(id)) b.groups.add(g.id);
+		store.data.contacts.remove(id);
+		store.data.blocked.add(c.pub);
+		store.data.banned.put(c.pub, b);
+		store.dirty = true;
+		store.save();
+		sync();
+	}
+
+	/** Разблокировать: человек возвращается в книжку с перепиской и группами. */
+	public void unblock(String pub) {
+		if (!store.data.blocked.remove(pub)) return;
+		Store.Banned b = store.data.banned.remove(pub);
+		if (b != null && b.contact != null) {
+			String id = b.contact.id;
+			store.data.contacts.putIfAbsent(id, b.contact);
+			if (b.chat != null) store.data.chats.putIfAbsent(id, b.chat);
+			for (String g : b.groups) if (store.data.groups.containsKey(g)) store.data.groups.get(g).members.add(id);
+		}
+		store.dirty = true;
+		store.save();
+		sync();
+		if (b != null && b.contact != null) presence(b.contact.id, true, true);
+		here();
 	}
 
 	/** Прямая связь с этим человеком: быстро, но он сможет узнать мой IP. */
@@ -548,12 +589,6 @@ public final class PhoneNet {
 			state(call.myVideo, call.muted);
 		}
 		emit("contact", "c", contactJson(c));
-	}
-
-	public void unblockAll() {
-		store.data.blocked.clear();
-		store.dirty = true;
-		people();
 	}
 
 	// ---------- состояние для экрана ----------
@@ -573,9 +608,15 @@ public final class PhoneNet {
 		JsonArray cs = new JsonArray(), rs = new JsonArray(), as = new JsonArray();
 		for (Request q : requests.values()) rs.add(j("pub", q.pub, "id", q.id, "name", q.who.name));
 		for (Store.Ask a : store.data.asks) as.add(j("to", a.to));
+		JsonArray bs = new JsonArray();
+		for (String p : store.data.blocked) {
+			Store.Banned b = store.data.banned.get(p);
+			Store.Contact c = b == null ? null : b.contact;
+			bs.add(j("pub", p, "id", Keys.number(un64(p)), "name", c == null ? "Без имени" : c.name, "uuid", c == null ? "" : c.uuid, "tex", c == null ? "" : c.tex, "sig", c == null ? "" : c.sig));
+		}
 		cs.add(j("id", HELPER, "name", "Проверка связи", "uuid", "", "tex", "", "sig", "", "online", true, "here", true));
 		for (Store.Contact c : store.data.contacts.values()) cs.add(contactJson(c));
-		emit("people", "contacts", cs, "requests", rs, "asks", as, "blocked", store.data.blocked.size());
+		emit("people", "contacts", cs, "requests", rs, "asks", as, "blocked", bs);
 	}
 
 	private static JsonObject msg(Store.Msg m) {

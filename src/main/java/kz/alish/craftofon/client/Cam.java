@@ -87,7 +87,7 @@ public final class Cam {
 	/** Снимается кадр: свой телефон в нём не нужен. */
 	public static boolean filming;
 	/** Насколько далеко рука с фронтальной камерой. */
-	public static float dist = 1.5f;
+	public static float dist = 2.4f;
 	private static int finder;
 	private static long finderAt;
 	private static final java.util.Set<String> ASKED = new java.util.HashSet<>();
@@ -99,6 +99,7 @@ public final class Cam {
 	}
 
 	private static int finder() {
+		if (rec != null) return clipMode;
 		return System.nanoTime() - finderAt < 300_000_000L ? finder : 0;
 	}
 
@@ -145,7 +146,17 @@ public final class Cam {
 
 	private static volatile Rec rec;
 
+	/** Чем снимается кружок: 1 — лицо, 2 — то, что вижу. */
+	static int clipMode = 1;
+
+	/** Какая камера сейчас работает: 0 — никакая, 1 — лицо, 2 — обычная. */
+	public static int mode() {
+		int f = finder();
+		return f != 0 ? f : PhoneState.streaming();
+	}
+
 	public static void clipStart() {
+		clipMode = 1;
 		rec = new Rec();
 	}
 

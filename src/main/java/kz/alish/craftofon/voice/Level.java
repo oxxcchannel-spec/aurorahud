@@ -1,21 +1,22 @@
 package kz.alish.craftofon.voice;
 
 /** Выравнивание громкости: тихий голос поднимает, громкий придерживает, шум в паузах не трогает. */
-final class Level {
+public final class Level {
 	private static final float GOAL = 0.13f;
 	private final float min, max;
 	private float gain = 1, noise = 0.002f, x1, y1;
 	private int hold;
 	/** Громкость кадра до усиления и говорят ли сейчас. */
 	float rms;
-	boolean speech;
+	public boolean speech;
 
-	Level(float min, float max) {
+	public Level(float min, float max) {
 		this.min = min;
 		this.max = max;
 	}
 
-	void process(short[] a, int n, float extra, boolean auto) {
+	/** voice — насколько это похоже на голос: по мнению шумоподавления, от 0 до 1. */
+	public void process(short[] a, int n, float extra, boolean auto, float voice) {
 		double sum = 0;
 		for (int i = 0; i < n; i++) {
 			// срез гула ниже 90 Гц
@@ -28,7 +29,7 @@ final class Level {
 		rms = (float) Math.sqrt(sum / n);
 		// уровень шума: быстро вниз, медленно вверх
 		noise += (rms - noise) * (rms < noise ? 0.2f : 0.002f);
-		boolean loud = rms > Math.max(0.0028f, Math.min(0.02f, noise * 2.6f));
+		boolean loud = rms > Math.max(0.0028f, Math.min(0.02f, noise * 2.6f)) && voice > 0.25f;
 		if (loud) hold = 25;
 		else if (hold > 0) hold--;
 		speech = hold > 0;

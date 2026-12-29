@@ -17,13 +17,14 @@ jobs:
       - name: compat mods
         run: |
           mkdir -p compat
-          for m in sodium iris immediatelyfast simple-voice-chat ferrite-core; do
+          for m in sodium iris immediatelyfast simple-voice-chat ferrite-core entityculling appleskin; do
             case $m in iris) want='^1.10.8';; sodium) want='0.8.15-beta.1';; immediatelyfast) want='1.14.3';; *) want='.';; esac
             j=$(curl -s -A "craftofon-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
             u=$(echo "$j" | jq -r --arg w "$want" '([.[]|select(.version_number|test($w))][0] // .[0]).files[0].url')
             echo "$m $u"; curl -sL -A "craftofon-ci" -o "compat/$m.jar" "$u"
           done
-          for m in immediatelyfast iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
+          curl -sL -o compat/aurorahud.jar https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-out/aurorahud-2.5.0.jar
+          for m in immediatelyfast iris entityculling; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
       - name: build
         run: |
           chmod +x gradlew
@@ -32,8 +33,9 @@ jobs:
       - name: play
         run: |
           [ -f /tmp/fail ] && exit 0
-          sudo apt-get update -qq > /dev/null; sudo apt-get install --no-install-recommends -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins libopenal1 pulseaudio-utils > /dev/null
+          sudo apt-get update -qq > /dev/null; sudo apt-get install --no-install-recommends -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins libopenal1 pulseaudio-utils espeak-ng sox > /dev/null
           (pulseaudio --start --exit-idle-time=-1; sleep 2; pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor; pactl info) > /tmp/pulse.log 2>&1 || true
+          espeak-ng -v ru -w /tmp/sp.wav 'Привет, это проверка связи. Пойдём на базу, я нашёл алмазы и железо. Осторожно, сзади крипер!' && sox /tmp/sp.wav -r 48000 -c 1 -b 16 -e signed-integer /tmp/speech.raw gain -n -9 || true
           printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
           for d in build/run/clientGameTest run; do mkdir -p $d/config/voicechat; printf 'onboarding_finished=true\ndisabled=false\nmuted=false\n' > $d/config/voicechat/voicechat-client.properties; done
           export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true

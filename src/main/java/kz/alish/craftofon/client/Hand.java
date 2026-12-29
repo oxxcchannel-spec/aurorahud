@@ -41,7 +41,7 @@ public final class Hand {
 	}
 
 	private static boolean mini() {
-		return PhoneState.call != null && Cfg.get().overlay && !Minecraft.getInstance().options.hideGui;
+		return (PhoneState.call != null || Cam.clipping()) && Cfg.get().overlay && !Minecraft.getInstance().options.hideGui;
 	}
 
 	/** Нужен ли телефон в руке (или он ещё опускается). */
@@ -119,6 +119,12 @@ public final class Hand {
 	/** Живой экран: во время звонка — видео или лицо, имя и время. */
 	private static void screen(PoseStack p, SubmitNodeCollector n, int h) {
 		float t = h / 2f, x1 = -80, x2 = 80, top = t - 8;
+		Cam.Tex own = PhoneState.call == null && Cam.clipping() && !gui() ? Cam.get("clipme") : null;
+		if (own != null) {
+			Phone3D.picture(p, n, Phone3D.block("black_concrete"), 16, 16, x1, -t + 28, x2, top, 1, 0xFFFFFFFF);
+			Phone3D.picture(p, n, own.id(), own.w(), own.h(), -76, 8 - 76, 76, 8 + 76, 2, 0xFFFFFFFF);
+			return;
+		}
 		if (gui() || PhoneState.call == null) {
 			back(p, n, x1, -t + 28, x2, top);
 			return;

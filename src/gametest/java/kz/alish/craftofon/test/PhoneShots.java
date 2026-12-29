@@ -170,6 +170,57 @@ public class PhoneShots implements FabricClientGameTest {
 		if (failed > 0) throw new AssertionError("ошибок: " + failed);
 	}
 
+	/** Шумоподавление: речь остаётся, шум уходит. */
+	private void noise() throws Exception {
+		var f = java.nio.file.Path.of("/tmp/speech.raw");
+		if (!Files.exists(f)) {
+			System.out.println("PHONETEST нет записи речи");
+			return;
+		}
+		short[] sp = new short[(int) (Files.size(f) / 2)];
+		java.nio.ByteBuffer.wrap(Files.readAllBytes(f)).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(sp);
+		for (int m = 0; m < 4; m++) {
+			var r = new java.util.Random(5);
+			var cl = new kz.alish.craftofon.voice.Clean();
+			var lv = new kz.alish.craftofon.voice.Level(0.4f, 14);
+			int n = 0, on = 0, loud = 0, kept = 0;
+			double in = 0, out = 0, quiet = 0;
+			float hum = 0;
+			for (int i = 0; i + 960 <= sp.length; i += 960) {
+				short[] b = new short[960];
+				double e = 0;
+				for (int k = 0; k < 960; k++) {
+					e += (double) sp[i + k] * sp[i + k];
+					hum += 0.05f * ((float) r.nextGaussian() - hum);
+					// стук клавиш четыре раза в секунду и шум вентилятора
+					double no = 900 * r.nextGaussian() * 0.4 + hum * 2500 + ((i + k) % 12000 < 300 ? 5000 * r.nextGaussian() * (1 - (i + k) % 12000 / 300.0) : 0);
+					b[k] = (short) Math.max(-32767, Math.min(32767, (m == 0 || m == 3 ? 0 : no) + (m == 1 ? 0 : sp[i + k] * (m == 3 ? 0.12 : 0.6))));
+				}
+				boolean talk = Math.sqrt(e / 960) > 700;
+				double a = 0, z = 0;
+				for (short v : b) a += v * v;
+				cl.process(b, 960, true);
+				for (short v : b) z += v * v;
+				lv.process(b, 960, 1, true, cl.voice);
+				if (i < 48000) continue;
+				n++;
+				in += a;
+				out += z;
+				if (talk) {
+					loud++;
+					if (lv.speech) kept++;
+				} else if (lv.speech) on++;
+			}
+			cl.close();
+			System.out.printf("PHONETEST шум %s: громкость %.0f -> %.0f, речь передана %d из %d, лишнего %d из %d%n", new String[]{"только речь", "только шум", "речь с шумом", "тихая речь"}[m], Math.sqrt(in / n / 960), Math.sqrt(out / n / 960), kept, loud, on, n - loud);
+		}
+		check("шумоподавление работает", kz.alish.craftofon.voice.Clean.works());
+		c.runOnClient(mc -> {
+			Cfg.get().denoise = false;
+			Cfg.get().apply();
+		});
+	}
+
 	private void run() throws Exception {
 		String helper = PhoneState.HELPER, me = PhoneState.me();
 		Friend f = new Friend("Sasasako");
@@ -301,15 +352,31 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p05v_voice");
 		// кружок
 		c.runOnClient(mc -> {
-			Fx.mask = 1;
 			((PhoneScreen) mc.screen).clip("start");
 		});
-		c.waitTicks(60);
+		c.waitTicks(3);
+		check("телефон убран, запись идёт", cl(() -> net.minecraft.client.Minecraft.getInstance().screen == null && Cam.clipping()));
+		c.runOnClient(mc -> Fx.mask = 1);
+		double x0 = c.computeOnClient(mc -> mc.player.getZ());
+		c.getInput().holdKey(GLFW.GLFW_KEY_W);
+		c.waitTicks(20);
+		shot("p41_clip_walk");
+		c.getInput().releaseKey(GLFW.GLFW_KEY_W);
+		double x1 = c.computeOnClient(mc -> mc.player.getZ());
+		check("во время кружка можно идти: " + (x1 - x0), Math.abs(x1 - x0) > 1);
+		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.waitTicks(16);
 		shot("p41_clip_rec");
-		c.runOnClient(mc -> {
-			((PhoneScreen) mc.screen).clip("send");
-			Fx.mask = 0;
-		});
+		c.getInput().holdKey(GLFW.GLFW_KEY_S);
+		c.waitTicks(20);
+		c.getInput().releaseKey(GLFW.GLFW_KEY_S);
+		check("и с открытым телефоном тоже", Math.abs(c.computeOnClient(mc -> mc.player.getZ()) - x1) > 0.7);
+		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.waitTicks(6);
+		c.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		c.waitTicks(3);
+		check("после кружка маска снята", Fx.mask == 0 && !Cam.clipping());
+		screen("CHAT", a);
 		check("кружок дошёл", soon(() -> Pkt.s(f.last("msg").o(), "type").equals("clip")));
 		byte[] cb = f.n.photoBytes(Pkt.l(f.last("msg").o(), "id"));
 		var cl = kz.alish.craftofon.net.Clip.read(cb);
@@ -329,6 +396,18 @@ public class PhoneShots implements FabricClientGameTest {
 		screen("CHATS", null);
 		shot("p22_wall");
 		c.runOnClient(mc -> Cfg.get().photo = "");
+		// чёрный список
+		String st = crowd.get(1).n.me;
+		c.runOnClient(mc -> PhoneState.net().block(st));
+		c.waitTicks(10);
+		screen("BLOCKED", null);
+		shot("p50_blocked");
+		check("заблокирован", cl(() -> PhoneState.BLOCKED.size() == 1 && !PhoneState.CONTACTS.containsKey(st)));
+		screen("BOOK", null);
+		shot("p51_book_blocked");
+		c.runOnClient(mc -> PhoneState.net().unblock(PhoneState.BLOCKED.getFirst().pub()));
+		check("разблокирован и снова виден", soon(() -> PhoneState.BLOCKED.isEmpty() && PhoneState.CONTACTS.containsKey(st) && PhoneState.CONTACTS.get(st).online));
+		noise();
 		screen("SETTINGS", null);
 		shot("p06_settings");
 		c.runOnClient(mc -> {
@@ -518,9 +597,13 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(10);
 		shot("p44_call_tray");
 		c.runOnClient(mc -> {
-			Fx.mask = 0;
 			PhoneScreen.tray(false, 0);
+			PhoneState.state(2, false);
 		});
+		c.waitTicks(5);
+		check("переключил камеру — маска снята", Fx.mask == 0);
+		c.runOnClient(mc -> PhoneState.state(1, false));
+		c.waitTicks(5);
 		System.out.println("PHONETEST кадр лица " + Cam.lastBytes + " байт, отправлено " + Cam.sent);
 		byte[] fr = f.lastFrame;
 		int p0 = Voice.played;

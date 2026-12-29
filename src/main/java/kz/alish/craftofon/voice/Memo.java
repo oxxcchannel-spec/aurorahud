@@ -56,12 +56,14 @@ public final class Memo {
 		recording = true;
 		run("craftofon-memo", () -> {
 			long dev = 0;
+			Clean clean = null;
 			try {
 				OpusEncoder enc = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
 				enc.setBitrate(14000);
 				enc.setComplexity(9);
 				dev = Voice.open();
 				Level lvl = new Level(0.4f, 14);
+				clean = new Clean();
 				if (dev == 0) {
 					error = "Микрофон не найден";
 					return;
@@ -75,7 +77,8 @@ public final class Memo {
 						continue;
 					}
 					ALC11.alcCaptureSamples(dev, pcm, FRAME);
-					lvl.process(pcm, FRAME, Voice.micGain, Voice.auto);
+					clean.process(pcm, FRAME, Voice.denoise);
+					lvl.process(pcm, FRAME, Voice.micGain, Voice.auto, clean.voice);
 					Voice.level = Math.max(Voice.level * 0.8f, Math.min(1, lvl.rms * lvl.gain() * 5));
 					int n = enc.encode(pcm, 0, FRAME, b, 0, b.length);
 					synchronized (o) {
@@ -90,6 +93,7 @@ public final class Memo {
 				error = "Ошибка микрофона";
 				Craftofon.LOG.warn("Запись: {}", e.toString());
 			} finally {
+				if (clean != null) clean.close();
 				if (dev != 0) {
 					ALC11.alcCaptureStop(dev);
 					ALC11.alcCaptureCloseDevice(dev);

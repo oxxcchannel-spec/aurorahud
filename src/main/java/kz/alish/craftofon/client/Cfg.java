@@ -12,13 +12,15 @@ public final class Cfg {
 	public int ringtone = 0;
 	public float ringVolume = 0.8f, voice = 1.3f, micGain = 1f, around = 0.6f;
 	/** trubka — глухой звук как из трубки, auto — выравнивать громкость, share — собеседник слышит звуки вокруг меня. */
-	public boolean trubka = false, auto = true, share = true, silent = false, overlay = true;
+	public boolean trubka = false, auto = true, share = true, denoise = true, silent = false, overlay = true;
 	/** Можно ли найти меня по нику с другого сервера. По номеру можно всегда. */
 	public boolean findable = true;
 	public String mic = "";
 	/** 0 — экономно, 1 — средне, 2 — чётко. */
 	public int video = 1;
 	public int wallpaper = 0;
+	/** Насколько далеко камера в селфи, кружках и видеозвонке, в блоках. */
+	public float dist = 2.4f;
 	/** Размер телефона: 0 — мелкий, 1 — средний, 2 — крупный. */
 	public int size = 1;
 	/** Снимок из альбома вместо обоев, пустая строка — обычные обои. */
@@ -65,6 +67,8 @@ public final class Cfg {
 	public void apply() {
 		Voice.phoneEffect = trubka;
 		Voice.auto = auto;
+		Voice.denoise = denoise;
+		Cam.dist = Math.max(1, Math.min(6, dist));
 		Voice.volume = voice;
 		Voice.micGain = micGain;
 		Voice.micName = mic;
