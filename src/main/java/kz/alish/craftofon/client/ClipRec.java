@@ -51,7 +51,7 @@ public final class ClipRec {
 	}
 
 	private static boolean down(Minecraft mc, int key) {
-		return GLFW.glfwGetKey(mc.getWindow().handle(), key) == GLFW.GLFW_PRESS;
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key);
 	}
 
 	static void tick() {

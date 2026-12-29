@@ -473,7 +473,7 @@ public class PhoneScreen extends Screen {
 			var key = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(m);
 			// пробел в камере — это спуск, а не прыжок
 			boolean on = w && key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM && key.getValue() > 0 && !(page == Page.CAMERA && free() && m == o.keyJump);
-			m.setDown(on && GLFW.glfwGetKey(mc.getWindow().handle(), key.getValue()) == GLFW.GLFW_PRESS);
+			m.setDown(on && com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key.getValue()));
 		}
 	}
 
