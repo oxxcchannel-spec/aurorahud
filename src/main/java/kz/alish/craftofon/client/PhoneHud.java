@@ -60,8 +60,12 @@ final class PhoneHud {
 	/** Разговор во время игры: маленький телефон в левой руке. Управлять — открыв его. */
 	private static void mini(GuiGraphics g, int w, int h, String key) {
 		if (!Cfg.get().overlay) return;
+		if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+			String w1 = PhoneState.warning();
+			if (w1 != null) Mc.text(g, w1, 6, h / 3, 0xFFFF5555, 0, true);
+			return;
+		}
 		int bw = Math.max(72, Math.min(104, h * 2 / 7)), bh = bw * 17 / 10, x = 14 + bw / 5, y = h - bh - 34, foot = 26;
-		Hand.hold((x + bw * 0.5f) / w, (y + bh * 0.8f) / h, bw / (float) w * 0.9f);
 		Mc.panel(g, x, y, x + bw, y + bh);
 		Mc.inset(g, x + 6, y + 6, x + bw - 6, y + bh - foot, 0xFF000000);
 		if (PhoneState.talking()) CallView.stage(g, x + 6, y + 6, bw - 12, bh - foot - 6);

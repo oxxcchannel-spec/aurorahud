@@ -60,6 +60,8 @@ public final class Voice implements PhoneNet.Media {
 	@Override
 	public void start(String who) {
 		int s = ++session;
+		Memo.cancel();
+		Memo.stopPlay();
 		peer = who;
 		synchronized (jitter) {
 			jitter.clear();

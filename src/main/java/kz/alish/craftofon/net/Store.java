@@ -40,6 +40,14 @@ final class Store {
 		String id, pub, name = "?", uuid = "", tex = "", sig = "";
 		/** Разрешил прямую связь: собеседник сможет узнать мой IP. */
 		boolean direct;
+		/** saved — я сохранил его в книжку, theirs — он меня. Когда оба, звонить можно с любых серверов. */
+		boolean saved, theirs;
+	}
+
+	/** Кого я попросил добавить меня: ник или номер. */
+	static final class Ask {
+		String to, token;
+		long time;
 	}
 
 	static final class Data {
@@ -47,6 +55,7 @@ final class Store {
 		String priv, pub;
 		Map<String, Contact> contacts = new LinkedHashMap<>();
 		Map<String, Chat> chats = new LinkedHashMap<>();
+		List<Ask> asks = new ArrayList<>();
 		Set<String> blocked = new HashSet<>();
 	}
 
@@ -67,7 +76,7 @@ final class Store {
 					keys = Keys.load(Base64.getDecoder().decode(d.priv), Base64.getDecoder().decode(d.pub));
 					data = d;
 					// случайные прохожие не копятся
-					data.contacts.values().removeIf(c -> !c.direct && !data.chats.containsKey(c.id));
+					data.contacts.values().removeIf(c -> !c.direct && !c.saved && !c.theirs && !data.chats.containsKey(c.id));
 				}
 			}
 		} catch (Exception e) {
@@ -114,8 +123,8 @@ final class Store {
 		m.text = text;
 		c.msgs.add(m);
 		while (c.msgs.size() > KEEP) drop(c.msgs.removeFirst());
-		if (type.equals("photo")) {
-			List<Msg> p = c.msgs.stream().filter(x -> x.type.equals("photo")).toList();
+		if (heavy(type)) {
+			List<Msg> p = c.msgs.stream().filter(x -> heavy(x.type)).toList();
 			for (int i = 0; i < p.size() - KEEP_PHOTOS; i++) {
 				drop(p.get(i));
 				c.msgs.remove(p.get(i));
@@ -139,14 +148,19 @@ final class Store {
 	}
 
 	private void drop(Msg m) {
-		if (!m.type.equals("photo")) return;
+		if (!heavy(m.type)) return;
 		try {
 			Files.deleteIfExists(photo(m.id));
 		} catch (Exception ignored) {
 		}
 	}
 
+	/** Сообщения, у которых есть файл: фото и голосовые. */
+	private static boolean heavy(String type) {
+		return type.equals("photo") || type.equals("voice");
+	}
+
 	Path photo(long id) {
-		return dir.resolve("photos").resolve(id + ".jpg");
+		return dir.resolve("photos").resolve(id + ".dat");
 	}
 }

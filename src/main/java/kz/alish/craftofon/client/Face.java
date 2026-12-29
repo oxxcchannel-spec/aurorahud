@@ -28,7 +28,7 @@ public final class Face {
 	private Face() {
 	}
 
-	private static PlayerSkin skin(PhoneState.Contact c) {
+	static PlayerSkin skin(PhoneState.Contact c) {
 		Minecraft mc = Minecraft.getInstance();
 		var n = mc.getConnection();
 		if (n != null) for (PlayerInfo i : n.getOnlinePlayers()) if (i.getProfile().name().equalsIgnoreCase(c.name)) return i.getSkin();

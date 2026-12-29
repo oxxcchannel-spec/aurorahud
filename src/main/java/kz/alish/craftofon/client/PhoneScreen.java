@@ -2,13 +2,19 @@ package kz.alish.craftofon.client;
 
 import kz.alish.craftofon.net.Keys;
 import kz.alish.craftofon.render.Mc;
+import kz.alish.craftofon.voice.Memo;
 import kz.alish.craftofon.voice.Voice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
@@ -34,7 +40,7 @@ public class PhoneScreen extends Screen {
 	private static final String[] TUNES = {"колокольчик", "арфа", "8 бит", "хрусталь"};
 	private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm"), DM = DateTimeFormatter.ofPattern("dd.MM HH:mm");
 
-	enum Page {BOOK, CHATS, CHAT, CAMERA, ALBUM, PHOTO, PICK, GAME, SETTINGS, PERSON}
+	enum Page {BOOK, CHATS, CHAT, CAMERA, ALBUM, PHOTO, PICK, GAME, SETTINGS, PERSON, ADD}
 
 	private record Region(int x1, int y1, int x2, int y2, Runnable click, DoubleConsumer drag, Runnable right) {
 	}
@@ -42,7 +48,7 @@ public class PhoneScreen extends Screen {
 	private static Page page = Page.BOOK;
 	/** С кем открыт чат или чья карточка. */
 	private static String peer;
-	private static String draft = "";
+	private static String draft = "", query = "";
 	/** Второе нажатие подтверждает удаление. */
 	private static String sure = "";
 	/** Открытый снимок: имя в альбоме или номер сообщения. */
@@ -54,10 +60,14 @@ public class PhoneScreen extends Screen {
 
 	private final List<Region> regions = new ArrayList<>();
 	private DoubleConsumer dragging;
-	private boolean turning, browse;
-	private float k = 1, open;
+	private boolean turning, browse, attach;
+	private String joining = "";
+	private float k = 1;
+	private boolean shown;
+	private final long born = System.nanoTime();
+	private long shownAt, pageAt = born;
+	private int slide;
 	private int ox, oy, mx, my, H = 240, scroll, maxScroll, clip1, clip2 = 9999;
-	private long last;
 	private String tip = "";
 	private List<String> micList;
 
@@ -101,10 +111,41 @@ public class PhoneScreen extends Screen {
 
 	private void to(Page p) {
 		if (page == Page.ALBUM && p != Page.PHOTO) Cam.drop("album");
+		if (p != page) {
+			slide = order(p) >= order(page) ? 1 : -1;
+			pageAt = System.nanoTime();
+		}
+		attach = false;
+		if (Memo.recording) Memo.cancel();
 		page = p;
 		sure = "";
 		scroll = 0;
 		held = -1;
+	}
+
+	/** Место страницы слева направо: от этого зависит, с какой стороны она въезжает. */
+	private static int order(Page p) {
+		return switch (p) {
+			case BOOK -> 0;
+			case ADD, PERSON -> 5;
+			case CHATS -> 10;
+			case CHAT -> 15;
+			case CAMERA -> 20;
+			case ALBUM -> 22;
+			case PHOTO -> 24;
+			case PICK -> 26;
+			case GAME -> 30;
+			case SETTINGS -> 40;
+		};
+	}
+
+	/** Открыто ли селфи: по этому другие видят вытянутую руку. */
+	boolean selfie() {
+		return page == Page.CAMERA && selfie && (PhoneState.call == null || browse);
+	}
+
+	static String wall() {
+		return WALLS[Cfg.get().wallpaper];
 	}
 
 	private void chat(String p) {
@@ -190,16 +231,23 @@ public class PhoneScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
 		long now = System.nanoTime();
-		float dt = Math.min(0.1f, (now - last) / 1e9f);
-		last = now;
-		open += (1 - open) * Math.min(1, dt * 14);
 		H = Math.max(230, Math.min(256, height - 6));
 		k = Math.min(1, (height - 2) / (float) H);
 		ox = Math.max(Math.round(26 * k), Math.round(width * 0.27f - W * k / 2));
-		oy = Math.round((height - H * k) * 0.4f + (1 - open) * 90);
+		oy = Math.round((height - H * k) * 0.4f);
 		mx = Math.round((mouseX - ox) / k - 0.5f);
 		my = Math.round((mouseY - oy) / k - 0.5f);
-		Hand.hold((ox + W * k * 0.5f) / width, (oy + H * k * 0.8f) / height, W * k / width * 0.9f);
+		Hand.open((ox + W * k * 0.5f) / width, (oy + H * k * 0.5f) / height, W * k / width, H);
+		boolean first = Minecraft.getInstance().options.getCameraType().isFirstPerson();
+		// сначала телефон поднимается в руке, потом загорается меню
+		if (!shown && first && !Hand.ready() && now - born < 450_000_000L) {
+			regions.clear();
+			return;
+		}
+		if (!shown) {
+			shown = true;
+			shownAt = now;
+		}
 		regions.clear();
 		tip = "";
 		boolean calling = PhoneState.call != null && !browse, done = PhoneState.call == null && System.currentTimeMillis() - PhoneState.endAt < 2200;
@@ -210,6 +258,12 @@ public class PhoneScreen extends Screen {
 		int b = calling || done ? H - 8 : bottom();
 		Mc.inset(g, X1, Y1, X2, b, 0xFF000000);
 		if (page != Page.CAMERA || calling || done) wall(g, X1, Y1, X2, b);
+		// страница въезжает сбоку
+		float in = Math.min(1, (now - pageAt) / 160_000_000f);
+		int shift = calling || done ? 0 : Math.round(slide * 46 * (1 - in) * (1 - in));
+		g.enableScissor(X1, Y1, X2, H);
+		g.pose().pushMatrix();
+		g.pose().translate(shift, 0);
 		if (PhoneState.net() == null) {
 			Mc.white(g, "Телефон не запустился", MID, 100, 1);
 			Mc.text(g, "Смотри logs/latest.log", MID, 114, GRAY, 1, true);
@@ -228,14 +282,27 @@ public class PhoneScreen extends Screen {
 				case GAME -> blocks(g);
 				case SETTINGS -> settings(g);
 				case PERSON -> person(g);
+				case ADD -> add(g);
 			}
+			g.pose().popMatrix();
+			g.disableScissor();
 			nav(g);
+			g.enableScissor(X1, Y1, X2, H);
+			g.pose().pushMatrix();
 			if (PhoneState.call != null) {
 				g.nextStratum();
 				g.fill(X1, Y1, X2, Y1 + 16, 0xFF1E7A1E);
 				Mc.white(g, "Вернуться в звонок", MID, Y1 + 4, 1);
 				hit(X1, Y1, X2, Y1 + 16, () -> browse = false);
 			}
+		}
+		g.pose().popMatrix();
+		g.disableScissor();
+		// экран загорается
+		float lit = Math.min(1, (now - shownAt) / 180_000_000f);
+		if (lit < 1) {
+			g.nextStratum();
+			g.fill(X1, Y1, X2, b, (int) (230 * (1 - lit)) << 24);
 		}
 		g.pose().popMatrix();
 		if (!tip.isEmpty() && held < 0) g.setTooltipForNextFrame(font, Component.literal(tip), mouseX, mouseY);
@@ -248,7 +315,7 @@ public class PhoneScreen extends Screen {
 
 	/** Нижний ряд: разделы, как ячейки быстрого доступа. */
 	private void nav(GuiGraphics g) {
-		tab(g, 0, "writable_book", "Книжка", page == Page.BOOK || page == Page.PERSON, 0, Page.BOOK);
+		tab(g, 0, "writable_book", "Книжка", page == Page.BOOK || page == Page.PERSON || page == Page.ADD, PhoneState.REQUESTS.size(), Page.BOOK);
 		tab(g, 1, "oak_sign", "Сообщения", page == Page.CHATS || page == Page.CHAT, PhoneState.unreadAll(), Page.CHATS);
 		tab(g, 2, "spyglass", "Камера", page == Page.CAMERA || page == Page.ALBUM || page == Page.PHOTO || page == Page.PICK, 0, Page.CAMERA);
 		tab(g, 3, "grass_block", "Блоки", page == Page.GAME, 0, Page.GAME);
@@ -259,7 +326,8 @@ public class PhoneScreen extends Screen {
 		int x = 26 + i * 27, y = H - 23;
 		boolean h = over(x, y, x + 16, y + 16);
 		Mc.inset(g, x, y, x + 16, y + 16, sel ? 0xFFE0E0E0 : 0xFF8B8B8B);
-		Mc.item(g, item, x, y);
+		float hop = sel ? Math.min(1, (System.nanoTime() - pageAt) / 260_000_000f) : 1;
+		Mc.item(g, item, x, y - Math.round(5 * (float) Math.sin(Math.PI * hop)));
 		if (h) g.fill(x, y, x + 16, y + 16, 0x60FFFFFF);
 		if (sel) Mc.frame(g, x - 2, y - 2, x + 18, y + 18, 0xFFFFFFFF);
 		if (badge > 0) {
@@ -268,7 +336,6 @@ public class PhoneScreen extends Screen {
 		}
 		if (h) tip = name;
 		hit(x - 2, y - 2, x + 18, y + 18, () -> {
-			Snd.click();
 			to(p);
 		});
 	}
@@ -281,31 +348,56 @@ public class PhoneScreen extends Screen {
 		Mc.white(g, LocalDateTime.now().format(HM), X2 - 5, Y1 + 4, 2);
 		Mc.book(g, bx, by, h);
 		List<PhoneState.Contact> l = PhoneState.contacts();
-		int n = l.size() - 1, x = bx + 15, top = by + 26, low = by + h - 14, y = top - scroll;
-		Mc.text(g, "На сервере: " + n, bx + 72, by + 11, INK, 1, false);
+		int n = 0, x = bx + 15, top = by + 26, low = by + h - 14, y = top - scroll;
+		for (PhoneState.Contact c : l) if (c.here && !c.id.equals(PhoneState.HELPER)) n++;
+		Mc.text(g, "На сервере: " + n, bx + 62, by + 11, INK, 1, false);
+		mark(g, "name_tag", bx + 114, by + 7, "Добавить с другого сервера", () -> to(Page.ADD));
 		clip(g, top, low);
-		if (n == 0) {
-			int ty = y;
-			for (FormattedCharSequence q : Mc.wrap("Пока никого. Зайдёт кто-то с этим же модом — появится сам.", 114)) {
-				g.drawString(font, q, x, ty, FADE, false);
-				ty += 9;
-			}
-			y = ty + 6;
+		for (PhoneState.Request q : List.copyOf(PhoneState.REQUESTS)) {
+			g.fill(x - 3, y, x + 117, y + 22, 0x4030A030);
+			Mc.text(g, Mc.fit(q.name(), 78), x, y + 2, INK, 0, false);
+			Mc.text(g, "просится сюда", x, y + 12, FADE, 0, false);
+			if (over(x - 3, y, x + 80, y + 22)) tip = "№ " + Keys.pretty(q.id());
+			Mc.sprite(g, "container/beacon/confirm", x + 80, y + 2, 18, 18);
+			Mc.sprite(g, "container/beacon/cancel", x + 98, y + 2, 18, 18);
+			hit(x + 80, y, x + 98, y + 22, () -> PhoneState.net().allow(q.pub(), true));
+			hit(x + 98, y, x + 117, y + 22, () -> PhoneState.net().allow(q.pub(), false));
+			y += 24;
 		}
+		if (n == 0) {
+			for (FormattedCharSequence q : Mc.wrap("Здесь пока никого с этим модом.", 114)) {
+				g.drawString(font, q, x, y, FADE, false);
+				y += 9;
+			}
+			y += 4;
+		}
+		boolean far = false;
 		for (PhoneState.Contact c : l) {
 			boolean helper = c.id.equals(PhoneState.HELPER);
+			if (!far && !c.here) {
+				far = true;
+				Mc.text(g, "Сохранённые", x + 57, y + 3, FADE, 1, false);
+				y += 14;
+			}
+			int icons = helper || c.saved ? 2 : 3, right = x + 118 - icons * 17;
 			if (over(x - 3, y, x + 117, y + 20)) {
 				g.fill(x - 3, y, x + 117, y + 20, 0x28603A10);
-				tip = helper ? "Проверить микрофон и камеру" : "Позвонить: " + c.name;
+				tip = helper ? "Проверить микрофон и камеру" : c.online ? "Позвонить: " + c.name : c.name + (c.theirs ? ": не в сети" : ": ещё не сохранил тебя");
 			}
-			Face.head(g, c.id, x, y + 3, 14, false);
-			Mc.text(g, Mc.fit(helper ? "Проверка" : c.name, 60), x + 19, y + 6, c.twin ? 0xFFB03010 : INK, 0, false);
-			hit(x - 3, y, x + 82, y + 20, () -> dial(c.id, false), () -> {
+			Face.head(g, c.id, x, y + 3, 14, !c.online);
+			if (over(x, y + 3, x + 14, y + 17)) tip = "Карточка: " + c.name;
+			Mc.text(g, Mc.fit(helper ? "Проверка" : c.name, right - x - 20), x + 19, y + 6, c.twin ? 0xFFB03010 : c.online ? INK : FADE, 0, false);
+			Runnable card = () -> {
 				peer = c.id;
 				to(Page.PERSON);
+			};
+			hit(x + 17, y, right, y + 20, c.online ? () -> dial(c.id, false) : card, card);
+			hit(x - 3, y, x + 17, y + 20, card, card);
+			if (icons == 3) mark(g, "book", right, y + 2, c.theirs ? "Сохранить: он тебя уже сохранил" : "Сохранить в книжку", () -> {
+					PhoneState.net().keep(c.id, true);
 			});
-			mark(g, "spyglass", x + 82, y + 2, "Видеозвонок", () -> dial(c.id, true));
-			mark(g, "paper", x + 100, y + 2, "Написать", () -> chat(c.id));
+			if (c.online) mark(g, "spyglass", x + 84, y + 2, "Видеозвонок", () -> dial(c.id, true));
+			mark(g, "paper", x + 101, y + 2, "Написать", () -> chat(c.id));
 			y += 21;
 		}
 		unclip(g);
@@ -322,9 +414,48 @@ public class PhoneScreen extends Screen {
 	}
 
 	private void dial(String id, boolean video) {
-		Snd.click();
 		browse = false;
 		PhoneState.dial(id, video);
+	}
+
+	/** Добавить того, кто на другом сервере: по нику или номеру. */
+	private void add(GuiGraphics g) {
+		header(g, "Добавить в книжку", () -> to(Page.BOOK));
+		Mc.white(g, "Ник или номер друга", X1 + 6, 32, 0);
+		Mc.sprite(g, "widget/text_field_highlighted", X1 + 4, 43, 152, 20);
+		Mc.white(g, query + (System.currentTimeMillis() / 400 % 2 == 0 ? "_" : ""), X1 + 10, 49, 0);
+		button(g, "Отправить запрос", X1 + 4, 66, X2 - 4, !query.isBlank(), this::ask);
+		int y = 88;
+		PhoneState.Toast t = PhoneState.toast;
+		if (t != null && t.peer() == null && System.currentTimeMillis() - t.at() < 4000) Mc.text(g, Mc.fit(t.text(), 150), MID, y, GREEN, 1, true);
+		else for (FormattedCharSequence q : Mc.wrap("Другу нужен этот же мод. Он увидит запрос в своей книжке.", 150)) {
+			g.drawString(font, q, X1 + 5, y, GRAY, true);
+			y += 9;
+		}
+		y = 112;
+		for (String a : List.copyOf(PhoneState.ASKS)) {
+			if (y > bottom() - 62) break;
+			Mc.text(g, Mc.fit("Ждём: " + Keys.pretty(a), 132), X1 + 5, y + 2, YELLOW, 0, true);
+			boolean h = over(X2 - 16, y, X2 - 2, y + 12);
+			Mc.text(g, "x", X2 - 9, y + 2, h ? RED : GRAY, 1, true);
+			if (h) tip = "Отменить";
+			hit(X2 - 16, y, X2 - 2, y + 12, () -> PhoneState.net().unask(a));
+			y += 13;
+		}
+		int b = bottom();
+		g.fill(X1 + 4, b - 46, X2 - 4, b - 4, 0xB0000000);
+		Mc.text(g, "Мой номер", MID, b - 43, GRAY, 1, true);
+		Mc.white(g, Keys.pretty(PhoneState.me()), MID, b - 33, 1);
+		button(g, sure.equals("copied") ? "Скопировано" : "Скопировать", MID - 45, b - 23, MID + 45, true, () -> {
+			Minecraft.getInstance().keyboardHandler.setClipboard(Keys.pretty(PhoneState.me()));
+			sure = "copied";
+		});
+	}
+
+	private void ask() {
+		if (query.isBlank()) return;
+		PhoneState.net().add(query);
+		query = "";
 	}
 
 	/** Карточка человека. */
@@ -338,7 +469,7 @@ public class PhoneScreen extends Screen {
 		boolean helper = id.equals(PhoneState.HELPER);
 		header(g, helper ? "Проверка связи" : c.name, () -> to(Page.BOOK));
 		Face.head(g, id, MID - 20, 32, 40, !c.online);
-		Mc.text(g, helper ? "повторит твой голос и видео" : c.online ? "на этом сервере" : "не на этом сервере", MID, 79, c.online ? GREEN : GRAY, 1, true);
+		Mc.text(g, helper ? "повторит твой голос и видео" : c.here ? "на этом сервере" : c.online ? "в сети, на другом сервере" : "не в сети", MID, 79, c.online ? GREEN : GRAY, 1, true);
 		if (c.twin) {
 			Mc.text(g, "Осторожно: под этим ником", MID, 90, YELLOW, 1, true);
 			Mc.text(g, "был и другой телефон", MID, 100, YELLOW, 1, true);
@@ -347,12 +478,10 @@ public class PhoneScreen extends Screen {
 		button(g, "Видео", 64, 112, 112, c.online, () -> dial(id, true));
 		button(g, "Чат", 114, 112, 162, true, () -> chat(id));
 		if (helper) return;
-		button(g, "Прямая связь: " + (c.direct ? "да" : "нет"), 14, 136, 162, true, () -> PhoneState.net().direct(id, !c.direct));
-		int y = 157;
-		for (FormattedCharSequence q : Mc.wrap("Быстрее голос и чётче видео, но он сможет узнать твой IP. Включай тем, кому доверяешь.", 150)) {
-			g.drawString(font, q, 13, y, GRAY, true);
-			y += 9;
-		}
+		button(g, c.saved ? c.theirs ? "В книжке, звони везде" : "Ждём, пока сохранит тебя" : "Сохранить в книжку", 14, 132, 162, true, () -> PhoneState.net().keep(id, !c.saved));
+		if (over(14, 132, 162, 150)) tip = c.saved ? "Нажми, чтобы убрать из книжки" : "Когда вы оба сохранены, звонить можно с разных серверов";
+		button(g, "Прямая связь: " + (c.direct ? "да" : "нет"), 14, 152, 162, true, () -> PhoneState.net().direct(id, !c.direct));
+		if (over(14, 152, 162, 170)) tip = "Голос быстрее, видео чётче, но он сможет узнать твой IP";
 		button(g, sure.equals("del") ? "Точно?" : "Удалить", 14, bottom() - 20, 87, true, () -> gone(id, "del"));
 		button(g, sure.equals("block") ? "Точно?" : "Блок", 89, bottom() - 20, 162, true, () -> gone(id, "block"));
 	}
@@ -406,23 +535,86 @@ public class PhoneScreen extends Screen {
 		if (c.online) {
 			mark(g, "goat_horn", X2 - 36, Y1, "Позвонить", () -> dial(c.id, false));
 			mark(g, "spyglass", X2 - 18, Y1, "Видеозвонок", () -> dial(c.id, true));
-		} else if (over(X1 + 18, Y1, X2, Y1 + 16)) tip = "Не на этом сервере. Сообщение дойдёт, когда встретитесь";
+		} else if (over(X1 + 18, Y1, X2, Y1 + 16)) tip = "Не в сети. Сообщение дойдёт позже";
 		PhoneState.markRead(peer);
 		int y = bottom() - 20;
-		messages(g, Y1 + 17, y - 2);
-		mark(g, "painting", X1 + 1, y + 1, "Фото из альбома", () -> to(Page.ALBUM));
-		mark(g, "compass", X1 + 18, y + 1, "Отправить координаты", () -> {
-			var pl = Minecraft.getInstance().player;
-			if (pl == null) return;
-			PhoneState.net().place(peer, pl.getBlockX() + " " + pl.getBlockY() + " " + pl.getBlockZ() + " " + pl.level().dimension().identifier());
-			Snd.play("sent", 0.6f);
-		});
-		Mc.sprite(g, "widget/text_field_highlighted", X1 + 36, y, 106, 18);
+		messages(g, Y1 + 17, y - 2 - (attach ? 20 : 0));
+		if (Memo.recording) {
+			g.fill(X1 + 2, y, X2 - 38, y + 18, 0xFF000000);
+			if (System.currentTimeMillis() / 400 % 2 == 0) g.fill(X1 + 7, y + 6, X1 + 13, y + 12, RED);
+			Mc.white(g, "0:" + String.format("%02d", Memo.seconds()), X1 + 18, y + 5, 0);
+			g.fill(X1 + 46, y + 7, X1 + 46 + Math.round(70 * Voice.level), y + 11, GREEN);
+			button(g, "x", X2 - 36, y, X2 - 19, true, Memo::cancel);
+			button(g, ">", X2 - 18, y, X2 - 1, true, this::sendVoice);
+			if (Memo.seconds() >= Memo.MAX_SECONDS) sendVoice();
+			return;
+		}
+		if (joining.startsWith("Ты не") && System.currentTimeMillis() - joinAt < 3000) Mc.text(g, joining, MID, y - 12, YELLOW, 1, true);
+		if (attach) {
+			g.fill(X1, y - 21, X2, y - 1, 0xD0000000);
+			mark(g, "painting", X1 + 6, y - 19, "Фото из альбома", () -> to(Page.ALBUM));
+			mark(g, "spyglass", X1 + 30, y - 19, "Сделать фото", () -> to(Page.CAMERA));
+			mark(g, "compass", X1 + 54, y - 19, "Мои координаты", this::sendPlace);
+			mark(g, "ender_eye", X1 + 78, y - 19, "Позвать на этот сервер", this::sendServer);
+		}
+		button(g, attach ? "-" : "+", X1 + 1, y, X1 + 18, true, () -> attach = !attach);
+		Mc.sprite(g, "widget/text_field_highlighted", X1 + 20, y, 120, 18);
 		String t = draft;
-		while (Mc.width(t) > 92 && t.length() > 1) t = t.substring(1);
-		if (t.isEmpty()) Mc.text(g, "Сообщение", X1 + 41, y + 5, 0xFF707070, 0, true);
-		Mc.white(g, t + (System.currentTimeMillis() / 400 % 2 == 0 ? "_" : ""), X1 + 41, y + 5, 0);
-		button(g, ">", X2 - 17, y, X2 - 1, !draft.isBlank(), this::sendDraft);
+		while (Mc.width(t) > 104 && t.length() > 1) t = t.substring(1);
+		if (t.isEmpty()) Mc.text(g, "Сообщение", X1 + 25, y + 5, 0xFF707070, 0, true);
+		Mc.white(g, t + (System.currentTimeMillis() / 400 % 2 == 0 ? "_" : ""), X1 + 25, y + 5, 0);
+		if (draft.isBlank()) mark(g, "goat_horn", X2 - 18, y + 1, PhoneState.call != null ? "Во время звонка нельзя" : Memo.error != null ? Memo.error : "Записать голосовое", () -> {
+			if (PhoneState.call == null) Memo.start();
+		});
+		else button(g, ">", X2 - 18, y, X2 - 1, true, this::sendDraft);
+	}
+
+	private void sendVoice() {
+		int s = Memo.seconds();
+		byte[] b = Memo.finish();
+		if (b == null) return;
+		PhoneState.net().voice(peer, b, s);
+		Snd.play("sent", 0.6f);
+		scroll = 0;
+	}
+
+	private void sendPlace() {
+		var pl = Minecraft.getInstance().player;
+		if (pl == null) return;
+		PhoneState.net().place(peer, pl.getBlockX() + " " + pl.getBlockY() + " " + pl.getBlockZ() + " " + pl.level().dimension().identifier());
+		Snd.play("sent", 0.6f);
+		attach = false;
+	}
+
+	private void sendServer() {
+		var s = Minecraft.getInstance().getCurrentServer();
+		attach = false;
+		if (s == null) {
+			joining = "Ты не на сервере: звать некуда";
+			joinAt = System.currentTimeMillis();
+			return;
+		}
+		PhoneState.net().server(peer, s.ip, s.name == null ? "" : s.name);
+		Snd.play("sent", 0.6f);
+	}
+
+	private long joinAt;
+
+	/** Зайти по приглашению: первое нажатие спрашивает, второе заходит. */
+	private void join(String text) {
+		String[] a = text.split("\\|", 2);
+		if (!joining.equals(text) || System.currentTimeMillis() - joinAt > 6000) {
+			joining = text;
+			joinAt = System.currentTimeMillis();
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		String name = a.length > 1 && !a[1].isBlank() ? a[1] : a[0];
+		mc.execute(() -> {
+			var parent = new JoinMultiplayerScreen(new TitleScreen());
+			mc.disconnect(parent, false);
+			ConnectScreen.startConnecting(parent, mc, ServerAddress.parseString(a[0]), new ServerData(name, a[0], ServerData.Type.OTHER), false, null);
+		});
 	}
 
 	private void sendDraft() {
@@ -454,13 +646,18 @@ public class PhoneScreen extends Screen {
 				}
 				continue;
 			}
-			boolean photo = m.type().equals("photo"), place = m.type().equals("place");
-			List<FormattedCharSequence> lines = photo ? List.of() : Mc.wrap(place ? placeText(m.text()) : m.text(), 112);
+			boolean photo = m.type().equals("photo"), server = m.type().equals("server"), place = m.type().equals("place") || server, voice = m.type().equals("voice");
+			boolean asking = server && joining.equals(m.text()) && System.currentTimeMillis() - joinAt < 6000;
+			List<FormattedCharSequence> lines = photo ? List.of() : Mc.wrap(voice ? "0:" + String.format("%02d", Integer.parseInt(m.text())) : server ? serverText(m.text()) + "\n" + (asking ? "Точно зайти?" : "Нажми, чтобы зайти") : place ? placeText(m.text()) : m.text(), server ? 104 : 112);
 			int w = photo ? 60 : 8, h = photo ? 80 : lines.size() * 9;
 			for (FormattedCharSequence q : lines) w = Math.max(w, font.width(q));
 			if (place) w += 18;
+			if (voice) w = 100;
 			int bw = w + 8, bh = Math.max(h + 7, place ? 22 : 0);
 			y -= bh + 3;
+			// новое сообщение выскальзывает снизу
+			long age = System.currentTimeMillis() - m.time();
+			if (i == c.msgs.size() - 1 && age >= 0 && age < 220) y += Math.round((bh + 3) * (1 - age / 220f));
 			if (y >= low || y + bh <= top) continue;
 			int x = mine ? X2 - 4 - bw : X1 + 4;
 			g.fill(x, y, x + bw, y + bh, 0xFF000000);
@@ -475,20 +672,39 @@ public class PhoneScreen extends Screen {
 					to(Page.PHOTO);
 				});
 			} else {
-				if (place) Mc.item(g, "compass", x + 3, y + 3);
+				if (place) Mc.item(g, server ? "ender_eye" : "compass", x + 3, y + 3);
+				if (server) hit(x, y, x + bw, y + bh, () -> join(m.text()));
+				if (voice) {
+					boolean on = Memo.playing == m.id();
+					Mc.text(g, on ? "■" : "▶", x + 5, y + 4, on ? RED : GREEN, 0, true);
+					g.fill(x + 18, y + 7, x + 76, y + 9, 0xFF000000);
+					if (on) g.fill(x + 18, y + 7, x + 18 + Math.round(58 * Memo.progress), y + 9, GREEN);
+					hit(x, y, x + bw, y + bh, () -> {
+						if (Memo.playing == m.id()) Memo.stopPlay();
+						else {
+							byte[] d = PhoneState.net().photoBytes(m.id());
+							if (d != null) Memo.play(m.id(), d);
+						}
+					});
+				}
 				int ly = y + 4;
 				for (FormattedCharSequence q : lines) {
-					g.drawString(font, q, x + 4 + (place ? 18 : 0), ly, 0xFFFFFFFF, true);
+					g.drawString(font, q, x + 4 + (place ? 18 : voice ? 78 : 0), ly, 0xFFFFFFFF, true);
 					ly += 9;
 				}
 			}
 			// «…» — ещё не дошло, серая галочка — дошло, зелёная — прочитано
 			boolean read = c.peerRead >= m.id(), ok = read || c.ok.contains(m.id());
 			if (mine) Mc.text(g, ok ? "✔" : "…", x - 3, y + bh - 9, read ? GREEN : GRAY, 2, true);
-			if (over(x, y, x + bw, y + bh)) tip = when(m.time()) + (!mine ? "" : read ? ", прочитано" : ok ? ", доставлено" : ", ждёт встречи на сервере");
+			if (over(x, y, x + bw, y + bh)) tip = when(m.time()) + (!mine ? "" : read ? ", прочитано" : ok ? ", доставлено" : ", ещё не дошло");
 		}
 		unclip(g);
 		maxScroll = Math.max(0, start - y - (low - top - 4));
+	}
+
+	private static String serverText(String t) {
+		String[] a = t.split("\\|", 2);
+		return a.length > 1 && !a[1].isBlank() ? a[1] + "\n" + a[0] : a[0];
 	}
 
 	private static String placeText(String t) {
@@ -542,8 +758,7 @@ public class PhoneScreen extends Screen {
 			Cam.Tex t = Album.picture(n);
 			if (t != null) Mc.cover(g, t.id(), t.w(), t.h(), x, y, 48, 64);
 			hit(x, y, x + 48, y + 64, () -> {
-				Snd.click();
-				shot = n;
+					shot = n;
 				if (who == null) to(Page.PHOTO);
 				else {
 					send(who);
@@ -605,7 +820,7 @@ public class PhoneScreen extends Screen {
 		for (PhoneState.Contact c : PhoneState.contacts()) {
 			boolean sent = sentTo.contains(c.id);
 			g.fill(X1 + 2, y, X2 - 2, y + 22, over(X1 + 2, y, X2 - 2, y + 22) ? 0xB0505050 : 0x90000000);
-			Face.head(g, c.id, X1 + 6, y + 4, 14, false);
+			Face.head(g, c.id, X1 + 6, y + 4, 14, !c.online);
 			Mc.white(g, Mc.fit(c.name, sent ? 70 : 124), X1 + 26, y + 7, 0);
 			if (sent) Mc.text(g, "отправлено", X2 - 6, y + 7, GREEN, 2, true);
 			else hit(X1 + 2, y, X2 - 2, y + 22, () -> {
@@ -685,8 +900,7 @@ public class PhoneScreen extends Screen {
 			button(g, "Ещё раз", BX + 24, BY + 74, BX + 104, true, () -> {
 				game = new Blocks(new Random());
 				keep();
-				Snd.click();
-			});
+				});
 		}
 	}
 
@@ -759,6 +973,7 @@ public class PhoneScreen extends Screen {
 		option(g, "Без звука: " + yes(c.silent), () -> c.silent = !c.silent);
 		option(g, "Голос как в трубке: " + yes(c.phoneEffect), () -> c.phoneEffect = !c.phoneEffect);
 		option(g, "В руке при звонке: " + yes(c.overlay), () -> c.overlay = !c.overlay);
+		option(g, "Находить по нику: " + yes(c.findable), () -> c.findable = !c.findable);
 		option(g, "Видео: " + new String[]{"экономно", "среднее", "чёткое"}[c.video], () -> c.video = (c.video + 1) % 3);
 		option(g, "Фон: " + WALL_NAMES[c.wallpaper], () -> c.wallpaper = (c.wallpaper + 1) % 4);
 		if (PhoneState.blocked > 0) option(g, "Разблокировать всех: " + PhoneState.blocked, () -> PhoneState.net().unblockAll());
@@ -773,7 +988,6 @@ public class PhoneScreen extends Screen {
 
 	private void option(GuiGraphics g, String s, Runnable r) {
 		button(g, s, X1 + 3, row, X2 - 3, true, () -> {
-			Snd.click();
 			r.run();
 			Cfg.get().save();
 		});
@@ -873,7 +1087,10 @@ public class PhoneScreen extends Screen {
 			} else if (r.drag != null) {
 				dragging = r.drag;
 				dragging.accept(x);
-			} else r.click.run();
+			} else {
+				if (held < 0 && page != Page.GAME) Snd.click();
+				r.click.run();
+			}
 			return true;
 		}
 		if (x < 0 || y < 0 || x > W || y > H) {
@@ -918,17 +1135,24 @@ public class PhoneScreen extends Screen {
 	}
 
 	private boolean typing() {
-		return page == Page.CHAT && (PhoneState.call == null || browse) && PhoneState.net() != null;
+		return (page == Page.CHAT || page == Page.ADD) && (PhoneState.call == null || browse) && PhoneState.net() != null;
+	}
+
+	private static String input() {
+		return page == Page.ADD ? query : draft;
 	}
 
 	private static void input(String s) {
-		draft = s.length() > 256 ? s.substring(0, 256) : s;
+		int max = page == Page.ADD ? 20 : 256;
+		if (s.length() > max) s = s.substring(0, max);
+		if (page == Page.ADD) query = s;
+		else draft = s;
 	}
 
 	@Override
 	public boolean charTyped(CharacterEvent e) {
 		if (!typing() || !e.isAllowedChatCharacter()) return false;
-		input(draft + e.codepointAsString());
+		input(input() + e.codepointAsString());
 		return true;
 	}
 
@@ -937,19 +1161,21 @@ public class PhoneScreen extends Screen {
 		int c = e.key();
 		if (typing()) {
 			if (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) {
-				sendDraft();
+				if (page == Page.ADD) ask();
+				else sendDraft();
 				return true;
 			}
 			if (c == GLFW.GLFW_KEY_BACKSPACE) {
-				if (!draft.isEmpty()) {
-					int n = draft.offsetByCodePoints(draft.length(), -1);
-					if ((e.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) n = Math.max(0, draft.stripTrailing().lastIndexOf(' ') + 1);
-					draft = draft.substring(0, n);
+				String t = input();
+				if (!t.isEmpty()) {
+					int n = t.offsetByCodePoints(t.length(), -1);
+					if ((e.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) n = Math.max(0, t.stripTrailing().lastIndexOf(' ') + 1);
+					input(t.substring(0, n));
 				}
 				return true;
 			}
 			if (e.isPaste()) {
-				input(draft + Minecraft.getInstance().keyboardHandler.getClipboard().replaceAll("[\\p{Cntrl}§]", " "));
+				input(input() + Minecraft.getInstance().keyboardHandler.getClipboard().replaceAll("[\\p{Cntrl}§]", " "));
 				return true;
 			}
 		} else if (PhoneClient.open.matches(e)) {
@@ -962,7 +1188,7 @@ public class PhoneScreen extends Screen {
 		if (c == GLFW.GLFW_KEY_ESCAPE && (PhoneState.call == null || browse)) {
 			Page back = switch (page) {
 				case CHAT -> Page.CHATS;
-				case PERSON -> Page.BOOK;
+				case PERSON, ADD -> Page.BOOK;
 				case ALBUM -> Page.CAMERA;
 				case PHOTO -> shot == null ? Page.CHAT : Page.ALBUM;
 				case PICK -> Page.PHOTO;
@@ -978,6 +1204,8 @@ public class PhoneScreen extends Screen {
 
 	@Override
 	public void removed() {
+		Memo.cancel();
+		Memo.stopPlay();
 		if (previewing()) {
 			previewUntil = 0;
 			Snd.loop(null, 0);

@@ -39,7 +39,7 @@ public class PhoneShots implements FabricClientGameTest {
 					if (p.op().equals("frame")) lastFrame = p.data();
 					got.add(p);
 				}, this);
-				n.about(new PhoneNet.Me(name, UUID.nameUUIDFromBytes(name.getBytes()).toString(), "", ""));
+				n.about(new PhoneNet.Me(name, UUID.nameUUIDFromBytes(name.getBytes()).toString(), "", ""), true);
 			}).get();
 			ex.scheduleAtFixedRate(() -> n.tick(), 50, 50, TimeUnit.MILLISECONDS);
 		}
@@ -87,6 +87,9 @@ public class PhoneShots implements FabricClientGameTest {
 			mc.setScreen(new PhoneScreen());
 		});
 		c.waitTicks(14);
+	}
+
+	private void w0() {
 	}
 
 	private static int X(int i) {
@@ -148,12 +151,17 @@ public class PhoneShots implements FabricClientGameTest {
 	}
 
 	private void run() throws Exception {
+		w0();
 		String helper = PhoneState.HELPER, me = PhoneState.me();
 		Friend f = new Friend("Sasasako");
 		c.getInput().pressKey(GLFW.GLFW_KEY_I);
 		c.waitTicks(15);
 		check("клавиша I открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().screen instanceof PhoneScreen));
 		shot("p01_home");
+		close();
+		c.runOnClient(mc -> mc.setScreen(new PhoneScreen()));
+		c.waitTicks(2);
+		c.takeScreenshot("p00_rise");
 		close();
 		f.run(() -> f.n.where(List.of(PhoneClient.room()), x -> true));
 		c.waitTicks(30);
@@ -168,6 +176,17 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.where(List.of(), x -> true));
 		f.run(() -> f.n.where(List.of(PhoneClient.room()), x -> true));
 		check("все трое появились сами", soon(() -> PhoneState.contacts().size() == 4));
+		Friend far = new Friend("Aldiar");
+		far.run(() -> far.n.add(me));
+		c.waitTicks(10);
+		check("просьба с другого сервера", cl(() -> PhoneState.REQUESTS.size() == 1));
+		screen("ADD", null);
+		shot("p02b_add");
+		screen("BOOK", null);
+		shot("p02c_request");
+		c.runOnClient(mc -> PhoneState.net().allow(PhoneState.REQUESTS.getFirst().pub(), true));
+		check("друг с другого сервера в книжке", soon(() -> PhoneState.CONTACTS.values().stream().anyMatch(x -> x.name.equals("Aldiar") && x.online && !x.here && x.saved)));
+		c.runOnClient(mc -> PhoneState.net().keep(a, true));
 		screen("BOOK", null);
 		shot("p02_book");
 		screen("PERSON", a);
@@ -200,6 +219,25 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.place(me, "120 64 -300 minecraft:overworld"));
 		c.waitTicks(20);
 		shot("p05_chat");
+		f.run(() -> f.n.server(me, "play.webcraft.example", "Webcraft"));
+		c.runOnClient(mc -> kz.alish.craftofon.voice.Memo.start());
+		c.waitTicks(40);
+		shot("p05r_record");
+		c.runOnClient(mc -> {
+			int s = kz.alish.craftofon.voice.Memo.seconds();
+			byte[] b = kz.alish.craftofon.voice.Memo.finish();
+			System.out.println("PHONETEST голосовое: " + s + " с, " + (b == null ? -1 : b.length) + " байт, " + kz.alish.craftofon.voice.Memo.error);
+			if (b != null) PhoneState.net().voice(a, b, s);
+		});
+		c.waitTicks(10);
+		check("голосовое дошло", Pkt.s(f.last("msg").o(), "type").equals("voice"));
+		byte[] vo = f.n.photoBytes(Pkt.l(f.last("msg").o(), "id"));
+		f.run(() -> f.n.voice(me, vo, 7));
+		c.waitTicks(10);
+		c.runOnClient(mc -> kz.alish.craftofon.voice.Memo.play(PhoneState.CHATS.get(a).msgs.getLast().id(), vo));
+		c.waitTicks(12);
+		check("голосовое играет", kz.alish.craftofon.voice.Memo.progress > 0.1f);
+		shot("p05v_voice");
 		screen("CHATS", null);
 		shot("p05b_chats");
 		screen("ALBUM", null);
@@ -311,6 +349,10 @@ public class PhoneShots implements FabricClientGameTest {
 		});
 		c.waitTicks(10);
 		shot("p13_third_person");
+		check("друг видит телефон у меня в руке", f.last("hold") != null || f.got.stream().anyMatch(x -> x.op().equals("hold")));
+		c.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		c.waitTicks(6);
+		shot("p13b_back");
 		c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		f.run(() -> f.n.state(0, false));
 		c.waitTicks(10);

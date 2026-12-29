@@ -90,7 +90,7 @@ public class PhoneClient implements ClientModInitializer {
 			sig = p.signature() == null ? "" : p.signature();
 		}
 		var u = mc.getUser();
-		net.about(new PhoneNet.Me(mc.player != null ? mc.player.getGameProfile().name() : u.getName(), u.getProfileId().toString(), tex.length() > 4000 ? "" : tex, sig));
+		net.about(new PhoneNet.Me(mc.player != null ? mc.player.getGameProfile().name() : u.getName(), u.getProfileId().toString(), tex.length() > 4000 ? "" : tex, sig), Cfg.get().findable);
 	}
 
 	/** Для проверок: кто ещё считается игроком на этом сервере. */

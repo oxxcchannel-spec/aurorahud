@@ -35,8 +35,12 @@ public final class PhoneState {
 
 	public static final class Contact {
 		public String id, name, uuid, tex, sig;
-		/** online — на одном сервере со мной; direct — я разрешил прямую связь; twin — под этим ником есть и другой телефон. */
-		public boolean online, direct, peerDirect, twin;
+		/** online — можно позвонить; here — на одном сервере со мной; saved — в моей книжке, theirs — я в его; direct — я разрешил прямую связь; twin — под этим ником есть и другой телефон. */
+		public boolean online, here, saved, theirs, direct, peerDirect, twin;
+	}
+
+	/** Просьба сохранить в книжку. */
+	public record Request(String pub, String id, String name) {
 	}
 
 	public static final class Member {
@@ -58,6 +62,8 @@ public final class PhoneState {
 
 	public static final Map<String, Contact> CONTACTS = new LinkedHashMap<>();
 	public static final Map<String, Chat> CHATS = new HashMap<>();
+	public static final List<Request> REQUESTS = new ArrayList<>();
+	public static final List<String> ASKS = new ArrayList<>();
 	private static final Set<Long> ASKED = new HashSet<>();
 	public static Call call;
 	/** Чем закончился последний звонок и когда. */
@@ -183,11 +189,11 @@ public final class PhoneState {
 		net().markRead(peer, c.myRead);
 	}
 
-	/** Книжка: все на этом сервере, у кого есть мод; тестовый — последним. */
+	/** Книжка: сначала все с модом на этом сервере, потом сохранённые с других, тестовый — последним. */
 	public static List<Contact> contacts() {
 		List<Contact> l = new ArrayList<>(CONTACTS.values());
-		l.removeIf(c -> !c.online);
-		l.sort(Comparator.comparing((Contact c) -> c.id.equals(HELPER)).thenComparing(c -> c.name.toLowerCase()));
+		l.removeIf(c -> !c.online && !c.saved);
+		l.sort(Comparator.comparing((Contact c) -> c.id.equals(HELPER)).thenComparing(c -> !c.here).thenComparing(c -> !c.online).thenComparing(c -> c.name.toLowerCase()));
 		return l;
 	}
 
@@ -221,6 +227,8 @@ public final class PhoneState {
 	public static String preview(Msg m) {
 		return switch (m.type) {
 			case "photo" -> "Фото";
+			case "voice" -> "Голосовое, 0:" + String.format("%02d", Integer.parseInt(m.text));
+			case "server" -> "Зовёт на сервер";
 			case "place" -> "Местоположение";
 			case "call" -> callText(m);
 			default -> m.text;
@@ -241,6 +249,9 @@ public final class PhoneState {
 		c.tex = s(o, "tex");
 		c.sig = s(o, "sig");
 		c.online = z(o, "online");
+		c.here = z(o, "here");
+		c.saved = z(o, "saved");
+		c.theirs = z(o, "theirs");
 		c.direct = z(o, "direct");
 		c.peerDirect = z(o, "peerDirect");
 		c.twin = z(o, "twin");
@@ -261,11 +272,16 @@ public final class PhoneState {
 			}
 			case "people" -> {
 				CONTACTS.clear();
+				REQUESTS.clear();
+				ASKS.clear();
 				for (JsonElement e : o.getAsJsonArray("contacts")) contact(e.getAsJsonObject());
+				for (JsonElement e : o.getAsJsonArray("requests")) REQUESTS.add(new Request(s(e.getAsJsonObject(), "pub"), s(e.getAsJsonObject(), "id"), s(e.getAsJsonObject(), "name")));
+				for (JsonElement e : o.getAsJsonArray("asks")) ASKS.add(s(e.getAsJsonObject(), "to"));
 				blocked = (int) l(o, "blocked");
 			}
 			case "contact" -> contact(o.getAsJsonObject("c"));
 			case "net" -> online = z(o, "online");
+			case "hold" -> Holding.set(s(o, "name"), (int) l(o, "v"));
 			case "clock" -> clockWrong = true;
 			case "chat" -> {
 				Chat c = CHATS.computeIfAbsent(s(o, "peer"), k -> new Chat());
@@ -360,7 +376,7 @@ public final class PhoneState {
 		endText = switch (why) {
 			case "busy" -> "Занято";
 			case "nonet" -> "Нет интернета";
-			case "away" -> "Не на этом сервере";
+			case "away" -> "Не в сети";
 			case "noanswer" -> mine ? "Нет ответа" : "Пропущенный звонок";
 			case "nolink" -> "Не получилось соединиться";
 			case "declined" -> "Звонок отклонён";
@@ -381,5 +397,6 @@ public final class PhoneState {
 		else if (dialing()) Snd.loop("dial", 0.6f);
 		else if (!PhoneScreen.previewing()) Snd.loop(null, 0);
 		Snd.tick();
+		Holding.tick();
 	}
 }

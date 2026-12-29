@@ -51,7 +51,8 @@ public final class PhoneNet {
 
 	private static final class Live {
 		long seen, sent;
-		boolean online;
+		boolean online, here;
+		int hold;
 		/** Метки серверов, на которых он сейчас. */
 		List<String> rooms = List.of();
 		boolean peerDirect;
@@ -70,6 +71,9 @@ public final class PhoneNet {
 		int mode;
 		long again, apart;
 		List<String> mine = List.of(), theirs = new ArrayList<>();
+	}
+
+	private record Request(String pub, String id, Me who, String token) {
 	}
 
 	private record Waiting(String name, long at) {
@@ -100,6 +104,11 @@ public final class PhoneNet {
 	private long lastTick, lastSave, lastLook, hereAt;
 	private double strangers = 60;
 	private final Map<String, Waiting> waiting = new HashMap<>();
+	private final Map<String, Request> requests = new java.util.LinkedHashMap<>();
+	private boolean findable = true;
+	private int hold;
+	private String nickTopic;
+	private long askedAt;
 	private boolean closed;
 
 	public PhoneNet(Path dir, Bus bus, Executor exec, Consumer<Pkt> ui, Media media) {
@@ -144,10 +153,15 @@ public final class PhoneNet {
 
 	// ---------- о себе ----------
 
-	public void about(Me m) {
-		if (m.equals(about)) return;
+	public void about(Me m, boolean findable) {
+		if (m.equals(about) && findable == this.findable) return;
 		about = m;
-		for (String c : store.data.contacts.keySet()) if (live(c).online) presence(c, true, false);
+		this.findable = findable;
+		String want = findable && !m.name.isEmpty() ? topic("nick", m.name.toLowerCase()) : null;
+		if (nickTopic != null && !nickTopic.equals(want)) bus.unsubscribe(nickTopic);
+		if (want != null && !want.equals(nickTopic)) bus.subscribe(want);
+		nickTopic = want;
+		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, true, false);
 	}
 
 	/**
@@ -162,7 +176,7 @@ public final class PhoneNet {
 		for (String x : t) if (!rooms.contains(x)) bus.subscribe(x);
 		rooms = t;
 		waiting.clear();
-		for (String c : store.data.contacts.keySet()) if (live(c).online) presence(c, false, false);
+		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, false, false);
 		here();
 	}
 
@@ -176,6 +190,26 @@ public final class PhoneNet {
 			bus.publish(t, ByteBuffer.allocate(45 + c.length).put((byte) 0).put(myPub).put(nonce).put(c).array());
 		} catch (Exception ignored) {
 		}
+	}
+
+	/** Держу ли я телефон: видно всем с модом на этом сервере. */
+	public void hold(int v) {
+		hold = v;
+		for (String id : store.data.contacts.keySet()) if (live(id).here) to(id, "hold", "v", v);
+	}
+
+	private void held(Store.Contact c, long v) {
+		Live l = live(c.id);
+		int n = l.here && v > 0 && v < 5 ? (int) v : 0;
+		if (l.hold == n) return;
+		l.hold = n;
+		emit("hold", "name", c.name, "v", n);
+	}
+
+	/** Можно ли позвонить: мы на одном сервере или сохранили друг друга. */
+	private boolean reach(String id) {
+		Store.Contact c = store.data.contacts.get(id);
+		return c != null && (together(id) || c.saved && c.theirs && System.currentTimeMillis() - live(id).seen < GONE);
 	}
 
 	/** На одном сервере со мной прямо сейчас. */
@@ -248,8 +282,14 @@ public final class PhoneNet {
 		String pub = b64(from);
 		try {
 			if (d[0] == 0) {
-				if (strangers < 1 || !rooms.contains(topic) || store.data.blocked.contains(pub)) return;
+				if (strangers < 1 || store.data.blocked.contains(pub)) return;
 				strangers--;
+				if (topic.equals(box(me)) || topic.equals(nickTopic)) {
+					JsonObject q = JsonParser.parseString(new String(Keys.open(Keys.sha(Keys.utf("hello " + topic)), nonce, from, d, 45, d.length - 45), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+					if (Math.abs(System.currentTimeMillis() - l(q, "at")) < SKEW) asked(pub, from, q);
+					return;
+				}
+				if (!rooms.contains(topic)) return;
 				JsonObject o = JsonParser.parseString(new String(Keys.open(Keys.sha(Keys.utf("here " + topic)), nonce, from, d, 45, d.length - 45), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 				// отметка ничего не доказывает: отвечаем шифром, и показываем человека, только когда он ответит тем же
 				if (Math.abs(System.currentTimeMillis() - l(o, "at")) < SKEW) greet(pub, s(o, "name"));
@@ -284,6 +324,128 @@ public final class PhoneNet {
 
 	// ---------- знакомство ----------
 
+	/** Сохранить в книжку или убрать из неё. */
+	public void keep(String id, boolean on) {
+		Store.Contact c = store.data.contacts.get(id);
+		if (c == null) return;
+		c.saved = on;
+		store.dirty = true;
+		store.save();
+		presence(id, true, true);
+		look(id);
+		emit("contact", "c", contactJson(c));
+	}
+
+	/** Попросить добавить меня: по нику или по номеру. Для тех, кто на другом сервере. */
+	public void add(String who) {
+		String w = who.strip(), digits = w.replaceAll("[\\s-]", "");
+		if (digits.matches("\\d{12}")) w = digits;
+		else if (!w.matches("[A-Za-z0-9_.*]{2,17}")) {
+			emit("note", "text", "Нужен ник или номер из 12 цифр");
+			return;
+		}
+		String f = w;
+		if (w.equals(me) || w.equalsIgnoreCase(about.name)) {
+			emit("note", "text", "Это ты сам");
+			return;
+		}
+		for (Store.Contact c : store.data.contacts.values()) if (c.id.equals(f) || c.name.equalsIgnoreCase(f) && live(c.id).here) {
+			emit("note", "text", c.saved ? "Уже в книжке" : "Сохранён в книжку");
+			keep(c.id, true);
+			return;
+		}
+		store.data.asks.removeIf(a -> a.to.equalsIgnoreCase(f));
+		if (store.data.asks.size() >= 20) store.data.asks.removeFirst();
+		Store.Ask a = new Store.Ask();
+		a.to = w;
+		a.token = Keys.hex(Keys.random(12), 12);
+		a.time = System.currentTimeMillis();
+		store.data.asks.add(a);
+		store.dirty = true;
+		hello(a);
+		people();
+		emit("note", "text", bus.online() ? "Запрос отправлен" : "Отправлю, когда будет сеть");
+	}
+
+	public void unask(String who) {
+		store.data.asks.removeIf(a -> a.to.equals(who));
+		store.dirty = true;
+		people();
+	}
+
+	/** Собеседник ещё не знаком, поэтому просьба шифруется только ключом из адреса. */
+	private void hello(Store.Ask a) {
+		String t = a.to.matches("\\d{12}") ? box(a.to) : topic("nick", a.to.toLowerCase());
+		try {
+			byte[] nonce = Keys.random(12);
+			byte[] c = Keys.seal(Keys.sha(Keys.utf("hello " + t)), nonce, myPub, Keys.utf(card(j("t", "hello", "token", a.token, "at", System.currentTimeMillis())).toString()));
+			bus.publish(t, ByteBuffer.allocate(45 + c.length).put((byte) 0).put(myPub).put(nonce).put(c).array());
+		} catch (Exception ignored) {
+		}
+	}
+
+	/** Кто-то просит сохранить его. */
+	private void asked(String pub, byte[] raw, JsonObject o) {
+		Me who = readCard(o);
+		String id = Keys.number(raw), token = s(o, "token");
+		if (who.name.isEmpty() || token.length() > 64) return;
+		Store.Contact c = store.data.contacts.get(id);
+		boolean known = requests.containsKey(pub);
+		if (!known && requests.size() >= 10) return;
+		requests.put(pub, new Request(pub, id, who, token));
+		// уже сохранён у меня, или я сам просил его по номеру
+		if (c != null && c.saved || store.data.asks.stream().anyMatch(a -> a.to.equals(id))) {
+			allow(pub, true);
+			return;
+		}
+		people();
+		if (!known) emit("toast", "title", who.name, "text", "Просится в книжку");
+	}
+
+	/** Ответ на просьбу. */
+	public void allow(String pub, boolean yes) {
+		Request r = requests.remove(pub);
+		if (r == null) return;
+		if (yes) {
+			friend(pub, r.id, r.who);
+			send(pub, card(j("t", "ok", "token", r.token)));
+			store.data.asks.removeIf(a -> a.to.equals(r.id) || a.to.equalsIgnoreCase(r.who.name));
+			presence(r.id, true, true);
+		}
+		people();
+	}
+
+	/** Мою просьбу приняли. */
+	private void agreed(String pub, byte[] raw, JsonObject o) {
+		Me who = readCard(o);
+		String id = Keys.number(raw);
+		for (Store.Ask a : List.copyOf(store.data.asks)) {
+			if (!a.token.equals(s(o, "token")) || !(a.to.equals(id) || !a.to.matches("\\d{12}") && a.to.equalsIgnoreCase(who.name))) continue;
+			store.data.asks.remove(a);
+			requests.remove(pub);
+			friend(pub, id, who);
+			presence(id, true, true);
+			people();
+			emit("toast", "title", who.name, "text", "Теперь в твоей книжке", "peer", id);
+			return;
+		}
+	}
+
+	/** Оба согласны: сохранён с двух сторон. */
+	private void friend(String pub, String id, Me who) {
+		Store.Contact c = store.data.contacts.get(id);
+		if (c == null) {
+			if (store.data.contacts.size() >= MAX_CONTACTS * 2) return;
+			c = new Store.Contact();
+			c.id = id;
+			c.pub = pub;
+			store.data.contacts.put(id, c);
+		}
+		card(c, who);
+		c.saved = c.theirs = store.dirty = true;
+		store.save();
+	}
+
 	/** Поздороваться с телефоном. Если игрока ещё нет в списке (он только заходит) — чуть позже. */
 	private void greet(String pub, String name) {
 		if (nearby.test(name)) send(pub, card(on(true)));
@@ -292,6 +454,7 @@ public final class PhoneNet {
 
 	/** Ещё один телефон на этом сервере. */
 	private Store.Contact meet(String pub, byte[] raw, JsonObject o) {
+		if (s(o, "t").equals("ok")) agreed(pub, raw, o);
 		if (!s(o, "t").equals("on")) return null;
 		Me who = readCard(o);
 		if (who.name.isEmpty()) return null;
@@ -301,7 +464,7 @@ public final class PhoneNet {
 		}
 		Map<String, Store.Contact> all = store.data.contacts;
 		if (all.size() >= MAX_CONTACTS) {
-			all.values().removeIf(c -> !c.direct && !live(c.id).online && !store.data.chats.containsKey(c.id));
+			all.values().removeIf(c -> !c.direct && !c.saved && !live(c.id).online && !store.data.chats.containsKey(c.id));
 			if (all.size() >= MAX_CONTACTS) return null;
 		}
 		Store.Contact c = new Store.Contact();
@@ -356,7 +519,7 @@ public final class PhoneNet {
 	// ---------- состояние для экрана ----------
 
 	private JsonObject contactJson(Store.Contact c) {
-		return j("id", c.id, "name", c.name, "uuid", c.uuid, "tex", c.tex, "sig", c.sig, "online", live(c.id).online, "direct", c.direct, "peerDirect", live(c.id).peerDirect, "twin", twin(c));
+		return j("id", c.id, "name", c.name, "uuid", c.uuid, "tex", c.tex, "sig", c.sig, "online", live(c.id).online, "here", live(c.id).here, "saved", c.saved, "theirs", c.theirs, "direct", c.direct, "peerDirect", live(c.id).peerDirect, "twin", twin(c));
 	}
 
 	/** Под этим ником уже был другой телефон: возможно, кто-то притворяется. */
@@ -367,10 +530,12 @@ public final class PhoneNet {
 
 	/** Люди: контакты, просьбы ко мне и мои. */
 	public void people() {
-		JsonArray cs = new JsonArray();
-		cs.add(j("id", HELPER, "name", "Проверка связи", "uuid", "", "tex", "", "sig", "", "online", true));
+		JsonArray cs = new JsonArray(), rs = new JsonArray(), as = new JsonArray();
+		for (Request q : requests.values()) rs.add(j("pub", q.pub, "id", q.id, "name", q.who.name));
+		for (Store.Ask a : store.data.asks) as.add(j("to", a.to));
+		cs.add(j("id", HELPER, "name", "Проверка связи", "uuid", "", "tex", "", "sig", "", "online", true, "here", true));
 		for (Store.Contact c : store.data.contacts.values()) cs.add(contactJson(c));
-		emit("people", "contacts", cs, "blocked", store.data.blocked.size());
+		emit("people", "contacts", cs, "requests", rs, "asks", as, "blocked", store.data.blocked.size());
 	}
 
 	private static JsonObject msg(Store.Msg m) {
@@ -393,20 +558,24 @@ public final class PhoneNet {
 	private void connected() {
 		emit("net", "online", bus.online());
 		if (!bus.online()) return;
-		for (String c : store.data.contacts.keySet()) if (live(c).online) presence(c, true, true);
+		for (String c : store.data.contacts.keySet()) if (live(c).online || store.data.contacts.get(c).saved) presence(c, true, true);
+		askedAt = 0;
 		here();
 	}
 
 	private JsonObject on(boolean ask) {
 		JsonArray a = new JsonArray();
 		rooms.forEach(a::add);
-		return j("t", "on", "ask", ask, "rooms", a);
+		return j("t", "on", "ask", ask, "rooms", a, "hold", hold);
 	}
 
 	private void presence(String id, boolean full, boolean answer) {
 		live(id).sent = System.currentTimeMillis();
 		Store.Contact c = store.data.contacts.get(id);
-		if (c != null) send(c.pub, full ? card(on(answer)) : on(answer));
+		if (c == null) return;
+		JsonObject o = full ? card(on(answer)) : on(answer);
+		o.addProperty("saved", c.saved);
+		send(c.pub, o);
 	}
 
 	private void online(String id, boolean on) {
@@ -418,7 +587,12 @@ public final class PhoneNet {
 	}
 
 	private void look(String id) {
-		boolean was = live(id).online, now = together(id);
+		boolean was = live(id).online, now = reach(id), here = together(id);
+		if (live(id).here != here) {
+			live(id).here = here;
+			if (!here && store.data.contacts.containsKey(id)) held(store.data.contacts.get(id), 0);
+			live(id).online = !now;
+		}
 		online(id, now);
 		if (now && !was) resend(id);
 	}
@@ -438,10 +612,19 @@ public final class PhoneNet {
 				List<String> rs = new ArrayList<>();
 				for (var x : o.getAsJsonArray("rooms")) if (rs.size() < 6) rs.add(x.getAsString());
 				v.rooms = rs;
+				if (o.has("saved") && z(o, "saved") != c.theirs) {
+					c.theirs = !c.theirs;
+					store.dirty = true;
+					if (c.theirs && !c.saved) emit("toast", "title", c.name, "text", "Сохранил тебя в книжку", "peer", id);
+					emit("contact", "c", contactJson(c));
+				}
 				if (o.has("name") && card(c, readCard(o))) emit("contact", "c", contactJson(c));
 				if (z(o, "ask")) presence(id, true, false);
 				look(id);
+				held(c, l(o, "hold"));
 			}
+			case "hold" -> held(c, l(o, "v"));
+			case "ok" -> agreed(c.pub, un64(c.pub), o);
 			case "msg" -> message(c, o);
 			case "ack" -> {
 				Store.Msg m = store.find(id, s(o, "id"));
@@ -527,6 +710,30 @@ public final class PhoneNet {
 		if (jpeg(d)) post(peer, "photo", "Фото", d);
 	}
 
+	public void voice(String peer, byte[] d, int seconds) {
+		if (memo(d)) post(peer, "voice", "" + Math.max(1, seconds), d);
+	}
+
+	/** Позвать на сервер: адрес и название. */
+	public void server(String peer, String address, String name) {
+		String t = address + "|" + cut(name.replace('|', ' '), 60);
+		if (t.matches(SERVER)) post(peer, "server", t, null);
+	}
+
+	private static final String SERVER = "[A-Za-z0-9._:\\[\\]-]{3,120}\\|.{0,60}";
+
+	/** Похоже ли на голосовое: кадры по порядку и не длиннее тридцати секунд. */
+	private static boolean memo(byte[] d) {
+		int p = 0, n = 0;
+		while (p + 2 <= d.length) {
+			int k = (d[p] & 255) << 8 | d[p + 1] & 255;
+			if (k == 0 || k > 400) return false;
+			p += 2 + k;
+			n++;
+		}
+		return p == d.length && n > 0 && n <= 1550 && d.length <= Pkt.MAX_DATA;
+	}
+
 	private void post(String peer, String type, String text, byte[] d) {
 		boolean helper = peer.equals(HELPER);
 		if (!helper && !store.data.contacts.containsKey(peer)) return;
@@ -541,9 +748,16 @@ public final class PhoneNet {
 		}
 		store.chat(peer).peerRead = m.id;
 		emit("read", "peer", peer, "id", m.id);
+		if (type.equals("voice")) {
+			Store.Msg v = store.add(peer, "", HELPER, System.currentTimeMillis(), "voice", text);
+			save(v, d);
+			show(peer, v);
+			return;
+		}
 		show(peer, store.add(peer, "", HELPER, System.currentTimeMillis(), "text", switch (type) {
 			case "photo" -> "Фото вижу, выглядит хорошо!";
 			case "place" -> "Вижу тебя на карте";
+			case "server" -> "Адрес сервера дошёл: " + text.replace('|', ' ');
 			default -> "Получил: «" + text + "». Позвони мне, проверим микрофон и камеру.";
 		}));
 	}
@@ -563,7 +777,7 @@ public final class PhoneNet {
 
 	private void deliver(String peer, Store.Msg m) {
 		String b = "";
-		if (m.type.equals("photo")) try {
+		if (m.type.equals("photo") || m.type.equals("voice")) try {
 			b = b64(Files.readAllBytes(store.photo(m.id)));
 		} catch (Exception e) {
 			return;
@@ -594,6 +808,13 @@ public final class PhoneNet {
 				case "photo" -> {
 					d = un64(s(o, "data"));
 					if (!jpeg(d)) return;
+				}
+				case "voice" -> {
+					d = un64(s(o, "data"));
+					if (!memo(d) || !text.matches("\\d{1,2}")) return;
+				}
+				case "server" -> {
+					if (!text.matches(SERVER)) return;
 				}
 				default -> {
 					return;
@@ -660,7 +881,7 @@ public final class PhoneNet {
 			failed(peer, "nonet");
 			return;
 		}
-		if (!helper && !together(peer)) {
+		if (!helper && !reach(peer)) {
 			failed(peer, "away");
 			return;
 		}
@@ -680,7 +901,7 @@ public final class PhoneNet {
 
 	private void ring(Store.Contact p, JsonObject o) {
 		String id = s(o, "call");
-		if (!together(p.id)) {
+		if (!reach(p.id)) {
 			to(p.id, "end", "call", id, "why", "away");
 			return;
 		}
@@ -867,12 +1088,18 @@ public final class PhoneNet {
 			store.save();
 		}
 		if (bus.online()) {
+			if (now - askedAt > 60_000) {
+				// просьбы повторяются, пока человек не появится в сети; через неделю забываются
+				askedAt = now;
+				if (store.data.asks.removeIf(a -> now - a.time > 7L * 86_400_000)) people();
+				store.data.asks.forEach(this::hello);
+			}
 			if (now - hereAt > 60_000 && !rooms.isEmpty()) here();
 			for (String id : List.copyOf(store.data.contacts.keySet())) {
 				Live v = live(id);
-				if (!v.online || now - v.sent <= BEAT) continue;
-				presence(id, false, false);
-				resend(id);
+				if (!v.online && !store.data.contacts.get(id).saved || now - v.sent <= BEAT) continue;
+				presence(id, false, !v.online);
+				if (v.online) resend(id);
 			}
 		}
 		if (now - lastLook > 1000) {
@@ -884,9 +1111,9 @@ public final class PhoneNet {
 				} else if (now - e.getValue().at > 90_000) waiting.remove(e.getKey());
 			}
 			for (String id : List.copyOf(store.data.contacts.keySet())) look(id);
-			// разошлись по разным серверам: звонок заканчивается, но на переход между мирами есть время
+			// разошлись по разным серверам и не сохранены друг у друга: на переход между мирами есть время
 			if (call != null && !call.peer.equals(HELPER)) {
-				if (together(call.peer)) call.apart = 0;
+				if (reach(call.peer)) call.apart = 0;
 				else if (call.apart == 0) call.apart = now;
 				else if (now - call.apart > 12_000) finish("away", true);
 			}

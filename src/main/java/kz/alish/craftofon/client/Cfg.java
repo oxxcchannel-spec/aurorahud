@@ -12,6 +12,8 @@ public final class Cfg {
 	public int ringtone = 0;
 	public float ringVolume = 0.8f, voiceVolume = 1f, micGain = 1f;
 	public boolean phoneEffect = true, silent = false, overlay = true;
+	/** Можно ли найти меня по нику с другого сервера. По номеру можно всегда. */
+	public boolean findable = true;
 	public String mic = "";
 	/** 0 — экономно, 1 — средне, 2 — чётко. */
 	public int video = 1;
