@@ -10,8 +10,9 @@ import java.nio.file.Path;
 /** Настройки телефона: config/craftofon.json. */
 public final class Cfg {
 	public int ringtone = 0;
-	public float ringVolume = 0.8f, voiceVolume = 1f, micGain = 1f;
-	public boolean phoneEffect = true, silent = false, overlay = true;
+	public float ringVolume = 0.8f, voice = 1.3f, micGain = 1f, around = 0.6f;
+	/** trubka — глухой звук как из трубки, auto — выравнивать громкость, share — собеседник слышит звуки вокруг меня. */
+	public boolean trubka = false, auto = true, share = true, silent = false, overlay = true;
 	/** Можно ли найти меня по нику с другого сервера. По номеру можно всегда. */
 	public boolean findable = true;
 	public String mic = "";
@@ -59,8 +60,9 @@ public final class Cfg {
 	}
 
 	public void apply() {
-		Voice.phoneEffect = phoneEffect;
-		Voice.volume = voiceVolume;
+		Voice.phoneEffect = trubka;
+		Voice.auto = auto;
+		Voice.volume = voice;
 		Voice.micGain = micGain;
 		Voice.micName = mic;
 	}

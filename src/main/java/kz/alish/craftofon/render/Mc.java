@@ -69,6 +69,26 @@ public final class Mc {
 		sprite(g, !on ? "widget/button_disabled" : hover ? "widget/button_highlighted" : "widget/button", x1, y1, x2 - x1, y2 - y1);
 	}
 
+	/** Светлее или темнее: k от −1 до 1. */
+	public static int shade(int c, float k) {
+		int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255, t = k > 0 ? 255 : 0;
+		float a = Math.abs(k);
+		return c & 0xFF000000 | (int) (r + (t - r) * a) << 16 | (int) (g + (t - g) * a) << 8 | (int) (b + (t - b) * a);
+	}
+
+	/** Цветная выпуклая кнопка в духе игры. */
+	public static void bevel(GuiGraphics g, int x1, int y1, int x2, int y2, int c, boolean hover) {
+		if (hover) c = shade(c, 0.18f);
+		g.fill(x1 + 1, y1, x2 - 1, y2, 0xFF000000);
+		g.fill(x1, y1 + 1, x2, y2 - 1, 0xFF000000);
+		g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, c);
+		g.fill(x1 + 1, y1 + 1, x2 - 1, y1 + 2, shade(c, 0.35f));
+		g.fill(x1 + 1, y1 + 1, x1 + 2, y2 - 1, shade(c, 0.2f));
+		g.fill(x1 + 1, y2 - 3, x2 - 1, y2 - 1, shade(c, -0.3f));
+		g.fill(x2 - 2, y1 + 2, x2 - 1, y2 - 1, shade(c, -0.2f));
+		if (hover) frame(g, x1, y1, x2, y2, 0xFFFFFFFF);
+	}
+
 	/** Блок 16×16 с подкраской; size — размер на экране. */
 	public static void block(GuiGraphics g, String name, int x, int y, int size, int tint) {
 		Identifier t = IDS.computeIfAbsent("block:" + name, k -> Identifier.withDefaultNamespace("textures/block/" + name + ".png"));

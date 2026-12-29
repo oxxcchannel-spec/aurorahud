@@ -80,7 +80,8 @@ public class PhoneClient implements ClientModInitializer {
 			voice = new Voice(b -> {
 				PhoneNet n = net;
 				if (n != null) n.voice(b);
-			});
+			}, Ear::hear);
+			mc.getSoundManager().addListener(new Ear());
 			Bus bus = testBus != null ? testBus : new Mqtt(Boolean.getBoolean("craftofon.offline") ? java.util.List.of() : Mqtt.PUBLIC);
 			net = new PhoneNet(FabricLoader.getInstance().getConfigDir().resolve("craftofon"), bus, mc::execute, PhoneState::on, voice);
 			about(mc);

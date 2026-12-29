@@ -53,6 +53,18 @@ public final class Face {
 	/** Голова в рамке, как ячейка инвентаря. */
 	public static void head(GuiGraphics g, String id, int x, int y, int size, boolean dim) {
 		g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF000000);
+		PhoneState.Group gr = PhoneState.GROUPS.get(id);
+		if (gr != null) {
+			// группа: лица первых четырёх
+			g.fill(x, y, x + size, y + size, 0xFF2B3A55);
+			int h = size / 2;
+			for (int i = 0; i < Math.min(4, gr.members().size()); i++) face(g, gr.members().get(i), x + i % 2 * h, y + i / 2 * h, h, dim);
+			return;
+		}
+		face(g, id, x, y, size, dim);
+	}
+
+	private static void face(GuiGraphics g, String id, int x, int y, int size, boolean dim) {
 		PhoneState.Contact c = PhoneState.CONTACTS.get(id);
 		Minecraft mc = Minecraft.getInstance();
 		boolean me = id.equals(PhoneState.me());

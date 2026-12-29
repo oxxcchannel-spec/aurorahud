@@ -32,19 +32,30 @@ import static kz.alish.craftofon.Pkt.z;
 public final class PhoneNet {
 	/** Тестовый абонент: живёт на этом же компьютере, повторяет голос и видео. */
 	public static final String HELPER = "helper";
-	private static final String ROOT = "craftofon/3/";
+	private static final String ROOT = "craftofon/4/";
 	private static final long RING = 45_000, BEAT = 45_000, GONE = 110_000, SKEW = 15 * 60_000;
 	private static final int MAX_CONTACTS = 200;
+	/** Сколько человек в группе и в одном звонке. */
+	public static final int MAX_GROUP = 12, MAX_CALL = 6;
 
 	/** Что рассказать о себе знакомым: имя и скин. */
 	public record Me(String name, String uuid, String tex, String sig) {
 	}
 
-	/** Звук: получает голос собеседника и узнаёт, когда включать микрофон. */
+	/** Звук: получает голоса собеседников и узнаёт, когда включать микрофон. */
 	public interface Media {
-		void start(String peer);
+		void start();
 
-		void voice(int seq, byte[] opus);
+		void add(String peer);
+
+		void remove(String peer);
+
+		/** Запасной путь: голос приходит пачками. */
+		void slow(String peer, boolean slow);
+
+		void voice(String peer, int seq, byte[] opus);
+
+		void sound(String peer, String what);
 
 		void stop();
 	}
@@ -60,17 +71,31 @@ public final class PhoneNet {
 		long at = System.currentTimeMillis();
 	}
 
-	private static final class Call {
-		String id, peer;
-		boolean out, video, peerIn, meIn, muted, peerMuted, ringing;
-		int myVideo, peerVideo;
-		long at = System.currentTimeMillis(), started, answered, lostAt;
-		Keys eph;
-		byte[] peerEph;
+	/** Собеседник в звонке: у каждой пары своя связь и свой ключ. */
+	private static final class Peer {
+		final String id;
+		/** mine — позвал его я; ok — связь с ним уже была. */
+		boolean in, muted, ringing, mine, ok;
+		int video, mode;
+		byte[] eph;
 		String box;
-		int mode;
-		long again, apart;
-		List<String> mine = List.of(), theirs = new ArrayList<>();
+		Link link;
+		long at = System.currentTimeMillis(), since, again, lostAt;
+		List<String> here = List.of(), there = new ArrayList<>();
+
+		Peer(String id) {
+			this.id = id;
+		}
+	}
+
+	private static final class Call {
+		/** main — чат, к которому относится звонок: человек или группа. */
+		String id, main, from, group = "";
+		boolean out, video, meIn, muted;
+		int myVideo;
+		long at = System.currentTimeMillis(), started, apart;
+		Keys eph;
+		final Map<String, Peer> peers = new java.util.LinkedHashMap<>();
 	}
 
 	private record Request(String pub, String id, Me who, String token) {
@@ -79,7 +104,7 @@ public final class PhoneNet {
 	private record Waiting(String name, long at) {
 	}
 
-	private record Echo(long at, int seq, byte[] data, boolean video) {
+	private record Echo(long at, int seq, byte[] data) {
 	}
 
 	private final Bus bus;
@@ -98,7 +123,7 @@ public final class PhoneNet {
 	private final LinkedHashSet<String> seenNotes = new LinkedHashSet<>();
 	private final ArrayDeque<Echo> echo = new ArrayDeque<>();
 	private Call call;
-	private volatile Link link;
+	private volatile List<Link> links = List.of();
 	private volatile boolean helperLine, micOpen;
 	private int echoSeq;
 	private long lastTick, lastSave, lastLook, hereAt;
@@ -161,7 +186,7 @@ public final class PhoneNet {
 		if (nickTopic != null && !nickTopic.equals(want)) bus.unsubscribe(nickTopic);
 		if (want != null && !want.equals(nickTopic)) bus.subscribe(want);
 		nickTopic = want;
-		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, true, false);
+		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || near(c)) presence(c.id, true, false);
 	}
 
 	/**
@@ -184,7 +209,7 @@ public final class PhoneNet {
 		for (String x : t) if (!rooms.contains(x)) bus.subscribe(x);
 		rooms = t;
 		waiting.clear();
-		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, !was, !was);
+		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || near(c)) presence(c.id, !was, !was);
 		here();
 	}
 
@@ -224,7 +249,7 @@ public final class PhoneNet {
 	/** Можно ли позвонить: мы на одном сервере или сохранили друг друга. */
 	private boolean reach(String id) {
 		Store.Contact c = store.data.contacts.get(id);
-		return c != null && (together(id) || c.saved && c.theirs && System.currentTimeMillis() - live(id).seen < GONE);
+		return c != null && (together(id) || (c.saved && c.theirs || grouped(id)) && System.currentTimeMillis() - live(id).seen < GONE);
 	}
 
 	/** На одном сервере со мной прямо сейчас. */
@@ -283,9 +308,8 @@ public final class PhoneNet {
 	private void note(String topic, byte[] d) {
 		if (closed) return;
 		Call k = call;
-		if (k != null && topic.equals(k.box)) {
-			Link l = link;
-			if (l != null) l.relayed(d);
+		if (k != null) for (Peer p : k.peers.values()) if (topic.equals(p.box)) {
+			if (p.link != null) p.link.relayed(d);
 			return;
 		}
 		if (d.length < 62 || d.length > 160_000) return;
@@ -479,7 +503,7 @@ public final class PhoneNet {
 		}
 		Map<String, Store.Contact> all = store.data.contacts;
 		if (all.size() >= MAX_CONTACTS) {
-			all.values().removeIf(c -> !c.direct && !c.saved && !live(c.id).online && !store.data.chats.containsKey(c.id));
+			all.values().removeIf(c -> !c.direct && !near(c) && !live(c.id).online && !store.data.chats.containsKey(c.id));
 			if (all.size() >= MAX_CONTACTS) return null;
 		}
 		Store.Contact c = new Store.Contact();
@@ -503,7 +527,8 @@ public final class PhoneNet {
 	public void remove(String id, boolean block) {
 		Store.Contact c = store.data.contacts.get(id);
 		if (c == null) return;
-		if (call != null && call.peer.equals(id)) hangup();
+		if (call != null && call.peers.containsKey(id)) hangup();
+		for (Store.Group g : store.data.groups.values()) g.members.remove(id);
 		to(id, "off");
 		if (block) store.data.blocked.add(c.pub);
 		store.forget(id);
@@ -518,8 +543,8 @@ public final class PhoneNet {
 		if (c == null) return;
 		c.direct = store.dirty = true;
 		c.direct = on;
-		if (call != null && call.peer.equals(id)) {
-			if (on && link != null) link.direct();
+		if (call != null && call.peers.containsKey(id)) {
+			if (on && call.peers.get(id).link != null) call.peers.get(id).link.direct();
 			state(call.myVideo, call.muted);
 		}
 		emit("contact", "c", contactJson(c));
@@ -561,6 +586,7 @@ public final class PhoneNet {
 	public void sync() {
 		emit("reset");
 		people();
+		groups();
 		for (Map.Entry<String, Store.Chat> e : store.data.chats.entrySet()) {
 			JsonArray a = new JsonArray();
 			for (Store.Msg m : e.getValue().msgs) a.add(msg(m));
@@ -573,7 +599,7 @@ public final class PhoneNet {
 	private void connected() {
 		emit("net", "online", bus.online());
 		if (!bus.online()) return;
-		for (String c : store.data.contacts.keySet()) if (live(c).online || store.data.contacts.get(c).saved) presence(c, true, true);
+		for (String c : store.data.contacts.keySet()) if (live(c).online || near(store.data.contacts.get(c))) presence(c, true, true);
 		askedAt = 0;
 		here();
 	}
@@ -614,12 +640,14 @@ public final class PhoneNet {
 
 	// ---------- записки от знакомых ----------
 
-	private void read(Store.Contact c, JsonObject o) {
+	private void read(Store.Contact c, JsonObject o) throws Exception {
 		String t = s(o, "t"), id = c.id;
 		Live v = live(id);
 		v.seen = System.currentTimeMillis();
 		if (t.equals("off")) {
-			online(id, false);
+			v.seen = 0;
+			v.rooms = List.of();
+			look(id);
 			return;
 		}
 		switch (t) {
@@ -647,10 +675,22 @@ public final class PhoneNet {
 			case "ok" -> agreed(c.pub, un64(c.pub), o);
 			case "msg" -> message(c, o);
 			case "ack" -> {
-				Store.Msg m = store.find(id, s(o, "id"));
-				if (m != null && !m.ok && m.from.equals(me)) {
-					m.ok = store.dirty = true;
-					emit("ack", "peer", id, "id", m.id);
+				String key = chatOf(c, o);
+				Store.Msg m = key == null ? null : store.find(key, s(o, "id"));
+				if (m == null || m.ok || !m.from.equals(me)) return;
+				if (m.wait != null) m.wait.remove(id);
+				if (m.wait == null || m.wait.isEmpty()) {
+					m.ok = true;
+					emit("ack", "peer", key, "id", m.id);
+				}
+				store.dirty = true;
+			}
+			case "group" -> group(c, o);
+			case "gleave" -> {
+				Store.Group g = store.data.groups.get(s(o, "g"));
+				if (g != null && g.members.remove(id)) {
+					store.dirty = true;
+					groups();
 				}
 			}
 			case "read" -> {
@@ -665,36 +705,38 @@ public final class PhoneNet {
 			case "call" -> ring(c, o);
 			case "ring" -> {
 				if (mine(id, o)) {
-					call.ringing = true;
+					call.peers.get(id).ringing = true;
 					show();
 				}
 			}
 			case "accept" -> {
-				if (mine(id, o) && call.out && !call.peerIn) {
-					call.peerIn = true;
-					call.peerVideo = z(o, "video") ? 1 : 0;
-					call.peerEph = un64(s(o, "key"));
-					peerDirect(c, z(o, "direct"));
-					connect();
-				}
+				if (call != null && call.id.equals(s(o, "call"))) accepted(c, o);
+			}
+			case "join" -> {
+				if (!mine(id, o) || call.peers.size() >= MAX_CALL - 1) return;
+				Store.Contact n = ensure(o.getAsJsonObject("who"));
+				if (n != null) call.peers.computeIfAbsent(n.id, Peer::new);
+				show();
 			}
 			case "addr" -> {
 				if (mine(id, o)) {
-					call.theirs.clear();
-					for (var x : o.getAsJsonArray("a")) if (call.theirs.size() < 8) call.theirs.add(x.getAsString());
-					if (link != null) link.peer(call.theirs);
+					Peer p = call.peers.get(id);
+					p.there.clear();
+					for (var x : o.getAsJsonArray("a")) if (p.there.size() < 8) p.there.add(x.getAsString());
+					if (p.link != null) p.link.peer(p.there);
 				}
 			}
 			case "state" -> {
 				if (mine(id, o)) {
-					call.peerVideo = (int) Math.max(0, Math.min(2, l(o, "video")));
-					call.peerMuted = z(o, "muted");
+					Peer p = call.peers.get(id);
+					p.video = (int) Math.max(0, Math.min(2, l(o, "video")));
+					p.muted = z(o, "muted");
 					peerDirect(c, z(o, "direct"));
 					show();
 				}
 			}
 			case "end" -> {
-				if (mine(id, o)) finish(s(o, "why"), false);
+				if (mine(id, o)) drop(call.peers.get(id), s(o, "why"), false);
 			}
 			default -> {
 			}
@@ -708,7 +750,7 @@ public final class PhoneNet {
 	}
 
 	private boolean mine(String id, JsonObject o) {
-		return call != null && call.peer.equals(id) && call.id.equals(s(o, "call"));
+		return call != null && call.peers.containsKey(id) && call.id.equals(s(o, "call"));
 	}
 
 	// ---------- сообщения ----------
@@ -756,14 +798,20 @@ public final class PhoneNet {
 
 	private void post(String peer, String type, String text, byte[] d) {
 		boolean helper = peer.equals(HELPER);
-		if (!helper && !store.data.contacts.containsKey(peer)) return;
+		Store.Group g = store.data.groups.get(peer);
+		if (!helper && g == null && !store.data.contacts.containsKey(peer)) return;
 		Store.Msg m = store.add(peer, Keys.hex(Keys.random(12), 12), me, System.currentTimeMillis(), type, text);
 		if (d != null) save(m, d);
 		store.chat(peer).myRead = m.id;
 		m.ok = helper;
+		if (g != null) {
+			m.wait = new java.util.HashSet<>(g.members);
+			m.wait.remove(me);
+		}
 		show(peer, m);
 		if (!helper) {
-			deliver(peer, m);
+			if (g == null) deliver(peer, "", m);
+			else for (String i : g.members) deliver(i, g.id, m);
 			return;
 		}
 		store.chat(peer).peerRead = m.id;
@@ -795,28 +843,47 @@ public final class PhoneNet {
 		ui.accept(new Pkt("msg", o));
 	}
 
-	private void deliver(String peer, Store.Msg m) {
+	private void deliver(String peer, String group, Store.Msg m) {
 		String b = "";
 		if (m.type.equals("photo") || m.type.equals("voice")) try {
 			b = b64(Files.readAllBytes(store.photo(m.id)));
 		} catch (Exception e) {
 			return;
 		}
-		to(peer, "msg", "id", m.rid, "time", m.time, "type", m.type, "text", m.text, "data", b);
+		to(peer, "msg", "id", m.rid, "time", m.time, "type", m.type, "text", m.text, "data", b, "g", group);
 	}
 
 	/** Не дошло в прошлый раз — отправить снова: собеседник снова в сети. */
 	private void resend(String peer) {
-		Store.Chat c = store.data.chats.get(peer);
-		if (c == null) return;
 		int n = 0;
-		for (Store.Msg m : c.msgs) if (!m.ok && m.from.equals(me) && !m.type.equals("call") && n++ < 15) deliver(peer, m);
+		Store.Chat c = store.data.chats.get(peer);
+		if (c != null) for (Store.Msg m : c.msgs) if (!m.ok && m.from.equals(me) && !m.type.equals("call") && n++ < 15) deliver(peer, "", m);
+		for (Store.Group g : store.data.groups.values()) {
+			if (!g.members.contains(peer)) continue;
+			boolean told = false;
+			Store.Chat h = store.data.chats.get(g.id);
+			if (h != null) for (Store.Msg m : h.msgs) if (!m.ok && m.wait != null && m.wait.contains(peer) && n++ < 15) {
+				// мог пропустить приглашение в группу
+				if (!told) tell(g, peer);
+				told = true;
+				deliver(peer, g.id, m);
+			}
+		}
+	}
+
+	/** Чат, к которому относится записка: личный или группы, где мы оба. */
+	private String chatOf(Store.Contact c, JsonObject o) {
+		String g = s(o, "g");
+		if (g.isEmpty()) return c.id;
+		Store.Group k = store.data.groups.get(g);
+		return k != null && k.members.contains(c.id) ? g : null;
 	}
 
 	private void message(Store.Contact c, JsonObject o) {
 		String rid = s(o, "id"), type = s(o, "type"), text = cut(s(o, "text"), 256);
-		if (rid.isEmpty() || rid.length() > 40) return;
-		if (store.find(c.id, rid) == null) {
+		String key = chatOf(c, o);
+		if (rid.isEmpty() || rid.length() > 40 || key == null) return;
+		if (store.find(key, rid) == null) {
 			byte[] d = null;
 			switch (type) {
 				case "text" -> {
@@ -840,11 +907,11 @@ public final class PhoneNet {
 					return;
 				}
 			}
-			Store.Msg m = store.add(c.id, rid, c.id, Math.min(System.currentTimeMillis(), l(o, "time")), type, text);
+			Store.Msg m = store.add(key, rid, c.id, Math.min(System.currentTimeMillis(), l(o, "time")), type, text);
 			if (d != null) save(m, d);
-			show(c.id, m);
+			show(key, m);
 		}
-		to(c.id, "ack", "id", rid);
+		to(c.id, "ack", "id", rid, "g", s(o, "g"));
 	}
 
 	public void markRead(String peer, long id) {
@@ -852,6 +919,7 @@ public final class PhoneNet {
 		if (c == null || id <= c.myRead) return;
 		c.myRead = id;
 		store.dirty = true;
+		if (store.data.groups.containsKey(peer)) return;
 		for (int i = c.msgs.size() - 1; i >= 0; i--) {
 			Store.Msg m = c.msgs.get(i);
 			if (m.id > id || m.from.equals(me) || m.type.equals("call")) continue;
@@ -877,9 +945,125 @@ public final class PhoneNet {
 	}
 
 	private void log(String peer, boolean out, String what, boolean video) {
-		Store.Msg m = store.add(peer, "", out ? me : peer, System.currentTimeMillis(), "call", what + (video ? " video" : ""));
+		Store.Msg m = store.add(peer, "", out || store.data.groups.containsKey(peer) ? me : peer, System.currentTimeMillis(), "call", what + (video ? " video" : ""));
 		m.ok = true;
 		show(peer, m);
+	}
+
+	// ---------- группы ----------
+
+	private boolean grouped(String id) {
+		for (Store.Group g : store.data.groups.values()) if (g.members.contains(id)) return true;
+		return false;
+	}
+
+	/** Кого стоит держать в курсе, что я в сети: сохранённые и участники моих групп. */
+	private boolean near(Store.Contact c) {
+		return c.saved || grouped(c.id);
+	}
+
+	/** Знакомство через третьего: участник группы или общего звонка. */
+	private Store.Contact ensure(JsonObject o) throws Exception {
+		byte[] raw = un64(s(o, "pub"));
+		if (raw.length != 32 || Arrays.equals(raw, myPub) || store.data.blocked.contains(s(o, "pub"))) return null;
+		for (Store.Contact c : store.data.contacts.values()) if (c.pub.equals(s(o, "pub"))) return c;
+		if (store.data.contacts.size() >= MAX_CONTACTS * 2) return null;
+		Me w = readCard(o);
+		if (w.name.isEmpty()) return null;
+		Store.Contact c = new Store.Contact();
+		c.id = Keys.number(raw);
+		c.pub = s(o, "pub");
+		if (store.data.contacts.containsKey(c.id)) return null;
+		card(c, w);
+		store.data.contacts.put(c.id, c);
+		emit("contact", "c", contactJson(c));
+		return c;
+	}
+
+	private JsonObject introduce(Store.Contact c, boolean skin) {
+		return j("pub", c.pub, "name", c.name, "uuid", c.uuid, "tex", skin ? c.tex : "", "sig", skin ? c.sig : "");
+	}
+
+	public String makeGroup(String name, List<String> ids) {
+		name = cut(name, 24);
+		List<String> l = ids.stream().filter(store.data.contacts::containsKey).distinct().limit(MAX_GROUP - 1).toList();
+		if (l.isEmpty() || store.data.groups.size() >= 30) return null;
+		Store.Group g = new Store.Group();
+		g.id = "g" + Keys.hex(Keys.random(10), 10);
+		g.name = name.isEmpty() ? "Группа" : name;
+		g.members.add(me);
+		g.members.addAll(l);
+		store.data.groups.put(g.id, g);
+		changed(g);
+		return g.id;
+	}
+
+	public void addToGroup(String gid, List<String> ids) {
+		Store.Group g = store.data.groups.get(gid);
+		if (g == null) return;
+		for (String i : ids) if (store.data.contacts.containsKey(i) && g.members.size() < MAX_GROUP) g.members.add(i);
+		changed(g);
+	}
+
+	public void leaveGroup(String gid) {
+		Store.Group g = store.data.groups.remove(gid);
+		if (g == null) return;
+		if (call != null && call.main.equals(gid)) hangup();
+		for (String i : g.members) to(i, "gleave", "g", gid);
+		store.forget(gid);
+		store.save();
+		sync();
+	}
+
+	private void changed(Store.Group g) {
+		store.dirty = true;
+		store.save();
+		for (String i : g.members) tell(g, i);
+		groups();
+	}
+
+	private void tell(Store.Group g, String to) {
+		JsonArray a = new JsonArray();
+		for (String i : g.members) if (!i.equals(to) && store.data.contacts.containsKey(i)) a.add(introduce(store.data.contacts.get(i), false));
+		to(to, "group", "g", g.id, "name", g.name, "people", a);
+	}
+
+	private void groups() {
+		JsonArray l = new JsonArray();
+		for (Store.Group g : store.data.groups.values()) {
+			JsonArray m = new JsonArray();
+			g.members.forEach(m::add);
+			l.add(j("id", g.id, "name", g.name, "members", m));
+		}
+		emit("groups", "l", l);
+	}
+
+	/** Меня добавили в группу или в ней кто-то новый. */
+	private void group(Store.Contact c, JsonObject o) throws Exception {
+		String gid = s(o, "g");
+		if (!gid.matches("g[0-9a-f]{20}")) return;
+		Store.Group g = store.data.groups.get(gid);
+		boolean fresh = g == null;
+		if (fresh) {
+			if (!reach(c.id) && !c.saved || store.data.groups.size() >= 30) return;
+			g = new Store.Group();
+			g.id = gid;
+			g.name = cut(s(o, "name"), 24);
+			g.members.add(me);
+			g.members.add(c.id);
+			store.data.groups.put(gid, g);
+		} else if (!g.members.contains(c.id)) return;
+		int was = g.members.size();
+		for (var x : o.getAsJsonArray("people")) {
+			if (g.members.size() >= MAX_GROUP) break;
+			Store.Contact n = ensure(x.getAsJsonObject());
+			if (n == null || !g.members.add(n.id)) continue;
+			presence(n.id, true, true);
+		}
+		if (!fresh && g.members.size() == was) return;
+		store.dirty = true;
+		groups();
+		if (fresh) emit("toast", "title", g.name, "text", c.name + " добавил тебя в группу", "peer", gid);
 	}
 
 	// ---------- звонки ----------
@@ -893,45 +1077,74 @@ public final class PhoneNet {
 		emit("ended", "why", why, "who", peer, "mine", true);
 	}
 
-	public void dial(String peer, boolean video) {
+	/** Позвонить человеку или всей группе. */
+	public void dial(String who, boolean video) {
 		if (call != null) return;
-		boolean helper = peer.equals(HELPER);
-		if (!helper && !store.data.contacts.containsKey(peer)) return;
+		boolean helper = who.equals(HELPER);
+		Store.Group g = store.data.groups.get(who);
+		if (!helper && g == null && !store.data.contacts.containsKey(who)) return;
 		if (!helper && !bus.online()) {
-			failed(peer, "nonet");
+			failed(who, "nonet");
 			return;
 		}
-		if (!playing || !helper && !reach(peer)) {
-			failed(peer, "away");
+		List<String> to = g == null ? List.of(who) : g.members.stream().filter(i -> !i.equals(me) && reach(i)).limit(MAX_CALL - 1).toList();
+		if (!playing || to.isEmpty() || !helper && g == null && !reach(who)) {
+			failed(who, "away");
 			return;
 		}
 		Call c = new Call();
 		c.id = Keys.hex(Keys.random(12), 12);
-		c.peer = peer;
+		c.main = who;
+		c.from = me;
+		c.group = g == null ? "" : g.id;
 		c.out = c.meIn = true;
 		c.video = video;
 		c.myVideo = video ? 1 : 0;
+		c.eph = Keys.fresh();
 		call = c;
-		if (!helper) {
-			c.eph = Keys.fresh();
-			to(peer, "call", "call", c.id, "video", video, "key", b64(c.eph.pub), "direct", trust(c.peer));
+		for (String i : to) {
+			Peer p = c.peers.computeIfAbsent(i, Peer::new);
+			p.mine = true;
 		}
+		if (!helper) c.peers.values().forEach(this::invite);
 		show();
 	}
 
-	private void ring(Store.Contact p, JsonObject o) {
+	/** Позвать ещё одного человека в идущий разговор. */
+	public void join(String id) {
+		Call c = call;
+		if (c == null || !c.meIn || c.peers.size() >= MAX_CALL - 1 || c.peers.containsKey(id) || c.peers.containsKey(HELPER) || !reach(id)) return;
+		Peer p = new Peer(id);
+		p.mine = true;
+		JsonObject card = introduce(store.data.contacts.get(id), true);
+		for (Peer o : c.peers.values()) to(o.id, "join", "call", c.id, "who", card);
+		c.peers.put(id, p);
+		invite(p);
+		show();
+	}
+
+	private void invite(Peer p) {
+		Call c = call;
+		JsonArray a = new JsonArray();
+		for (Peer o : c.peers.values()) if (o != p) a.add(introduce(store.data.contacts.get(o.id), true));
+		p.again = System.currentTimeMillis();
+		to(p.id, "call", "call", c.id, "video", c.video, "key", b64(c.eph.pub), "direct", trust(p.id), "g", c.group, "people", a);
+	}
+
+	private void ring(Store.Contact p, JsonObject o) throws Exception {
 		String id = s(o, "call");
 		if (!playing || !reach(p.id)) {
 			to(p.id, "end", "call", id, "why", "away");
 			return;
 		}
-		if (id.isEmpty() || id.length() > 40 || System.currentTimeMillis() - l(o, "at") > SKEW) return;
+		if (id.isEmpty() || id.length() > 40 || un64(s(o, "key")).length != 32) return;
 		if (call != null) {
 			if (call.id.equals(id)) return;
 			// позвонили друг другу одновременно: остаётся звонок с меньшим номером
-			if (call.peer.equals(p.id) && call.out && !call.peerIn && id.compareTo(call.id) < 0) call = null;
+			boolean cross = call.main.equals(p.id) && call.out && call.started == 0 && !call.peers.get(p.id).in && s(o, "g").isEmpty();
+			if (cross && id.compareTo(call.id) < 0) call = null;
 			else {
-				if (call.peer.equals(p.id) && call.out && !call.peerIn) return;
+				if (cross) return;
 				to(p.id, "end", "call", id, "why", "busy");
 				log(p.id, false, "missed", z(o, "video"));
 				return;
@@ -939,12 +1152,21 @@ public final class PhoneNet {
 		}
 		Call c = new Call();
 		c.id = id;
-		c.peer = p.id;
-		c.peerIn = true;
+		c.from = p.id;
+		c.group = store.data.groups.containsKey(s(o, "g")) ? s(o, "g") : "";
+		c.main = c.group.isEmpty() ? p.id : c.group;
 		c.video = z(o, "video");
-		c.peerVideo = c.video ? 1 : 0;
-		c.peerEph = un64(s(o, "key"));
+		Peer q = new Peer(p.id);
+		q.in = true;
+		q.video = c.video ? 1 : 0;
+		q.eph = un64(s(o, "key"));
+		c.peers.put(p.id, q);
 		peerDirect(p, z(o, "direct"));
+		for (var x : o.getAsJsonArray("people")) {
+			if (c.peers.size() >= MAX_CALL - 1) break;
+			Store.Contact n = ensure(x.getAsJsonObject());
+			if (n != null) c.peers.computeIfAbsent(n.id, Peer::new);
+		}
 		call = c;
 		to(p.id, "ring", "call", id);
 		show();
@@ -952,79 +1174,131 @@ public final class PhoneNet {
 
 	public void accept(boolean video) {
 		Call c = call;
-		if (c == null || c.out || c.meIn) return;
+		if (c == null || c.meIn) return;
 		c.meIn = true;
 		c.myVideo = video ? 1 : 0;
 		c.eph = Keys.fresh();
-		to(c.peer, "accept", "call", c.id, "video", video, "key", b64(c.eph.pub), "direct", trust(c.peer));
-		connect();
+		for (Peer p : List.copyOf(c.peers.values())) {
+			agree(p, false);
+			if (p.in && p.eph != null) connect(p);
+		}
+		show();
 	}
 
-	/** Оба согласились: общий ключ на этот звонок и поиск прямой дороги. */
-	private void connect() {
+	/** «Я на линии, вот мой ключ». */
+	private void agree(Peer p, boolean reply) {
 		Call c = call;
-		c.answered = System.currentTimeMillis();
+		p.again = System.currentTimeMillis();
+		to(p.id, "accept", "call", c.id, "video", c.myVideo != 0, "muted", c.muted, "key", b64(c.eph.pub), "direct", trust(p.id), "re", reply);
+	}
+
+	private void accepted(Store.Contact who, JsonObject o) {
+		Call c = call;
+		byte[] key = un64(s(o, "key"));
+		if (key.length != 32) return;
+		Peer p = c.peers.get(who.id);
+		if (p == null) {
+			if (c.peers.size() >= MAX_CALL - 1) return;
+			c.peers.put(who.id, p = new Peer(who.id));
+		}
+		boolean fresh = !p.in || p.eph == null;
+		p.in = true;
+		if (p.eph == null) p.eph = key;
+		if (fresh) {
+			p.video = z(o, "video") ? 1 : 0;
+			p.muted = z(o, "muted");
+			peerDirect(who, z(o, "direct"));
+		}
+		if (c.meIn) {
+			if (p.link == null) connect(p);
+			if (!z(o, "re")) agree(p, true);
+		}
+		show();
+	}
+
+	/** Оба согласились: общий ключ на этот звонок и поиск дороги. */
+	private void connect(Peer p) {
+		Call c = call;
+		if (p.link != null) return;
+		p.since = p.again = System.currentTimeMillis();
 		try {
-			byte[] fixed = store.keys.agree(un64(store.data.contacts.get(c.peer).pub));
-			byte[] k = Keys.sha(c.eph.agree(c.peerEph), fixed, Keys.utf(c.id));
-			String mineL = c.out ? "caller" : "callee", peerL = c.out ? "callee" : "caller";
-			c.box = ROOT + Keys.hex(Keys.derive(k, "box " + mineL), 16);
-			String peerBox = ROOT + Keys.hex(Keys.derive(k, "box " + peerL), 16);
-			bus.subscribe(c.box);
-			link = new Link(Keys.derive(k, mineL), Keys.derive(k, peerL), d -> bus.publish(peerBox, d), new Link.Sink() {
-				@Override
-				public void addresses(List<String> a) {
+			byte[] fixed = store.keys.agree(un64(store.data.contacts.get(p.id).pub));
+			byte[] k = Keys.sha(c.eph.agree(p.eph), fixed, Keys.utf(c.id));
+			boolean first = me.compareTo(p.id) < 0;
+			String a = first ? "one" : "two", b = first ? "two" : "one";
+			p.box = ROOT + Keys.hex(Keys.derive(k, "box " + a), 16);
+			String far = ROOT + Keys.hex(Keys.derive(k, "box " + b), 16);
+			bus.subscribe(p.box);
+			media.add(p.id);
+			p.link = new Link(Keys.derive(k, a), Keys.derive(k, b), d -> bus.publish(far, d), new Link.Sink() {
+				private void run(Runnable r) {
 					exec.execute(() -> {
-						if (call != c) return;
-						c.mine = a;
-						sendAddr(c);
+						if (call == c && c.peers.get(p.id) == p) r.run();
+					});
+				}
+
+				@Override
+				public void addresses(List<String> l) {
+					run(() -> {
+						p.here = l;
+						sendAddr(p);
 					});
 				}
 
 				@Override
 				public void mode(int m) {
-					exec.execute(() -> {
-						if (call == c) linked(m);
-					});
+					run(() -> linked(p, m));
 				}
 
 				@Override
 				public void voice(int seq, byte[] opus) {
-					media.voice(seq, opus);
+					media.voice(p.id, seq, opus);
+				}
+
+				@Override
+				public void sound(String s) {
+					run(() -> media.sound(p.id, s));
 				}
 
 				@Override
 				public void frame(byte[] jpeg) {
-					exec.execute(() -> {
-						if (call == c && c.peerVideo != 0) ui.accept(new Pkt("frame", j("from", c.peer), jpeg));
+					run(() -> {
+						if (p.video != 0) ui.accept(new Pkt("frame", j("from", p.id), jpeg));
 					});
 				}
 			});
 		} catch (Exception e) {
-			finish("nolink", true);
+			drop(p, "nolink", true);
 			return;
 		}
-		c.again = c.answered;
-		link.peer(c.theirs);
-		if (trust(c.peer)) link.direct();
-		show();
+		p.link.peer(p.there);
+		if (trust(p.id)) p.link.direct();
+		lines();
 	}
 
-	private void sendAddr(Call c) {
-		if (c.mine.isEmpty()) return;
+	private void lines() {
+		List<Link> l = new ArrayList<>();
+		if (call != null) for (Peer p : call.peers.values()) if (p.link != null) l.add(p.link);
+		links = List.copyOf(l);
+	}
+
+	private void sendAddr(Peer p) {
+		if (p.here.isEmpty()) return;
 		JsonArray x = new JsonArray();
-		c.mine.forEach(x::add);
-		to(c.peer, "addr", "call", c.id, "a", x);
+		p.here.forEach(x::add);
+		to(p.id, "addr", "call", call.id, "a", x);
 	}
 
-	private void linked(int m) {
+	private void linked(Peer p, int m) {
 		Call c = call;
-		c.mode = m;
-		c.lostAt = m == 0 ? System.currentTimeMillis() : 0;
+		p.mode = m;
+		p.lostAt = m == 0 ? System.currentTimeMillis() : 0;
+		media.slow(p.id, m == 2);
+		if (m != 0) p.ok = true;
 		if (m != 0 && c.started == 0) {
 			c.started = System.currentTimeMillis();
-			micOpen = true;
-			media.start(c.peer);
+			micOpen = !c.muted;
+			media.start();
 		}
 		show();
 	}
@@ -1039,27 +1313,51 @@ public final class PhoneNet {
 		c.myVideo = video;
 		c.muted = muted;
 		micOpen = c.started != 0 && !muted;
-		to(c.peer, "state", "call", c.id, "video", video, "muted", muted, "direct", trust(c.peer));
+		for (Peer p : c.peers.values()) to(p.id, "state", "call", c.id, "video", video, "muted", muted, "direct", trust(p.id));
 		show();
 	}
 
-	/** Конец звонка. tell — сообщить собеседнику. */
+	/** Один человек ушёл из разговора. Когда никого не осталось, звонок заканчивается. */
+	private void drop(Peer p, String why, boolean tell) {
+		Call c = call;
+		if (c.peers.size() == 1) {
+			finish(why, tell);
+			return;
+		}
+		if (tell) to(p.id, "end", "call", c.id, "why", why);
+		c.peers.remove(p.id);
+		free(p);
+		lines();
+		boolean any = c.peers.values().stream().anyMatch(q -> q.in || c.meIn && q.mine);
+		if (!any) finish(c.started != 0 ? "end" : why, true);
+		else show();
+	}
+
+	private void free(Peer p) {
+		if (p.link != null) p.link.close();
+		if (p.box != null) bus.unsubscribe(p.box);
+		media.remove(p.id);
+	}
+
 	private void finish(String why, boolean tell) {
 		Call c = call;
 		if (c == null) return;
 		if (!List.of("end", "declined", "busy", "noanswer", "nolink", "away").contains(why)) why = "end";
-		if (tell) to(c.peer, "end", "call", c.id, "why", why);
+		for (Peer p : c.peers.values()) {
+			if (tell) to(p.id, "end", "call", c.id, "why", why);
+			free(p);
+		}
 		call = null;
+		links = List.of();
 		helperLine = micOpen = false;
-		echo.clear();
-		if (link != null) link.close();
-		link = null;
-		if (c.box != null) bus.unsubscribe(c.box);
+		synchronized (echo) {
+			echo.clear();
+		}
 		if (c.started != 0) {
 			media.stop();
-			log(c.peer, c.out, "" + (System.currentTimeMillis() - c.started) / 1000, c.video);
-		} else if (!c.peer.equals(HELPER)) log(c.peer, c.out, why.equals("declined") ? "declined" : "missed", c.video);
-		emit("ended", "why", why, "who", c.peer, "mine", c.out);
+			log(c.main, c.out, "" + (System.currentTimeMillis() - c.started) / 1000, c.video);
+		} else if (!c.main.equals(HELPER)) log(c.main, c.out, why.equals("declined") ? "declined" : "missed", c.video);
+		emit("ended", "why", why, "who", c.main, "mine", c.out);
 		show();
 	}
 
@@ -1070,30 +1368,43 @@ public final class PhoneNet {
 			return;
 		}
 		JsonArray a = new JsonArray();
-		a.add(j("id", me, "name", about.name, "in", c.meIn, "video", c.myVideo, "muted", c.muted));
-		Store.Contact p = store.data.contacts.get(c.peer);
-		a.add(j("id", c.peer, "name", p == null ? "Проверка связи" : p.name, "in", c.peerIn, "video", c.peerVideo, "muted", c.peerMuted));
-		emit("callstate", "id", c.id, "from", c.out ? me : c.peer, "video", c.video, "started", c.started, "linking", c.answered != 0 && c.started == 0, "ringing", c.ringing, "mode", c.mode, "members", a);
+		a.add(j("id", me, "name", about.name, "in", c.meIn, "video", c.myVideo, "muted", c.muted, "mode", 1));
+		int mode = 3;
+		boolean ringing = false, linking = false;
+		for (Peer p : c.peers.values()) {
+			Store.Contact k = store.data.contacts.get(p.id);
+			a.add(j("id", p.id, "name", k == null ? "Проверка связи" : k.name, "in", p.in, "video", p.video, "muted", p.muted, "mode", p.mode, "ok", p.ok));
+			if (p.in) mode = Math.min(mode, p.mode);
+			ringing |= p.ringing;
+			linking |= p.in;
+		}
+		emit("callstate", "id", c.id, "from", c.from, "main", c.main, "group", c.group, "video", c.video, "started", c.started, "linking", c.meIn && linking && c.started == 0, "ringing", ringing, "mode", mode == 3 ? 0 : mode, "members", a);
 	}
 
-	/** Голос с микрофона. Вызывается из потока звука. */
+	/** Голос с микрофона; один нулевой байт — договорил. Вызывается из потока звука. */
 	public void voice(byte[] opus) {
 		if (!micOpen) return;
-		Link l = link;
-		if (l != null) l.voice(opus);
-		else if (helperLine) synchronized (echo) {
-			if (echo.size() < 300) echo.add(new Echo(System.currentTimeMillis() + 1200, echoSeq++, opus, false));
+		if (helperLine) synchronized (echo) {
+			if (echo.size() < 300) echo.add(new Echo(System.currentTimeMillis() + 1200, echoSeq++, opus));
 		}
+		else for (Link l : links) l.voice(opus);
+	}
+
+	/** Звук игры вокруг меня: собеседник слышит, что происходит. */
+	public void sound(String s) {
+		if (micOpen && !helperLine) for (Link l : links) l.sound(s);
 	}
 
 	/** Кадр с камеры. */
 	public boolean frame(byte[] jpeg) {
 		if (call == null || call.started == 0 || call.myVideo == 0) return false;
 		if (helperLine) {
-			if (call.peerVideo != 0) ui.accept(new Pkt("frame", j("from", HELPER), jpeg));
+			ui.accept(new Pkt("frame", j("from", HELPER), jpeg));
 			return true;
 		}
-		return link != null && link.frame(jpeg);
+		boolean any = false;
+		for (Link l : links) any |= l.frame(jpeg);
+		return any;
 	}
 
 	// ---------- ход времени ----------
@@ -1117,7 +1428,7 @@ public final class PhoneNet {
 			if (now - hereAt > 60_000 && !rooms.isEmpty()) here();
 			for (String id : List.copyOf(store.data.contacts.keySet())) {
 				Live v = live(id);
-				if (!v.online && !store.data.contacts.get(id).saved || now - v.sent <= BEAT) continue;
+				if (!v.online && !near(store.data.contacts.get(id)) || now - v.sent <= BEAT) continue;
 				presence(id, false, !v.online);
 				if (v.online) resend(id);
 			}
@@ -1131,23 +1442,25 @@ public final class PhoneNet {
 				} else if (now - e.getValue().at > 90_000) waiting.remove(e.getKey());
 			}
 			for (String id : List.copyOf(store.data.contacts.keySet())) look(id);
-			// разошлись по разным серверам и не сохранены друг у друга: на переход между мирами есть время
-			if (call != null && !call.peer.equals(HELPER)) {
-				if (reach(call.peer)) call.apart = 0;
+			// вдвоём, разошлись по разным серверам и не сохранены друг у друга: на переход между мирами есть время
+			if (call != null && call.peers.size() == 1 && call.group.isEmpty() && !call.main.equals(HELPER)) {
+				if (reach(call.peers.keySet().iterator().next())) call.apart = 0;
 				else if (call.apart == 0) call.apart = now;
 				else if (now - call.apart > 12_000) finish("away", true);
 			}
 		}
 		Call c = call;
 		if (c == null) return;
-		if (c.peer.equals(HELPER)) {
+		if (c.main.equals(HELPER)) {
+			Peer h = c.peers.get(HELPER);
 			if (c.started == 0 && now - c.at > 2500) {
-				c.peerIn = helperLine = true;
-				c.peerVideo = c.myVideo == 0 ? 0 : 1;
-				linked(1);
+				h.in = helperLine = true;
+				h.video = c.myVideo == 0 ? 0 : 1;
+				media.add(HELPER);
+				linked(h, 1);
 			}
-			if (c.started != 0 && (c.peerVideo != 0) != (c.myVideo != 0)) {
-				c.peerVideo = c.myVideo == 0 ? 0 : 1;
+			if (c.started != 0 && (h.video != 0) != (c.myVideo != 0)) {
+				h.video = c.myVideo == 0 ? 0 : 1;
 				show();
 			}
 			while (true) {
@@ -1157,22 +1470,32 @@ public final class PhoneNet {
 					if (e == null || e.at > now) break;
 					echo.poll();
 				}
-				media.voice(e.seq, e.data);
+				media.voice(HELPER, e.seq, e.data);
 			}
 			return;
 		}
-		// записки могли потеряться — повторить, пока не соединимся напрямую
-		if (c.answered != 0 && c.mode != 1 && now - c.answered < 30_000 && now - c.again > 2000) {
-			c.again = now;
-			if (!c.out && c.started == 0) to(c.peer, "accept", "call", c.id, "video", c.myVideo != 0, "key", b64(c.eph.pub), "direct", trust(c.peer));
-			sendAddr(c);
+		if (!c.meIn) {
+			if (now - c.at > RING + 5000) finish("noanswer", true);
+			return;
 		}
-		if (c.answered == 0) {
-			if (now - c.at > RING + (c.out ? 0 : 5000)) finish("noanswer", true);
-			// записка о звонке могла потеряться
-			else if (c.out && !c.ringing && (now - c.at) / 4000 != (now - 50 - c.at) / 4000) to(c.peer, "call", "call", c.id, "video", c.video, "key", b64(c.eph.pub), "direct", trust(c.peer));
-		} else if (c.started == 0 && now - c.answered > 25_000) finish("nolink", true);
-		else if (c.lostAt != 0 && c.started != 0 && now - c.lostAt > 20_000) finish("nolink", true);
+		for (Peer p : List.copyOf(c.peers.values())) {
+			if (call != c) return;
+			if (!p.in) {
+				// записка о звонке могла потеряться
+				if (p.mine && now - p.at > RING) drop(p, "noanswer", true);
+				else if (!p.mine && now - p.at > RING + 15_000) drop(p, "noanswer", false);
+				else if (p.mine && !p.ringing && now - p.again > 4000) invite(p);
+				else if (!p.mine && now - p.again > 4000) agree(p, false);
+				continue;
+			}
+			// повторять ключ и адреса, пока не соединимся напрямую
+			if (p.mode != 1 && now - p.since < 30_000 && now - p.again > 2000) {
+				if (!p.ok) agree(p, false);
+				p.again = now;
+				sendAddr(p);
+			}
+			if (!p.ok && now - p.since > 25_000 || p.lostAt != 0 && p.ok && now - p.lostAt > 20_000) drop(p, "nolink", true);
+		}
 	}
 
 	public void close() {

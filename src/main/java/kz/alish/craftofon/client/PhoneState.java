@@ -47,12 +47,15 @@ public final class PhoneState {
 	public static final class Member {
 		public String id, name;
 		public boolean in, muted;
+		/** 1 — напрямую, 2 — запасной путь, 0 — ещё нет связи. */
+		public int mode;
 		/** 0 — без видео, 1 — лицо, 2 — то, что видит игрок. */
 		public int video;
 	}
 
 	public static final class Call {
-		public String id, from;
+		/** main — чей это звонок: человек или группа. */
+		public String id, from, main, group;
 		public boolean video, linking, ringing;
 		/** Когда начался разговор, 0 — ещё звонит. */
 		public long started;
@@ -62,13 +65,18 @@ public final class PhoneState {
 	}
 
 	public static final Map<String, Contact> CONTACTS = new LinkedHashMap<>();
+	/** Группа: общий чат и общий звонок. */
+	public record Group(String id, String name, List<String> members) {
+	}
+
+	public static final Map<String, Group> GROUPS = new LinkedHashMap<>();
 	public static final Map<String, Chat> CHATS = new HashMap<>();
 	public static final List<Request> REQUESTS = new ArrayList<>();
 	public static final List<String> ASKS = new ArrayList<>();
 	private static final Set<Long> ASKED = new HashSet<>();
 	public static Call call;
 	/** Чем закончился последний звонок и когда. */
-	public static String endText = "", endName = "";
+	public static String endText = "", endName = "", endId = "";
 	public static long endAt;
 	public static boolean online, clockWrong;
 	public static int frames, blocked;
@@ -113,7 +121,17 @@ public final class PhoneState {
 	}
 
 	public static Member other() {
-		return call == null ? null : call.members.getLast();
+		if (call == null) return null;
+		Member r = null;
+		for (Member m : others()) {
+			if (r == null || m.in && !r.in) r = m;
+			if (Voice.talking(m.id)) return m;
+		}
+		return r;
+	}
+
+	public static List<Member> others() {
+		return call == null ? List.of() : call.members.subList(1, call.members.size());
 	}
 
 	public static boolean ringing() {
@@ -150,18 +168,30 @@ public final class PhoneState {
 		net().state(video, muted);
 	}
 
-	/** Можно ли предложить быструю прямую связь. */
+	/** Есть ли те, с кем связь медленная. */
 	public static boolean slow() {
-		return talking() && call.mode == 2 && CONTACTS.containsKey(other().id);
+		return talking() && others().stream().anyMatch(m -> m.mode == 2 && CONTACTS.containsKey(m.id));
+	}
+
+	/** Согласился ли я на быструю связь со всеми в разговоре. */
+	public static boolean agreed() {
+		return others().stream().allMatch(m -> !CONTACTS.containsKey(m.id) || CONTACTS.get(m.id).direct);
+	}
+
+	public static void fast() {
+		for (Member m : List.copyOf(others())) if (CONTACTS.containsKey(m.id) && !CONTACTS.get(m.id).direct) net().direct(m.id, true);
 	}
 
 	public static String title() {
-		return call == null ? "" : nameOf(other().id);
+		if (call == null) return "";
+		if (!call.group.isEmpty()) return nameOf(call.group);
+		if (others().size() <= 1) return nameOf(call.main);
+		return String.join(", ", others().stream().map(m -> nameOf(m.id)).toList());
 	}
 
 	public static String status() {
 		if (call == null) return "";
-		if (ringing()) return call.video ? "Входящий видеозвонок" : "Входящий звонок";
+		if (ringing()) return call.video ? "Видеозвонок" : "Звонит тебе";
 		if (call.linking) return "Соединяю…";
 		if (call.started == 0) return "Звоню…";
 		if (call.mode == 0) return "Восстанавливаю связь…";
@@ -181,6 +211,7 @@ public final class PhoneState {
 
 	public static String nameOf(String id) {
 		if (id.equals(me())) return "Ты";
+		if (GROUPS.containsKey(id)) return GROUPS.get(id).name;
 		Contact c = CONTACTS.get(id);
 		return c == null ? "?" : c.name;
 	}
@@ -210,15 +241,16 @@ public final class PhoneState {
 	/** Книжка: сначала все с модом на этом сервере, потом сохранённые с других, тестовый — последним. */
 	public static List<Contact> contacts() {
 		List<Contact> l = new ArrayList<>(CONTACTS.values());
-		l.removeIf(c -> !c.online && !c.saved);
+		l.removeIf(c -> !c.here && !c.saved);
 		l.sort(Comparator.comparing((Contact c) -> c.id.equals(HELPER)).thenComparing(c -> !c.here).thenComparing(c -> !c.online).thenComparing(c -> c.name.toLowerCase()));
 		return l;
 	}
 
 	public static List<String> chats() {
 		List<String> l = new ArrayList<>(CHATS.keySet());
-		l.removeIf(k -> !CONTACTS.containsKey(k) || CHATS.get(k).msgs.isEmpty());
-		l.sort(Comparator.comparingLong(k -> -CHATS.get(k).msgs.getLast().time));
+		l.removeIf(k -> GROUPS.containsKey(k) || !CONTACTS.containsKey(k) || CHATS.get(k).msgs.isEmpty());
+		l.addAll(GROUPS.keySet());
+		l.sort(Comparator.comparingLong(k -> CHATS.get(k) == null || CHATS.get(k).msgs.isEmpty() ? 0 : -CHATS.get(k).msgs.getLast().time));
 		return l;
 	}
 
@@ -299,6 +331,15 @@ public final class PhoneState {
 				blocked = (int) l(o, "blocked");
 			}
 			case "contact" -> contact(o.getAsJsonObject("c"));
+			case "groups" -> {
+				GROUPS.clear();
+				for (JsonElement e : o.getAsJsonArray("l")) {
+					JsonObject x = e.getAsJsonObject();
+					List<String> m = new ArrayList<>();
+					x.getAsJsonArray("members").forEach(i -> m.add(i.getAsString()));
+					GROUPS.put(s(x, "id"), new Group(s(x, "id"), s(x, "name"), m));
+				}
+			}
 			case "net" -> online = z(o, "online");
 			case "hold" -> Holding.set(s(o, "name"), (int) l(o, "v"));
 			case "clock" -> clockWrong = true;
@@ -361,7 +402,7 @@ public final class PhoneState {
 			markRead(peer);
 			return;
 		}
-		toast(peer, nameOf(peer), preview(m), true);
+		toast(peer, nameOf(peer), (GROUPS.containsKey(peer) ? nameOf(m.from) + ": " : "") + preview(m), true);
 	}
 
 	private static void callState(JsonObject o) {
@@ -369,6 +410,8 @@ public final class PhoneState {
 		Call c = new Call();
 		c.id = s(o, "id");
 		c.from = s(o, "from");
+		c.main = s(o, "main");
+		c.group = s(o, "group");
 		c.video = z(o, "video");
 		c.started = l(o, "started");
 		c.linking = z(o, "linking");
@@ -382,6 +425,7 @@ public final class PhoneState {
 			m.in = z(x, "in");
 			m.muted = z(x, "muted");
 			m.video = (int) l(x, "video");
+			m.mode = (int) l(x, "mode");
 			if (m.video == 0) Cam.drop("frame" + m.id);
 			c.members.add(m);
 		}
@@ -392,10 +436,11 @@ public final class PhoneState {
 
 	private static void ended(String why, String who, boolean mine) {
 		endName = nameOf(who);
+		endId = who;
 		endText = switch (why) {
 			case "busy" -> "Занято";
 			case "nonet" -> "Нет интернета";
-			case "away" -> "Не в сети";
+			case "away" -> GROUPS.containsKey(who) ? "Сейчас никого нет в сети" : "Не в сети";
 			case "noanswer" -> mine ? "Нет ответа" : "Пропущенный звонок";
 			case "nolink" -> "Не получилось соединиться";
 			case "declined" -> "Звонок отклонён";

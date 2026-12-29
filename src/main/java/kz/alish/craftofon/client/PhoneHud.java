@@ -37,7 +37,7 @@ final class PhoneHud {
 			int bw = 180, x = (w - bw) / 2, y = Math.round(-32 + 38 * ring);
 			toast(g, x, y, bw);
 			if (System.currentTimeMillis() / 300 % 2 == 0) g.fill(x + 6, y + 6, x + 26, y + 26, 0xFF55FF55);
-			Face.head(g, PhoneState.call.from, x + 8, y + 8, 16, false);
+			Face.head(g, PhoneState.call.main, x + 8, y + 8, 16, false);
 			Mc.text(g, Mc.fit(PhoneState.title(), 144), x + 31, y + 7, 0xFFFFFF55, 0, false);
 			Mc.text(g, Mc.fit((PhoneState.call.video ? "Видеозвонок" : "Звонок") + ", ответить: " + key, 146), x + 31, y + 18, 0xFFFFFFFF, 0, false);
 		} else if (PhoneState.call != null) mini(g, w, g.guiHeight(), key);

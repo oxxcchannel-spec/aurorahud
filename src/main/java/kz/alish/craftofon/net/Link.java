@@ -33,9 +33,12 @@ public final class Link {
 		void voice(int seq, byte[] opus);
 
 		void frame(byte[] jpeg);
+
+		/** Звук игры рядом с собеседником. */
+		void sound(String s);
 	}
 
-	private static final int PING = 1, PONG = 2, VOICE = 3, FRAME = 4, CHUNK = 1100;
+	private static final int PING = 1, PONG = 2, VOICE = 3, FRAME = 4, SOUND = 5, CHUNK = 1100;
 	private static final byte[] AAD = {1};
 
 	/** Для проверок: не пускать прямую связь и не спрашивать внешний адрес. */
@@ -168,6 +171,15 @@ public final class Link {
 		else bundle(pack(p));
 	}
 
+	public void sound(String s) {
+		byte[] a = Keys.utf(s);
+		if (mode == 0 || a.length > 200) return;
+		byte[] p = pack(ByteBuffer.allocate(1 + a.length).put((byte) SOUND).put(a).array());
+		InetSocketAddress b = best;
+		if (b != null) raw(p, b);
+		else bundle(p);
+	}
+
 	/** Кадр видео. Возвращает false, если сейчас его отправить нельзя. */
 	public boolean frame(byte[] jpeg) {
 		int n = (jpeg.length + CHUNK - 1) / CHUNK;
@@ -176,7 +188,7 @@ public final class Link {
 		if (b == null) {
 			// запасной путь узкий: одна картинка в секунду
 			long now = System.currentTimeMillis();
-			if (now - lastRelayFrame < 1000 || jpeg.length > 12000) return false;
+			if (now - lastRelayFrame < 700 || jpeg.length > 15000) return false;
 			lastRelayFrame = now;
 		}
 		int id = frameId++;
@@ -268,6 +280,9 @@ public final class Link {
 				b.get(o);
 				sink.voice(s, o);
 			}
+			case SOUND -> {
+				if (b.remaining() <= 200) sink.sound(new String(p, 1, p.length - 1, java.nio.charset.StandardCharsets.UTF_8));
+			}
 			case FRAME -> {
 				if (b.remaining() < 7) return false;
 				part(b);
@@ -328,7 +343,7 @@ public final class Link {
 					else for (InetSocketAddress p : snapshot()) raw(pack(new byte[]{PING}), p);
 				}
 			}
-			if (now - relayAt > 100) {
+			if (now - relayAt > 55) {
 				relayAt = now;
 				flush();
 				// поддерживает запасной путь живым и сообщает собеседнику, что он работает

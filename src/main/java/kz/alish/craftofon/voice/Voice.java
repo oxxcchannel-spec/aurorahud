@@ -1,10 +1,10 @@
 package kz.alish.craftofon.voice;
 
-import kz.alish.craftofon.Craftofon;
-import kz.alish.craftofon.net.PhoneNet;
 import io.github.jaredmdobson.concentus.OpusApplication;
 import io.github.jaredmdobson.concentus.OpusDecoder;
 import io.github.jaredmdobson.concentus.OpusEncoder;
+import kz.alish.craftofon.Craftofon;
+import kz.alish.craftofon.net.PhoneNet;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.ALC11;
@@ -16,36 +16,53 @@ import javax.sound.sampled.SourceDataLine;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.TreeMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/** Голос звонка: микрофон → Opus → собеседник и обратно. Работает только во время разговора. */
+/** Голос звонка: микрофон → выравнивание громкости → Opus → собеседники и обратно. Работает только во время разговора. */
 public final class Voice implements PhoneNet.Media {
-	private static final int RATE = 48000, FRAME = 960, READY = 4;
+	private static final int RATE = 48000, FRAME = 960;
+	private static final byte[] END = {0};
 
-	public static volatile boolean phoneEffect = true;
+	public static volatile boolean phoneEffect, auto = true;
 	public static volatile float volume = 1f, micGain = 1f;
 	/** Имя микрофона, пустое — тот, что выбран в системе. */
 	public static volatile String micName = "";
 	/** Что не так со звуком, null — всё хорошо. */
 	public static volatile String micError, outError;
-	/** Уровень своего микрофона 0…1 и когда последний раз говорили. */
+	/** Уровень своего микрофона 0…1. */
 	public static volatile float level;
-	private static volatile long mineAt, peerAt;
-	private static volatile String peer = "";
+	private static volatile long mineAt;
+	private static final Map<String, Track> TRACKS = new ConcurrentHashMap<>();
 	public static volatile int sent, played;
 
-	private final Consumer<byte[]> out;
-	private volatile int session;
-	private final TreeMap<Integer, byte[]> jitter = new TreeMap<>();
+	private static final class Track {
+		final Jitter jitter = new Jitter(false);
+		final OpusDecoder dec;
+		final Level lvl = new Level(0.6f, 5);
+		final short[] pcm = new short[FRAME];
+		volatile long at;
 
-	public Voice(Consumer<byte[]> out) {
+		Track() throws Exception {
+			dec = new OpusDecoder(RATE, 1);
+		}
+	}
+
+	private final Consumer<byte[]> out;
+	private final BiConsumer<String, String> sounds;
+	private volatile int session;
+
+	public Voice(Consumer<byte[]> out, BiConsumer<String, String> sounds) {
 		this.out = out;
+		this.sounds = sounds;
 	}
 
 	/** Говорит ли сейчас этот участник. */
 	public static boolean talking(String id) {
-		return System.currentTimeMillis() - (id.equals(peer) ? peerAt : mineAt) < 250;
+		Track t = TRACKS.get(id);
+		return System.currentTimeMillis() - (t != null ? t.at : mineAt) < 250;
 	}
 
 	public static List<String> mics() {
@@ -57,15 +74,45 @@ public final class Voice implements PhoneNet.Media {
 		}
 	}
 
+	static long open() {
+		String m = micName;
+		long d = ALC11.alcCaptureOpenDevice(m.isEmpty() ? null : m, RATE, AL10.AL_FORMAT_MONO16, RATE);
+		return d == 0 && !m.isEmpty() ? ALC11.alcCaptureOpenDevice((CharSequence) null, RATE, AL10.AL_FORMAT_MONO16, RATE) : d;
+	}
+
 	@Override
-	public void start(String who) {
+	public void add(String id) {
+		TRACKS.computeIfAbsent(id, k -> {
+			try {
+				return new Track();
+			} catch (Exception e) {
+				Craftofon.LOG.warn("Декодер: {}", e.toString());
+				return null;
+			}
+		});
+	}
+
+	@Override
+	public void remove(String id) {
+		TRACKS.remove(id);
+	}
+
+	@Override
+	public void slow(String id, boolean slow) {
+		Track t = TRACKS.get(id);
+		if (t != null) t.jitter.slow(slow);
+	}
+
+	@Override
+	public void sound(String id, String what) {
+		sounds.accept(id, what);
+	}
+
+	@Override
+	public void start() {
 		int s = ++session;
 		Memo.cancel();
 		Memo.stopPlay();
-		peer = who;
-		synchronized (jitter) {
-			jitter.clear();
-		}
 		run("craftofon-mic", () -> mic(s));
 		run("craftofon-speaker", () -> speaker(s));
 	}
@@ -101,25 +148,28 @@ public final class Voice implements PhoneNet.Media {
 		OpusEncoder enc;
 		try {
 			enc = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
-			enc.setBitrate(28000);
-			enc.setComplexity(5);
+			enc.setBitrate(40000);
+			enc.setComplexity(8);
+			// каждый кадр несёт запасную копию предыдущего: одиночные потери не слышны
+			enc.setUseInbandFEC(true);
+			enc.setPacketLossPercent(10);
 		} catch (Exception e) {
 			micError = "Не запустился кодек";
 			return;
 		}
+		Level lvl = new Level(0.4f, 14);
 		String open = null;
 		long dev = 0;
 		short[] pcm = new short[FRAME];
 		byte[] buf = new byte[1000];
-		int hold = 0;
+		boolean was = false;
 		try {
 			while (s == session) {
 				// микрофон можно сменить прямо во время разговора
 				if (dev == 0 || !micName.equals(open)) {
 					if (dev != 0) ALC11.alcCaptureCloseDevice(dev);
 					open = micName;
-					dev = ALC11.alcCaptureOpenDevice(open.isEmpty() ? null : open, RATE, AL10.AL_FORMAT_MONO16, RATE);
-					if (dev == 0 && !open.isEmpty()) dev = ALC11.alcCaptureOpenDevice((CharSequence) null, RATE, AL10.AL_FORMAT_MONO16, RATE);
+					dev = open();
 					if (dev == 0) {
 						micError = "Микрофон не найден";
 						nap(1500);
@@ -134,21 +184,17 @@ public final class Voice implements PhoneNet.Media {
 					continue;
 				}
 				ALC11.alcCaptureSamples(dev, pcm, FRAME);
-				double sum = 0;
-				for (int i = 0; i < FRAME; i++) {
-					float v = pcm[i] * micGain;
-					pcm[i] = (short) Math.max(-32767, Math.min(32767, v));
-					sum += (double) pcm[i] * pcm[i];
+				lvl.process(pcm, FRAME, micGain, auto);
+				level = Math.max(level * 0.8f, lvl.speech ? Math.min(1, lvl.rms * lvl.gain() * micGain * 5) : 0);
+				if (!lvl.speech) {
+					if (was) out.accept(END);
+					was = false;
+					continue;
 				}
-				float rms = (float) Math.sqrt(sum / FRAME) / 32768f;
-				level = Math.max(level * 0.8f, Math.min(1, rms * 6));
-				// тишину не передаём; хвост 400 мс, чтобы не резать концы слов
-				if (rms > 0.006f) hold = 20;
-				else if (hold > 0) hold--;
-				if (hold == 0) continue;
-				if (rms > 0.012f) mineAt = System.currentTimeMillis();
+				was = true;
+				mineAt = System.currentTimeMillis();
 				int n = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
-				if (n > 0) {
+				if (n > 1) {
 					out.accept(Arrays.copyOf(buf, n));
 					sent++;
 				}
@@ -165,18 +211,37 @@ public final class Voice implements PhoneNet.Media {
 	}
 
 	@Override
-	public void voice(int seq, byte[] opus) {
-		synchronized (jitter) {
-			if (jitter.size() < 60) jitter.put(seq, opus);
+	public void voice(String id, int seq, byte[] opus) {
+		Track t = TRACKS.get(id);
+		if (t != null) t.jitter.put(seq, opus);
+	}
+
+	/** Очередные 20 мс одного собеседника; false — он молчит. */
+	private static boolean next(Track t) {
+		Jitter.Out o = t.jitter.take();
+		if (o.silent()) return false;
+		try {
+			if (o.data() != null) {
+				t.dec.decode(o.data(), 0, o.data().length, t.pcm, 0, FRAME, false);
+				t.at = System.currentTimeMillis();
+				played++;
+			} else if (o.next() != null && o.next().length > 1) t.dec.decode(o.next(), 0, o.next().length, t.pcm, 0, FRAME, true);
+			else {
+				if (o.next() == null) t.jitter.hungry();
+				t.dec.decode(null, 0, 0, t.pcm, 0, FRAME, false);
+			}
+		} catch (Exception e) {
+			return false;
 		}
+		t.lvl.process(t.pcm, FRAME, 1, auto);
+		return true;
 	}
 
 	private void speaker(int s) {
-		AudioFormat f = new AudioFormat(RATE, 16, 1, true, false);
 		SourceDataLine line = null;
 		PhoneDsp dsp = new PhoneDsp();
 		try {
-			OpusDecoder dec = new OpusDecoder(RATE, 1);
+			AudioFormat f = new AudioFormat(RATE, 16, 1, true, false);
 			try {
 				line = AudioSystem.getSourceDataLine(f);
 				line.open(f, FRAME * 2 * 4);
@@ -186,57 +251,19 @@ public final class Voice implements PhoneNet.Media {
 				outError = "Нет устройства вывода";
 				line = null;
 			}
+			float[] mix = new float[FRAME];
 			short[] pcm = new short[FRAME];
 			byte[] raw = new byte[FRAME * 2];
-			int next = 0, lost = 0;
-			boolean run = false;
 			while (s == session) {
-				byte[] d = null;
-				boolean gap = false;
-				synchronized (jitter) {
-					while (run && !jitter.isEmpty() && jitter.firstKey() - next < 0) jitter.pollFirstEntry();
-					if (!run && jitter.size() >= READY) {
-						run = true;
-						next = jitter.firstKey();
-						lost = 0;
-					}
-					// накопилось лишнее — подтянуться к настоящему времени
-					while (run && jitter.size() > 14) {
-						jitter.pollFirstEntry();
-						next = jitter.firstKey();
-					}
-					if (run) {
-						d = jitter.remove(next);
-						if (d == null) {
-							gap = !jitter.isEmpty() || lost < 4;
-							lost++;
-							if (lost > 6) {
-								run = false;
-								gap = false;
-							} else if (!jitter.isEmpty()) next++;
-						} else {
-							next++;
-							lost = 0;
-						}
-					} else if (!jitter.isEmpty() && lost++ > 12) {
-						// короткая фраза: дальше ничего не пришло — доиграть, что есть
-						run = true;
-						next = jitter.firstKey();
-						lost = 0;
-					}
+				Arrays.fill(mix, 0);
+				for (Track t : TRACKS.values()) if (next(t)) for (int i = 0; i < FRAME; i++) mix[i] += t.pcm[i] / 32768f;
+				for (int i = 0; i < FRAME; i++) {
+					float v = mix[i] * volume, a = Math.abs(v);
+					// громко, но без хрипа
+					if (a > 0.6f) v = Math.signum(v) * (0.6f + 0.38f * (float) Math.tanh((a - 0.6f) / 0.38f));
+					pcm[i] = (short) (v * 32767);
 				}
-				try {
-					if (d != null) dec.decode(d, 0, d.length, pcm, 0, FRAME, false);
-					else if (gap) dec.decode(null, 0, 0, pcm, 0, FRAME, false);
-					else Arrays.fill(pcm, (short) 0);
-				} catch (Exception e) {
-					Arrays.fill(pcm, (short) 0);
-				}
-				if (d != null) {
-					played++;
-					peerAt = System.currentTimeMillis();
-				}
-				short[] o = dsp.process(pcm, phoneEffect, volume);
+				short[] o = phoneEffect ? dsp.process(pcm, true, 1) : pcm;
 				for (int i = 0; i < FRAME; i++) {
 					raw[i * 2] = (byte) o[i];
 					raw[i * 2 + 1] = (byte) (o[i] >> 8);

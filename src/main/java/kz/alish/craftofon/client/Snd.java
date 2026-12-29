@@ -9,8 +9,8 @@ import net.minecraft.sounds.SoundSource;
 /** Звуки телефона: всё играют нотные блоки и другие звуки самой игры. Слышит только владелец. */
 public final class Snd {
 	private static final class One extends AbstractSoundInstance {
-		One(String name, float vol, float p) {
-			super(Identifier.withDefaultNamespace(name), SoundSource.UI, SoundInstance.createUnseededRandom());
+		One(Identifier name, float vol, float p) {
+			super(name, SoundSource.UI, SoundInstance.createUnseededRandom());
 			volume = vol;
 			pitch = p;
 			relative = true;
@@ -33,7 +33,15 @@ public final class Snd {
 	private Snd() {
 	}
 
+	static boolean own(SoundInstance s) {
+		return s instanceof One;
+	}
+
 	public static void raw(String name, float vol, float pitch) {
+		raw(Identifier.withDefaultNamespace(name), vol, pitch);
+	}
+
+	static void raw(Identifier name, float vol, float pitch) {
 		Minecraft.getInstance().getSoundManager().play(new One(name, vol, pitch));
 	}
 

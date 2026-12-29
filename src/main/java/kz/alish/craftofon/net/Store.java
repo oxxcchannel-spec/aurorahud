@@ -29,6 +29,13 @@ final class Store {
 		String text;
 		/** Дошло до собеседника. */
 		boolean ok;
+		/** Кто из группы ещё не получил. */
+		Set<String> wait;
+	}
+
+	static final class Group {
+		String id, name;
+		Set<String> members = new java.util.LinkedHashSet<>();
 	}
 
 	static final class Chat {
@@ -55,6 +62,7 @@ final class Store {
 		String priv, pub;
 		Map<String, Contact> contacts = new LinkedHashMap<>();
 		Map<String, Chat> chats = new LinkedHashMap<>();
+		Map<String, Group> groups = new LinkedHashMap<>();
 		List<Ask> asks = new ArrayList<>();
 		Set<String> blocked = new HashSet<>();
 	}
@@ -76,7 +84,7 @@ final class Store {
 					keys = Keys.load(Base64.getDecoder().decode(d.priv), Base64.getDecoder().decode(d.pub));
 					data = d;
 					// случайные прохожие не копятся
-					data.contacts.values().removeIf(c -> !c.direct && !c.saved && !c.theirs && !data.chats.containsKey(c.id));
+					data.contacts.values().removeIf(c -> !c.direct && !c.saved && !c.theirs && !data.chats.containsKey(c.id) && data.groups.values().stream().noneMatch(g -> g.members.contains(c.id)));
 				}
 			}
 		} catch (Exception e) {

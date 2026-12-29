@@ -24,6 +24,7 @@ public class PhoneShots implements FabricClientGameTest {
 	private ClientGameTestContext c;
 	private int failed;
 	private Friend buddy;
+	private final List<Friend> crowd = new java.util.ArrayList<>();
 
 	private static final class Friend implements PhoneNet.Media {
 		final ScheduledExecutorService ex = Executors.newSingleThreadScheduledExecutor();
@@ -45,11 +46,26 @@ public class PhoneShots implements FabricClientGameTest {
 			ex.scheduleAtFixedRate(() -> n.tick(), 50, 50, TimeUnit.MILLISECONDS);
 		}
 
-		public void start(String p) {
+		final List<String> sounds = new CopyOnWriteArrayList<>();
+
+		public void start() {
 			mic = true;
 		}
 
-		public void voice(int s, byte[] o) {
+		public void add(String p) {
+		}
+
+		public void remove(String p) {
+		}
+
+		public void slow(String p, boolean b) {
+		}
+
+		public void sound(String p, String w) {
+			sounds.add(w);
+		}
+
+		public void voice(String p, int s, byte[] o) {
 			voice.incrementAndGet();
 		}
 
@@ -91,7 +107,7 @@ public class PhoneShots implements FabricClientGameTest {
 	}
 
 	private static int X(int i) {
-		return 8 + 4 + i * 52 + 24;
+		return 6 + 4 + i * 54 + 24;
 	}
 
 	private void mouse(int x, int y) {
@@ -173,6 +189,7 @@ public class PhoneShots implements FabricClientGameTest {
 		PhoneClient.testNearby.addAll(List.of("Sasasako", "Danik", "Steve_2009"));
 		for (String n : new String[]{"Danik", "Steve_2009"}) {
 			Friend x = new Friend(n);
+			crowd.add(x);
 			x.run(() -> x.n.where(List.of(PhoneClient.room()), q -> true));
 		}
 		c.waitTicks(25);
@@ -213,7 +230,8 @@ public class PhoneShots implements FabricClientGameTest {
 		c.runOnClient(mc -> Cam.pose = 0);
 		byte[] pic = c.computeOnClient(mc -> Album.read(Album.list().getFirst()));
 		System.out.println("PHONETEST селфи " + pic.length + " байт");
-		screen("PICK", null);
+		c.runOnClient(mc -> PhoneScreen.choose("photo"));
+		screen("SELECT", null);
 		shot("p03c_pick");
 		screen("CHAT", a);
 		c.getInput().typeChars("Привет, го на базу?");
@@ -265,18 +283,18 @@ public class PhoneShots implements FabricClientGameTest {
 		int s0 = c.computeOnClient(mc -> PhoneScreen.score());
 		f.run(() -> f.n.best(560));
 		c.waitTicks(6);
-		mouse(140, 16);
+		mouse(140, 26);
 		c.getInput().pressMouse(0);
 		c.waitTicks(3);
 		shot("p06t_tops");
 		check("рекорд друга виден", cl(() -> PhoneState.CONTACTS.get(a).best == 560));
 		c.getInput().pressMouse(0);
 		c.waitTicks(3);
-		mouse(X(1), 185);
+		mouse(X(1), 196);
 		c.getInput().holdMouse(0);
 		c.waitTicks(2);
 		// фигура 2×2 в правый нижний угол: закрывает нижний ряд
-		mouse(24 + 7 * 16, 27 + 8 * 16 + 4);
+		mouse(24 + 7 * 16, 38 + 8 * 16 + 4);
 		c.waitTicks(2);
 		shot("p06c_drag");
 		c.getInput().releaseMouse(0);
@@ -285,12 +303,48 @@ public class PhoneShots implements FabricClientGameTest {
 		int s1 = c.computeOnClient(mc -> PhoneScreen.score());
 		check("фигура поставлена мышкой, ряд исчез: " + s0 + " -> " + s1, s1 >= s0 + 14);
 		screen("BOOK", null);
-		mouse(60, 72);
+		mouse(60, 70);
 		c.waitTicks(3);
 		shot("p06e_hover");
 		c.getInput().pressMouse(0);
 		c.waitTicks(3);
 		check("нажал на имя — пошёл звонок", cl(() -> PhoneState.call != null && !PhoneState.call.video && PhoneState.mine().in));
+		c.runOnClient(mc -> PhoneState.hangup());
+		c.waitTicks(50);
+		close();
+
+		// группа: чат и звонок втроём
+		String gid = c.computeOnClient(mc -> PhoneState.net().makeGroup("Банда", List.of(a, crowd.get(0).n.me)));
+		c.waitTicks(12);
+		f.run(() -> f.n.text(gid, "Все на базу!"));
+		crowd.get(0).run(() -> crowd.get(0).n.text(gid, "Уже бегу"));
+		c.waitTicks(12);
+		check("сообщения группы пришли", cl(() -> PhoneState.CHATS.containsKey(gid) && PhoneState.CHATS.get(gid).msgs.size() == 2));
+		screen("HOME", null);
+		shot("p01b_home");
+		screen("CHATS", null);
+		shot("p30_chats");
+		screen("CHAT", gid);
+		shot("p31_group_chat");
+		screen("GROUP", gid);
+		shot("p32_group");
+		c.runOnClient(mc -> PhoneScreen.choose("group"));
+		screen("SELECT", null);
+		shot("p33_new_group");
+		screen("RECENT", null);
+		shot("p34_recent");
+		c.runOnClient(mc -> PhoneState.dial(gid, false));
+		c.waitTicks(10);
+		f.run(() -> f.n.accept(false));
+		c.waitTicks(10);
+		crowd.get(0).run(() -> crowd.get(0).n.accept(false));
+		check("звонок втроём", soon(() -> PhoneState.talking() && PhoneState.others().stream().allMatch(m -> m.in && m.mode != 0)));
+		c.waitTicks(10);
+		shot("p35_group_call");
+		c.runOnClient(mc -> mc.level.playLocalSound(mc.player.getX() + 2, mc.player.getY(), mc.player.getZ(), net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1, false));
+		c.waitTicks(6);
+		System.out.println("PHONETEST звуки у друга: " + f.sounds);
+		check("друг слышит наковальню рядом со мной", f.sounds.stream().anyMatch(x -> x.contains("anvil")));
 		c.runOnClient(mc -> PhoneState.hangup());
 		c.waitTicks(50);
 		close();

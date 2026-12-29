@@ -59,10 +59,9 @@ public final class Memo {
 			try {
 				OpusEncoder enc = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
 				enc.setBitrate(14000);
-				enc.setComplexity(6);
-				String m = Voice.micName;
-				dev = ALC11.alcCaptureOpenDevice(m.isEmpty() ? null : m, RATE, AL10.AL_FORMAT_MONO16, RATE);
-				if (dev == 0 && !m.isEmpty()) dev = ALC11.alcCaptureOpenDevice((CharSequence) null, RATE, AL10.AL_FORMAT_MONO16, RATE);
+				enc.setComplexity(9);
+				dev = Voice.open();
+				Level lvl = new Level(0.4f, 14);
 				if (dev == 0) {
 					error = "Микрофон не найден";
 					return;
@@ -76,12 +75,8 @@ public final class Memo {
 						continue;
 					}
 					ALC11.alcCaptureSamples(dev, pcm, FRAME);
-					double sum = 0;
-					for (int i = 0; i < FRAME; i++) {
-						pcm[i] = (short) Math.max(-32767, Math.min(32767, pcm[i] * Voice.micGain));
-						sum += (double) pcm[i] * pcm[i];
-					}
-					Voice.level = Math.max(Voice.level * 0.8f, Math.min(1, (float) Math.sqrt(sum / FRAME) / 32768f * 6));
+					lvl.process(pcm, FRAME, Voice.micGain, Voice.auto);
+					Voice.level = Math.max(Voice.level * 0.8f, Math.min(1, lvl.rms * lvl.gain() * 5));
 					int n = enc.encode(pcm, 0, FRAME, b, 0, b.length);
 					synchronized (o) {
 						if (n <= 0 || o.size() + n + 2 > 58000) break;

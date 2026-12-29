@@ -40,9 +40,9 @@ import java.util.function.Consumer;
  */
 public final class Cam {
 	/** Кадр звонка вертикальный, как экран телефона: высота, а ширина — три четверти от неё. */
-	private static final int[] SIZE = {160, 240, 320};
-	private static final int[] FPS = {6, 10, 15};
-	private static final float[] QUALITY = {0.45f, 0.55f, 0.65f};
+	private static final int[] SIZE = {200, 320, 440};
+	private static final int[] FPS = {8, 14, 18};
+	private static final float[] QUALITY = {0.6f, 0.7f, 0.75f};
 	/** Сейчас рисуется кадр фронтальной камеры. */
 	public static boolean selfie;
 
@@ -117,20 +117,28 @@ public final class Cam {
 	/** Пора ли снимать следующий кадр звонка. */
 	private static boolean due() {
 		long now = System.nanoTime();
-		if (now - lastFrame < 1_000_000_000L / FPS[quality()] || BUSY.get() > 1) return false;
+		if (now - lastFrame < 1_000_000_000L / (narrow() ? 2 : FPS[quality()]) || BUSY.get() > 1) return false;
 		lastFrame = now;
 		return true;
 	}
 
 	private static int quality() {
-		return PhoneState.call != null && PhoneState.call.mode == 2 ? 0 : Cfg.get().video;
+		if (finder() != 0) return 1;
+		int q = Cfg.get().video;
+		// каждому собеседнику уходит своя копия, поэтому в группе картинка скромнее
+		return narrow() ? 0 : PhoneState.call != null && PhoneState.others().size() > 1 ? Math.min(q, PhoneState.others().size() > 2 ? 0 : 1) : q;
+	}
+
+	/** Все на запасном пути: видео идёт редкими кадрами. */
+	private static boolean narrow() {
+		return finder() == 0 && PhoneState.call != null && PhoneState.others().stream().allMatch(m -> m.mode != 1);
 	}
 
 	private static void call() {
 		int q = quality(), h = SIZE[q], cw = h * 3 / 4;
 		var win = Minecraft.getInstance().getWindow();
 		int w = Math.max(cw, Math.round(h * win.getWidth() / (float) Math.max(1, win.getHeight())));
-		grab(w, h, cw, QUALITY[q], PhoneState.call != null && PhoneState.call.mode == 2 ? 9000 : 40000, b -> {
+		grab(w, h, cw, QUALITY[q], narrow() ? 14000 : 60000, b -> {
 			lastBytes = b.length;
 			if (PhoneState.streaming() != 0 && PhoneState.net().frame(b)) sent++;
 			show("frame" + PhoneState.me(), b);
@@ -157,7 +165,7 @@ public final class Cam {
 			if (shot == null) call();
 			else {
 				var win = mc.getWindow();
-				grab(Math.max(360, Math.round(480f * win.getWidth() / Math.max(1, win.getHeight()))), 480, 360, 0.85f, Pkt.MAX_DATA, shot);
+				grab(Math.max(540, Math.round(720f * win.getWidth() / Math.max(1, win.getHeight()))), 720, 540, 0.88f, Pkt.MAX_DATA, shot);
 			}
 		} finally {
 			selfie = clean = filming = false;
