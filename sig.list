@@ -1,7 +1,17 @@
-de.maxhenkel.voicechat.api.VoicechatApi
-de.maxhenkel.voicechat.api.VoicechatServerApi
-de.maxhenkel.voicechat.api.packets.SoundPacket$Builder
-de.maxhenkel.voicechat.api.packets.StaticSoundPacket$Builder
-de.maxhenkel.voicechat.api.events.ClientReceiveSoundEvent$StaticSound
-net.minecraft.server.players.PlayerList
-net.minecraft.client.player.RemotePlayer
+# клиентская версия
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.Camera
+net.minecraft.client.renderer.ItemInHandRenderer
+net.minecraft.client.model.player.PlayerModel
+net.minecraft.client.model.HumanoidModel
+net.minecraft.client.renderer.entity.player.AvatarRenderer
+net.minecraft.client.renderer.entity.state.AvatarRenderState
+net.minecraft.client.resources.SkinManager
+net.minecraft.client.renderer.LevelRenderer
+net.minecraft.client.renderer.SubmitNodeCollector
+net.minecraft.client.renderer.OrderedSubmitNodeCollector
+net.minecraft.client.renderer.feature.FeatureRenderDispatcher
+net.minecraft.client.renderer.entity.EntityRenderDispatcher
+com.mojang.authlib.GameProfile
+com.mojang.authlib.properties.PropertyMap
+net.minecraft.client.Minecraft
