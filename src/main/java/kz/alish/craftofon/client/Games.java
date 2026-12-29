@@ -539,7 +539,7 @@ public final class Games {
 			return true;
 		}
 
-		void put(int c) {
+		public void put(int c) {
 			if (!mine() || c < 0 || c > 6 || !set(moves + c)) return;
 			if (peer != null) PhoneState.net().play(peer, "state", id, moves);
 			else botAt = System.currentTimeMillis() + 550;

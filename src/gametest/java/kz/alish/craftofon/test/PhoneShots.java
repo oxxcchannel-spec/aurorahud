@@ -421,7 +421,7 @@ public class PhoneShots implements FabricClientGameTest {
 			Games.leave();
 			Games.start(null);
 			PhoneScreen.test(Games.row, "four");
-			((Games.Row) Games.row).press(5 + 22 * 3 + 5, 100, false);
+			Games.row.put(3);
 		});
 		check("компьютер ответил", soon(() -> Games.row.moves.length() == 2));
 		shot("g8_bot");
