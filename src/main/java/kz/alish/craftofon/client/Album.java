@@ -67,11 +67,21 @@ public final class Album {
 		Cam.drop("album" + n);
 	}
 
+	/** Своё фото на фоне телефона, null — обычные обои. */
+	static Cam.Tex wallpaper() {
+		String n = Cfg.get().photo;
+		return n.isEmpty() ? null : load("wall" + n, n);
+	}
+
 	public static Cam.Tex picture(String n) {
-		Cam.Tex t = Cam.get("album" + n);
-		if (t == null && Cam.ask("album" + n)) {
+		return load("album" + n, n);
+	}
+
+	private static Cam.Tex load(String key, String n) {
+		Cam.Tex t = Cam.get(key);
+		if (t == null && Cam.ask(key)) {
 			byte[] b = read(n);
-			if (b != null) Cam.show("album" + n, b);
+			if (b != null) Cam.show(key, b);
 		}
 		return t;
 	}

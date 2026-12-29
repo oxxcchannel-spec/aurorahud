@@ -18,6 +18,10 @@ public final class Cfg {
 	/** 0 — экономно, 1 — средне, 2 — чётко. */
 	public int video = 1;
 	public int wallpaper = 0;
+	/** Размер телефона: 0 — мелкий, 1 — средний, 2 — крупный. */
+	public int size = 1;
+	/** Снимок из альбома вместо обоев, пустая строка — обычные обои. */
+	public String photo = "";
 	/** Игра «Блоки»: рекорд и незаконченная партия. */
 	public int best = 0;
 	public String blocks = "";
@@ -38,6 +42,8 @@ public final class Cfg {
 			inst.ringtone = Math.floorMod(inst.ringtone, 4);
 			inst.wallpaper = Math.floorMod(inst.wallpaper, 4);
 			inst.video = Math.max(0, Math.min(2, inst.video));
+			inst.size = Math.max(0, Math.min(2, inst.size));
+			if (inst.photo == null) inst.photo = "";
 			if (inst.mic == null) inst.mic = "";
 			if (inst.blocks == null) inst.blocks = "";
 		}

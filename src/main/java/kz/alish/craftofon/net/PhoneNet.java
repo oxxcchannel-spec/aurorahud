@@ -52,7 +52,7 @@ public final class PhoneNet {
 	private static final class Live {
 		long seen, sent;
 		boolean online, here;
-		int hold;
+		int hold, best;
 		/** Метки серверов, на которых он сейчас. */
 		List<String> rooms = List.of();
 		boolean peerDirect;
@@ -106,7 +106,7 @@ public final class PhoneNet {
 	private final Map<String, Waiting> waiting = new HashMap<>();
 	private final Map<String, Request> requests = new java.util.LinkedHashMap<>();
 	private boolean findable = true, playing;
-	private int hold;
+	private int hold, best;
 	private String nickTopic;
 	private long askedAt;
 	private boolean closed;
@@ -198,6 +198,13 @@ public final class PhoneNet {
 			bus.publish(t, ByteBuffer.allocate(45 + c.length).put((byte) 0).put(myPub).put(nonce).put(c).array());
 		} catch (Exception ignored) {
 		}
+	}
+
+	/** Мой рекорд в «Блоках»: его видят люди из книжки. */
+	public void best(int v) {
+		if (best == v) return;
+		best = v;
+		for (String id : store.data.contacts.keySet()) if (live(id).online) presence(id, false, false);
 	}
 
 	/** Держу ли я телефон: видно всем с модом на этом сервере. */
@@ -527,7 +534,7 @@ public final class PhoneNet {
 	// ---------- состояние для экрана ----------
 
 	private JsonObject contactJson(Store.Contact c) {
-		return j("id", c.id, "name", c.name, "uuid", c.uuid, "tex", c.tex, "sig", c.sig, "online", live(c.id).online, "here", live(c.id).here, "saved", c.saved, "theirs", c.theirs, "direct", c.direct, "peerDirect", live(c.id).peerDirect, "twin", twin(c));
+		return j("id", c.id, "name", c.name, "uuid", c.uuid, "tex", c.tex, "sig", c.sig, "online", live(c.id).online, "here", live(c.id).here, "best", live(c.id).best, "saved", c.saved, "theirs", c.theirs, "direct", c.direct, "peerDirect", live(c.id).peerDirect, "twin", twin(c));
 	}
 
 	/** Под этим ником уже был другой телефон: возможно, кто-то притворяется. */
@@ -574,7 +581,7 @@ public final class PhoneNet {
 	private JsonObject on(boolean ask) {
 		JsonArray a = new JsonArray();
 		rooms.forEach(a::add);
-		return j("t", "on", "ask", ask, "rooms", a, "hold", hold);
+		return j("t", "on", "ask", ask, "rooms", a, "hold", hold, "best", best);
 	}
 
 	private void presence(String id, boolean full, boolean answer) {
@@ -630,6 +637,11 @@ public final class PhoneNet {
 				if (z(o, "ask")) presence(id, true, false);
 				look(id);
 				held(c, l(o, "hold"));
+				int b = (int) Math.max(0, Math.min(9_999_999, l(o, "best")));
+				if (b != v.best) {
+					v.best = b;
+					emit("contact", "c", contactJson(c));
+				}
 			}
 			case "hold" -> held(c, l(o, "v"));
 			case "ok" -> agreed(c.pub, un64(c.pub), o);

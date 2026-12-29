@@ -53,9 +53,13 @@ public class PhoneClient implements ClientModInitializer {
 			// вышел из мира или с сервера. Переход между мирами одного сервера соединение не рвёт
 			else if (line != null && !line.isConnected()) {
 				line = null;
+				PhoneState.mark = null;
 				net.where(List.of(), n -> false);
 			}
-			if (ticks % 100 == 0) about(mc);
+			if (ticks % 100 == 0) {
+				about(mc);
+				net.best(Cfg.get().best);
+			}
 			if (ticks++ % 20 == 0) where(mc);
 			net.tick();
 			PhoneState.tick();

@@ -119,7 +119,7 @@ public final class Hand {
 	private static void screen(PoseStack p, SubmitNodeCollector n, int h) {
 		float t = h / 2f, x1 = -80, x2 = 80, top = t - 8;
 		if (gui() || PhoneState.call == null) {
-			Phone3D.wall(p, n, PhoneScreen.wall(), x1, -t + 28, x2, top, 1, 0xFF8E8E8E);
+			back(p, n, x1, -t + 28, x2, top);
 			return;
 		}
 		PhoneState.Member o = PhoneState.other(), me = PhoneState.mine();
@@ -127,7 +127,7 @@ public final class Hand {
 		Cam.Tex f = o.video != 0 && PhoneState.talking() ? Cam.get("frame" + o.id) : null;
 		if (f != null) Phone3D.picture(p, n, f.id(), f.w(), f.h(), x1, low, x2, top, 1, 0xFFFFFFFF);
 		else {
-			Phone3D.wall(p, n, PhoneScreen.wall(), x1, low, x2, top, 1, 0xFF8E8E8E);
+			back(p, n, x1, low, x2, top);
 			float cy = (low + top) / 2;
 			boolean beat = PhoneState.ringing() ? System.currentTimeMillis() / 300 % 2 == 0 : Voice.talking(o.id);
 			if (beat) Phone3D.picture(p, n, Phone3D.block("lime_concrete"), 16, 16, -46, cy - 46, 46, cy + 46, 2, 0xFFFFFFFF);
@@ -149,6 +149,12 @@ public final class Hand {
 		text(p, n, Mc.fit(PhoneState.title(), 96), -t + 36, 1.6f, 0xFF303030);
 		String key = PhoneClient.open.getTranslatedKeyMessage().getString();
 		text(p, n, Mc.fit(PhoneState.ringing() ? "Ответить: " + key : PhoneState.status() + " [" + key + "]", 112), -t + 18, 1.35f, 0xFF1E7A1E);
+	}
+
+	private static void back(PoseStack p, SubmitNodeCollector n, float x1, float y1, float x2, float y2) {
+		Cam.Tex t = Album.wallpaper();
+		if (t != null) Phone3D.picture(p, n, t.id(), t.w(), t.h(), x1, y1, x2, y2, 1, 0xFFA0A0A0);
+		else Phone3D.wall(p, n, PhoneScreen.wall(), x1, y1, x2, y2, 1, 0xFF8E8E8E);
 	}
 
 	private static void text(PoseStack p, SubmitNodeCollector n, String s, float y, float k, int color) {

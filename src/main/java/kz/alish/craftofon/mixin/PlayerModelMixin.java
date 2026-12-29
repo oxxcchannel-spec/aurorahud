@@ -1,5 +1,6 @@
 package kz.alish.craftofon.mixin;
 
+import kz.alish.craftofon.client.Cam;
 import kz.alish.craftofon.client.Holding;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -27,6 +28,8 @@ abstract class PlayerModelMixin {
 		if (how == 3) b.zRot = 2.6f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 130.0);
 		else {
 			b.zRot = 2.9f;
+			// со стороны левая рука держит телефон, а на самом снимке подняты обе
+			if (!Cam.selfie) return;
 			a.xRot = a.yRot = 0;
 			a.zRot = -2.9f;
 		}

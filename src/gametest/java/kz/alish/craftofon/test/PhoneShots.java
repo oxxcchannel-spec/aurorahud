@@ -180,6 +180,7 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.where(List.of(PhoneClient.room()), x -> true));
 		check("все трое появились сами", soon(() -> PhoneState.contacts().size() == 4));
 		Friend far = new Friend("Aldiar");
+		far.run(() -> far.n.where(List.of("другой сервер"), x -> false));
 		far.run(() -> far.n.add(me));
 		c.waitTicks(10);
 		check("просьба с другого сервера", cl(() -> PhoneState.REQUESTS.size() == 1));
@@ -196,6 +197,10 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p04_person");
 
 		// селфи: видоискатель, поза, снимок, альбом, отправка
+		c.runOnClient(mc -> PhoneState.mark("Sasasako", "120 -60 40 minecraft:overworld"));
+		close();
+		shot("p21_mark");
+		c.runOnClient(mc -> PhoneState.mark = null);
 		screen("CAMERA", null);
 		c.waitTicks(20);
 		shot("p03_selfie");
@@ -245,6 +250,10 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p05b_chats");
 		screen("ALBUM", null);
 		shot("p05c_album");
+		c.runOnClient(mc -> Cfg.get().photo = Album.list().getFirst());
+		screen("CHATS", null);
+		shot("p22_wall");
+		c.runOnClient(mc -> Cfg.get().photo = "");
 		screen("SETTINGS", null);
 		shot("p06_settings");
 		c.runOnClient(mc -> {
@@ -254,6 +263,15 @@ public class PhoneShots implements FabricClientGameTest {
 		screen("GAME", null);
 		shot("p06b_blocks");
 		int s0 = c.computeOnClient(mc -> PhoneScreen.score());
+		f.run(() -> f.n.best(560));
+		c.waitTicks(6);
+		mouse(140, 16);
+		c.getInput().pressMouse(0);
+		c.waitTicks(3);
+		shot("p06t_tops");
+		check("рекорд друга виден", cl(() -> PhoneState.CONTACTS.get(a).best == 560));
+		c.getInput().pressMouse(0);
+		c.waitTicks(3);
 		mouse(X(1), 185);
 		c.getInput().holdMouse(0);
 		c.waitTicks(2);

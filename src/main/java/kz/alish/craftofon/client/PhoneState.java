@@ -35,6 +35,7 @@ public final class PhoneState {
 
 	public static final class Contact {
 		public String id, name, uuid, tex, sig;
+		public int best;
 		/** online — можно позвонить; here — на одном сервере со мной; saved — в моей книжке, theirs — я в его; direct — я разрешил прямую связь; twin — под этим ником есть и другой телефон. */
 		public boolean online, here, saved, theirs, direct, peerDirect, twin;
 	}
@@ -76,6 +77,23 @@ public final class PhoneState {
 	}
 
 	public static Toast toast;
+
+	/** Метка на координатах из сообщения. */
+	public record Mark(String who, int x, int y, int z, String world) {
+	}
+
+	public static Mark mark;
+
+	/** Поставить метку или убрать, если она уже стоит. */
+	public static void mark(String who, String text) {
+		String[] a = text.split(" ");
+		try {
+			Mark m = new Mark(who, Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2]), a[3]);
+			mark = m.equals(mark) ? null : m;
+		} catch (RuntimeException e) {
+			mark = null;
+		}
+	}
 
 	private PhoneState() {
 	}
@@ -250,6 +268,7 @@ public final class PhoneState {
 		c.sig = s(o, "sig");
 		c.online = z(o, "online");
 		c.here = z(o, "here");
+		c.best = (int) l(o, "best");
 		c.saved = z(o, "saved");
 		c.theirs = z(o, "theirs");
 		c.direct = z(o, "direct");

@@ -25,6 +25,7 @@ final class PhoneHud {
 			ring = note = 0;
 			return;
 		}
+		way(g, mc);
 		boolean rg = PhoneState.ringing();
 		ring += ((rg ? 1 : 0) - ring) * Math.min(1, dt * 10);
 		PhoneState.Toast t = PhoneState.toast;
@@ -55,6 +56,29 @@ final class PhoneHud {
 			Mc.text(g, Mc.fit(PhoneState.endName, 124), x + 30, y + 7, 0xFFFFFF55, 0, false);
 			Mc.text(g, PhoneState.endText, x + 30, y + 18, 0xFFFFFFFF, 0, false);
 		}
+	}
+
+	/** Метка: стрелка, куда идти, и сколько осталось. */
+	private static void way(GuiGraphics g, Minecraft mc) {
+		PhoneState.Mark m = PhoneState.mark;
+		if (m == null || mc.options.hideGui) return;
+		int cx = g.guiWidth() / 2, y = 42;
+		String s;
+		if (!mc.player.level().dimension().identifier().toString().equals(m.world())) s = m.who() + ": в другом мире";
+		else {
+			double dx = m.x() + 0.5 - mc.player.getX(), dy = m.y() - mc.player.getY(), dz = m.z() + 0.5 - mc.player.getZ(), d = Math.sqrt(dx * dx + dz * dz);
+			if (d < 4 && Math.abs(dy) < 6) {
+				PhoneState.mark = null;
+				Snd.play("connect", 0.6f);
+				return;
+			}
+			double turn = Math.toDegrees(Math.atan2(dz, dx)) - 90 - mc.player.getYRot();
+			s = "↑↗→↘↓↙←↖".charAt(Math.floorMod(Math.round((float) turn / 45), 8)) + " " + m.who() + ": " + Math.round(d) + " м";
+		}
+		int w = Mc.width(s) + 24;
+		g.fill(cx - w / 2, y, cx + w / 2, y + 18, 0x90000000);
+		Mc.item(g, "compass", cx - w / 2 + 1, y + 1);
+		Mc.white(g, s, cx - w / 2 + 20, y + 5, 0);
 	}
 
 	/** Разговор во время игры: маленький телефон в левой руке. Управлять — открыв его. */
