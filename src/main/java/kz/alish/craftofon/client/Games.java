@@ -134,9 +134,9 @@ public final class Games {
 			int i = 0;
 			for (int[] p : body) {
 				int x = OX + p[0] * S, y = OY + p[1] * S;
-				Mc.block(g, i % 2 == 0 ? "lime_concrete_powder" : "lime_wool", x, y, S, over ? 0xFFFF9090 : 0xFFFFFFFF);
+				Mc.block(g, i % 2 == 0 ? "yellow_wool" : "orange_wool", x, y, S, over ? 0xFFFF9090 : 0xFFFFFFFF);
 				if (i++ == 0) {
-					g.fill(x, y, x + S, y + S, 0x9040A030);
+					g.fill(x, y, x + S, y + S, 0x40FFFFFF);
 					int a = dir % 2 == 0 ? 1 : 0;
 					int ex = x + 5 + DX[dir] * 3, ey = y + 5 + DY[dir] * 3;
 					g.fill(ex - 3 * a, ey - 3 * (1 - a), ex + 2 - 3 * a, ey + 2 - 3 * (1 - a), 0xFF000000);

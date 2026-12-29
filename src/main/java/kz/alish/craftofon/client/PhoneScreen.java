@@ -1729,7 +1729,7 @@ public class PhoneScreen extends Screen {
 		// в группе под кнопку связи отводится своя полоса, чтобы не закрывать лица
 		int from = TOP + (many && PhoneState.slow() ? 46 : 22);
 		boolean look = stage && tray && me.video != 0;
-		if (look) CallView.tile(g, me, X1, from, X2 - X1, low - 92 - from, false);
+		if (look) CallView.tile(g, me, X1, from, X2 - X1, B - 90 - from, false);
 		else if (stage) CallView.stage(g, X1, from, X2 - X1, low - from);
 		g.nextStratum();
 		if (stage) {
@@ -1755,7 +1755,7 @@ public class PhoneScreen extends Screen {
 		String warn = PhoneState.warning();
 		int ny = stage ? TOP + 26 : 146;
 		if (warn != null) Mc.text(g, Mc.fit(warn, 154), MID, ny, PINK, 1, true);
-		else if (PhoneState.slow()) {
+		else if (PhoneState.slow() && !look) {
 			if (PhoneState.agreed()) {
 				g.fill(X1 + 20, ny - 3, X2 - 20, ny + 10, 0xB0000000);
 				Mc.text(g, "Ждём согласия друга", MID, ny, YELLOW, 1, true);
@@ -1779,14 +1779,21 @@ public class PhoneScreen extends Screen {
 		if (stage) {
 			g.fill(X1, low, X2, B, 0xD0101014);
 			int y = low + 4, st = 32, x = X1 + 7;
+			if (look) {
+				// полка ложится поверх кнопок, чтобы себя было видно крупно
+				tray(g, B - 90, me.video == 1);
+				icon(g, "mask", X2 - 28, B - 118, 24, GREEN, false, "Закрыть", () -> tray = false);
+				button(g, "Завершить", X1 + 7, y + 30, X2 - 41, RED, true, PhoneState::hangup);
+				icon(g, "ok", X2 - 36, y + 30, 20, GREEN, false, "Готово", () -> tray = false);
+				return;
+			}
 			icon(g, "mic", x, y, 24, me.muted ? RED : DARK, me.muted, me.muted ? "Включить микрофон" : "Выключить микрофон", mic);
 			icon(g, "video", x + st, y, 24, me.video == 0 ? DARK : GREEN, me.video == 0, me.video == 0 ? "Включить камеру" : "Выключить камеру", cam);
 			icon(g, "flip", x + st * 2, y, 24, DARK, false, me.video == 2 ? "Показать лицо" : "Показать, что я вижу", flip);
 			icon(g, "invite", x + st * 3, y, 24, DARK, false, "Позвать ещё человека", more);
 			icon(g, "chat", x + st * 4, y, 24, BLUE, false, "Сообщения", talk);
 			if (me.video != 0) {
-				icon(g, "mask", X1 + 4, low - 27, 24, tray ? GREEN : PURPLE, false, "Маски, фильтры и позы", () -> tray = !tray);
-				if (tray) tray(g, low - 92, me.video == 1);
+				icon(g, "mask", X1 + 4, low - 27, 24, PURPLE, false, "Маски, фильтры и позы", () -> tray = true);
 			}
 			level(g, me, x, y + 26);
 			button(g, "Завершить", X1 + 7, y + 30, X2 - 41, RED, true, PhoneState::hangup);

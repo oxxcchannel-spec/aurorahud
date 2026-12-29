@@ -375,9 +375,9 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("g3_merge");
 		check("2048 считает: " + mg.score, mg.score > 50);
 		c.runOnClient(mc -> PhoneScreen.test(new Games.Chicken(), "chicken"));
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < 4; i++) {
 			c.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
-			c.waitTicks(12);
+			c.waitTicks(13);
 		}
 		shot("g4_chicken");
 		c.runOnClient(mc -> PhoneScreen.test(new Games.Mines(), "mines"));
