@@ -89,6 +89,16 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(14);
 	}
 
+	private static int X(int i) {
+		return 8 + 4 + i * 52 + 24;
+	}
+
+	private void mouse(int x, int y) {
+		double[] a = c.computeOnClient(mc -> ((PhoneScreen) mc.screen).at(x, y));
+		c.getInput().setCursorPos(a[0], a[1]);
+		c.waitTicks(1);
+	}
+
 	private void close() {
 		c.runOnClient(mc -> mc.setScreen(null));
 		c.waitTicks(6);
@@ -202,6 +212,28 @@ public class PhoneShots implements FabricClientGameTest {
 		});
 		screen("GAME", null);
 		shot("p06b_blocks");
+		int s0 = c.computeOnClient(mc -> PhoneScreen.score());
+		mouse(X(1), 185);
+		c.getInput().holdMouse(0);
+		c.waitTicks(2);
+		// фигура 2×2 в правый нижний угол: закрывает нижний ряд
+		mouse(24 + 7 * 16, 27 + 8 * 16 + 4);
+		c.waitTicks(2);
+		shot("p06c_drag");
+		c.getInput().releaseMouse(0);
+		c.waitTicks(2);
+		shot("p06d_clear");
+		int s1 = c.computeOnClient(mc -> PhoneScreen.score());
+		check("фигура поставлена мышкой, ряд исчез: " + s0 + " -> " + s1, s1 >= s0 + 14);
+		screen("BOOK", null);
+		mouse(60, 58);
+		c.waitTicks(3);
+		shot("p06e_hover");
+		c.getInput().pressMouse(0);
+		c.waitTicks(3);
+		check("нажал на имя — пошёл звонок", cl(() -> PhoneState.call != null && !PhoneState.call.video && PhoneState.mine().in));
+		c.runOnClient(mc -> PhoneState.hangup());
+		c.waitTicks(50);
 		close();
 
 		// проверка связи: лицо и эхо

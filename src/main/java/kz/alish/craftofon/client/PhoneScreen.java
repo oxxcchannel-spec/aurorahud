@@ -93,6 +93,12 @@ public class PhoneScreen extends Screen {
 		peer = who;
 	}
 
+	/** Для проверок: точка телефона в пикселях окна. */
+	public double[] at(int x, int y) {
+		double s = Minecraft.getInstance().getWindow().getGuiScale();
+		return new double[]{(ox + x * k) * s, (oy + y * k) * s};
+	}
+
 	private void to(Page p) {
 		if (page == Page.ALBUM && p != Page.PHOTO) Cam.drop("album");
 		page = p;
@@ -110,7 +116,7 @@ public class PhoneScreen extends Screen {
 	// ---------- примитивы ----------
 
 	static void wall(GuiGraphics g, int x1, int y1, int x2, int y2) {
-		Mc.tile(g, WALLS[Cfg.get().wallpaper], x1, y1, x2, y2, 0xFF6A6A6A);
+		Mc.tile(g, WALLS[Cfg.get().wallpaper], x1, y1, x2, y2, 0xFF8E8E8E);
 	}
 
 	private int bottom() {
@@ -270,7 +276,7 @@ public class PhoneScreen extends Screen {
 	// ---------- книжка ----------
 
 	private void book(GuiGraphics g) {
-		int h = Math.min(180, bottom() - Y1 - 16), bx = 15, by = Y1 + 15;
+		int h = Math.min(180, bottom() - Y1 - 16), bx = 15, by = Y1 + 15 + Math.max(0, bottom() - Y1 - 16 - h) / 2;
 		Mc.text(g, PhoneState.online ? "Крафтофон" : "Нет интернета", X1 + 5, Y1 + 4, PhoneState.online ? 0xFFFFFFFF : RED, 0, true);
 		Mc.white(g, LocalDateTime.now().format(HM), X2 - 5, Y1 + 4, 2);
 		Mc.book(g, bx, by, h);
@@ -495,7 +501,7 @@ public class PhoneScreen extends Screen {
 
 	private void camera(GuiGraphics g) {
 		Cam.finder(selfie ? 1 : 2);
-		int h = Math.min(160, bottom() - Y1 - 26), w = h * 3 / 4, x = MID - w / 2;
+		int h = Math.min(184, bottom() - Y1 - 26), w = h * 3 / 4, x = MID - w / 2;
 		Cam.Tex t = Cam.get("frame" + PhoneState.me());
 		if (t != null) Mc.cover(g, t.id(), t.w(), t.h(), x, Y1, w, h);
 		Mc.frame(g, x, Y1, x + w, Y1 + h, 0x80FFFFFF);
@@ -613,6 +619,10 @@ public class PhoneScreen extends Screen {
 	}
 
 	// ---------- игра «Блоки» ----------
+
+	public static int score() {
+		return game().score;
+	}
 
 	private static final int BX = 24, BY = 27;
 
@@ -745,7 +755,7 @@ public class PhoneScreen extends Screen {
 		List<String> mics = new ArrayList<>(List.of(""));
 		mics.addAll(micList);
 		option(g, "Микрофон: " + (c.mic.isEmpty() ? "системный" : c.mic.replaceFirst("(?i)^openal soft on ", "")), () -> c.mic = mics.get((Math.max(0, mics.indexOf(c.mic)) + 1) % mics.size()));
-		slider(g, "Микрофон", c.micGain, 3f, v -> c.micGain = v);
+		slider(g, "Громкость микрофона", c.micGain, 3f, v -> c.micGain = v);
 		option(g, "Без звука: " + yes(c.silent), () -> c.silent = !c.silent);
 		option(g, "Голос как в трубке: " + yes(c.phoneEffect), () -> c.phoneEffect = !c.phoneEffect);
 		option(g, "В руке при звонке: " + yes(c.overlay), () -> c.overlay = !c.overlay);
@@ -815,11 +825,11 @@ public class PhoneScreen extends Screen {
 		String warn = PhoneState.warning();
 		if (warn != null) {
 			g.nextStratum();
-			Mc.text(g, Mc.fit(warn, 150), MID, Y1 + 28, RED, 1, true);
+			Mc.text(g, Mc.fit(warn, 150), MID, low - 58, RED, 1, true);
 		}
 		if (PhoneState.slow()) {
 			PhoneState.Contact c = PhoneState.CONTACTS.get(o.id);
-			int y = low - 70;
+			int y = Y1 + 26;
 			g.nextStratum();
 			if (c.direct) {
 				g.fill(X1, y + 3, X2, y + 16, 0xA0000000);

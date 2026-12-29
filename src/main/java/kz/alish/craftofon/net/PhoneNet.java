@@ -72,6 +72,9 @@ public final class PhoneNet {
 		List<String> mine = List.of(), theirs = new ArrayList<>();
 	}
 
+	private record Waiting(String name, long at) {
+	}
+
 	private record Echo(long at, int seq, byte[] data, boolean video) {
 	}
 
@@ -96,6 +99,7 @@ public final class PhoneNet {
 	private int echoSeq;
 	private long lastTick, lastSave, lastLook, hereAt;
 	private double strangers = 60;
+	private final Map<String, Waiting> waiting = new HashMap<>();
 	private boolean closed;
 
 	public PhoneNet(Path dir, Bus bus, Executor exec, Consumer<Pkt> ui, Media media) {
@@ -157,6 +161,7 @@ public final class PhoneNet {
 		for (String x : rooms) if (!t.contains(x)) bus.unsubscribe(x);
 		for (String x : t) if (!rooms.contains(x)) bus.subscribe(x);
 		rooms = t;
+		waiting.clear();
 		for (String c : store.data.contacts.keySet()) if (live(c).online) presence(c, false, false);
 		here();
 	}
@@ -247,7 +252,7 @@ public final class PhoneNet {
 				strangers--;
 				JsonObject o = JsonParser.parseString(new String(Keys.open(Keys.sha(Keys.utf("here " + topic)), nonce, from, d, 45, d.length - 45), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 				// отметка ничего не доказывает: отвечаем шифром, и показываем человека, только когда он ответит тем же
-				if (Math.abs(System.currentTimeMillis() - l(o, "at")) < SKEW && nearby.test(s(o, "name"))) send(pub, card(on(true)));
+				if (Math.abs(System.currentTimeMillis() - l(o, "at")) < SKEW) greet(pub, s(o, "name"));
 				return;
 			}
 			if (d[0] != 1 || !topic.equals(box(me)) || store.data.blocked.contains(pub)) return;
@@ -279,11 +284,21 @@ public final class PhoneNet {
 
 	// ---------- знакомство ----------
 
+	/** Поздороваться с телефоном. Если игрока ещё нет в списке (он только заходит) — чуть позже. */
+	private void greet(String pub, String name) {
+		if (nearby.test(name)) send(pub, card(on(true)));
+		else if (waiting.size() < 100 && name.length() <= 16) waiting.put(pub, new Waiting(name, System.currentTimeMillis()));
+	}
+
 	/** Ещё один телефон на этом сервере. */
 	private Store.Contact meet(String pub, byte[] raw, JsonObject o) {
 		if (!s(o, "t").equals("on")) return null;
 		Me who = readCard(o);
-		if (who.name.isEmpty() || !nearby.test(who.name)) return null;
+		if (who.name.isEmpty()) return null;
+		if (!nearby.test(who.name)) {
+			greet(pub, who.name);
+			return null;
+		}
 		Map<String, Store.Contact> all = store.data.contacts;
 		if (all.size() >= MAX_CONTACTS) {
 			all.values().removeIf(c -> !c.direct && !live(c.id).online && !store.data.chats.containsKey(c.id));
@@ -862,6 +877,12 @@ public final class PhoneNet {
 		}
 		if (now - lastLook > 1000) {
 			lastLook = now;
+			for (Map.Entry<String, Waiting> e : List.copyOf(waiting.entrySet())) {
+				if (nearby.test(e.getValue().name)) {
+					waiting.remove(e.getKey());
+					send(e.getKey(), card(on(true)));
+				} else if (now - e.getValue().at > 90_000) waiting.remove(e.getKey());
+			}
 			for (String id : List.copyOf(store.data.contacts.keySet())) look(id);
 			// разошлись по разным серверам: звонок заканчивается, но на переход между мирами есть время
 			if (call != null && !call.peer.equals(HELPER)) {
