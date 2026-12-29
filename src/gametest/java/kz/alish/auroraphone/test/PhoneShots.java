@@ -212,7 +212,7 @@ public class PhoneShots implements FabricClientGameTest {
 		int p0 = Voice.played;
 		Thread t = new Thread(() -> {
 			try {
-				var enc = new org.concentus.OpusEncoder(48000, 1, org.concentus.OpusApplication.OPUS_APPLICATION_VOIP);
+				var enc = new io.github.jaredmdobson.concentus.OpusEncoder(48000, 1, io.github.jaredmdobson.concentus.OpusApplication.OPUS_APPLICATION_VOIP);
 				byte[] b = new byte[1000];
 				short[] s = new short[960];
 				for (int i = 0; i < 100; i++) {

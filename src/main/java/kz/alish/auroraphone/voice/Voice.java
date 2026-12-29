@@ -2,9 +2,9 @@ package kz.alish.auroraphone.voice;
 
 import kz.alish.auroraphone.AuroraPhone;
 import kz.alish.auroraphone.net.PhoneNet;
-import org.concentus.OpusApplication;
-import org.concentus.OpusDecoder;
-import org.concentus.OpusEncoder;
+import io.github.jaredmdobson.concentus.OpusApplication;
+import io.github.jaredmdobson.concentus.OpusDecoder;
+import io.github.jaredmdobson.concentus.OpusEncoder;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.ALC11;
