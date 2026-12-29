@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.Connection;
 import org.lwjgl.glfw.GLFW;
 
 import java.net.InetSocketAddress;
@@ -32,6 +33,7 @@ public class PhoneClient implements ClientModInitializer {
 	/** Для проверок: своя почта вместо открытых серверов. */
 	public static Bus testBus;
 	private int ticks;
+	private Connection line;
 
 	@Override
 	public void onInitializeClient() {
@@ -47,6 +49,12 @@ public class PhoneClient implements ClientModInitializer {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (net == null) return;
+			if (mc.getConnection() != null) line = mc.getConnection().getConnection();
+			// вышел из мира или с сервера. Переход между мирами одного сервера соединение не рвёт
+			else if (line != null && !line.isConnected()) {
+				line = null;
+				net.where(List.of(), n -> false);
+			}
 			if (ticks % 100 == 0) about(mc);
 			if (ticks++ % 20 == 0) where(mc);
 			net.tick();
@@ -105,7 +113,6 @@ public class PhoneClient implements ClientModInitializer {
 	private static void where(Minecraft mc) {
 		var con = mc.getConnection();
 		if (con == null || mc.level == null || mc.player == null) {
-			net.where(List.of(), n -> false);
 			return;
 		}
 		List<String> r = new ArrayList<>();

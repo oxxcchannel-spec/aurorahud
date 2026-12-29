@@ -65,7 +65,7 @@ final class PhoneHud {
 			if (w1 != null) Mc.text(g, w1, 6, h / 3, 0xFFFF5555, 0, true);
 			return;
 		}
-		int bw = Math.max(72, Math.min(104, h * 2 / 7)), bh = bw * 17 / 10, x = 14 + bw / 5, y = h - bh - 34, foot = 26;
+		int bw = Math.max(60, Math.min(72, h / 5)), bh = bw * 17 / 10, x = 14 + bw / 5, y = h - bh - 34, foot = 26;
 		Mc.panel(g, x, y, x + bw, y + bh);
 		Mc.inset(g, x + 6, y + 6, x + bw - 6, y + bh - foot, 0xFF000000);
 		if (PhoneState.talking()) CallView.stage(g, x + 6, y + 6, bw - 12, bh - foot - 6);

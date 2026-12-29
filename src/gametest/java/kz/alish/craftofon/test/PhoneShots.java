@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PhoneShots implements FabricClientGameTest {
 	private ClientGameTestContext c;
 	private int failed;
+	private Friend buddy;
 
 	private static final class Friend implements PhoneNet.Media {
 		final ScheduledExecutorService ex = Executors.newSingleThreadScheduledExecutor();
@@ -143,6 +144,12 @@ public class PhoneShots implements FabricClientGameTest {
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
+		c.waitTicks(20);
+		check("вышел из мира — звонок закончился", cl(() -> PhoneState.call == null && Snd.current().isEmpty()));
+		check("и у друга тоже", !buddy.mic && buddy.last("ended") != null);
+		buddy.run(() -> buddy.n.dial(PhoneState.me(), false));
+		c.waitTicks(20);
+		check("в главном меню не звонят", cl(() -> PhoneState.call == null) && Pkt.s(buddy.last("ended").o(), "why").equals("away"));
 		System.out.println("PHONETEST итог: ошибок " + failed);
 		if (failed > 0) throw new AssertionError("ошибок: " + failed);
 	}
@@ -391,6 +398,12 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.hold(0));
 		c.waitTicks(12);
 		shot("p20_other_none");
+		c.runOnClient(mc -> PhoneState.dial(a, false));
+		soon(() -> f.last("callstate") != null && PhoneState.call != null);
+		c.waitTicks(10);
+		f.run(() -> f.n.accept(false));
+		check("звонок перед выходом", soon(PhoneState::talking));
+		buddy = f;
 		close();
 	}
 }

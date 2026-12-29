@@ -105,7 +105,7 @@ public final class PhoneNet {
 	private double strangers = 60;
 	private final Map<String, Waiting> waiting = new HashMap<>();
 	private final Map<String, Request> requests = new java.util.LinkedHashMap<>();
-	private boolean findable = true;
+	private boolean findable = true, playing;
 	private int hold;
 	private String nickTopic;
 	private long askedAt;
@@ -170,13 +170,21 @@ public final class PhoneNet {
 	 */
 	public void where(List<String> places, Predicate<String> nearby) {
 		this.nearby = nearby;
+		boolean was = playing;
+		if (was && places.isEmpty()) {
+			// вышел из мира: звонок заканчивается, для остальных меня нет в сети
+			if (call != null) hangup();
+			for (String id : store.data.contacts.keySet()) if (live(id).online) to(id, "off");
+			hold = 0;
+		}
+		playing = !places.isEmpty();
 		List<String> t = places.stream().map(p -> topic("server", p)).distinct().sorted().toList();
-		if (t.equals(rooms)) return;
+		if (t.equals(rooms) && was == playing) return;
 		for (String x : rooms) if (!t.contains(x)) bus.unsubscribe(x);
 		for (String x : t) if (!rooms.contains(x)) bus.subscribe(x);
 		rooms = t;
 		waiting.clear();
-		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, false, false);
+		for (Store.Contact c : store.data.contacts.values()) if (live(c.id).online || c.saved) presence(c.id, !was, !was);
 		here();
 	}
 
@@ -572,7 +580,7 @@ public final class PhoneNet {
 	private void presence(String id, boolean full, boolean answer) {
 		live(id).sent = System.currentTimeMillis();
 		Store.Contact c = store.data.contacts.get(id);
-		if (c == null) return;
+		if (c == null || !playing) return;
 		JsonObject o = full ? card(on(answer)) : on(answer);
 		o.addProperty("saved", c.saved);
 		send(c.pub, o);
@@ -881,7 +889,7 @@ public final class PhoneNet {
 			failed(peer, "nonet");
 			return;
 		}
-		if (!helper && !reach(peer)) {
+		if (!playing || !helper && !reach(peer)) {
 			failed(peer, "away");
 			return;
 		}
@@ -901,7 +909,7 @@ public final class PhoneNet {
 
 	private void ring(Store.Contact p, JsonObject o) {
 		String id = s(o, "call");
-		if (!reach(p.id)) {
+		if (!playing || !reach(p.id)) {
 			to(p.id, "end", "call", id, "why", "away");
 			return;
 		}

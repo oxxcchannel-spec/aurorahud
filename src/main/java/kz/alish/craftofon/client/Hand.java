@@ -65,7 +65,7 @@ public final class Hand {
 		boolean g = gui(), m = !g && mini();
 		if (g || m) seenAt = now;
 		float t = (now / 1_000_000 % 1_000_000) / 1000f;
-		float x = g ? gx : m ? 0.155f : 0.1f, y = g ? gy : m ? 0.70f : 1.7f, ww = g ? gw : m ? 0.15f : 0.16f;
+		float x = g ? gx : m ? 0.105f : 0.1f, y = g ? gy : m ? 0.76f : 1.7f, ww = g ? gw : m ? 0.098f : 0.16f;
 		float a = g ? 0 : m ? 21 + 1.6f * (float) Math.sin(t * 1.3) : 60, b = g ? 0 : m ? -9 + 1.2f * (float) Math.sin(t * 1.7) : -35, c = g ? 0 : m ? 5 : 25;
 		cx = to(cx, x, k);
 		cy = to(cy, y, k);
@@ -106,15 +106,6 @@ public final class Hand {
 
 	private static void hand(PoseStack p, SubmitNodeCollector n, LocalPlayer pl, EntityRenderDispatcher d, int light, int h) {
 		Identifier skin = pl.getSkin().body().texturePath();
-		// большой палец слева, остальные обхватывают справа
-		n.submitCustomGeometry(p, RenderTypes.entityCutoutNoCull(skin), (q, c) -> {
-			float u1 = 40 / 64f, v1 = 60 / 64f, u2 = 44 / 64f, v2 = 1;
-			Phone3D.box(c, q, -104, -h * 0.34f, -20, -72, -h * 0.20f, 9, u1, v1, u2, v2, 0xFFFFFFFF, light);
-			for (int i = 0; i < 3; i++) {
-				float y = -h * 0.40f + i * 27;
-				Phone3D.box(c, q, 78, y, -34, 103, y + 23, 7, u1, v1, u2, v2, i == 1 ? 0xFFF0F0F0 : 0xFFFFFFFF, light);
-			}
-		});
 		p.pushPose();
 		p.translate(6, -h * 0.26f, -Phone3D.DEPTH - 58);
 		p.mulPose(new Quaternionf().rotationTo(0, 1, 0, 0.42f, 0.86f, -0.3f));
