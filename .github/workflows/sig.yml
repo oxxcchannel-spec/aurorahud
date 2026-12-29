@@ -15,13 +15,10 @@ jobs:
         with: {distribution: temurin, java-version: 25}
       - uses: gradle/actions/setup-gradle@v4
       - run: |
-          chmod +x gradlew; ./gradlew compileJava --no-configuration-cache > /tmp/b.log 2>&1 || tail -60 /tmp/b.log
-          mkdir -p /tmp/out
-          set +e
-          for j in $(find ~/.gradle .gradle -name "*.jar" -size +8M | grep -v sources); do if unzip -l "$j" | grep -q "net/minecraft/client/player/LocalPlayer.class"; then MC=$j; fi; done
-          CP=$(find ~/.gradle .gradle -name "*.jar" ! -name "*sources*" | grep -E "voicechat-api|fabric-|joml|authlib|brigadier|fastutil" | tr '\n' ':')
-          while read c; do [ -n "$c" ] && { echo "=== $c"; javap -p -cp "$MC:$CP" "$c" 2>&1 | grep -v '^Compiled'; }; done < sig.list > /tmp/out/sig.txt
-          (U=https://maven.maxhenkel.de/repository/public/de/maxhenkel/rnnoise4j/rnnoise4j; curl -sL $U/maven-metadata.xml; V=$(curl -sL $U/maven-metadata.xml | grep -oP '(?<=<release>)[^<]+'); echo "v=$V"; curl -sL -o /tmp/r.jar $U/$V/rnnoise4j-$V.jar; curl -sL $U/$V/rnnoise4j-$V.pom; ls -la /tmp/r.jar; unzip -l /tmp/r.jar; for c in $(unzip -l /tmp/r.jar | grep -oP 'de/\S+(?=\.class)' | tr / .); do javap -cp /tmp/r.jar $c; done) > /tmp/out/rn.txt 2>&1
-          tail -40 /tmp/b.log > /tmp/out/build.log; wc -l /tmp/out/sig.txt
+          mkdir -p /tmp/out; set +e
+          UA="AuroraHUD/2.6 (Minecraft mod)"
+          curl -sL -A "$UA" https://www.myinstants.com/robots.txt > /tmp/out/robots.txt
+          for u in "en/search/?name=vine+boom" "en/search/?name=vine+boom&page=2" "ru/index/ru/" "en/index/kz/" "en/trending/" "ru/search/?name=%D1%81%D0%BC%D0%B5%D1%85" "en/categories/memes/" "api/v1/instants/?name=vine" "en/terms_of_use/"; do f=$(echo "$u" | tr -c 'a-z0-9\n' _); curl -sL -A "$UA" -D /tmp/out/$f.head -o /tmp/out/$f.html -w "$u %{http_code} %{size_download} %{url_effective}\n" "https://www.myinstants.com/$u" >> /tmp/out/codes.txt; done
+          P=$(grep -ohP "play\('\K[^']+" /tmp/out/en_search__name_vine_boom.html | head -1); echo "mp3 $P" >> /tmp/out/codes.txt; curl -sI -A "$UA" "https://www.myinstants.com$P" >> /tmp/out/codes.txt; curl -s -A "$UA" -o /tmp/out/a.mp3 "https://www.myinstants.com$P"
           cd /tmp/out && git init -q -b phone-sig && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm sig
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" phone-sig
