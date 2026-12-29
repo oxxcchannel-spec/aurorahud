@@ -155,8 +155,9 @@ public final class Hand {
 			Phone3D.picture(p, n, Phone3D.block("white_concrete"), 16, 16, 28, low + 5, 76, low + 69, 5, 0xFFFFFFFF);
 			Phone3D.picture(p, n, m.id(), m.w(), m.h(), 30, low + 7, 74, low + 67, 6, 0xFFFFFFFF);
 		}
-		text(p, n, Mc.fit(PhoneState.title(), 100), -t + 36, 1.6f, 0xFF303030);
-		text(p, n, Mc.fit(PhoneState.status() + " [" + PhoneClient.open.getTranslatedKeyMessage().getString() + "]", 120), -t + 18, 1.35f, 0xFF1E7A1E);
+		text(p, n, Mc.fit(PhoneState.title(), 96), -t + 36, 1.6f, 0xFF303030);
+		String key = PhoneClient.open.getTranslatedKeyMessage().getString();
+		text(p, n, Mc.fit(PhoneState.ringing() ? "Ответить: " + key : PhoneState.status() + " [" + key + "]", 112), -t + 18, 1.35f, 0xFF1E7A1E);
 	}
 
 	private static void text(PoseStack p, SubmitNodeCollector n, String s, float y, float k, int color) {

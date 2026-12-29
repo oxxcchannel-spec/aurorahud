@@ -89,9 +89,6 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(14);
 	}
 
-	private void w0() {
-	}
-
 	private static int X(int i) {
 		return 8 + 4 + i * 52 + 24;
 	}
@@ -151,7 +148,6 @@ public class PhoneShots implements FabricClientGameTest {
 	}
 
 	private void run() throws Exception {
-		w0();
 		String helper = PhoneState.HELPER, me = PhoneState.me();
 		Friend f = new Friend("Sasasako");
 		c.getInput().pressKey(GLFW.GLFW_KEY_I);
@@ -371,6 +367,30 @@ public class PhoneShots implements FabricClientGameTest {
 		});
 		screen("BOOK", null);
 		shot("p17_scale3");
+		close();
+		// чужой игрок рядом: сначала с телефоном, потом делает селфи
+		c.runOnClient(mc -> {
+			mc.options.guiScale().set(2);
+			mc.resizeDisplay();
+			int i = 0;
+			for (String n : new String[]{"Sasasako", "Danik"}) {
+				var o = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(n.getBytes()), n));
+				o.setPos(-0.6 + 2.2 * i++, -60, 3.4);
+				o.setYRot(150);
+				o.setYHeadRot(150);
+				o.setYBodyRot(150);
+				mc.level.addEntity(o);
+			}
+		});
+		f.run(() -> f.n.hold(1));
+		c.waitTicks(12);
+		shot("p18_other");
+		f.run(() -> f.n.hold(4));
+		c.waitTicks(12);
+		shot("p19_other_selfie");
+		f.run(() -> f.n.hold(0));
+		c.waitTicks(12);
+		shot("p20_other_none");
 		close();
 	}
 }
