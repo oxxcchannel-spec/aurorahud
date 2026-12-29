@@ -26,6 +26,11 @@ abstract class PlayerModelMixin {
 		a.yRot = m.head.yRot + (how == 1 ? 0.35f : 0.12f);
 		a.zRot = 0;
 		if (Cam.selfie && Fx.mask == Fx.BIG) m.head.xScale = m.head.yScale = m.head.zScale = 1.75f;
+		// на снимке с позой руки пустые: меч закрывал бы лицо
+		if (Cam.selfie && how > 2) {
+			s.rightHandItemState.clear();
+			s.leftHandItemState.clear();
+		}
 		if (how > 2) craftofon$pose(m, how - 2, System.currentTimeMillis() % 1_000_000 / 1000f);
 	}
 
