@@ -243,7 +243,6 @@ public final class VoiceFx {
 	 */
 	static final class Stream {
 		private final java.io.InputStream in;
-		private final kz.alish.aurorahud.lib.mp3.Sound mp3;
 		private final int channels, bits, rate;
 		private final double step;
 		private final float[] buf = new float[16384];
@@ -253,9 +252,8 @@ public final class VoiceFx {
 		private double t;
 		private boolean eof, closed;
 
-		private Stream(java.io.InputStream in, kz.alish.aurorahud.lib.mp3.Sound mp3, int channels, int bits, int rate) {
+		private Stream(java.io.InputStream in, int channels, int bits, int rate) {
 			this.in = in;
-			this.mp3 = mp3;
 			this.channels = Math.max(1, channels);
 			this.bits = bits;
 			this.rate = Math.max(1, rate);
@@ -267,8 +265,8 @@ public final class VoiceFx {
 			java.io.InputStream in = new java.io.BufferedInputStream(Files.newInputStream(file), 65536);
 			try {
 				if (name.endsWith(".mp3")) {
-					kz.alish.aurorahud.lib.mp3.Sound s = new kz.alish.aurorahud.lib.mp3.Sound(in);
-					return new Stream(s, s, s.isStereo() ? 2 : 1, 16, s.getSamplingFrequency());
+					Mp3 s = new Mp3(in);
+					return new Stream(s, s.channels, 16, s.rate);
 				}
 				// WAV: читаем заголовок до блока data, дальше поток PCM
 				java.io.DataInputStream d = new java.io.DataInputStream(in);
@@ -296,7 +294,7 @@ public final class VoiceFx {
 					}
 				}
 				if (bits != 16 && bits != 8) throw new IllegalArgumentException("WAV должен быть 8 или 16 бит");
-				return new Stream(in, null, channels, bits, rate);
+				return new Stream(in, channels, bits, rate);
 			} catch (Exception e) {
 				try {
 					in.close();

@@ -899,6 +899,8 @@ public class ConfigScreen extends UiScreen {
 			if (q > 0) hits.add(new Hit(q - 20, "keys", n, "Клавиша: " + (k.isUnbound() ? "не назначена" : k.getTranslatedKeyMessage().getString()), () -> go("keys", null)));
 		}
 		hits.sort((a, b) -> b.score - a.score);
+		Set<String> names = new HashSet<>();
+		hits.removeIf(h -> !names.add(h.title));
 		found.sort((a, b) -> b.score - a.score);
 		int n = Math.min(hits.size(), 6), gap = 6, cols = w >= 330 ? 2 : 1, cw = (w - gap * (cols - 1)) / cols;
 		if (n > 0) y = caption(g, "Перейти", y);

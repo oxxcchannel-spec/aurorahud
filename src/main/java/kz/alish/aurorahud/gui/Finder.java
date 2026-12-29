@@ -101,10 +101,25 @@ public final class Finder {
 		return b.toString();
 	}
 
+	/** «zvuk» → «звук». */
+	private static String russian(String s) {
+		s = s.toLowerCase(Locale.ROOT);
+		String[][] m = {{"shch", "щ"}, {"sch", "щ"}, {"zh", "ж"}, {"kh", "х"}, {"ch", "ч"}, {"sh", "ш"}, {"ts", "ц"}, {"yu", "ю"}, {"ya", "я"}, {"yo", "е"}, {"ju", "ю"}, {"ja", "я"}, {"iy", "ий"}};
+		for (String[] p : m) s = s.replace(p[0], p[1]);
+		String a = "abvgdezijklmnoprstufhcyxwq", z = "абвгдезийклмнопрстуфхцыхвк";
+		StringBuilder b = new StringBuilder();
+		for (char c : s.toCharArray()) {
+			int i = a.indexOf(c);
+			b.append(i < 0 ? c : z.charAt(i));
+		}
+		return b.toString();
+	}
+
 	/** Насколько строка подходит: 0 — никак. title важнее, чем extra. */
 	public static int score(String query, String title, String extra) {
 		int s = one(norm(query), norm(title), norm(extra));
-		return s > 0 ? s : one(norm(layout(query)), norm(title), norm(extra)) * 9 / 10;
+		if (s == 0) s = one(norm(layout(query)), norm(title), norm(extra)) * 9 / 10;
+		return s > 0 ? s : one(norm(russian(query)), norm(title), norm(extra)) * 8 / 10;
 	}
 
 	private static int one(String q, String title, String extra) {

@@ -18,6 +18,10 @@ repositories {
 }
 
 dependencies {
+	// Декодер MP3 (LGPL), без изменений, входит в мод отдельным файлом
+	implementation("javazoom:jlayer:1.0.1") { transitive = false }
+	include("javazoom:jlayer:1.0.1") { transitive = false }
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"

@@ -69,7 +69,7 @@ public class MenuShots implements FabricClientGameTest {
 			c.waitTicks(60);
 			Map<String, String> want = new java.util.LinkedHashMap<>();
 			String[][] t = {{"прицел", "crosshair"}, {"ghbwtk", "crosshair"}, {"лаги", "perf"}, {"фпс", "perf|performance|info"}, {"мемы", "voice"}, {"крылья", "cosmetics"}, {"кординаты", "info|filming"}, {"координат", "info|filming"},
-					{"скорборд", "vanilla_ui"}, {"погода", "extras"}, {"зум", "zoom"}, {"ютуб", ""}, {"хитбокс", "combat"}, {"сундуки", "chest_sort|inventory"}, {"твич", "stream"}, {"шрифт", "general"}, {"метка", "markers|map"}, {"миникарта", "minimap"}, {"голос", "voice|voice_hud"}};
+					{"скорборд", "vanilla_ui"}, {"погода", "extras"}, {"зум", "zoom"}, {"ютуб", ""}, {"zvuk", "voice|alerts"}, {"хитбокс", "combat"}, {"сундуки", "chest_sort|inventory"}, {"твич", "stream"}, {"шрифт", "general"}, {"метка", "markers|map"}, {"миникарта", "minimap"}, {"голос", "voice|voice_hud"}};
 			for (String[] x : t) {
 				String b = c.computeOnClient(mc -> best(x[0]));
 				check("поиск «" + x[0] + "» → " + b, x[1].isEmpty() ? b.isEmpty() : List.of(x[1].split("\\|")).contains(b));
@@ -113,7 +113,7 @@ public class MenuShots implements FabricClientGameTest {
 			int was = q.items.size();
 			for (int i = 0; i < 200 && c.computeOnClient(mc -> q.loading); i++) c.waitTicks(2);
 			check("вторая страница: " + was + " → " + q.items.size(), q.items.size() > was);
-			List<OnlineSounds.Item> l = new ArrayList<>(f.items.subList(0, Math.min(12, f.items.size())));
+			List<OnlineSounds.Item> l = new ArrayList<>(f.items.subList(0, Math.min(24, f.items.size())));
 			l.add(q.items.getFirst());
 			int good = 0;
 			for (OnlineSounds.Item i : l) {
@@ -145,7 +145,7 @@ public class MenuShots implements FabricClientGameTest {
 				if (frames > 5 && peak > 200) good++;
 				c.runOnClient(mc -> VoiceFx.stop());
 			}
-			check("звуки скачиваются и играют в голосовой чат: " + good + " из " + l.size(), good >= l.size() - 1);
+			check("звуки скачиваются и играют в голосовой чат: " + good + " из " + l.size(), good == l.size());
 			c.runOnClient(mc -> {
 				for (int i = 0; i < 5; i++) if (!OnlineSounds.favorite(l.get(i))) OnlineSounds.toggleFavorite(l.get(i));
 				SoundboardScreen.open("fav", "");
