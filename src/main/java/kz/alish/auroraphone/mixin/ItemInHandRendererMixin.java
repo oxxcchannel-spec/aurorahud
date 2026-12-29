@@ -23,7 +23,8 @@ abstract class ItemInHandRendererMixin {
 	@Final
 	private EntityRenderDispatcher entityRenderDispatcher;
 
-	@Inject(method = "renderHandsWithItems", at = @At("TAIL"))
+	/** В начале: в конце метода игра уже отправила руки на экран. */
+	@Inject(method = "renderHandsWithItems", at = @At("HEAD"))
 	private void auroraphone$phone(float t, PoseStack p, SubmitNodeCollector c, LocalPlayer pl, int light, CallbackInfo ci) {
 		Hand.render(p, c, pl, entityRenderDispatcher, light);
 	}

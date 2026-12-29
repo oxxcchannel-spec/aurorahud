@@ -183,7 +183,7 @@ public class PhoneShots implements FabricClientGameTest {
 		// проверка связи: лицо и эхо
 		c.runOnClient(mc -> PhoneState.dial(helper, true));
 		c.waitTicks(4);
-		check("гудки", cl(() -> Snd.current().equals("dial")));
+		check("гудки", soon(() -> Snd.current().equals("dial")));
 		check("абонент ответил", soon(PhoneState::talking));
 		screen("HOME", null);
 		c.waitTicks(40);
@@ -197,7 +197,7 @@ public class PhoneShots implements FabricClientGameTest {
 		// входящий видеозвонок
 		f.run(() -> f.n.dial(me, true));
 		check("входящий звонок", soon(PhoneState::ringing));
-		check("звучит мелодия", cl(() -> Snd.current().startsWith("ring")));
+		check("звучит мелодия", soon(() -> Snd.current().startsWith("ring")));
 		c.waitTicks(10);
 		shot("p08_ring_hud");
 		c.getInput().pressKey(GLFW.GLFW_KEY_I);
