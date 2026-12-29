@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /** Маски: объёмные, держатся на голове и поворачиваются вместе с ней. Видны только камере телефона. */
 public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-	private static final int L = Phone3D.BRIGHT, WHITE = 0xFFFFFFFF;
+	private static final int L = Phone3D.BRIGHT, WHITE = 0xFFFFFFFF, RED = 0xFFF0283C;
 	private static final String[] HEART = {".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."};
 	private PoseStack ps;
 	private SubmitNodeCollector n;
@@ -50,7 +50,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		ps.pushPose();
 		ps.translate(x, y, z);
 		ps.scale(k, k, k);
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(Phone3D.block("red_concrete")), (p, c) -> {
+		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(Phone3D.block("white_concrete")), (p, c) -> {
 			for (int j = 0; j < HEART.length; j++) for (int i = 0; i < 7; i++) if (HEART[j].charAt(i) == 'X') Phone3D.box(c, p, i - 3.5f, 2 - j, -0.6f, i - 2.5f, 3 - j, 0.6f, 0, 0, 0.2f, 0.2f, color, L);
 		});
 		ps.popPose();
@@ -69,7 +69,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			ps.pushPose();
 			m.root().translateAndRotate(ps);
 			ps.scale(1 / 16f, -1 / 16f, -1 / 16f);
-			heart(0, -2.5f, 11.5f, 0.62f + 0.07f * (float) Math.abs(Math.sin(t * 4)), WHITE);
+			heart(0, -2.5f, 11.5f, 0.62f + 0.07f * (float) Math.abs(Math.sin(t * 4)), RED);
 			ps.popPose();
 		}
 		if (Fx.mask == 0) return;
@@ -125,24 +125,24 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 				pair("shroomlight", 0xFFFF7A3A, 2, 4, 4.15f, 2, 1, 0.3f, 0, 0);
 				for (int i = 0; i < 6; i++) {
 					double a = t * 1.4 + i * Math.PI / 3;
-					cube("magma_block", WHITE, L, (float) Math.cos(a) * 7, 4 + 3 * (float) Math.sin(a * 2 + i), (float) Math.sin(a) * 7, 0.9f, 0.9f, 0.9f, 40 * t, 60 * t, 0);
+					cube("orange_concrete", 0xFFFFD080, L, (float) Math.cos(a) * 7, 4 + 3 * (float) Math.sin(a * 2 + i), (float) Math.sin(a) * 7, 0.9f, 0.9f, 0.9f, 40 * t, 60 * t, 0);
 				}
 			}
 			case 7 -> {
 				for (int i = 0; i < 12; i++) {
 					double a = i * Math.PI / 6 + t * 0.4;
-					cube("glowstone", 0xFFFFF0A0, L, (float) Math.cos(a) * 4.2f, 11.5f + 0.3f * (float) Math.sin(t * 2), (float) Math.sin(a) * 4.2f, 2.4f, 0.8f, 0.8f, 0, (float) Math.toDegrees(-a) + 90, 0);
+					cube("white_concrete", 0xFFFFE870, L, (float) Math.cos(a) * 4.2f, 11.5f + 0.3f * (float) Math.sin(t * 2), (float) Math.sin(a) * 4.2f, 2.4f, 0.8f, 0.8f, 0, (float) Math.toDegrees(-a) + 90, 0);
 				}
 				float flap = 14 + 10 * (float) Math.sin(t * 2.6);
 				for (int i = 0; i < 4; i++) pair("white_wool", WHITE, 6 + i * 2.4f, -1.5f + i * 1.3f, -4.4f, 2.6f, 8 - i * 1.5f, 0.8f, 0, flap);
 			}
 			case 8 -> {
-				heart(-2.1f, 4.2f, 4.7f, 0.5f + 0.07f * (float) Math.sin(t * 6), WHITE);
-				heart(2.1f, 4.2f, 4.7f, 0.5f + 0.07f * (float) Math.sin(t * 6), WHITE);
+				heart(-2.1f, 4.2f, 4.7f, 0.5f + 0.07f * (float) Math.sin(t * 6), RED);
+				heart(2.1f, 4.2f, 4.7f, 0.5f + 0.07f * (float) Math.sin(t * 6), RED);
 				for (int i = 0; i < 7; i++) {
 					float q = (t * 0.35f + i / 7f) % 1;
 					double a = i * 2.4;
-					heart((float) Math.cos(a) * (6 + q * 3), 2 + q * 13, (float) Math.sin(a) * 4, 0.5f * (float) Math.sin(q * Math.PI) + 0.05f, i % 2 == 0 ? WHITE : 0xFFFFA0C0);
+					heart((float) Math.cos(a) * (6 + q * 3), 2 + q * 13, (float) Math.sin(a) * 4, 0.5f * (float) Math.sin(q * Math.PI) + 0.05f, i % 2 == 0 ? RED : 0xFFFF80B0);
 				}
 			}
 			case 9 -> {
@@ -170,7 +170,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 				}
 			}
 			case 11 -> {
-				cube("red_concrete", WHITE, 0, 3, 5.1f, 2.4f, 2.2f, 2.2f);
+				cube("white_concrete", RED, 0, 3, 5.1f, 2.4f, 2.2f, 2.2f);
 				String[] f = {"red_wool", "blue_wool", "yellow_wool"};
 				for (int i = 0; i < 3; i++) {
 					pair(f[i], WHITE, 5.2f, 7.5f - i * 2.2f, -0.5f, 3.2f, 2.4f, 5, 0, 0);
@@ -178,7 +178,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 				cube("lime_wool", WHITE, 0, 9, 0, 4.6f, 2, 4.6f);
 				cube("lime_wool", WHITE, 0, 10.8f, 0, 3, 2, 3);
 				cube("yellow_wool", WHITE, 0, 12.4f, 0, 1.6f, 1.6f, 1.6f);
-				pair("red_concrete", WHITE, 1.4f, 1, 4.15f, 2.4f, 0.7f, 0.3f, 0, -18);
+				pair("white_concrete", RED, 1.4f, 1, 4.15f, 2.4f, 0.7f, 0.3f, 0, -18);
 			}
 			case 13 -> {
 				pair("black_wool", 0xFF3A2A20, 1.3f, 1.9f, 4.6f, 2.6f, 1.2f, 0.9f, 0, 14);

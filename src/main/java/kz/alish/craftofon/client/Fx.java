@@ -3,7 +3,7 @@ package kz.alish.craftofon.client;
 /** Маски, фильтры и позы для камеры. Здесь же сами фильтры: они меняют готовый кадр. */
 public final class Fx {
 	/** Имя и предмет-значок. Ноль — ничего. */
-	public static final String[][] MASKS = {{"Без маски", "barrier"}, {"Собачка", "bone"}, {"Котик", "cod"}, {"Зайка", "carrot"}, {"Корона", "gold_ingot"}, {"Крутые очки", "black_stained_glass_pane"}, {"Чертёнок", "blaze_powder"},
+	public static final String[][] MASKS = {{"Без маски", "barrier"}, {"Собачка", "bone"}, {"Котик", "cod"}, {"Зайка", "carrot"}, {"Корона", "gold_ingot"}, {"Крутые очки", "spyglass"}, {"Чертёнок", "blaze_powder"},
 			{"Ангел", "feather"}, {"Влюблён", "red_dye"}, {"Венок", "dandelion"}, {"Радуга", "prismarine_crystals"}, {"Клоун", "red_wool"}, {"Большая голова", "melon"}, {"Усы и шляпа", "ink_sac"}};
 	public static final String[][] FILTERS = {{"Без фильтра", "barrier"}, {"Чёрно-белый", "gray_dye"}, {"Старое фото", "honeycomb"}, {"Закат", "sunflower"}, {"Мороз", "blue_ice"}, {"Розовый", "pink_dye"}, {"Неон", "glow_ink_sac"},
 			{"Пиксели", "painting"}, {"Кассета", "music_disc_cat"}, {"Комикс", "writable_book"}, {"Кривое зеркало", "slime_ball"}, {"Близнецы", "glass_pane"}, {"Вихрь", "nautilus_shell"}, {"Ночное зрение", "ender_eye"}};

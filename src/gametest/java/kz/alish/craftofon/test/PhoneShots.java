@@ -315,7 +315,7 @@ public class PhoneShots implements FabricClientGameTest {
 		var cl = kz.alish.craftofon.net.Clip.read(cb);
 		System.out.println("PHONETEST кружок: " + cb.length + " байт, кадров " + (cl == null ? -1 : cl.frames().size()) + ", " + (cl == null ? 0 : cl.frames().getLast().at()) + " мс, звук " + (cl == null ? 0 : cl.sound().length));
 		f.run(() -> f.n.clip(me, cb, 3));
-		check("кружок от друга", soon(() -> PhoneState.CHATS.get(a).msgs.getLast().type().equals("clip")));
+		check("кружок от друга", soon(() -> PhoneState.CHATS.get(a).msgs.getLast().type().equals("clip") && PhoneState.CHATS.get(a).msgs.getLast().from().equals(a)));
 		c.waitTicks(10);
 		shot("p42_clip_chat");
 		c.runOnClient(mc -> ((PhoneScreen) mc.screen).clip("play"));
@@ -400,7 +400,7 @@ public class PhoneShots implements FabricClientGameTest {
 			PhoneScreen.test(Games.row, "four");
 		});
 		c.waitTicks(4);
-		check("друг узнал о согласии", f.last("play") != null && Pkt.s(f.last("play").o(), "a").equals("yes"));
+		check("друг узнал о согласии", f.got.stream().anyMatch(x -> x.op().equals("play") && Pkt.s(x.o(), "a").equals("yes")));
 		f.run(() -> f.n.play(me, "state", "abc123", "3"));
 		c.waitTicks(4);
 		screen("PLAY", null);

@@ -1045,7 +1045,8 @@ public class PhoneScreen extends Screen {
 		Cam.finder(selfie ? 1 : 2);
 		Cam.Tex t = Cam.get("frame" + PhoneState.me());
 		g.fill(X1, Y1, X2, B, 0xFF000000);
-		if (t != null) Mc.cover(g, t.id(), t.w(), t.h(), X1, TOP, X2 - X1, B - TOP);
+		// с открытой полкой картинка поднимается, чтобы лицо было видно
+		if (t != null) Mc.cover(g, t.id(), t.w(), t.h(), X1, TOP, X2 - X1, (tray ? B - 106 : B) - TOP);
 		if (System.currentTimeMillis() - flash < 120) g.fill(X1, TOP, X2, B, 0xE0FFFFFF);
 		g.nextStratum();
 		int y = B - 40;
@@ -1727,7 +1728,9 @@ public class PhoneScreen extends Screen {
 		int low = B - (stage ? 58 : 0);
 		// в группе под кнопку связи отводится своя полоса, чтобы не закрывать лица
 		int from = TOP + (many && PhoneState.slow() ? 46 : 22);
-		if (stage) CallView.stage(g, X1, from, X2 - X1, low - from);
+		boolean look = stage && tray && me.video != 0;
+		if (look) CallView.tile(g, me, X1, from, X2 - X1, low - 92 - from, false);
+		else if (stage) CallView.stage(g, X1, from, X2 - X1, low - from);
 		g.nextStratum();
 		if (stage) {
 			g.fill(X1, TOP, X2, TOP + 22, 0xC0000000);

@@ -16,7 +16,7 @@ final class CallView {
 		return PhoneState.call != null && PhoneState.call.members.stream().anyMatch(m -> m.video != 0);
 	}
 
-	private static void tile(GuiGraphics g, PhoneState.Member m, int x, int y, int w, int h, boolean label) {
+	static void tile(GuiGraphics g, PhoneState.Member m, int x, int y, int w, int h, boolean label) {
 		if (m.video != 0 && m.in) {
 			g.fill(x, y, x + w, y + h, 0xFF000000);
 			Cam.Tex t = Cam.get("frame" + m.id);

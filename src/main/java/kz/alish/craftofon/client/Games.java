@@ -134,7 +134,7 @@ public final class Games {
 			int i = 0;
 			for (int[] p : body) {
 				int x = OX + p[0] * S, y = OY + p[1] * S;
-				Mc.block(g, i == 0 ? "slime_block" : i % 2 == 0 ? "lime_wool" : "green_wool", x, y, S, over ? 0xFFFF9090 : 0xFFFFFFFF);
+				Mc.block(g, i % 2 == 0 ? "lime_concrete_powder" : "lime_wool", x, y, S, over ? 0xFFFF9090 : 0xFFFFFFFF);
 				if (i++ == 0) {
 					g.fill(x, y, x + S, y + S, 0x9040A030);
 					int a = dir % 2 == 0 ? 1 : 0;
@@ -395,7 +395,7 @@ public final class Games {
 
 	/** Сапёр: под камнем спрятан динамит. */
 	public static final class Mines extends Game {
-		static final int CW = 9, CH = 10, S = 18, OX = 1, OY = 4, BOMBS = 14;
+		static final int CW = 9, CH = 10, S = 17, OX = 5, OY = 4, BOMBS = 14;
 		final boolean[] bomb = new boolean[CW * CH], open = new boolean[CW * CH], flag = new boolean[CW * CH];
 		private long began, ended;
 		private boolean flagging;
@@ -483,8 +483,8 @@ public final class Games {
 			}
 			long t = ready ? 0 : ((over ? ended : System.currentTimeMillis()) - began) / 1000;
 			g.nextStratum();
-			Mc.text(g, flagging ? "[Ставлю флажки]" : "[Копаю]", 3, H - 3, flagging ? 0xFFFF7070 : 0xFFFFFF55, 0, true);
-			Mc.text(g, "осталось " + left + ", " + t + " с", W - 3, H - 3, 0xFFFFFFFF, 2, true);
+			Mc.text(g, flagging ? "[Ставлю флажки]" : "[Копаю]", 5, H - 11, flagging ? 0xFFFF7070 : 0xFFFFFF55, 0, true);
+			Mc.text(g, "осталось " + left + ", " + t + " с", W - 6, H - 11, 0xFFFFFFFF, 2, true);
 		}
 
 		@Override
