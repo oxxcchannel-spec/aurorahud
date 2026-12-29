@@ -73,8 +73,6 @@ public class PhoneClient implements ClientModInitializer {
 			}
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Craftofon.id("hud"), (g, t) -> PhoneHud.render(g));
-		// самый первый элемент: в кадре уже есть мир, но ещё нет интерфейса
-		HudElementRegistry.addFirst(Craftofon.id("camera"), (g, t) -> Cam.onFrame());
 	}
 
 	private void start(Minecraft mc) {

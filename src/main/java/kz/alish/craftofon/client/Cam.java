@@ -83,6 +83,8 @@ public final class Cam {
 
 	/** Отдельный снимок для видоискателя и фото: без руки, меча и телефона в кадре. */
 	public static boolean clean;
+	/** Снимается кадр: свой телефон в нём не нужен. */
+	public static boolean filming;
 	/** Насколько далеко рука с фронтальной камерой. */
 	public static float dist = 1.5f;
 	/** Поза для селфи: 0 — обычная, 1 — привет, 2 — руки вверх. */
@@ -110,11 +112,6 @@ public final class Cam {
 	public static void photo(int mode, Consumer<byte[]> done) {
 		photo = done;
 		photoMode = mode;
-	}
-
-	/** Вызывается каждый кадр после мира и до интерфейса. */
-	public static void onFrame() {
-		if (photo == null && finder() == 0 && PhoneState.streaming() == 2 && due()) call();
 	}
 
 	/** Пора ли снимать следующий кадр звонка. */
@@ -145,12 +142,14 @@ public final class Cam {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || PhoneState.net() == null) return;
 		Consumer<byte[]> shot = photo;
-		int f = finder(), m = shot != null ? photoMode : f != 0 ? f : PhoneState.streaming() == 1 ? 1 : 0;
+		int f = finder(), m = shot != null ? photoMode : f != 0 ? f : PhoneState.streaming();
 		if (m == 0 || shot == null && !due()) return;
 		photo = null;
 		CameraType old = mc.options.getCameraType();
 		selfie = m == 1;
-		clean = true;
+		filming = true;
+		// в звонке друг видит, что у меня в правой руке, а на фото рук нет
+		clean = m == 1 || shot != null || f != 0;
 		try {
 			mc.options.setCameraType(m == 1 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
 			r.updateCamera(t);
@@ -161,7 +160,7 @@ public final class Cam {
 				grab(Math.max(360, Math.round(480f * win.getWidth() / Math.max(1, win.getHeight()))), 480, 360, 0.85f, Pkt.MAX_DATA, shot);
 			}
 		} finally {
-			selfie = clean = false;
+			selfie = clean = filming = false;
 			mc.options.setCameraType(old);
 			r.updateCamera(t);
 		}

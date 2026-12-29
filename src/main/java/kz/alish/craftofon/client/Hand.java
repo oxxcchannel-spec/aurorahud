@@ -82,6 +82,7 @@ public final class Hand {
 	}
 
 	public static void render(PoseStack p, SubmitNodeCollector n, LocalPlayer pl, EntityRenderDispatcher d, int light) {
+		if (Cam.filming) return;
 		if (!visible()) {
 			last = System.nanoTime();
 			return;
