@@ -1,1 +1,4 @@
-net.minecraft.client.KeyMapping
+net.minecraft.client.model.HumanoidModel
+net.minecraft.client.renderer.entity.state.HumanoidRenderState
+net.minecraft.client.renderer.entity.state.AvatarRenderState
+net.minecraft.client.renderer.GameRenderer
