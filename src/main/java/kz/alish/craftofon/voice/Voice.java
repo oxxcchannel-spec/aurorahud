@@ -238,7 +238,7 @@ public final class Voice implements PhoneNet.Media {
 		} catch (Exception e) {
 			return false;
 		}
-		t.lvl.process(t.pcm, FRAME, 1, auto);
+		t.lvl.process(t.pcm, FRAME, 1, auto, 1);
 		return true;
 	}
 
