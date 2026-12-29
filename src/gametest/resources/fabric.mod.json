@@ -3,8 +3,11 @@
  "id": "auroraphone-test",
  "version": "1.0.0",
  "name": "Aurora Phone test",
- "environment": "*",
+ "environment": "client",
  "entrypoints": {
+  "client": [
+   "kz.alish.auroraphone.test.Hub"
+  ],
   "fabric-client-gametest": [
    "kz.alish.auroraphone.test.PhoneShots"
   ]

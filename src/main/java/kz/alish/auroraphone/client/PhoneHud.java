@@ -36,7 +36,7 @@ final class PhoneHud {
 			Shapes.glow(g, x, y, x + bw, y + bh, 8, Colors.withAlpha(0x8A3DFF, 60 + (int) (90 * p)));
 			Draw.round(g, x, y, x + bw, y + bh, 12, 0xF21A1030);
 			Draw.outline(g, x, y, x + bw, y + bh, 12, 0xFF7B3BEA);
-			Face.head(g, PhoneState.call.from.toString(), x + 21, y + 20, 13, false);
+			Face.head(g, PhoneState.call.from, x + 21, y + 20, 13, false);
 			Draw.bold(g, Draw.fit(PhoneState.title(), 128, 1f), x + 41, y + 7, 1f, 0xFFFFFFFF, 0);
 			Draw.text(g, PhoneState.status(), x + 41, y + 18, 0.78f, 0xFFCBB6F2, 0);
 			Draw.text(g, "[" + key + "] — ответить", x + 41, y + 28, 0.72f, 0xFF7AF0B0, 0);
@@ -58,26 +58,29 @@ final class PhoneHud {
 		}
 	}
 
-	/** Разговор во время игры: справа сверху, управлять — открыв телефон. */
+	/** Разговор во время игры: маленький телефон в левой руке. Управлять — открыв его. */
 	private static void mini(GuiGraphics g, int w, int h, String key) {
 		if (!Cfg.get().overlay) return;
 		boolean v = CallView.hasVideo() && PhoneState.talking();
-		int bw = v ? 92 : 128, bh = v ? 128 : 30, x = w - bw - 6, y = 6 + (note > 0.02f ? Math.round(38 * note) : 0);
-		Draw.round(g, x, y, x + bw, y + bh, 9, 0xEE1A1030);
-		PhoneState.Member m = PhoneState.mine();
-		if (v) {
-			CallView.stage(g, x + 3, y + 3, bw - 6, bh - 18, 1, 0, 0, false);
-			Draw.text(g, PhoneState.status(), x + 7, y + bh - 11.5f, 0.75f, 0xFF7AF0B0, 0);
-			Draw.text(g, "[" + key + "]", x + bw - 6, y + bh - 11.5f, 0.7f, 0xFFB9A9DC, 2);
-		} else {
-			Face.head(g, PhoneState.others().isEmpty() ? PhoneState.HELPER : PhoneState.others().getFirst().id.toString(), x + 15, y + 15, 10, false);
-			Draw.bold(g, Draw.fit(PhoneState.title(), 90, 0.8f), x + 30, y + 5, 0.8f, 0xFFFFFFFF, 0);
-			Draw.text(g, PhoneState.status(), x + 30, y + 16, 0.75f, 0xFF7AF0B0, 0);
-			Draw.text(g, "[" + key + "]", x + bw - 6, y + 16, 0.7f, 0xFFB9A9DC, 2);
+		int bw = Math.max(66, Math.min(100, h * 2 / 7)), bh = bw * 17 / 10, x = 14 + bw / 5, y = h - bh - 34;
+		Hand.hold((x + bw * 0.5f) / w, (y + bh * 0.8f) / h, bw / (float) w);
+		Shapes.glow(g, x + 2, y + 3, x + bw - 2, y + bh, 9, 0x90000000);
+		Draw.round(g, x, y, x + bw, y + bh, 9, 0xFF0A0712);
+		Draw.outline(g, x, y, x + bw, y + bh, 9, 0xFF4A3A6E);
+		int foot = 24;
+		if (v) CallView.stage(g, x + 3, y + 6, bw - 6, bh - foot - 6);
+		else {
+			Draw.gradient(g, x + 3, y + 6, x + bw - 3, y + bh - foot, 0xFF2A1160, 0xFF0B0520);
+			float r = bw * 0.24f;
+			String o = PhoneState.other().id;
+			if (kz.alish.auroraphone.voice.Voice.talking(o)) Draw.disc(g, x + bw / 2f, y + bh * 0.4f, r + 4, 0x60B46CFF);
+			Face.head(g, o, x + bw / 2f, y + bh * 0.4f, r, false);
 		}
-		if (m != null && m.muted) Draw.icon(g, "mic_off", x + bw - 10, y + (v ? 10 : 9), 8, 0xFFFF7A8A);
-		String warn = PhoneState.talking() ? PhoneState.voiceWarning() : null;
-		if (warn != null) Draw.text(g, warn, w - 6, y + bh + 3, 0.8f, 0xFFFFC36B, 2);
-		Draw.outline(g, x, y, x + bw, y + bh, 9, 0x907B3BEA);
+		g.nextStratum();
+		Draw.bold(g, Draw.fit(PhoneState.title(), bw - 12, 0.72f), x + bw / 2f, y + bh - 21, 0.72f, 0xFFFFFFFF, 1);
+		Draw.text(g, Draw.fit(PhoneState.status() + "  [" + key + "]", bw - 8, 0.66f), x + bw / 2f, y + bh - 11.5f, 0.66f, 0xFF7AF0B0, 1);
+		if (PhoneState.mine().muted) Draw.icon(g, "mic_off", x + bw - 11, y + 14, 9, 0xFFFF7A8A);
+		String warn = PhoneState.warning();
+		if (warn != null) Draw.text(g, warn, x, y - 10, 0.75f, 0xFFFFC36B, 0);
 	}
 }

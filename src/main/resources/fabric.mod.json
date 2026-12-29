@@ -3,22 +3,16 @@
  "id": "auroraphone",
  "version": "${version}",
  "name": "Aurora Phone",
- "description": "Телефон в Minecraft: звонки, видеозвонки, сообщения, фото. Голос — через Simple Voice Chat.",
+ "description": "Телефон в Minecraft: звонки, видеозвонки, сообщения, фото. Работает на любом сервере: мод нужен только тебе и другу.",
  "authors": [
   "Alisher Bexeitov"
  ],
  "license": "MIT",
  "icon": "assets/auroraphone/icon.png",
- "environment": "*",
+ "environment": "client",
  "entrypoints": {
-  "main": [
-   "kz.alish.auroraphone.AuroraPhone"
-  ],
   "client": [
    "kz.alish.auroraphone.client.PhoneClient"
-  ],
-  "voicechat": [
-   "kz.alish.auroraphone.voice.PhoneVoice"
   ]
  },
  "depends": {
@@ -27,7 +21,10 @@
   "java": ">=21",
   "fabric-api": "*"
  },
- "suggests": {
-  "voicechat": ">=2.6.0"
+ "mixins": [
+  "auroraphone.mixins.json"
+ ],
+ "contact": {
+  "sources": "https://github.com/oxxcchannel-spec/aurorahud"
  }
 }

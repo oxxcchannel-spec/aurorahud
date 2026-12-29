@@ -70,11 +70,5 @@
   "sounds": [
    "auroraphone:key"
   ]
- },
- "ring_near": {
-  "subtitle": "subtitles.auroraphone.ring",
-  "sounds": [
-   "auroraphone:ring_near"
-  ]
  }
 }

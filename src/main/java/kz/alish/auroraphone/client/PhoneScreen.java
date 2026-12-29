@@ -1,9 +1,11 @@
 package kz.alish.auroraphone.client;
 
 import kz.alish.auroraphone.AuroraPhone;
+import kz.alish.auroraphone.net.Keys;
 import kz.alish.auroraphone.render.Colors;
 import kz.alish.auroraphone.render.Draw;
 import kz.alish.auroraphone.render.Shapes;
+import kz.alish.auroraphone.voice.Voice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -34,7 +36,7 @@ public class PhoneScreen extends Screen {
 	private static final String[] TUNES = {"Капель", "Классика", "Космос", "8 бит"};
 	private static final DateTimeFormatter HM = DateTimeFormatter.ofPattern("HH:mm"), DM = DateTimeFormatter.ofPattern("dd.MM");
 
-	enum Page {HOME, CONTACTS, CHATS, CHAT, CAMERA, SETTINGS, PICK, VIEW}
+	enum Page {HOME, CONTACTS, CHATS, CHAT, CAMERA, SETTINGS, PICK, VIEW, ADD, PERSON}
 
 	private record Region(float x1, float y1, float x2, float y2, Runnable click, DoubleConsumer drag) {
 	}
@@ -42,11 +44,13 @@ public class PhoneScreen extends Screen {
 	private static Page page = Page.HOME;
 	/** Открытый чат. */
 	private static String peer;
-	private static String draft = "";
+	private static String draft = "", query = "";
+	/** Второе нажатие подтверждает удаление. */
+	private static String sure = "";
 	private static byte[] shot;
 	private static long viewPhoto;
 	private static long previewUntil;
-	/** Кого выбираем: "photo" — кому отправить снимок, "invite" — кого добавить в звонок. */
+	/** Кого выбираем: "photo" — кому отправить снимок, "chat" — кому написать. */
 	private static String pick = "";
 	private final List<Region> regions = new ArrayList<>();
 	private final HashMap<String, Float> anims = new HashMap<>();
@@ -54,6 +58,9 @@ public class PhoneScreen extends Screen {
 	private float k = 1, ox, oy, mx, my, dt, scroll, maxScroll, open;
 	private long last;
 	private boolean browse;
+	/** Всё, что выше этой линии, прокручено и не нажимается. */
+	private int clipTop;
+	private List<String> micList;
 
 	public PhoneScreen() {
 		super(Component.literal("Телефон"));
@@ -80,12 +87,9 @@ public class PhoneScreen extends Screen {
 		peer = who;
 	}
 
-	public static void type(String s) {
-		draft = s;
-	}
-
 	private void to(Page p) {
 		page = p;
+		sure = "";
 		scroll = 0;
 		Snd.click();
 	}
@@ -103,7 +107,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	private void hit(float x1, float y1, float x2, float y2, Runnable r) {
-		regions.add(new Region(x1, y1, x2, y2, r, null));
+		if (y1 >= clipTop - 8) regions.add(new Region(x1, y1, x2, y2, r, null));
 	}
 
 	private float anim(String key, boolean on) {
@@ -146,7 +150,7 @@ public class PhoneScreen extends Screen {
 
 	@Override
 	public void renderBackground(GuiGraphics g, int x, int y, float p) {
-		g.fillGradient(0, 0, width, height, 0x30080512, 0x60080512);
+		g.fillGradient(0, 0, width, height, 0x10080512, 0x28080512);
 	}
 
 	@Override
@@ -155,9 +159,11 @@ public class PhoneScreen extends Screen {
 		dt = Math.min(0.1f, (now - last) / 1e9f);
 		last = now;
 		open += (1 - open) * Math.min(1, dt * 12);
-		k = Math.min(1.35f, (height - 10) / (float) H);
-		ox = (width - W * k) / 2f;
-		oy = (height - H * k) / 2f + (1 - open) * 60;
+		// телефон в левой руке: слева, чтобы справа было видно мир
+		k = Math.min(1.3f, (height - 22) / (float) H);
+		ox = Math.max(W * k * 0.2f, width * 0.27f - W * k / 2f);
+		oy = (height - H * k) * 0.35f + (1 - open) * 80;
+		Hand.hold((ox + W * k * 0.5f) / width, (oy + H * k * 0.8f) / height, W * k / width);
 		mx = (mouseX - ox) / k;
 		my = (mouseY - oy) / k;
 		regions.clear();
@@ -176,7 +182,7 @@ public class PhoneScreen extends Screen {
 		Draw.round(g, L, T, R, T + 28, 14, w[0]);
 		Draw.rect(g, L, T + 14, R, T + 28, w[0]);
 		Draw.gradient(g, L, T + 14, R, BOT - 14, w[0], w[1]);
-		if (!PhoneState.serverHas) noServer(g);
+		if (PhoneState.net() == null) broken(g);
 		else if (onCall) call(g);
 		else if (System.currentTimeMillis() - PhoneState.endAt < 2200) ended(g);
 		else {
@@ -190,6 +196,8 @@ public class PhoneScreen extends Screen {
 				case SETTINGS -> settings(g);
 				case PICK -> picker(g);
 				case VIEW -> viewer(g);
+				case ADD -> adding(g);
+				case PERSON -> person(g);
 			}
 			if (PhoneState.call != null) {
 				g.nextStratum();
@@ -211,19 +219,15 @@ public class PhoneScreen extends Screen {
 		if (PhoneState.call != null) return;
 		Draw.bold(g, LocalDateTime.now().format(HM), L + 12, T + 5, 0.8f, TEXT, 0);
 		if (Cfg.get().silent) Draw.icon(g, "bell_off", R - 34, T + 8.5f, 8, TEXT);
-		if (!PhoneState.serverVoice) Draw.icon(g, "mic_off", R - 45, T + 8.5f, 8, 0xFFFFC36B);
-		Draw.icon(g, "signal", R - 24, T + 8, 9, TEXT);
+		Draw.icon(g, "signal", R - 24, T + 8, 9, PhoneState.online ? TEXT : 0x50FFFFFF);
+		if (!PhoneState.online) Draw.text(g, "нет сети", R - (Cfg.get().silent ? 40 : 31), T + 5.5f, 0.65f, 0xFFFFC36B, 2);
 		Draw.icon(g, "battery", R - 12, T + 8.5f, 11, TEXT);
 	}
 
-	private void noServer(GuiGraphics g) {
-		Draw.icon(g, "signal", MID, 110, 34, 0xFF8A7BB0);
-		Draw.bold(g, "Нет сети", MID, 140, 1.2f, TEXT, 1);
-		float y = 158;
-		for (FormattedCharSequence q : Draw.wrap("В этом мире нет Aurora Phone. Мод нужен и тому, кто открыл мир, и каждому игроку.", 116, 0.85f)) {
-			Draw.seq(g, q, 17, y, 0.85f, DIM);
-			y += 10;
-		}
+	private void broken(GuiGraphics g) {
+		Draw.icon(g, "phone", MID, 110, 34, 0xFF8A7BB0);
+		Draw.bold(g, "Телефон не запустился", MID, 140, 1f, TEXT, 1);
+		Draw.text(g, "Подробности в logs/latest.log", MID, 156, 0.75f, DIM, 1);
 	}
 
 	// ---------- домашний экран ----------
@@ -248,11 +252,13 @@ public class PhoneScreen extends Screen {
 			shown++;
 		}
 		if (shown == 0) {
-			Draw.text(g, "Новых сообщений нет", MID, 116, 0.8f, 0x90FFFFFF, 1);
+			boolean alone = PhoneState.CONTACTS.size() <= 1;
+			Draw.text(g, alone ? "Добавь друга, чтобы позвонить" : "Новых сообщений нет", MID, 116, 0.8f, 0x90FFFFFF, 1);
+			if (alone) button(g, "Добавить", MID - 34, 130, MID + 34, ACC, () -> to(Page.ADD));
 		}
 		int iy = 224;
 		Draw.round(g, L + 7, iy - 22, R - 7, iy + 36, 14, 0x22FFFFFF);
-		app(g, "phone", "Звонки", L + 26, iy, 0xFF2FC46B, 0, () -> to(Page.CONTACTS));
+		app(g, "phone", "Звонки", L + 26, iy, 0xFF2FC46B, PhoneState.REQUESTS.size(), () -> to(Page.CONTACTS));
 		app(g, "chat", "Чаты", L + 56, iy, 0xFF8E4DFF, PhoneState.unreadAll(), () -> to(Page.CHATS));
 		app(g, "camera", "Камера", L + 85, iy, 0xFF3C8DF0, 0, () -> to(Page.CAMERA));
 		app(g, "gear", "Ещё", L + 114, iy, 0xFF6D6780, 0, () -> to(Page.SETTINGS));
@@ -273,10 +279,35 @@ public class PhoneScreen extends Screen {
 
 	// ---------- звонки и контакты ----------
 
+	private void button(GuiGraphics g, String name, int x1, int y, int x2, int c, Runnable r) {
+		float h = anim("b" + name, over(x1, y, x2, y + 17));
+		Draw.round(g, x1, y, x2, y + 17, 8, Colors.lerp(c, 0xFFFFFFFF, h * 0.15f));
+		Draw.bold(g, name, (x1 + x2) / 2f, y + 5, 0.78f, 0xFFFFFFFF, 1);
+		hit(x1, y, x2, y + 17, () -> {
+			Snd.click();
+			r.run();
+		});
+	}
+
 	private void contacts(GuiGraphics g) {
 		header(g, "Звонки", () -> to(Page.HOME));
-		int top = T + 42, y = top - Math.round(scroll), h = 34;
+		small(g, "plus", R - 14, T + 27, () -> to(Page.ADD));
+		int top = T + 42, y = top - Math.round(scroll), h = 34, extra = 0;
 		clip(g, top, BOT - 10);
+		for (PhoneState.Request q : List.copyOf(PhoneState.REQUESTS)) {
+			if (y > top - 40 && y < BOT) {
+				Draw.round(g, L + 4, y, R - 4, y + 38, 9, 0x408E4DFF);
+				Draw.bold(g, Draw.fit(q.name(), 78, 0.85f), L + 11, y + 6, 0.85f, TEXT, 0);
+				Draw.text(g, "хочет в контакты", L + 11, y + 16, 0.68f, 0xFFD0C2EE, 0);
+				Draw.text(g, Keys.pretty(q.id()), L + 11, y + 26, 0.65f, DIM, 0);
+				if (y >= top - 4 && y + 30 < BOT - 10) {
+					round(g, "check", R - 40, y + 19, 9, GREEN, 0xFFFFFFFF, () -> PhoneState.net().allow(q.pub(), true));
+					round(g, "x", R - 18, y + 19, 9, RED, 0xFFFFFFFF, () -> PhoneState.net().allow(q.pub(), false));
+				}
+			}
+			y += 42;
+			extra += 42;
+		}
 		List<PhoneState.Contact> l = PhoneState.contacts();
 		for (PhoneState.Contact c : l) {
 			if (y > top - h && y < BOT) {
@@ -287,7 +318,7 @@ public class PhoneScreen extends Screen {
 				Draw.bold(g, Draw.fit(c.name, 56, 0.85f), L + 35, y + 7, 0.85f, c.online ? TEXT : DIM, 0);
 				Draw.text(g, c.id.equals(PhoneState.HELPER) ? "для теста" : c.online ? "в сети" : "не в сети", L + 35, y + 18, 0.7f, DIM, 0);
 				if (y > top - 10 && y + 20 < BOT - 10) {
-					hit(L + 4, y, R - 50, y + h - 2, () -> chat(c.id));
+					hit(L + 4, y, R - 50, y + h - 2, () -> person(c.id));
 					small(g, "phone", R - 38, y + 16, () -> dial(c.id, false));
 					small(g, "video", R - 16, y + 16, () -> dial(c.id, true));
 				}
@@ -295,8 +326,81 @@ public class PhoneScreen extends Screen {
 			y += h;
 		}
 		g.disableScissor();
-		maxScroll = Math.max(0, l.size() * h - (BOT - 10 - top));
-		if (l.size() <= 1) Draw.text(g, "Друзья появятся здесь, когда зайдут", MID, BOT - 24, 0.68f, DIM, 1);
+		maxScroll = Math.max(0, l.size() * h + extra - (BOT - 10 - top));
+		if (l.size() <= 1 && extra == 0) button(g, "Добавить друга", MID - 45, BOT - 40, MID + 45, ACC, () -> to(Page.ADD));
+	}
+
+	private void person(String id) {
+		peer = id;
+		to(Page.PERSON);
+	}
+
+	/** Карточка человека. */
+	private void person(GuiGraphics g) {
+		PhoneState.Contact c = PhoneState.CONTACTS.get(peer);
+		if (c == null) {
+			page = Page.CONTACTS;
+			return;
+		}
+		String id = c.id;
+		boolean helper = id.equals(PhoneState.HELPER);
+		header(g, "Контакт", () -> to(Page.CONTACTS));
+		Face.head(g, id, MID, 76, 24, !c.online);
+		Draw.bold(g, Draw.fit(c.name, 126, 1.2f), MID, 108, 1.2f, TEXT, 1);
+		Draw.text(g, helper ? "повторит твой голос и видео" : c.online ? "в сети" : "не в сети", MID, 124, 0.75f, c.online ? 0xFF7AF0B0 : DIM, 1);
+		if (!helper) Draw.text(g, Keys.pretty(id), MID, 136, 0.75f, DIM, 1);
+		round(g, "chat", MID - 38, 166, 13, 0xFF6A35D0, 0xFFFFFFFF, () -> chat(id));
+		round(g, "phone", MID, 166, 13, GREEN, 0xFFFFFFFF, () -> dial(id, false));
+		round(g, "video", MID + 38, 166, 13, GREEN, 0xFFFFFFFF, () -> dial(id, true));
+		if (helper) return;
+		button(g, sure.equals("del") ? "Точно удалить?" : "Удалить", MID - 45, 214, MID + 45, 0xFF4A3A6E, () -> gone(id, "del"));
+		button(g, sure.equals("block") ? "Точно?" : "Заблокировать", MID - 45, 236, MID + 45, 0xFF8A2A3E, () -> gone(id, "block"));
+	}
+
+	private void gone(String id, String how) {
+		if (!sure.equals(how)) {
+			sure = how;
+			return;
+		}
+		PhoneState.net().remove(id, how.equals("block"));
+		to(Page.CONTACTS);
+	}
+
+	/** Мой номер и поиск друга. */
+	private void adding(GuiGraphics g) {
+		header(g, "Добавить друга", () -> to(Page.CONTACTS));
+		Draw.text(g, "Ник или номер друга", L + 11, 50, 0.75f, DIM, 0);
+		Draw.round(g, L + 8, 60, R - 8, 78, 8, 0x2AFFFFFF);
+		String tail = query;
+		while (Draw.width(tail, 0.85f) > 110 && tail.length() > 1) tail = tail.substring(1);
+		Draw.text(g, tail + (System.currentTimeMillis() / 500 % 2 == 0 ? "|" : ""), L + 14, 65.5f, 0.85f, TEXT, 0);
+		button(g, "Отправить запрос", MID - 48, 84, MID + 48, query.isBlank() ? 0xFF4A3A6E : ACC, this::ask);
+		float y = 108;
+		for (FormattedCharSequence q : Draw.wrap("Другу нужен этот же мод. Он увидит запрос, когда будет в игре.", 122, 0.7f)) {
+			Draw.seq(g, q, L + 11, y, 0.7f, DIM);
+			y += 9;
+		}
+		int ay = 134;
+		for (String a : PhoneState.ASKS) {
+			if (ay > 176) break;
+			Draw.text(g, "Ждём: " + Draw.fit(Keys.pretty(a), 80, 0.72f), L + 11, ay + 3, 0.72f, 0xFFD0C2EE, 0);
+			small(g, "x", R - 15, ay + 6, () -> PhoneState.net().unask(a));
+			ay += 14;
+		}
+		Draw.round(g, L + 8, 196, R - 8, 252, 10, 0x30FFFFFF);
+		Draw.text(g, "Мой номер", MID, 202, 0.72f, DIM, 1);
+		Draw.bold(g, Keys.pretty(PhoneState.me()), MID, 213, 1f, 0xFFFFFFFF, 1);
+		button(g, sure.equals("copied") ? "Скопировано" : "Скопировать", MID - 34, 228, MID + 34, 0xFF6A35D0, () -> {
+			Minecraft.getInstance().keyboardHandler.setClipboard(Keys.pretty(PhoneState.me()));
+			sure = "copied";
+		});
+		if (PhoneState.toast != null && PhoneState.toast.peer() == null && System.currentTimeMillis() - PhoneState.toast.at() < 4000) Draw.text(g, Draw.fit(PhoneState.toast.text(), 130, 0.75f), MID, 183, 0.75f, 0xFF7AF0B0, 1);
+	}
+
+	private void ask() {
+		if (query.isBlank()) return;
+		PhoneState.net().add(query);
+		query = "";
 	}
 
 	private void dial(String id, boolean video) {
@@ -316,7 +420,7 @@ public class PhoneScreen extends Screen {
 		header(g, "Чаты", () -> to(Page.HOME));
 		small(g, "plus", R - 14, T + 27, () -> {
 			pick = "chat";
-			to(Page.PICK);
+			to(PhoneState.CONTACTS.size() <= 1 ? Page.ADD : Page.PICK);
 		});
 		int top = T + 42, y = top - Math.round(scroll), h = 36;
 		clip(g, top, BOT - 10);
@@ -330,7 +434,7 @@ public class PhoneScreen extends Screen {
 				Face.head(g, c, L + 20, y + 17, 11.5f, false);
 				Draw.bold(g, Draw.fit(PhoneState.nameOf(c), 72, 0.85f), L + 36, y + 7, 0.85f, TEXT, 0);
 				if (m != null) Draw.text(g, when(m.time()), R - 9, y + 8, 0.65f, DIM, 2);
-				String pre = m == null ? "Напиши первым" : (m.from().equals(PhoneState.me().toString()) && !m.type().equals("call") ? "Ты: " : "") + PhoneState.preview(m);
+				String pre = m == null ? "Напиши первым" : (m.from().equals(PhoneState.me()) && !m.type().equals("call") ? "Ты: " : "") + PhoneState.preview(m);
 				Draw.text(g, Draw.fit(pre, n > 0 ? 84 : 96, 0.75f), L + 36, y + 19, 0.75f, n > 0 ? TEXT : DIM, 0);
 				if (n > 0) {
 					Draw.disc(g, R - 14, y + 23, 5.5f, ACC);
@@ -342,24 +446,23 @@ public class PhoneScreen extends Screen {
 		}
 		g.disableScissor();
 		maxScroll = Math.max(0, l.size() * h - (BOT - 10 - top));
+		if (l.isEmpty()) Draw.text(g, "Переписки пока нет", MID, 130, 0.85f, DIM, 1);
 	}
 
 	private void chatPage(GuiGraphics g) {
-		if (peer == null) {
+		if (peer == null || !PhoneState.CONTACTS.containsKey(peer)) {
 			page = Page.CHATS;
 			return;
 		}
-		boolean all = peer.equals(PhoneState.ALL);
 		small(g, "back", L + 11, T + 27, () -> to(Page.CHATS));
 		Face.head(g, peer, L + 29, T + 27, 8, false);
 		Draw.bold(g, Draw.fit(PhoneState.nameOf(peer), 52, 0.85f), L + 41, T + 20, 0.85f, TEXT, 0);
 		PhoneState.Contact ct = PhoneState.CONTACTS.get(peer);
-		Draw.text(g, all ? "все игроки" : ct != null && ct.online ? "в сети" : "не в сети", L + 41, T + 30, 0.65f, DIM, 0);
-		if (!all) {
-			String p = peer;
-			small(g, "phone", R - 32, T + 27, () -> dial(p, false));
-			small(g, "video", R - 13, T + 27, () -> dial(p, true));
-		}
+		Draw.text(g, ct != null && ct.online ? "в сети" : "не в сети", L + 41, T + 30, 0.65f, DIM, 0);
+		String p = peer;
+		hit(L + 21, T + 18, R - 42, T + 37, () -> person(p));
+		small(g, "phone", R - 32, T + 27, () -> dial(p, false));
+		small(g, "video", R - 13, T + 27, () -> dial(p, true));
 		Draw.rect(g, L, T + 41, R, T + 42, 0x18FFFFFF);
 		PhoneState.markRead(peer);
 		messages(g, T + 43, BOT - 32);
@@ -368,7 +471,9 @@ public class PhoneScreen extends Screen {
 		Draw.round(g, L + 40, y, R - 23, y + 18, 9, 0x2AFFFFFF);
 		small(g, "camera", L + 13, y + 9, () -> to(Page.CAMERA));
 		small(g, "pin", L + 30, y + 9, () -> {
-			PhoneState.act("place", "peer", peer);
+			var pl = Minecraft.getInstance().player;
+			if (pl == null) return;
+			PhoneState.net().place(peer, pl.getBlockX() + " " + pl.getBlockY() + " " + pl.getBlockZ() + " " + pl.level().dimension().identifier());
 			Snd.play("sent", 0.6f);
 		});
 		boolean blink = System.currentTimeMillis() / 500 % 2 == 0;
@@ -381,7 +486,7 @@ public class PhoneScreen extends Screen {
 
 	private void sendDraft() {
 		if (draft.isBlank() || peer == null) return;
-		PhoneState.act("msg", "peer", peer, "text", draft.strip());
+		PhoneState.net().text(peer, draft);
 		Snd.play("sent", 0.6f);
 		draft = "";
 		scroll = 0;
@@ -392,7 +497,7 @@ public class PhoneScreen extends Screen {
 		PhoneState.Chat c = PhoneState.CHATS.get(peer);
 		clip(g, top, bottom);
 		float y = bottom - 3 + scroll, start = y;
-		String me = PhoneState.me().toString();
+		String me = PhoneState.me();
 		if (c == null || c.msgs.isEmpty()) {
 			g.disableScissor();
 			Draw.text(g, "Здесь пока пусто", MID, (top + bottom) / 2f, 0.85f, DIM, 1);
@@ -401,7 +506,7 @@ public class PhoneScreen extends Screen {
 		}
 		for (int i = c.msgs.size() - 1; i >= 0; i--) {
 			PhoneState.Msg m = c.msgs.get(i);
-			boolean mine = m.from().equals(me), group = peer.equals(PhoneState.ALL) && !mine;
+			boolean mine = m.from().equals(me);
 			if (m.type().equals("call")) {
 				y -= 16;
 				if (y < bottom && y > top - 20) {
@@ -427,16 +532,12 @@ public class PhoneScreen extends Screen {
 				w = Math.max(mw + (place ? 12 : 0), 30);
 				h = lines.size() * 9;
 			}
-			float bw = w + 12, bh = h + 15 + (group ? 8 : 0);
+			float bw = w + 12, bh = h + 15;
 			y -= bh + 3;
 			if (y < bottom && y + bh > top) {
 				int x1 = Math.round(mine ? R - 5 - bw : L + 5), y1 = Math.round(y), x2 = Math.round(x1 + bw), y2 = Math.round(y + bh);
 				Draw.round(g, x1, y1, x2, y2, 7, mine ? 0xFF6A35D0 : 0xFF2C2342);
 				float ty = y1 + 5;
-				if (group) {
-					Draw.bold(g, Draw.fit(PhoneState.nameOf(m.from()), bw - 12, 0.7f), x1 + 6, ty - 1, 0.7f, 0xFFC79BFF, 0);
-					ty += 8;
-				}
 				if (photo) {
 					Cam.Tex t = PhoneState.photo(m.id());
 					Draw.rect(g, x1 + 6, (int) ty, x1 + 98, (int) ty + 52, 0x60000000);
@@ -457,7 +558,12 @@ public class PhoneScreen extends Screen {
 				}
 				String tm = when(m.time());
 				Draw.text(g, tm, x2 - (mine ? 14 : 6), y2 - 8.5f, 0.58f, 0xA0FFFFFF, 2);
-				if (mine) Draw.icon(g, c.peerRead >= m.id() ? "check2" : "check", x2 - 8, y2 - 5.5f, 7, c.peerRead >= m.id() ? 0xFF7AF0D0 : 0xA0FFFFFF);
+				if (mine) {
+					// часы — ещё не дошло, галочка — дошло, две — прочитано
+					boolean read = c.peerRead >= m.id(), ok = read || c.ok.contains(m.id());
+					if (ok) Draw.icon(g, read ? "check2" : "check", x2 - 8, y2 - 5.5f, 7, read ? 0xFF7AF0D0 : 0xA0FFFFFF);
+					else Draw.text(g, "…", x2 - 8, y2 - 9.5f, 0.7f, 0xA0FFFFFF, 1);
+				}
 			}
 		}
 		g.disableScissor();
@@ -480,15 +586,11 @@ public class PhoneScreen extends Screen {
 	}
 
 	private void picker(GuiGraphics g) {
-		header(g, pick.equals("invite") ? "Добавить в звонок" : pick.equals("photo") ? "Отправить фото" : "Кому написать", () -> {
-			if (pick.equals("invite")) browse = false;
-			to(pick.equals("photo") ? Page.CAMERA : pick.equals("chat") ? Page.CHATS : Page.HOME);
-		});
+		header(g, pick.equals("photo") ? "Отправить фото" : "Кому написать", () -> to(pick.equals("photo") ? Page.CAMERA : Page.CHATS));
 		int top = T + 42, y = top - Math.round(scroll), h = 30;
 		clip(g, top, BOT - 10);
 		List<String> ids = new ArrayList<>();
-		if (!pick.equals("invite")) ids.add(PhoneState.ALL);
-		for (PhoneState.Contact c : PhoneState.contacts()) if (!pick.equals("invite") || c.online) ids.add(c.id);
+		for (PhoneState.Contact c : PhoneState.contacts()) ids.add(c.id);
 		for (String id : ids) {
 			if (y > top - h && y < BOT) {
 				if (over(L, y, R, y + h)) Draw.round(g, L + 4, y, R - 4, y + h - 2, 9, CARD);
@@ -503,19 +605,12 @@ public class PhoneScreen extends Screen {
 	}
 
 	private void picked(String id) {
-		switch (pick) {
-			case "invite" -> {
-				PhoneState.act("call", "to", id, "video", false);
-				page = Page.HOME;
-				browse = false;
-			}
-			case "photo" -> {
-				if (shot != null) PhoneState.sendPhoto(id, shot);
-				shot = null;
-				chat(id);
-			}
-			default -> chat(id);
+		if (pick.equals("photo") && shot != null) {
+			PhoneState.net().photo(id, shot);
+			Snd.play("sent", 0.6f);
+			shot = null;
 		}
+		chat(id);
 	}
 
 	// ---------- камера ----------
@@ -572,7 +667,9 @@ public class PhoneScreen extends Screen {
 	private void settings(GuiGraphics g) {
 		header(g, "Настройки", () -> to(Page.HOME));
 		Cfg c = Cfg.get();
-		int y = T + 44;
+		int top = T + 40, y = top + 2 - Math.round(scroll), start = y;
+		clip(g, top, BOT - 9);
+		clipTop = top;
 		y = option(g, y, "Мелодия", TUNES[c.ringtone], () -> {
 			c.ringtone = (c.ringtone + 1) % 4;
 			c.save();
@@ -581,18 +678,36 @@ public class PhoneScreen extends Screen {
 			previewUntil = System.currentTimeMillis() + 2600;
 		});
 		y = slider(g, y, "Громкость звонка", c.ringVolume, 1f, v -> c.ringVolume = v);
-		y = slider(g, y, "Громкость голоса", c.voiceVolume, 2f, v -> c.voiceVolume = v);
+		y = slider(g, y, "Громкость голоса", c.voiceVolume, 2f, v -> {
+			c.voiceVolume = v;
+			c.apply();
+		});
+		List<String> mics = new ArrayList<>(List.of(""));
+		if (micList == null) micList = Voice.mics();
+		mics.addAll(micList);
+		String mic = c.mic.isEmpty() ? "системный" : c.mic.replaceFirst("(?i)^openal soft on ", "");
+		y = option(g, y, "Микрофон", Draw.fit(mic, 74, 0.78f), () -> {
+			c.mic = mics.get((Math.max(0, mics.indexOf(c.mic)) + 1) % mics.size());
+			c.save();
+		});
+		y = slider(g, y, "Усиление микрофона", c.micGain, 3f, v -> {
+			c.micGain = v;
+			c.apply();
+		});
 		y = check(g, y, "Без звука", c.silent, () -> {
 			c.silent = !c.silent;
 			c.save();
-			PhoneState.act("silent", "on", c.silent);
 		});
 		y = check(g, y, "Звук как в трубке", c.phoneEffect, () -> {
 			c.phoneEffect = !c.phoneEffect;
 			c.save();
 		});
-		y = check(g, y, "Окошко звонка в игре", c.overlay, () -> {
+		y = check(g, y, "В руке при звонке", c.overlay, () -> {
 			c.overlay = !c.overlay;
+			c.save();
+		});
+		y = check(g, y, "Находить меня по нику", c.findable, () -> {
+			c.findable = !c.findable;
 			c.save();
 		});
 		y = option(g, y, "Качество видео", new String[]{"экономно", "среднее", "чёткое"}[c.video], () -> {
@@ -603,7 +718,10 @@ public class PhoneScreen extends Screen {
 			c.wallpaper = (c.wallpaper + 1) % 4;
 			c.save();
 		});
-		Draw.text(g, PhoneState.serverVoice ? "Голос: Simple Voice Chat работает" : "Голоса нет: поставь Simple Voice Chat", MID, y + 6, 0.66f, PhoneState.serverVoice ? 0xFF7AF0B0 : 0xFFFFC36B, 1);
+		if (PhoneState.blocked > 0) y = option(g, y, "Заблокировано: " + PhoneState.blocked, "очистить", () -> PhoneState.net().unblockAll());
+		g.disableScissor();
+		clipTop = 0;
+		maxScroll = Math.max(0, y - start - (BOT - 11 - top));
 	}
 
 	private void row(GuiGraphics g, int y, String name) {
@@ -640,7 +758,7 @@ public class PhoneScreen extends Screen {
 		float kx = x1 + (x2 - x1) * v / max;
 		Draw.round(g, x1, y + 13, Math.round(kx), y + 15, 1, ACC);
 		Draw.disc(g, kx, y + 14, 3.5f, 0xFFFFFFFF);
-		regions.add(new Region(L + 6, y, R - 6, y + 20, null, m -> set.accept((float) Math.max(0, Math.min(1, (m - x1) / (x2 - x1))) * max)));
+		if (y >= clipTop - 8) regions.add(new Region(L + 6, y, R - 6, y + 20, null, m -> set.accept((float) Math.max(0, Math.min(1, (m - x1) / (x2 - x1))) * max)));
 		return y + 23;
 	}
 
@@ -653,31 +771,30 @@ public class PhoneScreen extends Screen {
 	}
 
 	private void call(GuiGraphics g) {
-		boolean video = CallView.hasVideo() && PhoneState.talking() || PhoneState.others().size() > 1;
+		boolean video = CallView.hasVideo() && PhoneState.talking();
 		PhoneState.Member me = PhoneState.mine();
 		if (me == null) return;
 		if (video) {
 			Draw.round(g, L, T, R, BOT, 14, 0xFF0B0714);
-			CallView.stage(g, L, T + 14, R - L, 184, k, ox, oy, true);
+			CallView.stage(g, L, T + 14, R - L, 184);
 			Draw.rect(g, L, T + 14, R, T + 16, 0xFF0B0714);
 			Draw.gradient(g, L, T + 14, R, T + 40, 0xFF0B0714, 0x000B0714);
 			Draw.bold(g, Draw.fit(PhoneState.title(), 96, 0.9f), MID, T + 8, 0.9f, 0xFFFFFFFF, 1);
 			Draw.text(g, PhoneState.status(), MID, T + 19, 0.78f, 0xFF7AF0B0, 1);
 		} else {
-			String who = PhoneState.ringing() ? PhoneState.call.from.toString() : PhoneState.others().isEmpty() ? PhoneState.HELPER : PhoneState.others().getFirst().id.toString();
+			String who = PhoneState.other().id;
 			float p = (System.currentTimeMillis() % 1600) / 1600f;
 			boolean talk = PhoneState.talking();
 			if (!talk) for (int i = 0; i < 2; i++) {
 				float q = (p + i * 0.5f) % 1;
 				Draw.disc(g, MID, 104, 26 + q * 26, Colors.withAlpha(0xA06AFF, Math.round(70 * (1 - q))));
-			} else if (kz.alish.auroraphone.voice.VoiceBridge.talking(java.util.UUID.fromString(who))) Draw.disc(g, MID, 104, 32 + 3 * (float) Math.sin(System.currentTimeMillis() / 90.0), 0x60B46CFF);
+			} else if (Voice.talking(who)) Draw.disc(g, MID, 104, 32 + 3 * (float) Math.sin(System.currentTimeMillis() / 90.0), 0x60B46CFF);
 			Face.head(g, who, MID, 104, 28, false);
 			Draw.bold(g, Draw.fit(PhoneState.title(), 128, 1.25f), MID, 146, 1.25f, TEXT, 1);
 			Draw.text(g, PhoneState.status(), MID, 163, 0.95f, talk ? 0xFF7AF0B0 : 0xFFCBB6F2, 1);
-			PhoneState.Member o = PhoneState.others().isEmpty() ? null : PhoneState.others().getFirst();
-			if (talk && o != null && o.muted) Draw.text(g, "микрофон собеседника выключен", MID, 176, 0.68f, DIM, 1);
+			if (talk && PhoneState.other().muted) Draw.text(g, "микрофон собеседника выключен", MID, 176, 0.68f, DIM, 1);
 		}
-		String warn = PhoneState.voiceWarning();
+		String warn = PhoneState.warning();
 		if (warn != null && !PhoneState.ringing()) Draw.text(g, Draw.fit(warn, 134, 0.68f), MID, 206, 0.68f, 0xFFFFC36B, 1);
 
 		if (PhoneState.ringing()) {
@@ -692,20 +809,15 @@ public class PhoneScreen extends Screen {
 			return;
 		}
 		int off = 0xFF3A2D58, on = 0xFFFFFFFF, dark = 0xFF2A1160, y = 226;
-		round(g, me.muted ? "mic_off" : "mic", MID - 52, y, 11, me.muted ? on : off, me.muted ? dark : on, () -> PhoneState.state(me.video, !me.muted, me.speaker));
-		round(g, "speaker", MID - 26, y, 11, me.speaker ? on : off, me.speaker ? dark : on, () -> PhoneState.state(me.video, me.muted, !me.speaker));
-		round(g, me.video != 0 ? "video" : "video_off", MID, y, 11, me.video != 0 ? on : off, me.video != 0 ? dark : on, () -> PhoneState.state(me.video != 0 ? 0 : 1, me.muted, me.speaker));
-		round(g, "flip", MID + 26, y, 11, me.video == 2 ? on : off, me.video == 2 ? dark : me.video == 0 ? 0x60FFFFFF : on, () -> {
-			if (me.video != 0) PhoneState.state(me.video == 1 ? 2 : 1, me.muted, me.speaker);
+		if (PhoneState.talking() && !me.muted) Draw.disc(g, MID - 39, y, 11 + 6 * Voice.level, 0x508E4DFF);
+		round(g, me.muted ? "mic_off" : "mic", MID - 39, y, 11, me.muted ? on : off, me.muted ? dark : on, () -> PhoneState.state(me.video, !me.muted));
+		round(g, me.video != 0 ? "video" : "video_off", MID, y, 11, me.video != 0 ? on : off, me.video != 0 ? dark : on, () -> PhoneState.state(me.video != 0 ? 0 : 1, me.muted));
+		round(g, "flip", MID + 39, y, 11, me.video == 2 ? on : off, me.video == 2 ? dark : me.video == 0 ? 0x60FFFFFF : on, () -> {
+			if (me.video != 0) PhoneState.state(me.video == 1 ? 2 : 1, me.muted);
 		});
-		round(g, "plus", MID + 52, y, 11, off, on, () -> {
-			pick = "invite";
-			browse = true;
-			to(Page.PICK);
-		});
-		String tip = over(MID - 63, y - 11, MID - 41, y + 11) ? me.muted ? "Включить микрофон" : "Выключить микрофон" : over(MID - 37, y - 11, MID - 15, y + 11) ? "Громкая связь: слышно всем рядом"
-				: over(MID - 11, y - 11, MID + 11, y + 11) ? me.video != 0 ? "Выключить камеру" : "Включить камеру" : over(MID + 15, y - 11, MID + 37, y + 11) ? "Лицо / то, что ты видишь" : over(MID + 41, y - 11, MID + 63, y + 11) ? "Добавить в звонок" : "";
-		if (!tip.isEmpty()) Draw.text(g, tip, MID, y - 21, 0.68f, TEXT, 1);
+		String tip = over(MID - 50, y - 11, MID - 28, y + 11) ? me.muted ? "Включить микрофон" : "Выключить микрофон"
+				: over(MID - 11, y - 11, MID + 11, y + 11) ? me.video != 0 ? "Выключить камеру" : "Включить камеру" : over(MID + 28, y - 11, MID + 50, y + 11) ? "Лицо / то, что ты видишь" : "";
+		if (!tip.isEmpty()) Draw.text(g, tip, MID, y - 21, 0.68f, 0xFFFFFFFF, 1);
 		round(g, "x", MID, 258, 14, RED, 0xFFFFFFFF, PhoneState::hangup);
 		small(g, "chat", MID + 42, 258, () -> {
 			browse = true;
@@ -757,13 +869,24 @@ public class PhoneScreen extends Screen {
 	}
 
 	private boolean typing() {
-		return page == Page.CHAT && (PhoneState.call == null || browse) && PhoneState.serverHas;
+		return (page == Page.CHAT || page == Page.ADD) && (PhoneState.call == null || browse) && PhoneState.net() != null;
+	}
+
+	private String input() {
+		return page == Page.ADD ? query : draft;
+	}
+
+	private void input(String s) {
+		int max = page == Page.ADD ? 20 : 256;
+		if (s.length() > max) s = s.substring(0, max);
+		if (page == Page.ADD) query = s;
+		else draft = s;
 	}
 
 	@Override
 	public boolean charTyped(CharacterEvent e) {
-		if (!typing() || !e.isAllowedChatCharacter() || draft.length() >= 256) return false;
-		draft += e.codepointAsString();
+		if (!typing() || !e.isAllowedChatCharacter() ) return false;
+		input(input() + e.codepointAsString());
 		return true;
 	}
 
@@ -772,20 +895,21 @@ public class PhoneScreen extends Screen {
 		int c = e.key();
 		if (typing()) {
 			if (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) {
-				sendDraft();
+				if (page == Page.ADD) ask();
+				else sendDraft();
 				return true;
 			}
 			if (c == GLFW.GLFW_KEY_BACKSPACE) {
-				if (!draft.isEmpty()) {
-					int n = draft.offsetByCodePoints(draft.length(), -1);
-					if ((e.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) n = Math.max(0, draft.stripTrailing().lastIndexOf(' ') + 1);
-					draft = draft.substring(0, n);
+				String t = input();
+				if (!t.isEmpty()) {
+					int n = t.offsetByCodePoints(t.length(), -1);
+					if ((e.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) n = Math.max(0, t.stripTrailing().lastIndexOf(' ') + 1);
+					input(t.substring(0, n));
 				}
 				return true;
 			}
 			if (e.isPaste()) {
-				String t = draft + Minecraft.getInstance().keyboardHandler.getClipboard().replaceAll("[\\p{Cntrl}§]", " ");
-				draft = t.length() > 256 ? t.substring(0, 256) : t;
+				input(input() + Minecraft.getInstance().keyboardHandler.getClipboard().replaceAll("[\\p{Cntrl}§]", " "));
 				return true;
 			}
 		} else if (PhoneClient.open.matches(e)) {
@@ -793,7 +917,7 @@ public class PhoneScreen extends Screen {
 			return true;
 		}
 		if (c == GLFW.GLFW_KEY_ESCAPE && page != Page.HOME && (PhoneState.call == null || browse)) {
-			to(page == Page.CHAT ? Page.CHATS : page == Page.VIEW ? Page.CHAT : Page.HOME);
+			to(page == Page.CHAT ? Page.CHATS : page == Page.VIEW ? Page.CHAT : page == Page.ADD || page == Page.PERSON ? Page.CONTACTS : Page.HOME);
 			return true;
 		}
 		return super.keyPressed(e);
