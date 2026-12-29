@@ -537,6 +537,11 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(50);
 		close();
 
+		// фейерверки вдалеке: на них вылетала Aurora HUD 2.5.0
+		for (int i = 0; i < 6; i++) server.runCommand("summon minecraft:firework_rocket " + (i * 5 - 12) + " -50 " + (18 + i * 3) + " {LifeTime:1,FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{explosions:[{shape:\"large_ball\",colors:[I;16711680,65280],has_trail:1b,has_twinkle:1b}]}}}}");
+		c.waitTicks(30);
+		check("фейерверки не роняют игру", cl(() -> net.minecraft.client.Minecraft.getInstance().level != null));
+
 		// группа: чат и звонок втроём
 		String gid = c.computeOnClient(mc -> PhoneState.net().makeGroup("Банда", List.of(a, crowd.get(0).n.me)));
 		c.waitTicks(12);

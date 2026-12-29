@@ -23,7 +23,7 @@ jobs:
             u=$(echo "$j" | jq -r --arg w "$want" '([.[]|select(.version_number|test($w))][0] // .[0]).files[0].url')
             echo "$m $u"; curl -sL -A "craftofon-ci" -o "compat/$m.jar" "$u"
           done
-          curl -sL -o compat/aurorahud.jar https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/ci-out/aurorahud-2.5.0.jar
+          J=$(curl -s https://api.github.com/repos/${GITHUB_REPOSITORY}/contents?ref=dist | jq -r ".[].name" | grep "aurorahud-2.5.1" | head -1); curl -sL -o compat/aurorahud.jar https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/dist/$J
           for m in iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
       - name: build
         run: |
