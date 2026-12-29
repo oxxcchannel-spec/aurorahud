@@ -436,7 +436,7 @@ public class ConfigScreen extends UiScreen {
 			iconButton(g, "move", x + 13, by + 10, 9, false, UI_TEXT, "Двигать HUD мышью", this::editor);
 			iconButton(g, "check", x + 13, by + 32, 9, true, acc, "Готово", this::onClose);
 		} else {
-			button(g, x, by, w, 18, "Двигать HUD", false, this::editor);
+			button(g, x, by, w, 18, "Двигать панели", false, this::editor);
 			button(g, x, by + 22, w, 18, "Готово", true, this::onClose);
 		}
 	}
@@ -521,7 +521,7 @@ public class ConfigScreen extends UiScreen {
 
 		// быстрые переключатели
 		y = caption(g, "Быстро включить или выключить", y);
-		Object[][] q = {{"HUD", "hud", hud().general.master, "general"}, {"Караоке в мире", "lyrics", Music.settings.karaoke, "music"},
+		Object[][] q = {{"Все панели", "hud", hud().general.master, "general"}, {"Караоке в мире", "lyrics", Music.settings.karaoke, "music"},
 				{"Слова на блоках", "layers", Music.settings.ground, "music"}, {"Буквы в небе", "aurora", Music.settings.sky, "music"},
 				{"Мир в такт", "beat", kz.alish.aurorahud.music.Beat.settings.enabled, "beat"}, {"Живой мир", "ambient", kz.alish.aurorahud.ambient.AmbientFx.settings.enabled, "ambient"},
 				{"Живые руки", "hands", kz.alish.aurorahud.motion.MotionFx.hands.enabled, "hands"}, {"Движение камеры", "camera", kz.alish.aurorahud.motion.MotionFx.camera.enabled, "camera"}};
@@ -956,7 +956,7 @@ public class ConfigScreen extends UiScreen {
 
 	/** Другое действие на той же клавише. */
 	private net.minecraft.client.KeyMapping clash(net.minecraft.client.KeyMapping k) {
-		if (!k.isUnbound()) for (var o : minecraft.options.keyMappings) if (o != k && o.same(k)) return o;
+		if (!k.isUnbound()) for (var o : minecraft.options.keyMappings) if (o != k && o.same(k) && !o.getName().startsWith("key.debug") && !o.getName().contains("ToolbarActivator")) return o;
 		return null;
 	}
 
@@ -1071,6 +1071,7 @@ public class ConfigScreen extends UiScreen {
 	private void value(GuiGraphics g, String v, int x, int y, int w, int h, Runnable up, Runnable down) {
 		boolean hov = hovered(x, y, x + w, y + h);
 		Draw.round(g, x, y + 4, x + w, y + h - 4, 5, hov ? Colors.withAlpha(accent(), 0x40) : 0x14FFFFFF);
+		if (Draw.width(v) > w - 4 && v.contains(" (")) v = v.substring(0, v.indexOf(" ("));
 		int tw = Draw.width(v);
 		float k = tw > w - 4 ? (w - 4f) / tw : 1;
 		Draw.textScaled(g, v, x + w / 2f, y + h / 2f - 4 * k, k, 0xFFFFFFFF, true);

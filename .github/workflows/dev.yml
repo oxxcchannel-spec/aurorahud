@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p /tmp/out && cp /tmp/build_short.log /tmp/out/ || true
           [ -f /tmp/game.log ] && grep -vE "Downloading|^$" /tmp/game.log | tail -400 > /tmp/out/game.log || true
+          grep -aE 'MENUTEST|MAPTEST|Mixin.*(ERROR|FATAL)' /tmp/game.log > /tmp/out/test.log || true
           find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/out/ \; || true
           cp build/libs/aurorahud-*.jar /tmp/out/ 2>/dev/null || true; rm -f /tmp/out/*-sources.jar
           cd /tmp/out && git init -q -b ci-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out

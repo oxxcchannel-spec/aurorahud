@@ -89,15 +89,15 @@ public class MenuShots implements FabricClientGameTest {
 				c.waitTicks(16);
 				c.takeScreenshot("o_" + s);
 			}
-			check("клавиша K — звуки", c.computeOnClient(mc -> {
-				for (var k : mc.options.keyMappings) if (k.getName().equals("key.aurorahud.soundboard")) return k.saveString().equals("key.keyboard.k");
+			check("клавиша U — звуки", c.computeOnClient(mc -> {
+				for (var k : mc.options.keyMappings) if (k.getName().equals("key.aurorahud.soundboard")) return k.saveString().equals("key.keyboard.u");
 				return false;
 			}));
 			c.setScreen(() -> null);
 			c.waitTicks(3);
-			c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_K);
+			c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_U);
 			c.waitTicks(5);
-			check("K открывает звуки", c.computeOnClient(mc -> mc.screen instanceof SoundboardScreen));
+			check("U открывает звуки", c.computeOnClient(mc -> mc.screen instanceof SoundboardScreen));
 
 			OnlineSounds.Feed f = c.computeOnClient(mc -> OnlineSounds.feed(""));
 			for (int i = 0; i < 200 && c.computeOnClient(mc -> f.loading); i++) c.waitTicks(2);
