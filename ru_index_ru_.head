@@ -1,0 +1,16 @@
+HTTP/2 200 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a71c59c07cc57309-SEA
+cf-cache-status: HIT
+cache-control: max-age=7200, s-maxage=10
+content-language: ru
+last-modified: Tue, 29 Dec 2026 22:48:09 GMT
+server: cloudflare
+vary: Cookie,Accept-Encoding
+x-mod-pagespeed: 1.13.35.2-0
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=cyZwub22U2HRN%2F5sufJftjXGHgOu8lhC%2FTM0At1h3j%2BoahybhshDp7G5jNO%2FYeXYa7MLXDAt1qbAOHy6sySs3lR%2BiTpYQr5OqQ5dkxjNgRdeU0fF2d0CJRiHInRXHn%2BcKqySuw%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+

@@ -1,0 +1,32 @@
+HTTP/2 302 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+location: /en/categories/memes/us/
+cf-ray: a71c59c49d2f0edd-SEA
+cf-cache-status: EXPIRED
+cache-control: max-age=7200, s-maxage=10
+content-language: en
+server: cloudflare
+vary: Cookie, accept-encoding
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ZZIXXWrYq47263C2T2DQ4FDraEizlQYEVBPO6fEROuzd302pX4SiRGGXYFx0s7PS3GOFNxH24ehu%2BLvUbcrjK27hfTbBaUZjwaGIJLRgQqQJqv54Wh9pfKyLrcUPA7XLzONUrA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+
+HTTP/2 200 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a71c59c54ef40edd-SEA
+cf-cache-status: HIT
+age: 37331
+cache-control: max-age=7200, s-maxage=10
+content-language: en
+last-modified: Tue, 29 Dec 2026 12:42:03 GMT
+server: cloudflare
+vary: Cookie,Accept-Encoding
+x-mod-pagespeed: 1.13.35.2-0
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=yofaES9CZ0eZsetX3Qk1722LzgX75%2FqsYgUa5mgVxhMJ5xWbNeMC6SnZpgbcRigB5DMfXfmZqQKT7CNnos4Zx14w6h3y810Kpc0LK2Zeo4clUejyZu5jIj%2FeQXDV4AGz7w4dFw%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+

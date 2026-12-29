@@ -1,0 +1,47 @@
+HTTP/2 302 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+location: /en/trending/us/
+cf-ray: a71c59c21c7c92d9-SEA
+cf-cache-status: EXPIRED
+cache-control: max-age=7200, s-maxage=10
+content-language: en
+server: cloudflare
+vary: Cookie, accept-encoding
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=r0j1QQ6JThElCZyCOco1plPg%2BU2%2BXfrhHaCF4JpmGygzYqUrnVFGJRZmdOli%2FW8xs3OVy82rYzfd6xtrdVGDr1EDNHPQb%2FGucxVqVpSRxVZSFcDxOdGpbZrGJdCkdSzAGNQhDA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+
+HTTP/2 302 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+location: /en/index/us/
+cf-ray: a71c59c2df2d92d9-SEA
+cf-cache-status: EXPIRED
+cache-control: max-age=7200, s-maxage=10
+content-language: en
+server: cloudflare
+vary: Cookie, accept-encoding
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=lZqUXdM4MKTPJedI8d89ysMwiYgJpUm9AZ1kDZM556RMgOuVAQEgUtUqKdL9Qnkllmf8VxYLvkPYH3TwTrPodT4HqWmCgR2s5BV44Ru3c0rRv32ka4U1MKGE12dYA7dKrM2ssA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+
+HTTP/2 200 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a71c59c3792d92d9-SEA
+cf-cache-status: HIT
+age: 30749
+cache-control: max-age=7200, s-maxage=10
+content-language: en
+last-modified: Tue, 29 Dec 2026 14:16:57 GMT
+server: cloudflare
+vary: Cookie,Accept-Encoding
+x-mod-pagespeed: 1.13.35.2-0
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=pp8opbFrUzKzpYxTbUCY650jJsc5Y63JD5wjlmLfxkD0yoHJ7y9McALJxKdRXyMoyloZ%2FYxaPMD2nJ8eXgSpJdu4WqIS%2FBGt1LbLIMhAvdQg9ytBpDjM3bRJuMlMm6YhwyxA5w%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+

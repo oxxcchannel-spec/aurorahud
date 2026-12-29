@@ -1,0 +1,18 @@
+HTTP/2 401 
+date: Tue, 29 Dec 2026 22:48:09 GMT
+content-type: application/json
+content-length: 58
+cf-ray: a71c59c5becc4c0a-SEA
+cf-cache-status: DYNAMIC
+allow: GET, HEAD, OPTIONS
+cache-control: s-maxage=10
+content-language: en
+etag: "d5972c9c85159c7a7494e2554c26def1"
+server: cloudflare
+vary: Accept,Accept-Language, accept-encoding
+www-authenticate: Token
+speculation-rules: "/cdn-cgi/speculation"
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=bwv7HpT2kgBEBQ4Dm9KEswWH07XQQdPEWxF%2BAi4Elm2JMen%2BRg3gZ1ZcVoTcV6ZJ2h7xoKAVBFbevYdsPH191TqBfXx5DXgptMS88%2B0%2FX76OGH7uBoRC8aH%2BsVlppMgxuXlpMA%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+alt-svc: h3=":443"; ma=86400
+
