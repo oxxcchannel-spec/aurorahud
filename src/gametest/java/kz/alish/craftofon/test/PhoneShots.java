@@ -346,6 +346,9 @@ public class PhoneShots implements FabricClientGameTest {
 		System.out.println("PHONETEST звуки у друга: " + f.sounds);
 		check("друг слышит наковальню рядом со мной", f.sounds.stream().anyMatch(x -> x.contains("anvil")));
 		c.runOnClient(mc -> PhoneState.hangup());
+		c.waitTicks(10);
+		check("двое остались говорить без меня", f.mic);
+		f.run(() -> f.n.hangup());
 		c.waitTicks(50);
 		close();
 
