@@ -1359,7 +1359,9 @@ public class PhoneScreen extends Screen {
 		PhoneState.Member me = PhoneState.mine(), o = PhoneState.other();
 		boolean many = PhoneState.others().size() > 1, stage = PhoneState.talking() && (CallView.hasVideo() || many) || many && !PhoneState.ringing();
 		int low = B - (stage ? 58 : 0);
-		if (stage) CallView.stage(g, X1, TOP + 22, X2 - X1, low - TOP - 22);
+		// в группе под кнопку связи отводится своя полоса, чтобы не закрывать лица
+		int from = TOP + (many && PhoneState.slow() ? 46 : 22);
+		if (stage) CallView.stage(g, X1, from, X2 - X1, low - from);
 		g.nextStratum();
 		if (stage) {
 			g.fill(X1, TOP, X2, TOP + 22, 0xC0000000);
@@ -1390,7 +1392,7 @@ public class PhoneScreen extends Screen {
 				Mc.text(g, "Ждём согласия друга", MID, ny, YELLOW, 1, true);
 			} else {
 				boolean asks = PhoneState.others().stream().anyMatch(m -> PhoneState.CONTACTS.containsKey(m.id) && PhoneState.CONTACTS.get(m.id).peerDirect);
-				int bx = stage ? X1 + 4 : X1 + 14, bx2 = stage ? X2 - 58 : X2 - 14;
+				int bx = stage ? X1 + 4 : X1 + 14, bx2 = many ? X2 - 4 : stage ? X2 - 58 : X2 - 14;
 				if (over(bx, ny - 2, bx2, ny + 18)) tip = "Звук без задержки, видео чёткое и плавное. Вы сможете узнать IP друг друга";
 				button(g, asks ? "Друг просит: быстро" : stage ? "Улучшить связь" : "Улучшить звук и видео", bx, ny - 2, bx2, ORANGE, true, PhoneState::fast);
 			}

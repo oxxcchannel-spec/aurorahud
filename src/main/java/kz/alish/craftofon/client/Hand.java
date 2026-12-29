@@ -94,7 +94,7 @@ public final class Hand {
 		int h = gh;
 		p.pushPose();
 		p.translate((cx * 2 - 1) * aspect * half, (1 - cy * 2) * half, -1);
-		if (PhoneState.ringing()) p.mulPose(Axis.ZP.rotationDegrees(System.currentTimeMillis() / 700 % 2 == 0 ? 2.5f * (float) Math.sin(System.currentTimeMillis() / 18.0) : 0));
+		if (PhoneState.ringing() && !gui()) p.mulPose(Axis.ZP.rotationDegrees(System.currentTimeMillis() / 700 % 2 == 0 ? 2.5f * (float) Math.sin(System.currentTimeMillis() / 18.0) : 0));
 		p.mulPose(Axis.YP.rotationDegrees(yaw));
 		p.mulPose(Axis.XP.rotationDegrees(pitch));
 		p.mulPose(Axis.ZP.rotationDegrees(roll));
