@@ -1,5 +1,6 @@
 package kz.alish.craftofon.mixin;
 
+import kz.alish.craftofon.render.MaskLayer;
 import kz.alish.craftofon.render.PhoneLayer;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -17,5 +18,6 @@ abstract class AvatarRendererMixin {
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void craftofon$phone(EntityRendererProvider.Context c, boolean slim, CallbackInfo ci) {
 		((LivingEntityRendererAccess) this).craftofon$add(new PhoneLayer((RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) this));
+		((LivingEntityRendererAccess) this).craftofon$add(new MaskLayer((RenderLayerParent<AvatarRenderState, PlayerModel>) (Object) this));
 	}
 }

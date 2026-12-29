@@ -23,6 +23,8 @@ public final class Cfg {
 	public int size = 1;
 	/** Снимок из альбома вместо обоев, пустая строка — обычные обои. */
 	public String photo = "";
+	/** Рекорды остальных игр. */
+	public java.util.Map<String, Integer> records = new java.util.HashMap<>();
 	/** Игра «Блоки»: рекорд и незаконченная партия. */
 	public int best = 0;
 	public String blocks = "";
@@ -44,6 +46,7 @@ public final class Cfg {
 			inst.wallpaper = Math.floorMod(inst.wallpaper, 4);
 			inst.video = Math.max(0, Math.min(2, inst.video));
 			inst.size = Math.max(0, Math.min(2, inst.size));
+			if (inst.records == null) inst.records = new java.util.HashMap<>();
 			if (inst.photo == null) inst.photo = "";
 			if (inst.mic == null) inst.mic = "";
 			if (inst.blocks == null) inst.blocks = "";

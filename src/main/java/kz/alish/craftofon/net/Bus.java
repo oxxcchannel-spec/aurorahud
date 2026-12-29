@@ -16,5 +16,10 @@ public interface Bus {
 
 	boolean online();
 
+	/** Очередь на отправку не успевает разойтись: видео пора пропускать, чтобы голос не ждал. */
+	default boolean busy() {
+		return false;
+	}
+
 	void close();
 }

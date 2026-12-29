@@ -24,7 +24,7 @@ final class Store {
 		String rid;
 		String from;
 		long time;
-		/** text, photo, place, call. */
+		/** text, photo, voice, clip, place, server, call. */
 		String type;
 		String text;
 		/** Дошло до собеседника. */
@@ -165,7 +165,7 @@ final class Store {
 
 	/** Сообщения, у которых есть файл: фото и голосовые. */
 	private static boolean heavy(String type) {
-		return type.equals("photo") || type.equals("voice");
+		return type.equals("photo") || type.equals("voice") || type.equals("clip");
 	}
 
 	Path photo(long id) {

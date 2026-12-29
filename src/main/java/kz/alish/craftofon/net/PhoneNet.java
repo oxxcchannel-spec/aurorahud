@@ -240,7 +240,7 @@ public final class PhoneNet {
 
 	private void held(Store.Contact c, long v) {
 		Live l = live(c.id);
-		int n = l.here && v > 0 && v < 5 ? (int) v : 0;
+		int n = l.here && v > 0 && v < 32 ? (int) v : 0;
 		if (l.hold == n) return;
 		l.hold = n;
 		emit("hold", "name", c.name, "v", n);
@@ -674,6 +674,19 @@ public final class PhoneNet {
 			case "hold" -> held(c, l(o, "v"));
 			case "ok" -> agreed(c.pub, un64(c.pub), o);
 			case "msg" -> message(c, o);
+			case "want" -> want(c, o);
+			case "part" -> {
+				Incoming in = incoming.get(id + s(o, "id"));
+				int i = (int) l(o, "i");
+				if (in == null || i < 0 || i >= in.p.length) return;
+				byte[] b = un64(s(o, "data"));
+				if (b.length > PIECE) return;
+				in.p[i] = b;
+				in.asked = System.currentTimeMillis();
+			}
+			case "play" -> {
+				if (s(o, "m").matches("[0-6]{0,42}") && s(o, "id").matches("[0-9a-f]{1,24}")) emit("play", "from", id, "a", s(o, "a"), "id", s(o, "id"), "m", s(o, "m"));
+			}
 			case "ack" -> {
 				String key = chatOf(c, o);
 				Store.Msg m = key == null ? null : store.find(key, s(o, "id"));
@@ -776,6 +789,11 @@ public final class PhoneNet {
 		if (memo(d)) post(peer, "voice", "" + Math.max(1, seconds), d);
 	}
 
+	/** Кружок: короткое видео со звуком. */
+	public void clip(String peer, byte[] d, int seconds) {
+		if (Clip.read(d) != null) post(peer, "clip", "" + Math.max(1, seconds), d);
+	}
+
 	/** Позвать на сервер: адрес и название. */
 	public void server(String peer, String address, String name) {
 		String t = address + "|" + cut(name.replace('|', ' '), 60);
@@ -785,7 +803,7 @@ public final class PhoneNet {
 	private static final String SERVER = "[A-Za-z0-9._:\\[\\]-]{3,120}\\|.{0,60}";
 
 	/** Похоже ли на голосовое: кадры по порядку и не длиннее тридцати секунд. */
-	private static boolean memo(byte[] d) {
+	static boolean memo(byte[] d) {
 		int p = 0, n = 0;
 		while (p + 2 <= d.length) {
 			int k = (d[p] & 255) << 8 | d[p + 1] & 255;
@@ -816,8 +834,8 @@ public final class PhoneNet {
 		}
 		store.chat(peer).peerRead = m.id;
 		emit("read", "peer", peer, "id", m.id);
-		if (type.equals("voice")) {
-			Store.Msg v = store.add(peer, "", HELPER, System.currentTimeMillis(), "voice", text);
+		if (type.equals("voice") || type.equals("clip")) {
+			Store.Msg v = store.add(peer, "", HELPER, System.currentTimeMillis(), type, text);
 			save(v, d);
 			show(peer, v);
 			return;
@@ -844,13 +862,118 @@ public final class PhoneNet {
 	}
 
 	private void deliver(String peer, String group, Store.Msg m) {
+		deliver(peer, group, m, false);
+	}
+
+	/** fin — все части уже отправлены. */
+	private void deliver(String peer, String group, Store.Msg m, boolean fin) {
 		String b = "";
 		if (m.type.equals("photo") || m.type.equals("voice")) try {
 			b = b64(Files.readAllBytes(store.photo(m.id)));
 		} catch (Exception e) {
 			return;
 		}
+		// большой файл едет частями, и только когда получатель сам их попросит
+		if (m.type.equals("clip")) try {
+			to(peer, "msg", "id", m.rid, "time", m.time, "type", m.type, "text", m.text, "g", group, "fin", fin, "n", pieces(Files.size(store.photo(m.id))));
+			return;
+		} catch (Exception e) {
+			return;
+		}
 		to(peer, "msg", "id", m.rid, "time", m.time, "type", m.type, "text", m.text, "data", b, "g", group);
+	}
+
+	private static final int PIECE = 40_000;
+
+	private static int pieces(long size) {
+		return (int) ((size + PIECE - 1) / PIECE);
+	}
+
+	/** Файл, который мне присылают: сначала прошу недостающие части, потом собираю. */
+	private static final class Incoming {
+		byte[][] p;
+		long asked;
+	}
+
+	private final Map<String, Incoming> incoming = new java.util.LinkedHashMap<>();
+
+	/** Часть файла в очереди на отправку: по одной, чтобы не мешать голосу. */
+	private record Piece(String to, String group, Store.Msg m, int i, int n) {
+	}
+
+	private final ArrayDeque<Piece> outgoing = new ArrayDeque<>();
+	private long pieceAt;
+
+	/** Собран ли файл; если нет — просит недостающее. */
+	private byte[] gather(Store.Contact c, String rid, String g, int n, boolean fin) {
+		if (n < 1 || n > pieces(Clip.MAX)) return null;
+		String k = c.id + rid;
+		Incoming in = incoming.get(k);
+		if (in == null || in.p.length != n) {
+			while (incoming.size() >= 4) incoming.remove(incoming.keySet().iterator().next());
+			incoming.put(k, in = new Incoming());
+			in.p = new byte[n][];
+		}
+		JsonArray a = new JsonArray();
+		int size = 0;
+		for (int i = 0; i < n; i++) {
+			if (in.p[i] == null) a.add(i);
+			else size += in.p[i].length;
+		}
+		if (!a.isEmpty()) {
+			long now = System.currentTimeMillis();
+			if (fin || now - in.asked > 3000) {
+				in.asked = now;
+				to(c.id, "want", "id", rid, "g", g, "parts", a);
+			}
+			return null;
+		}
+		incoming.remove(k);
+		ByteBuffer b = ByteBuffer.allocate(size);
+		for (byte[] x : in.p) b.put(x);
+		return b.array();
+	}
+
+	private void want(Store.Contact c, JsonObject o) {
+		String key = chatOf(c, o);
+		Store.Msg m = key == null ? null : store.find(key, s(o, "id"));
+		if (m == null || !m.from.equals(me) || !m.type.equals("clip") || outgoing.stream().anyMatch(p -> p.m == m && p.to.equals(c.id))) return;
+		int n;
+		try {
+			n = pieces(Files.size(store.photo(m.id)));
+		} catch (Exception e) {
+			return;
+		}
+		for (var x : o.getAsJsonArray("parts")) {
+			int i = x.getAsInt();
+			if (i >= 0 && i < n && outgoing.size() < 200) outgoing.add(new Piece(c.id, s(o, "g"), m, i, n));
+		}
+		// в конце — снова само сообщение: по нему получатель проверит, всё ли дошло
+		outgoing.add(new Piece(c.id, s(o, "g"), m, -1, n));
+	}
+
+	private void piece(long now) {
+		if (outgoing.isEmpty() || now - pieceAt < 150 || bus.busy()) return;
+		pieceAt = now;
+		Piece p = outgoing.poll();
+		if (p.i < 0) {
+			deliver(p.to, p.group, p.m, true);
+			return;
+		}
+		try (var f = new java.io.RandomAccessFile(store.photo(p.m.id).toFile(), "r")) {
+			f.seek((long) p.i * PIECE);
+			byte[] b = new byte[(int) Math.min(PIECE, f.length() - f.getFilePointer())];
+			f.readFully(b);
+			to(p.to, "part", "id", p.m.rid, "i", p.i, "data", b64(b));
+		} catch (Exception ignored) {
+		}
+	}
+
+	// ---------- игра вдвоём ----------
+
+	/** Ход, приглашение или отказ: что внутри, решает сама игра. */
+	public void play(String id, String what, String game, String moves) {
+		to(id, "play", "a", what, "id", game, "m", moves);
 	}
 
 	/** Не дошло в прошлый раз — отправить снова: собеседник снова в сети. */
@@ -899,6 +1022,11 @@ public final class PhoneNet {
 				case "voice" -> {
 					d = un64(s(o, "data"));
 					if (!memo(d) || !text.matches("\\d{1,2}")) return;
+				}
+				case "clip" -> {
+					if (!text.matches("\\d{1,2}")) return;
+					d = gather(c, rid, s(o, "g"), (int) l(o, "n"), o.has("fin") && z(o, "fin"));
+					if (d == null || Clip.read(d) == null) return;
 				}
 				case "server" -> {
 					if (!text.matches(SERVER)) return;
@@ -1396,6 +1524,26 @@ public final class PhoneNet {
 	}
 
 	/** Кадр с камеры. */
+	/** Куда сейчас уходит видео: 1 — есть быстрая связь, 2 — есть медленная, 3 — и та и другая. */
+	public int ways() {
+		if (helperLine) return 1;
+		int r = 0;
+		for (Link l : links) r |= l.relayed() ? 2 : 1;
+		return r;
+	}
+
+	/** big — для быстрой связи, small — для запасного пути; чего-то может не быть. */
+	public boolean frame(byte[] big, byte[] small) {
+		if (call == null || call.started == 0 || call.myVideo == 0) return false;
+		if (helperLine) return big != null && frame(big);
+		boolean any = false, busy = bus.busy();
+		for (Link l : links) {
+			byte[] b = l.relayed() ? busy ? null : small : big;
+			if (b != null) any |= l.frame(b);
+		}
+		return any;
+	}
+
 	public boolean frame(byte[] jpeg) {
 		if (call == null || call.started == 0 || call.myVideo == 0) return false;
 		if (helperLine) {
@@ -1449,6 +1597,7 @@ public final class PhoneNet {
 				else if (now - call.apart > 12_000) finish("away", true);
 			}
 		}
+		piece(now);
 		Call c = call;
 		if (c == null) return;
 		if (c.main.equals(HELPER)) {

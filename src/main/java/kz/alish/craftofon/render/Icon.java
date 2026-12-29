@@ -33,7 +33,10 @@ public final class Icon {
 		add("picture", "XXXXXXXXXXX/X.........X/X.XX......X/X.XX...X..X/X.....XXX.X/X..X.XXXXXX/X.XXXXXXXXX/XXXXXXXXXXX/XXXXXXXXXXX");
 		add("blocks", "XXXX......./XXXX......./XXXX......./XXXX......./.........../XXXX.XXXX../XXXX.XXXX../XXXX.XXXX../XXXX.XXXX..");
 		add("gear", "....XXX..../.XX.XXX.XX./.XXXXXXXXX./..XXX.XXX../XXXX...XXXX/XXX.....XXX/XXXX...XXXX/..XXX.XXX../.XXXXXXXXX./.XX.XXX.XX./....XXX....");
-		add("clip", "XXX.XXX.XXX/XXX.XXX.XXX/XXX.XXX.XXX");
+		add("circle", "...XXXXX.../.XXX...XXX./.X.......X./XX...X...XX/X....XX...X/X....XXX..X/X....XX...X/XX...X...XX/.X.......X./.XXX...XXX./...XXXXX...");
+		add("mask", "XX.......XX/XXX.....XXX/XXXXXXXXXXX/XXXXXXXXXXX/XX..XXX..XX/XX..XXX..XX/XXXXX.XXXXX/.XXXX.XXXX./.XX.....XX./..XX...XX../...XXXXX...");
+		add("filter", ".....X...../.....X..X../..X..X...../...X...XXX./.........../XXX......../.....XX..../..X.XXXX.../.X..XXXXX../....XXXXXX./.....XXXXXX");
+		add("games", "..XX...XX../.XXXXXXXXX./XXXXXXXXXXX/XX.XXXXX.XX/X...XXX.XXX/XX.XXXXX.XX/XXXXXXXXXXX/XXXX...XXXX/XXX.....XXX/.X.......X.");
 		add("pin", "...XXXXX.../..XXXXXXX../..XX...XX../..XX...XX../..XXXXXXX../...XXXXX.../....XXX..../.....X...../.....X.....");
 		add("world", "...XXXXX.../.XX.XXX.XX./X..XX.XX..X/XXXXXXXXXXX/X..X...X..X/XXXXXXXXXXX/X..XX.XX..X/.XX.XXX.XX./...XXXXX...");
 		add("out", "..XXXXX/....XXX/...XX.X/..XX..X/.XX..../XX.....");

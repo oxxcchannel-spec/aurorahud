@@ -257,13 +257,22 @@ public final class Mqtt implements Bus {
 
 	@Override
 	public void publish(String t, byte[] d) {
+		waiting.incrementAndGet();
 		run(() -> {
+			waiting.decrementAndGet();
 			ByteArrayOutputStream b = new ByteArrayOutputStream(d.length + 80);
 			str(b, t);
 			b.writeBytes(d);
 			byte[] a = b.toByteArray();
 			for (Conn c : conns) if (c.ready) c.send(0x30, a);
 		});
+	}
+
+	private final java.util.concurrent.atomic.AtomicInteger waiting = new java.util.concurrent.atomic.AtomicInteger();
+
+	@Override
+	public boolean busy() {
+		return waiting.get() > 5;
 	}
 
 	@Override

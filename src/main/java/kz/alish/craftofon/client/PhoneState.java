@@ -277,6 +277,7 @@ public final class PhoneState {
 	public static String preview(Msg m) {
 		return switch (m.type) {
 			case "photo" -> "Фото";
+			case "clip" -> "Кружок, 0:" + String.format("%02d", Integer.parseInt(m.text));
 			case "voice" -> "Голосовое, 0:" + String.format("%02d", Integer.parseInt(m.text));
 			case "server" -> "Зовёт на сервер";
 			case "place" -> "Местоположение";
@@ -308,7 +309,7 @@ public final class PhoneState {
 		c.twin = z(o, "twin");
 	}
 
-	private static void toast(String peer, String title, String text, boolean sound) {
+	static void toast(String peer, String title, String text, boolean sound) {
 		toast = new Toast(peer, title, text, System.currentTimeMillis());
 		if (sound && !Cfg.get().silent) Snd.play("message", Cfg.get().ringVolume);
 	}
@@ -363,6 +364,7 @@ public final class PhoneState {
 				Chat c = CHATS.get(s(o, "peer"));
 				if (c != null) c.peerRead = Math.max(c.peerRead, l(o, "id"));
 			}
+			case "play" -> Games.on(s(o, "from"), s(o, "a"), s(o, "id"), s(o, "m"));
 			case "photo" -> Cam.show("photo" + l(o, "id"), p.data());
 			case "note" -> toast(null, "Телефон", s(o, "text"), false);
 			case "toast" -> toast(o.has("peer") ? s(o, "peer") : null, s(o, "title"), s(o, "text"), true);
@@ -462,5 +464,6 @@ public final class PhoneState {
 		else if (!PhoneScreen.previewing()) Snd.loop(null, 0);
 		Snd.tick();
 		Holding.tick();
+		Games.tick();
 	}
 }

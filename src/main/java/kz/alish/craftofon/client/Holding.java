@@ -26,14 +26,14 @@ public final class Holding {
 	}
 
 	public static int of(int entity) {
-		if (mine(entity)) return Cam.selfie ? 2 + Cam.pose : me();
+		if (mine(entity)) return Cam.selfie ? 2 + Fx.pose : me();
 		if (OTHERS.isEmpty()) return 0;
 		var l = Minecraft.getInstance().level;
 		return l != null && l.getEntity(entity) instanceof Player p ? OTHERS.getOrDefault(p.getGameProfile().name(), 0) : 0;
 	}
 
 	private static int me() {
-		if (Minecraft.getInstance().screen instanceof PhoneScreen s) return s.selfie() ? 2 + Cam.pose : PhoneState.streaming() == 1 ? 2 : 1;
+		if (Minecraft.getInstance().screen instanceof PhoneScreen s) return s.selfie() ? 2 + Fx.pose : PhoneState.streaming() == 1 ? 2 : 1;
 		return PhoneState.call == null || !Cfg.get().overlay ? 0 : PhoneState.streaming() == 1 ? 2 : 1;
 	}
 

@@ -221,15 +221,50 @@ public class PhoneShots implements FabricClientGameTest {
 		screen("CAMERA", null);
 		c.waitTicks(20);
 		shot("p03_selfie");
-		c.runOnClient(mc -> Cam.pose = 2);
+		c.runOnClient(mc -> Fx.pose = 2);
 		c.waitTicks(10);
 		c.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
 		check("селфи в альбоме", soon(() -> Album.list().size() == 1));
 		c.waitTicks(10);
 		shot("p03b_photo");
-		c.runOnClient(mc -> Cam.pose = 0);
+		c.runOnClient(mc -> Fx.pose = 0);
 		byte[] pic = c.computeOnClient(mc -> Album.read(Album.list().getFirst()));
 		System.out.println("PHONETEST селфи " + pic.length + " байт");
+		screen("CAMERA", null);
+		c.runOnClient(mc -> {
+			Cam.dist = 1.6f;
+			PhoneScreen.tray(true, 0);
+		});
+		c.waitTicks(8);
+		shot("p40_tray");
+		c.runOnClient(mc -> PhoneScreen.tray(false, 0));
+		for (int i = 1; i < Fx.MASKS.length; i++) {
+			int v = i;
+			c.runOnClient(mc -> Fx.mask = v);
+			c.waitTicks(7);
+			shot("m" + (i < 10 ? "0" : "") + i);
+		}
+		c.runOnClient(mc -> Fx.mask = 1);
+		for (int i = 1; i < Fx.FILTERS.length; i++) {
+			int v = i;
+			c.runOnClient(mc -> Fx.filter = v);
+			c.waitTicks(7);
+			shot("f" + (i < 10 ? "0" : "") + i);
+		}
+		c.runOnClient(mc -> {
+			Fx.mask = Fx.filter = 0;
+			Cam.dist = 2.9f;
+		});
+		for (int i = 1; i < Fx.POSES.length; i++) {
+			int v = i;
+			c.runOnClient(mc -> Fx.pose = v);
+			c.waitTicks(7);
+			shot("s" + (i < 10 ? "0" : "") + i);
+		}
+		c.runOnClient(mc -> {
+			Fx.pose = 0;
+			Cam.dist = 1.5f;
+		});
 		c.runOnClient(mc -> PhoneScreen.choose("photo"));
 		screen("SELECT", null);
 		shot("p03c_pick");
@@ -264,6 +299,28 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(12);
 		check("голосовое играет", kz.alish.craftofon.voice.Memo.progress > 0.1f);
 		shot("p05v_voice");
+		// кружок
+		c.runOnClient(mc -> {
+			Fx.mask = 1;
+			((PhoneScreen) mc.screen).clip("start");
+		});
+		c.waitTicks(60);
+		shot("p41_clip_rec");
+		c.runOnClient(mc -> {
+			((PhoneScreen) mc.screen).clip("send");
+			Fx.mask = 0;
+		});
+		check("кружок дошёл", soon(() -> Pkt.s(f.last("msg").o(), "type").equals("clip")));
+		byte[] cb = f.n.photoBytes(Pkt.l(f.last("msg").o(), "id"));
+		var cl = kz.alish.craftofon.net.Clip.read(cb);
+		System.out.println("PHONETEST кружок: " + cb.length + " байт, кадров " + (cl == null ? -1 : cl.frames().size()) + ", " + (cl == null ? 0 : cl.frames().getLast().at()) + " мс, звук " + (cl == null ? 0 : cl.sound().length));
+		f.run(() -> f.n.clip(me, cb, 3));
+		check("кружок от друга", soon(() -> PhoneState.CHATS.get(a).msgs.getLast().type().equals("clip")));
+		c.waitTicks(10);
+		shot("p42_clip_chat");
+		c.runOnClient(mc -> ((PhoneScreen) mc.screen).clip("play"));
+		c.waitTicks(20);
+		shot("p43_clip_play");
 		screen("CHATS", null);
 		shot("p05b_chats");
 		screen("ALBUM", null);
@@ -302,6 +359,72 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p06d_clear");
 		int s1 = c.computeOnClient(mc -> PhoneScreen.score());
 		check("фигура поставлена мышкой, ряд исчез: " + s0 + " -> " + s1, s1 >= s0 + 14);
+		// остальные игры
+		screen("GAMES", null);
+		shot("g1_games");
+		c.runOnClient(mc -> PhoneScreen.test(new Games.Snake(), "snake"));
+		screen("PLAY", null);
+		c.getInput().pressKey(GLFW.GLFW_KEY_UP);
+		c.waitTicks(8);
+		shot("g2_snake");
+		c.waitTicks(50);
+		shot("g2_snake_over");
+		Games.Game mg = c.computeOnClient(mc -> PhoneScreen.test(new Games.Merge(), "merge"));
+		for (int i = 0; i < 60; i++) c.getInput().pressKey(new int[]{GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_DOWN}[i % 4]);
+		c.waitTicks(4);
+		shot("g3_merge");
+		check("2048 считает: " + mg.score, mg.score > 50);
+		c.runOnClient(mc -> PhoneScreen.test(new Games.Chicken(), "chicken"));
+		for (int i = 0; i < 9; i++) {
+			c.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+			c.waitTicks(12);
+		}
+		shot("g4_chicken");
+		c.runOnClient(mc -> PhoneScreen.test(new Games.Mines(), "mines"));
+		c.waitTicks(1);
+		mouse(80, 130);
+		c.getInput().pressMouse(0);
+		c.waitTicks(3);
+		mouse(14, 48);
+		c.getInput().pressMouse(1);
+		c.waitTicks(3);
+		shot("g5_mines");
+		f.run(() -> f.n.play(me, "ask", "abc123", ""));
+		check("друг зовёт играть", soon(() -> Games.invite != null));
+		screen("HOME", null);
+		shot("g6_invite_home");
+		screen("GAMES", null);
+		shot("g6_invite");
+		c.runOnClient(mc -> {
+			Games.accept();
+			PhoneScreen.test(Games.row, "four");
+		});
+		c.waitTicks(4);
+		check("друг узнал о согласии", f.last("play") != null && Pkt.s(f.last("play").o(), "a").equals("yes"));
+		f.run(() -> f.n.play(me, "state", "abc123", "3"));
+		c.waitTicks(4);
+		screen("PLAY", null);
+		mouse(6 + 5 + 22 * 2 + 8, 150);
+		c.getInput().pressMouse(0);
+		c.waitTicks(6);
+		check("мой ход дошёл", Pkt.s(f.last("play").o(), "m").equals("32"));
+		f.run(() -> f.n.play(me, "state", "abc123", "323231"));
+		c.waitTicks(6);
+		f.run(() -> f.n.play(me, "state", "abc123", "323"));
+		c.waitTicks(10);
+		shot("g7_four");
+		f.run(() -> f.n.play(me, "state", "abc123", "3232314"));
+		c.waitTicks(4);
+		f.run(() -> f.n.play(me, "no", "abc123", ""));
+		c.waitTicks(4);
+		c.runOnClient(mc -> {
+			Games.leave();
+			Games.start(null);
+			PhoneScreen.test(Games.row, "four");
+			((Games.Row) Games.row).press(5 + 22 * 3 + 5, 100, false);
+		});
+		check("компьютер ответил", soon(() -> Games.row.moves.length() == 2));
+		shot("g8_bot");
 		screen("BOOK", null);
 		mouse(60, 70);
 		c.waitTicks(3);
@@ -384,6 +507,20 @@ public class PhoneShots implements FabricClientGameTest {
 		check("оба согласились — напрямую", soon(() -> PhoneState.call.mode == 1));
 		c.waitTicks(40);
 		check("друг видит моё лицо", f.lastFrame != null);
+		long s0f = Cam.sent, ms0 = System.currentTimeMillis();
+		c.waitTicks(40);
+		System.out.println("PHONETEST видео: кадров в секунду " + (Cam.sent - s0f) * 1000 / (System.currentTimeMillis() - ms0) + ", игра " + c.computeOnClient(mc -> mc.getFps()));
+		screen("BOOK", null);
+		c.runOnClient(mc -> {
+			Fx.mask = 4;
+			PhoneScreen.tray(true, 0);
+		});
+		c.waitTicks(10);
+		shot("p44_call_tray");
+		c.runOnClient(mc -> {
+			Fx.mask = 0;
+			PhoneScreen.tray(false, 0);
+		});
 		System.out.println("PHONETEST кадр лица " + Cam.lastBytes + " байт, отправлено " + Cam.sent);
 		byte[] fr = f.lastFrame;
 		int p0 = Voice.played;

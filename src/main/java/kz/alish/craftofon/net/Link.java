@@ -180,15 +180,21 @@ public final class Link {
 		else bundle(p);
 	}
 
+	/** Запасной путь узкий: туда идут маленькие кадры, не чаще девяти в секунду. */
+	public static final int SMALL = 4500;
+
+	public boolean relayed() {
+		return best == null;
+	}
+
 	/** Кадр видео. Возвращает false, если сейчас его отправить нельзя. */
 	public boolean frame(byte[] jpeg) {
 		int n = (jpeg.length + CHUNK - 1) / CHUNK;
 		if (mode == 0 || n == 0 || n > 60) return false;
 		InetSocketAddress b = best;
 		if (b == null) {
-			// запасной путь узкий: одна картинка в секунду
 			long now = System.currentTimeMillis();
-			if (now - lastRelayFrame < 700 || jpeg.length > 15000) return false;
+			if (now - lastRelayFrame < 105 || jpeg.length > SMALL) return false;
 			lastRelayFrame = now;
 		}
 		int id = frameId++;
