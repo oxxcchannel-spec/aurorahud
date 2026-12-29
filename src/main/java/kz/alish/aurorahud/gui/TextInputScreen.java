@@ -41,6 +41,15 @@ public class TextInputScreen extends Screen {
 		setInitialFocus(box);
 	}
 
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
+		if (e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+			done();
+			return true;
+		}
+		return super.keyPressed(e);
+	}
+
 	private void done() {
 		result.accept(box.getValue());
 		onClose();

@@ -58,7 +58,7 @@ public class ConfigScreen extends UiScreen {
 			new Category("cosmetics", "cosmetics", "Плащ и крылья", "Плащи, крылья, ушки, питомцы"),
 			new Category("tools", "tools", "Стройка и сундуки", "Схемы построек, сортировка, торговля"),
 			new Category("speed", "perf", "Меньше лагов", "Ускорить игру и проверить FPS"),
-			new Category("stream", "stream", "Стрим", "Чат Twitch, моменты для нарезок, спрятать координаты"),
+			new Category("stream", "stream", "Стрим", "Чат TikTok и Twitch, вопросы, моменты для нарезок, спрятать координаты"),
 			new Category("keys", "keys", "Клавиши", "Какая клавиша что делает. Нажми, чтобы поменять"),
 			new Category("profiles", "profiles", "Профили", "Сохранить, загрузить, поделиться"));
 
@@ -92,14 +92,14 @@ public class ConfigScreen extends UiScreen {
 		cat("sound", "voice", "voice_hud", "alerts");
 		cat("tools", "build", "build_hud", "chest_sort", "autotrade");
 		cat("speed", "perf", "performance");
-		cat("stream", "stream", "moments", "filming");
+		cat("stream", "stream", "stream_chat", "moments", "filming");
 		String[][] ic = {{"music", "lyrics"}, {"beat", "beat"}, {"music_hud", "music"}, {"ambient", "ambient"}, {"world", "outline"}, {"extras", "extras"},
 				{"alerts", "alerts"}, {"screen_fx", "screenfx"}, {"hands", "hands"}, {"camera", "camera"}, {"zoom", "zoom"}, {"freelook", "freelook"},
 				{"combat", "combat"}, {"combat_hud", "combat"}, {"combo", "combo"}, {"damage_dir", "damage"}, {"crosshair", "crosshair"}, {"target", "target"},
 				{"consumables", "consum"}, {"map", "map"}, {"markers", "marker"}, {"minimap", "minimap"}, {"nearby", "nearby"}, {"compass", "compass"},
 				{"cosmetics", "cosmetics"}, {"general", "general"}, {"theme", "theme"}, {"ui_style", "ui"}, {"inventory", "inventory"}, {"menu", "menu"},
 				{"vanilla_ui", "vanilla"}, {"build", "build"}, {"build_hud", "build"}, {"chest_sort", "sort"}, {"autotrade", "trade"}, {"voice", "voice"},
-				{"voice_hud", "voice"}, {"perf", "perf"}, {"performance", "perf"}, {"stream", "stream"}, {"health", "health"}, {"food", "food"}, {"armor", "armor"},
+				{"voice_hud", "voice"}, {"perf", "perf"}, {"performance", "perf"}, {"stream", "stream"}, {"stream_chat", "stream"}, {"health", "health"}, {"food", "food"}, {"armor", "armor"},
 				{"air", "air"}, {"xp", "xp"}, {"mount", "mount"}, {"hotbar", "hotbar"}, {"effects", "effects"}, {"equipment", "equipment"}, {"info", "info"},
 				{"clock", "clock"}, {"session", "session"}, {"keystrokes", "keys"}, {"server", "server"}, {"block_info", "block"}, {"flight", "flight"},
 				{"moments", "stream"}, {"filming", "camera"}, {"route", "marker"}, {"biome_title", "biome"}, {"pickup_feed", "pickup"}};
@@ -783,7 +783,8 @@ public class ConfigScreen extends UiScreen {
 			}
 			case "build" -> bx = chip(g, bx, y, "Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			case "stream" -> {
-				bx = chip(g, bx, y, "Проверить озвучку", true, () -> {
+				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
+				bx = chip(g, bx, y, "Проверить озвучку", false, () -> {
 					kz.alish.aurorahud.stream.Tts.applyVoice();
 					kz.alish.aurorahud.stream.Tts.say("Проверка озвучки. Привет, чат!");
 				});
@@ -822,7 +823,7 @@ public class ConfigScreen extends UiScreen {
 		y += 25;
 		String note = switch (grp.id) {
 			case "music" -> "Состояние: " + Music.status() + (kz.alish.aurorahud.music.Lyrics.status().isEmpty() ? "" : " · " + kz.alish.aurorahud.music.Lyrics.status());
-			case "stream" -> "Twitch: " + kz.alish.aurorahud.stream.TwitchChat.status() + " · Голос: " + kz.alish.aurorahud.stream.Tts.voice();
+			case "stream" -> "TikTok: " + kz.alish.aurorahud.stream.TikTokChat.status() + " · Twitch: " + kz.alish.aurorahud.stream.TwitchChat.status() + " · Голос: " + kz.alish.aurorahud.stream.Tts.voice();
 			case "perf" -> String.format("Мод: %.2f мс на кадр · HUD %.2f · мир %.2f · FPS %d%s", kz.alish.aurorahud.perf.Prof.total(), kz.alish.aurorahud.perf.Prof.ms(0),
 					kz.alish.aurorahud.perf.Prof.ms(1), Math.round(kz.alish.aurorahud.perf.PerfFx.fpsAvg()), kz.alish.aurorahud.perf.PerfFx.low() ? " · экономлю" : "");
 			case "voice" -> kz.alish.aurorahud.voice.VoiceFx.available ? "" : "Simple Voice Chat не найден — без него раздел не работает.";

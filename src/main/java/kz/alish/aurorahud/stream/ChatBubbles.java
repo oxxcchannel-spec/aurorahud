@@ -24,17 +24,27 @@ public final class ChatBubbles {
 	private ChatBubbles() {
 	}
 
-	static void onMessage(Minecraft mc, TwitchChat.Msg m) {
+	static void onMessage(Minecraft mc, TwitchChat.Msg m, boolean question) {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on()) return;
-		BUBBLES.add(new Bubble(m, wrap(m.text(), MAX_W), System.currentTimeMillis()));
-		while (BUBBLES.size() > 12) BUBBLES.remove(0);
-		if (s.sound.on() && mc.getSoundManager() != null) {
-			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.9f, 0.25f));
+		if (s.world.on() && !question) {
+			BUBBLES.add(new Bubble(m, wrap(m.text(), MAX_W, 5), System.currentTimeMillis()));
+			while (BUBBLES.size() > 12) BUBBLES.remove(0);
+		}
+		long now = System.currentTimeMillis();
+		if (!question && s.sound.on() && now - lastSound > 1200) {
+			lastSound = now;
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.9f, 0.18f));
 		}
 	}
 
-	private static List<String> wrap(String text, int maxW) {
+	private static long lastSound;
+
+	static void erase(java.util.function.Predicate<TwitchChat.Msg> bad) {
+		BUBBLES.removeIf(b -> bad.test(b.msg));
+	}
+
+	static List<String> wrap(String text, int maxW, int max) {
 		List<String> out = new ArrayList<>();
 		StringBuilder line = new StringBuilder();
 		for (String word : text.split(" ")) {
@@ -54,28 +64,29 @@ public final class ChatBubbles {
 				out.add(line.toString());
 				line = new StringBuilder(word);
 			} else line = new StringBuilder(test);
-			if (out.size() >= 4) break;
+			if (out.size() >= max) break;
 		}
-		if (!line.isEmpty() && out.size() < 5) out.add(line.toString());
-		if (out.size() > 5) out = out.subList(0, 5);
+		if (out.size() < max) {
+			if (!line.isEmpty()) out.add(line.toString());
+		} else out.set(max - 1, out.get(max - 1) + "…");
 		return out;
 	}
 
 	public static void renderHud(GuiGraphics g, Projector proj, Minecraft mc) {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on() || mc.player == null) return;
+		Questions.render(g, proj, mc, false);
 		long now = System.currentTimeMillis();
 		long life = s.seconds.i() * 1000L;
 		BUBBLES.removeIf(b -> now - b.born > life);
-		if (BUBBLES.isEmpty()) return;
+		if (BUBBLES.isEmpty() || !s.world.on()) return;
 		int n = Math.min(s.count.i(), BUBBLES.size());
-		List<Bubble> show = BUBBLES.subList(BUBBLES.size() - n, BUBBLES.size());
-		var place = s.place.e();
-		if (place != StreamSettings.Place.SCREEN) drawWorld(g, proj, mc, show, now, life);
-		if (place != StreamSettings.Place.WORLD) drawStack(g, show, 6, (int) (g.guiHeight() * 0.32f), s.scale.f() * 0.85f, now, life, false);
+		float[] a = anchor(proj, mc, s.questions.on());   // вопросы с одной стороны, остальное с другой
+		if (a != null) drawStack(g, BUBBLES.subList(BUBBLES.size() - n, BUBBLES.size()), (int) a[0], (int) a[1], a[2], now, life, true);
 	}
 
-	private static void drawWorld(GuiGraphics g, Projector proj, Minecraft mc, List<Bubble> show, long now, long life) {
+	/** Точка в мире сбоку от игрока на экране: x, y, размер; null — за спиной. */
+	static float[] anchor(Projector proj, Minecraft mc, boolean other) {
 		var s = TwitchChat.settings;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		var p = mc.player;
@@ -86,16 +97,12 @@ public final class ChatBubbles {
 		// вперёд и вправо в мировых осях
 		double fx = -Math.sin(yr), fz = Math.cos(yr);
 		double rx = -fz, rz = fx;
-		double side = s.side.e() == StreamSettings.Side.RIGHT ? 1 : -1;
+		double side = (s.side.e() == StreamSettings.Side.RIGHT) != other ? 1 : -1;
 		double sc = Math.max(0.3, p.getScale());
 		double ahead = first ? 1.6 : 0.2, out = first ? 1.05 : 1.0;
-		double ax = pos.x + rx * side * out * sc + fx * ahead * sc;
-		double ay = pos.y + (first ? p.getEyeHeight() + 0.1 : p.getBbHeight() + 0.25);
-		double az = pos.z + rz * side * out * sc + fz * ahead * sc;
-		double[] sp = proj.project(ax, ay, az);
-		if (sp[2] < 0.15) return;
-		float k = (float) Mth.clamp(3.2 / sp[2], 0.5, 1.35) * s.scale.f();
-		drawStack(g, show, (int) sp[0], (int) sp[1], k, now, life, true);
+		double[] sp = proj.project(pos.x + rx * side * out * sc + fx * ahead * sc, pos.y + (first ? p.getEyeHeight() + 0.1 : p.getBbHeight() + 0.25), pos.z + rz * side * out * sc + fz * ahead * sc);
+		if (sp[2] < 0.15) return null;
+		return new float[]{(float) sp[0], (float) sp[1], (float) Mth.clamp(3.2 / sp[2], 0.5, 1.35) * s.scale.f()};
 	}
 
 	/** Стопка карточек: новые снизу. world=true — якорь внизу по центру карточки, иначе слева вверху. */

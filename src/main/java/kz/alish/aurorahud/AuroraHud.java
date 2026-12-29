@@ -69,6 +69,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new kz.alish.aurorahud.hud.modules.NearbyModule());
 		hud.register(new kz.alish.aurorahud.combat.CombatModule());
 		hud.register(new kz.alish.aurorahud.voice.VoiceModule());
+		hud.register(new kz.alish.aurorahud.stream.StreamChatModule());
 		hud.register(new kz.alish.aurorahud.schem.BuildModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
@@ -106,7 +107,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
-		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.TikTokChat.close(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
 		kz.alish.aurorahud.stream.Moments.settings = hud.registerGroup(new kz.alish.aurorahud.stream.MomentSettings());
 		kz.alish.aurorahud.stream.Filming.settings = hud.registerGroup(new kz.alish.aurorahud.stream.FilmingSettings());
 		kz.alish.aurorahud.voice.VoiceFx.settings = hud.registerGroup(new kz.alish.aurorahud.voice.VoiceSettings());
@@ -205,6 +206,11 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
+		kz.alish.aurorahud.stream.Questions.doneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_done", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, category));
+		kz.alish.aurorahud.stream.Questions.nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, category));
+		kz.alish.aurorahud.stream.Questions.prevKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, category));
+		kz.alish.aurorahud.stream.Questions.answerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, category));
+		kz.alish.aurorahud.stream.Questions.listKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
 		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 		KeyMapping playKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
@@ -278,6 +284,7 @@ public class AuroraHud implements ClientModInitializer {
 			while (pos2Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos2();
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
 			kz.alish.aurorahud.stream.TwitchChat.tick(mc);
+			kz.alish.aurorahud.stream.Questions.tick(mc);
 			kz.alish.aurorahud.stream.Tts.tick();
 			kz.alish.aurorahud.stream.AvatarBridge.tick(mc);
 			while (ttsSkipKey.consumeClick()) kz.alish.aurorahud.stream.Tts.skip();

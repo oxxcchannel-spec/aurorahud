@@ -6,7 +6,7 @@
  "environment": "*",
  "entrypoints": {
   "fabric-client-gametest": [
-   "kz.alish.aurorahud.test.MenuShots"
+   "kz.alish.aurorahud.test.ChatShots"
   ]
  }
 }
