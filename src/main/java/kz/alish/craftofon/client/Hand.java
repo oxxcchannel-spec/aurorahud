@@ -22,7 +22,12 @@ public final class Hand {
 	private static float cx = 0.1f, cy = 1.6f, w = 0.16f, yaw = 60, pitch = -35, roll = 25;
 	private static float gx, gy, gw;
 	private static int gh = 240;
-	private static long guiAt, last, seenAt;
+	private static long guiAt, last, seenAt, drawnAt;
+
+	/** Нарисована ли рука: сервер или другой мод могут её убрать. */
+	static boolean drawn() {
+		return System.nanoTime() - drawnAt < 400_000_000L;
+	}
 
 	private Hand() {
 	}
@@ -88,6 +93,7 @@ public final class Hand {
 			return;
 		}
 		move();
+		drawnAt = System.nanoTime();
 		if (pl.isScoping()) return;
 		var win = Minecraft.getInstance().getWindow();
 		float aspect = win.getWidth() / (float) Math.max(1, win.getHeight()), half = (float) Math.tan(Math.toRadians(35)), s = w * 2 * aspect * half / Phone3D.W;

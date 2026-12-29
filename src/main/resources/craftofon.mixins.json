@@ -7,6 +7,7 @@
   "CameraMixin",
   "ItemInHandRendererMixin",
   "PlayerModelMixin",
+  "HumanoidModelMixin",
   "BiomeManagerAccess",
   "LivingEntityRendererAccess",
   "AvatarRendererMixin"

@@ -85,7 +85,7 @@ final class PhoneHud {
 	/** Разговор во время игры: маленький телефон в левой руке. Управлять — открыв его. */
 	private static void mini(GuiGraphics g, int w, int h, String key) {
 		if (!Cfg.get().overlay) return;
-		if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+		if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && Hand.drawn()) {
 			String w1 = PhoneState.warning();
 			if (w1 != null) Mc.text(g, w1, 6, h / 3, 0xFFFF5555, 0, true);
 			return;

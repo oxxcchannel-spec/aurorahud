@@ -65,7 +65,11 @@ public final class ClipRec {
 			send();
 			return;
 		}
-		// клавиши слушаются, только пока не открыт чат или другое меню
+	}
+
+	/** Клавиши проверяются каждый кадр: быстрое нажатие короче игрового такта. Пока открыт чат или меню, не слушаются. */
+	private static void keys() {
+		Minecraft mc = Minecraft.getInstance();
 		boolean e = down(mc, GLFW.GLFW_KEY_ENTER) || down(mc, GLFW.GLFW_KEY_KP_ENTER), b = down(mc, GLFW.GLFW_KEY_BACKSPACE);
 		if (mc.screen == null) {
 			if (e && !enter) send();
@@ -87,6 +91,7 @@ public final class ClipRec {
 
 	/** Поверх игры: что сейчас видит камера, время и подсказки. */
 	static void hud(GuiGraphics g) {
+		if (Cam.clipping()) keys();
 		if (!Cam.clipping()) return;
 		int ms = Cam.clipTime(), s = Math.max(64, Math.min(110, g.guiHeight() / 4)), x = 12, y = 12;
 		Cam.Tex t = Cam.get("clipme");

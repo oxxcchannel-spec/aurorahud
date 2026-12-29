@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PhoneShots implements FabricClientGameTest {
 	private ClientGameTestContext c;
 	private int failed;
+	private net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server;
 	private Friend buddy;
 	private final List<Friend> crowd = new java.util.ArrayList<>();
 
@@ -155,6 +156,7 @@ public class PhoneShots implements FabricClientGameTest {
 			for (String s : new String[]{"time set 3000", "gamemode creative @a", "fill -7 -60 -14 7 -52 -14 minecraft:stone_bricks", "fill -7 -60 -13 -5 -54 -9 minecraft:cherry_log", "fill 4 -60 -9 7 -57 -9 minecraft:oak_planks",
 					"setblock 2 -60 -4 minecraft:chest", "setblock -2 -60 -5 minecraft:lantern", "summon minecraft:cat -1.2 -60 -3 {NoAI:1b}", "setblock 2 -60 6 minecraft:cherry_log", "fill -6 -60 12 9 -57 12 minecraft:oak_planks",
 					"item replace entity @a weapon.mainhand with minecraft:diamond_sword", "tp @a 0.5 -60 0.5 0 5"}) w.getServer().runCommand(s);
+			server = w.getServer();
 			c.waitTicks(60);
 			run();
 		} catch (Exception e) {
@@ -312,9 +314,27 @@ public class PhoneShots implements FabricClientGameTest {
 			c.waitTicks(7);
 			shot("s" + (i < 10 ? "0" : "") + i);
 		}
+		for (String x : new String[]{"head diamond_helmet", "chest diamond_chestplate", "legs diamond_leggings", "feet diamond_boots"}) server.runCommand("item replace entity @a armor." + x.replace(" ", " with minecraft:"));
+		c.runOnClient(mc -> Fx.pose = 4);
+		c.waitTicks(12);
+		shot("a1_dab");
+		c.runOnClient(mc -> {
+			Fx.pose = 11;
+			Fx.mask = 1;
+		});
+		c.waitTicks(8);
+		shot("a2_sit");
+		c.runOnClient(mc -> {
+			Fx.pose = 1;
+			Fx.mask = 0;
+		});
+		c.waitTicks(8);
+		shot("a3_hi");
+		server.runCommand("clear @a");
+		server.runCommand("item replace entity @a weapon.mainhand with minecraft:diamond_sword");
 		c.runOnClient(mc -> {
 			Fx.pose = 0;
-			Cam.dist = 1.5f;
+			Cam.dist = 2.4f;
 		});
 		c.runOnClient(mc -> PhoneScreen.choose("photo"));
 		screen("SELECT", null);
@@ -373,7 +393,9 @@ public class PhoneShots implements FabricClientGameTest {
 		check("и с открытым телефоном тоже", Math.abs(c.computeOnClient(mc -> mc.player.getZ()) - x1) > 0.7);
 		c.getInput().pressKey(GLFW.GLFW_KEY_I);
 		c.waitTicks(6);
-		c.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		c.getInput().holdKey(GLFW.GLFW_KEY_ENTER);
+		c.waitTicks(4);
+		c.getInput().releaseKey(GLFW.GLFW_KEY_ENTER);
 		c.waitTicks(3);
 		check("после кружка маска снята", Fx.mask == 0 && !Cam.clipping());
 		screen("CHAT", a);
@@ -690,6 +712,12 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.hold(4));
 		c.waitTicks(12);
 		shot("p19_other_selfie");
+		// ушёл в другой мир сервера и вернулся: телефон в его руке должен остаться
+		f.run(() -> f.n.where(List.of("лобби"), x -> true));
+		c.waitTicks(30);
+		f.run(() -> f.n.where(List.of(PhoneClient.room()), x -> true));
+		c.waitTicks(40);
+		shot("p19b_back");
 		f.run(() -> f.n.hold(0));
 		c.waitTicks(12);
 		shot("p20_other_none");

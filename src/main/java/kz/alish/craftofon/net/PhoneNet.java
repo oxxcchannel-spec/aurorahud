@@ -63,7 +63,7 @@ public final class PhoneNet {
 	private static final class Live {
 		long seen, sent;
 		boolean online, here;
-		int hold, best;
+		int hold, said, best;
 		/** Метки серверов, на которых он сейчас. */
 		List<String> rooms = List.of();
 		boolean peerDirect;
@@ -239,8 +239,14 @@ public final class PhoneNet {
 	}
 
 	private void held(Store.Contact c, long v) {
+		live(c.id).said = v > 0 && v < 32 ? (int) v : 0;
+		held(c);
+	}
+
+	/** Показать телефон у него в руке, если мы на одном сервере. Кто ещё не рядом — появится, когда окажется рядом. */
+	private void held(Store.Contact c) {
 		Live l = live(c.id);
-		int n = l.here && v > 0 && v < 32 ? (int) v : 0;
+		int n = l.here ? l.said : 0;
 		if (l.hold == n) return;
 		l.hold = n;
 		emit("hold", "name", c.name, "v", n);
@@ -672,7 +678,7 @@ public final class PhoneNet {
 		boolean was = live(id).online, now = reach(id), here = together(id);
 		if (live(id).here != here) {
 			live(id).here = here;
-			if (!here && store.data.contacts.containsKey(id)) held(store.data.contacts.get(id), 0);
+			if (store.data.contacts.containsKey(id)) held(store.data.contacts.get(id));
 			live(id).online = !now;
 		}
 		online(id, now);

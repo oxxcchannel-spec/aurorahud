@@ -17,8 +17,8 @@ public final class Holding {
 	}
 
 	static void set(String name, int v) {
-		if (v == 0) OTHERS.remove(name);
-		else OTHERS.put(name, v);
+		if (v == 0) OTHERS.remove(name.toLowerCase());
+		else OTHERS.put(name.toLowerCase(), v);
 	}
 
 	public static boolean mine(int entity) {
@@ -30,7 +30,7 @@ public final class Holding {
 		if (mine(entity)) return Cam.selfie ? 2 + Fx.pose : me();
 		if (OTHERS.isEmpty()) return 0;
 		var l = Minecraft.getInstance().level;
-		return l != null && l.getEntity(entity) instanceof Player p ? OTHERS.getOrDefault(p.getGameProfile().name(), 0) : 0;
+		return l != null && l.getEntity(entity) instanceof Player p ? OTHERS.getOrDefault(p.getGameProfile().name().toLowerCase(), 0) : 0;
 	}
 
 	private static int me() {
@@ -43,8 +43,8 @@ public final class Holding {
 	static void tick() {
 		int v = Minecraft.getInstance().player == null ? 0 : me();
 		long now = System.currentTimeMillis();
-		// каждая перемена повторяется ещё раз через три секунды: записка могла потеряться
-		boolean again = !sure && now - toldAt > 3000;
+		// записка могла потеряться: перемена повторяется через три секунды, а пока телефон в руке — каждые восемь
+		boolean again = !sure && now - toldAt > 3000 || v > 0 && now - toldAt > 8000;
 		if (v == told && !again || now - toldAt < 300) return;
 		sure = v == told;
 		told = v;
