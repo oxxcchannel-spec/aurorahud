@@ -49,7 +49,7 @@ public class NearbyModule extends HudModule {
 	private long lastScan;
 
 	public NearbyModule() {
-		super("nearby", "Рядом (Tab)", "Пока зажат Tab: игроки и мобы рядом — головы, расстояние, направление, здоровье.",
+		super("nearby", "Кто рядом (Tab)", "Держи Tab: игроки и мобы рядом, расстояние и здоровье.",
 				true, Anchor.CENTER_RIGHT, -4, 0);
 		INSTANCE = this;
 	}

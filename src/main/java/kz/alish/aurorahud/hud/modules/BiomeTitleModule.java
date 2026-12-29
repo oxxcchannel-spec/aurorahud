@@ -55,7 +55,7 @@ public class BiomeTitleModule extends HudModule {
 	private final Set<String> discovered = new HashSet<>();
 
 	public BiomeTitleModule() {
-		super("biome_title", "Титул биома", "Название биома или измерения крупным шрифтом при входе.",
+		super("biome_title", "Название биома", "Крупная надпись, когда заходишь в новый биом или мир.",
 				true, Anchor.CENTER, 0, -64);
 	}
 

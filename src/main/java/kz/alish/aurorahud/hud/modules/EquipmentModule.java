@@ -44,7 +44,7 @@ public class EquipmentModule extends HudModule {
 	final BoolSetting panel = add(new BoolSetting("panel", "Фон", true));
 
 	public EquipmentModule() {
-		super("equipment", "Снаряжение", "Броня и предметы в руках с прочностью и предупреждением о поломке.",
+		super("equipment", "Броня и предметы в руках", "Прочность и предупреждение, если вот-вот сломается.",
 				false, Anchor.CENTER_LEFT, 4, 0);
 	}
 

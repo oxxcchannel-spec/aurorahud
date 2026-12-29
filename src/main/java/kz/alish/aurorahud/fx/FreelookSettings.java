@@ -13,6 +13,6 @@ public final class FreelookSettings extends SettingsGroup {
 	public final FloatSetting sensitivity = add(new FloatSetting("sensitivity", "Чувствительность", 1f, 0.2f, 3f, 0.1f).suffix("×"));
 
 	public FreelookSettings() {
-		super("freelook", "Freelook", "Свободный обзор на клавишу (левый Alt): камера вращается, направление движения не меняется.");
+		super("freelook", "Осмотреться вокруг", "Держи левый Alt: камера крутится, а идёшь ты туда же.");
 	}
 }

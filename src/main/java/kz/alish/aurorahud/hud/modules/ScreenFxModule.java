@@ -27,7 +27,7 @@ public class ScreenFxModule extends HudModule {
 	private static float flashAt = -99, flashStrength;
 
 	public ScreenFxModule() {
-		super("screen_fx", "Экранные эффекты", "Атмосфера: пульс при малом здоровье, вспышка урона, иней, жар.",
+		super("screen_fx", "Эффекты на экране", "Пульс при малом здоровье, вспышка урона, иней, жар.",
 				true, Anchor.TOP_LEFT, 0, 0);
 		lowHpBelow.showIf(lowHp::on);
 		lowHpColor.showIf(lowHp::on);

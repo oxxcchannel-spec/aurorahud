@@ -46,7 +46,7 @@ public class PickupFeedModule extends HudModule {
 	private Map<Item, ItemStack> lastIcons = new HashMap<>();
 
 	public PickupFeedModule() {
-		super("pickup_feed", "Лента подборов", "Что ты подобрал: иконка, количество, название.",
+		super("pickup_feed", "Что я подобрал", "Лента: иконка, количество, название.",
 				true, Anchor.CENTER_RIGHT, -4, 20);
 	}
 

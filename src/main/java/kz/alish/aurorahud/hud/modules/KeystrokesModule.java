@@ -34,7 +34,7 @@ public class KeystrokesModule extends HudModule {
 	private boolean lastL, lastR;
 
 	public KeystrokesModule() {
-		super("keystrokes", "Клавиши", "WASD, пробел, кнопки мыши и CPS с подсветкой нажатий.",
+		super("keystrokes", "Нажатия клавиш", "WASD, пробел, кнопки мыши и CPS на экране.",
 				false, Anchor.BOTTOM_LEFT, 4, -4);
 	}
 

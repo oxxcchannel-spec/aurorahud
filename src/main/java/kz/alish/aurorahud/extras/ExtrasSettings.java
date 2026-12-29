@@ -41,6 +41,6 @@ public final class ExtrasSettings extends SettingsGroup {
 	public final BoolSetting clearWeather = add(new BoolSetting("clear_weather", "Всегда ясно (без дождя и снега)", false));
 
 	public ExtrasSettings() {
-		super("extras", "Плюшки", "Своё время суток и погода — только у тебя на экране.");
+		super("extras", "Время, погода и удобства", "Своё время суток и погода — только у тебя. Ходьба в инвентаре, автоинструмент и другое.");
 	}
 }

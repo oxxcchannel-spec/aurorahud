@@ -63,7 +63,7 @@ public final class GeneralSettings extends SettingsGroup {
 	}
 
 	public GeneralSettings() {
-		super("general", "Общие", "Глобальные параметры: стиль панелей, анимации, правила затухания и боя.");
+		super("general", "Вид панелей и шрифт", "Размер, шрифт, скругление, анимации и когда прятать панели.");
 	}
 
 	/** Перенести глобальный стиль в отрисовщик. */

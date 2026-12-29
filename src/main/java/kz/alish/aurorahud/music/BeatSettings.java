@@ -17,7 +17,7 @@ public final class BeatSettings extends SettingsGroup {
 			.hint("Едва заметное приближение на ударах. Выключи, если укачивает."));
 
 	public BeatSettings() {
-		super("beat", "Мир в такт музыке", "Частицы, свечение и HUD отзываются на удары трека.");
+		super("beat", "Мир в такт музыке", "Частицы и панели отзываются на удары трека.");
 		for (var s : settings) if (s != enabled) s.visibleIf = enabled::on;
 	}
 }

@@ -29,7 +29,7 @@ public final class MotionSettings extends SettingsGroup {
 	public final IntSetting tilt = add(new IntSetting("tilt", "Наклон предмета", 0, -60, 60).suffix("°"));
 
 	public MotionSettings() {
-		super("hands", "Руки и удары", "Предмет в руке живёт: отстаёт от взгляда, дышит, красиво бьёт.");
+		super("hands", "Меч и руки", "Предмет в руке отстаёт от взгляда, дышит и красиво бьёт.");
 		for (var s : settings) if (s != enabled) s.visibleIf = enabled::on;
 	}
 }

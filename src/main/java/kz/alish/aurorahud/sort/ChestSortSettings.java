@@ -18,6 +18,6 @@ public final class ChestSortSettings extends SettingsGroup {
 	public final BoolSetting chatReport = add(new BoolSetting("chat_report", "Сводка и план в чат", true));
 
 	public ChestSortSettings() {
-		super("chest_sort", "Сортировка сундуков", "Сортирует все сундуки рядом: считывает содержимое, считает план и раскладывает предметы по категориям.");
+		super("chest_sort", "Разобрать сундуки", "Раскладывает предметы по сундукам рядом и помогает найти нужный.");
 	}
 }

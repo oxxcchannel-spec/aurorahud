@@ -54,7 +54,7 @@ public final class WorldSettings extends SettingsGroup {
 	}
 
 	public WorldSettings() {
-		super("world", "Мир", "Как выглядит мир вокруг: обводка блока под прицелом, подсветка выпавшего лута.");
+		super("world", "Обводка блоков и лута", "Рамка блока под прицелом и подсветка предметов на земле.");
 		outlineColor.showIf(() -> outline.is(Outline.CUSTOM));
 		outlineWidth.showIf(() -> outline.is(Outline.CUSTOM));
 		fill.showIf(() -> outline.is(Outline.CUSTOM));

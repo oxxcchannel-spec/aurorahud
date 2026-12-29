@@ -29,7 +29,7 @@ public final class AlertSettings extends SettingsGroup {
 	public final BoolSetting totemPop = add(new BoolSetting("totem", "Сработал тотем", true));
 
 	public AlertSettings() {
-		super("alerts", "Звуки", "Звуковые предупреждения: мало здоровья или еды, ломается инструмент, кончается воздух, сработал тотем.");
+		super("alerts", "Звуковые предупреждения", "Пискнет, когда мало здоровья или еды, ломается инструмент, кончается воздух.");
 		sound.showIf(enabled::on);
 		volume.showIf(enabled::on);
 		lowHpBelow.showIf(lowHp::on);

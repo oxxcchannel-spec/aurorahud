@@ -12,6 +12,6 @@ public final class FilmingSettings extends SettingsGroup {
 	public final BoolSetting names = add(new BoolSetting("names", "Прятать ники над головами игроков", false));
 
 	public FilmingSettings() {
-		super("filming", "Режим съёмки", "Одна клавиша — и на стриме не видно координат, карты и меток.");
+		super("filming", "Спрятать координаты", "Режим съёмки: одна клавиша — и на стриме не видно координат, карты и меток.");
 	}
 }

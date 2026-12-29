@@ -204,7 +204,7 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping buildKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
+		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
 		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 		KeyMapping playKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
@@ -213,6 +213,22 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping momentKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.moment", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, category));
 		KeyMapping filmingKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.filming", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
 		KeyMapping profileKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.next_profile", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
+			// в прошлых версиях у звуков клавиши не было, и это сохранилось в настройках игры: назначаем один раз
+			var mem = kz.alish.aurorahud.gui.UiMemory.get();
+			if (mem.soundKey) return;
+			mem.soundKey = true;
+			mem.save();
+			InputConstants.Key k = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_K);
+			for (KeyMapping o : mc.options.keyMappings) if (o != soundboardKey && KeyBindingHelper.getBoundKeyOf(o).equals(k)) {
+				if (!soundboardKey.isUnbound() && KeyBindingHelper.getBoundKeyOf(soundboardKey).equals(k)) soundboardKey.setKey(InputConstants.UNKNOWN);
+				KeyMapping.resetMapping();
+				return;
+			}
+			if (soundboardKey.isUnbound()) soundboardKey.setKey(k);
+			KeyMapping.resetMapping();
+			mc.options.save();
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (momentKey.consumeClick()) kz.alish.aurorahud.stream.Moments.manual(mc);
 			while (filmingKey.consumeClick()) kz.alish.aurorahud.stream.Filming.toggle(mc);

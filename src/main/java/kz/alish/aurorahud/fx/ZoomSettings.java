@@ -18,6 +18,6 @@ public final class ZoomSettings extends SettingsGroup {
 	public final BoolSetting toggle = add(new BoolSetting("toggle", "Нажатие переключает, а не удерживается", false));
 
 	public ZoomSettings() {
-		super("zoom", "Зум", "Приближение камеры на клавишу: плавность, колёсико, кинокамера, затемнение краёв.");
+		super("zoom", "Приблизить (зум)", "Держи клавишу — камера приближается. Колесо меняет силу.");
 	}
 }

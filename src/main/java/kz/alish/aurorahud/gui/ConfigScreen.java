@@ -46,35 +46,52 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	private static final List<Category> CATEGORIES = List.of(
-			new Category("home", "home", "Главная", "Стили, наборы и быстрые переключатели"),
-			new Category("music", "music", "Музыка", "Spotify, текст песен и мир в такт"),
-			new Category("hud", "hud", "HUD", "Всё, что на экране во время игры"),
-			new Category("world", "world", "Мир", "Живой мир, время, погода, обводка блоков"),
-			new Category("anim", "anim", "Движение", "Руки, камера, зум и обзор"),
+			new Category("home", "home", "Главная", "Выбери, что хочешь сделать, или просто начни печатать"),
+			new Category("hud", "hud", "Панели на экране", "Здоровье, хотбар, часы, координаты — включить, убрать, передвинуть"),
+			new Category("ui", "theme", "Цвет и стиль", "Готовые стили, цвета, шрифт, инвентарь и меню игры"),
+			new Category("map", "map", "Карта и метки", "Карта мира, миникарта, метки, путь"),
 			new Category("combat", "combat", "Бой", "Прицел, урон, хитбоксы, комбо"),
-			new Category("map", "map", "Карта", "Карта, миникарта, метки, компас"),
-			new Category("cosmetics", "cosmetics", "Косметика", "Плащи, крылья, ушки, питомцы"),
-			new Category("ui", "ui", "Интерфейс", "Тема, инвентарь, меню игры"),
-			new Category("tools", "tools", "Инструменты", "Стройка, склад, голос, скорость игры"),
-			new Category("stream", "stream", "Стрим", "Чат Twitch, моменты для нарезок, режим съёмки"),
+			new Category("sound", "volume", "Звуки и голос", "Мемы для друзей, изменение голоса, предупреждения"),
+			new Category("music", "music", "Музыка", "Spotify, текст песен и мир в такт"),
+			new Category("world", "world", "Мир и погода", "Сияние, время суток, погода, обводка блоков"),
+			new Category("anim", "anim", "Камера и руки", "Приближение, обзор, наклон камеры, меч"),
+			new Category("cosmetics", "cosmetics", "Плащ и крылья", "Плащи, крылья, ушки, питомцы"),
+			new Category("tools", "tools", "Стройка и сундуки", "Схемы построек, сортировка, торговля"),
+			new Category("speed", "perf", "Меньше лагов", "Ускорить игру и проверить FPS"),
+			new Category("stream", "stream", "Стрим", "Чат Twitch, моменты для нарезок, спрятать координаты"),
+			new Category("keys", "keys", "Клавиши", "Какая клавиша что делает. Нажми, чтобы поменять"),
 			new Category("profiles", "profiles", "Профили", "Сохранить, загрузить, поделиться"));
+
+	/** Панели экрана по смыслу: так их проще найти, чем в одной куче. */
+	private static final Map<String, List<String>> HUD_PARTS = new java.util.LinkedHashMap<>();
+
+	static {
+		HUD_PARTS.put("Состояние", List.of("health", "food", "armor", "air", "xp", "mount", "effects"));
+		HUD_PARTS.put("Предметы", List.of("hotbar", "equipment", "consumables", "pickup_feed"));
+		HUD_PARTS.put("Где я и что вокруг", List.of("info", "minimap", "compass", "route", "clock", "biome_title", "block_info", "nearby", "flight"));
+		HUD_PARTS.put("Бой", List.of("crosshair", "target", "combat_hud", "combo", "damage_dir", "screen_fx"));
+	}
 
 	private static final Map<String, String> GROUP_CAT = new HashMap<>();
 	private static final Map<String, String> ICONS = new HashMap<>();
+	private static final Map<String, List<String>> ORDER = new HashMap<>();
 
 	private static void cat(String cat, String... ids) {
 		for (String id : ids) GROUP_CAT.put(id, cat);
+		ORDER.put(cat, List.of(ids));
 	}
 
 	static {
 		cat("music", "music", "beat", "music_hud");
-		cat("world", "ambient", "world", "extras", "alerts", "screen_fx");
-		cat("anim", "hands", "camera", "zoom", "freelook");
-		cat("combat", "combat", "combat_hud", "combo", "damage_dir", "crosshair", "target", "consumables");
-		cat("map", "map", "markers", "minimap", "nearby", "compass", "route");
+		cat("world", "ambient", "extras", "world", "screen_fx");
+		cat("anim", "zoom", "freelook", "hands", "camera");
+		cat("combat", "crosshair", "combat", "combat_hud", "combo", "damage_dir", "target", "consumables");
+		cat("map", "map", "minimap", "markers", "route", "nearby", "compass");
 		cat("cosmetics", "cosmetics");
-		cat("ui", "general", "theme", "ui_style", "inventory", "menu", "vanilla_ui");
-		cat("tools", "build", "build_hud", "chest_sort", "autotrade", "voice", "voice_hud", "perf", "performance");
+		cat("ui", "theme", "general", "ui_style", "inventory", "menu", "vanilla_ui");
+		cat("sound", "voice", "voice_hud", "alerts");
+		cat("tools", "build", "build_hud", "chest_sort", "autotrade");
+		cat("speed", "perf", "performance");
 		cat("stream", "stream", "moments", "filming");
 		String[][] ic = {{"music", "lyrics"}, {"beat", "beat"}, {"music_hud", "music"}, {"ambient", "ambient"}, {"world", "outline"}, {"extras", "extras"},
 				{"alerts", "alerts"}, {"screen_fx", "screenfx"}, {"hands", "hands"}, {"camera", "camera"}, {"zoom", "zoom"}, {"freelook", "freelook"},
@@ -109,6 +126,8 @@ public class ConfigScreen extends UiScreen {
 	private long toastUntil;
 	private long confirmResetUntil;
 	private float page;
+	/** Клавиша, которую сейчас назначают. */
+	private net.minecraft.client.KeyMapping waiting;
 
 	private EnumSetting<?> drop;
 	private int dropX, dropY, dropW;
@@ -132,8 +151,17 @@ public class ConfigScreen extends UiScreen {
 	public static ConfigScreen at(String cat) {
 		category = cat;
 		openGroupId = null;
+		query0 = "";
 		return new ConfigScreen(null);
 	}
+
+	/** Для проверок: открыть с готовым поиском. */
+	public static ConfigScreen find(String q) {
+		query0 = q;
+		return new ConfigScreen(null);
+	}
+
+	private static String query0 = "";
 
 	private static HudManager hud() {
 		return HudManager.get();
@@ -154,7 +182,11 @@ public class ConfigScreen extends UiScreen {
 			// в «HUD» видны все модули экрана, даже если они есть и в другом разделе
 			if (c.equals(cat) || cat.equals("hud") && g instanceof HudModule) l.add(g);
 		}
-		if (cat.equals("hud")) l.sort((a, b) -> Boolean.compare(on(b), on(a)));
+		{
+			// порядок задан в списке разделов: самое нужное — первым
+			List<String> order = ORDER.getOrDefault(cat, List.of());
+			l.sort(java.util.Comparator.comparingInt(x -> order.contains(x.id) ? order.indexOf(x.id) : 99));
+		}
 		return l;
 	}
 
@@ -180,10 +212,12 @@ public class ConfigScreen extends UiScreen {
 	@Override
 	protected void init() {
 		super.init();
+		if (!query0.isEmpty()) query = query0;
+		query0 = "";
 		layout();
 		search = new EditBox(font, 0, 0, 130, 12, Component.literal("Поиск"));
 		search.setBordered(false);
-		search.setHint(Draw.ui("Поиск настроек"));
+		search.setHint(Draw.ui("Найти: прицел, лаги, звуки…"));
 		search.setMaxLength(40);
 		search.setValue(query);
 		search.setResponder(v -> {
@@ -223,7 +257,19 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	@Override
+	public boolean charTyped(net.minecraft.client.input.CharacterEvent e) {
+		// можно просто начать печатать — это поиск
+		if (waiting == null && drop == null && search != null && !search.isFocused() && e.isAllowedChatCharacter() && e.codepoint() != ' ') setFocused(search);
+		return super.charTyped(e);
+	}
+
+	@Override
 	public boolean keyPressed(KeyEvent e) {
+		if (waiting != null) {
+			if (!e.isEscape()) bind(waiting, com.mojang.blaze3d.platform.InputConstants.getKey(e));
+			waiting = null;
+			return true;
+		}
 		if (e.isEscape() && drop != null) {
 			drop = null;
 			return true;
@@ -238,6 +284,8 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	private void go(String cat, String grp) {
+		waiting = null;
+		if (grp != null) UiMemory.get().opened(grp);
 		category = cat;
 		openGroupId = grp;
 		scroll = scrollTo = 0;
@@ -285,8 +333,8 @@ public class ConfigScreen extends UiScreen {
 			hx += 27;
 		}
 		String title = searching ? "Поиск" : open != null ? open.title : cat.title;
-		String sub = searching ? "по всем настройкам" : open != null ? open.description : cat.subtitle;
-		int searchW = Math.min(150, cW / 3);
+		String sub = searching ? "понимает другие слова, опечатки и забытую раскладку" : open != null ? cat.title + " › " + open.description : cat.subtitle;
+		int searchW = Math.min(210, cW * 2 / 5);
 		int titleMax = cX + cW - searchW - 14 - hx;
 		Draw.bold(g, title, hx, wy + 12, 1.35f, 0xFFFFFFFF, false);
 		if (sub != null && !sub.isEmpty()) Draw.textScaled(g, Draw.fit(sub, Math.round(titleMax / 0.78f)), hx, wy + 26, 0.78f, UI_DIM, false);
@@ -328,6 +376,7 @@ public class ConfigScreen extends UiScreen {
 		else switch (cat.id) {
 				case "home" -> drawHome(g);
 				case "profiles" -> drawProfiles(g);
+				case "keys" -> drawKeys(g);
 				default -> drawCards(g, cat);
 			}
 		g.pose().popMatrix();
@@ -416,7 +465,38 @@ public class ConfigScreen extends UiScreen {
 	private void drawHome(GuiGraphics g) {
 		int y = top - Math.round(scroll), start = y;
 		int acc = accent();
-		// музыка
+		// что сделать
+		int gap = 7, cols = cW >= 430 ? 3 : cW >= 280 ? 2 : 1, cw = (cW - gap * (cols - 1)) / cols;
+		List<Task> tasks = tasks();
+		for (int i = 0; i < tasks.size(); i++) {
+			Task k = tasks.get(i);
+			int x = cX + i % cols * (cw + gap), cy = y + i / cols * 39;
+			card(g, "task" + i, x, cy, cw, 33, false);
+			Draw.round(g, x + 7, cy + 7, x + 26, cy + 26, 6, Colors.withAlpha(acc, 50));
+			Icons.center(g, k.icon, x + 16.5f, cy + 16.5f, 11, acc);
+			Draw.text(g, Draw.fit(k.title, cw - 36), x + 32, cy + 7, 0xFFFFFFFF);
+			Draw.textScaled(g, Draw.fit(k.sub, Math.round((cw - 36) / 0.75f)), x + 32, cy + 19, 0.75f, UI_DIM, false);
+			region(x, cy, x + cw, cy + 33, k.run, null);
+		}
+		y += (tasks.size() + cols - 1) / cols * 39 + 5;
+		List<SettingsGroup> rec = new ArrayList<>();
+		for (String id : UiMemory.get().recent) if (group(id) != null) rec.add(group(id));
+		if (!rec.isEmpty()) {
+			y = caption(g, "Недавно открывал", y);
+			int x = cX;
+			for (SettingsGroup r : rec) {
+				int w = Draw.width(r.title) + 28;
+				if (x + w > cX + cW) break;
+				boolean h = hovered(x, y, x + w, y + 18);
+				Draw.round(g, x, y, x + w, y + 18, 9, h ? Colors.withAlpha(acc, 0x4A) : 0x14FFFFFF);
+				Icons.center(g, icon(r), x + 12, y + 9, 9, acc);
+				Draw.text(g, r.title, x + 21, y + 5, UI_TEXT);
+				region(x, y, x + w, y + 18, () -> go(categoryOf(r.id), r.id), null);
+				x += w + 5;
+			}
+			y += 27;
+		}
+		y = caption(g, "Сейчас играет", y);
 		Music.Track t = Music.track();
 		int mc = t != null ? Music.color() : acc;
 		card(g, "np", cX, y, cW, 44, false);
@@ -439,6 +519,34 @@ public class ConfigScreen extends UiScreen {
 		} else iconButton(g, "right", cX + cW - 18, y + 22, 9, false, UI_TEXT, "Открыть плеер", () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 		y += 56;
 
+		// быстрые переключатели
+		y = caption(g, "Быстро включить или выключить", y);
+		Object[][] q = {{"HUD", "hud", hud().general.master, "general"}, {"Караоке в мире", "lyrics", Music.settings.karaoke, "music"},
+				{"Слова на блоках", "layers", Music.settings.ground, "music"}, {"Буквы в небе", "aurora", Music.settings.sky, "music"},
+				{"Мир в такт", "beat", kz.alish.aurorahud.music.Beat.settings.enabled, "beat"}, {"Живой мир", "ambient", kz.alish.aurorahud.ambient.AmbientFx.settings.enabled, "ambient"},
+				{"Живые руки", "hands", kz.alish.aurorahud.motion.MotionFx.hands.enabled, "hands"}, {"Движение камеры", "camera", kz.alish.aurorahud.motion.MotionFx.camera.enabled, "camera"}};
+		cols = cW >= 330 ? 2 : 1;
+		cw = (cW - gap * (cols - 1)) / cols;
+		for (int i = 0; i < q.length; i++) {
+			int x = cX + i % cols * (cw + gap), cy = y + i / cols * 27;
+			BoolSetting b = (BoolSetting) q[i][2];
+			String grp = (String) q[i][3];
+			card(g, "q" + i, x, cy, cw, 22, false);
+			Icons.center(g, (String) q[i][1], x + 13, cy + 11, 11, b.on() ? acc : UI_DIM);
+			Draw.text(g, Draw.fit((String) q[i][0], cw - 58), x + 25, cy + 7, UI_TEXT);
+			toggle(g, "qt" + i, x + cw - 26, cy + 6, b.on());
+			region(x, cy, x + cw, cy + 22, b::toggle, () -> go(categoryOf(grp), grp));
+			tooltipRegion(x, cy, x + cw, cy + 22, "Правая кнопка — все настройки");
+		}
+		y += (q.length + cols - 1) / cols * 27 + 6;
+		String cost = String.format("FPS %d · мод тратит %.2f мс на кадр", Math.round(kz.alish.aurorahud.perf.PerfFx.fpsAvg()), kz.alish.aurorahud.perf.Prof.total());
+		Draw.textScaled(g, cost, cX, y, 0.78f, UI_DIM, false);
+		contentH = y + 12 - start;
+	}
+
+	/** Готовые стили и наборы эффектов. Возвращает, где закончил. */
+	private int drawStyles(GuiGraphics g, int y) {
+		int acc = accent();
 		// стили
 		y = caption(g, "Готовые стили", y);
 		StylePreset[] st = StylePreset.values();
@@ -469,29 +577,33 @@ public class ConfigScreen extends UiScreen {
 		}
 		y += (lv.length + cols - 1) / cols * 41 + 5;
 
-		// быстрые переключатели
-		y = caption(g, "Быстрое включение", y);
-		Object[][] q = {{"HUD", "hud", hud().general.master, "general"}, {"Караоке в мире", "lyrics", Music.settings.karaoke, "music"},
-				{"Слова на блоках", "layers", Music.settings.ground, "music"}, {"Буквы в небе", "aurora", Music.settings.sky, "music"},
-				{"Мир в такт", "beat", kz.alish.aurorahud.music.Beat.settings.enabled, "beat"}, {"Живой мир", "ambient", kz.alish.aurorahud.ambient.AmbientFx.settings.enabled, "ambient"},
-				{"Живые руки", "hands", kz.alish.aurorahud.motion.MotionFx.hands.enabled, "hands"}, {"Движение камеры", "camera", kz.alish.aurorahud.motion.MotionFx.camera.enabled, "camera"}};
-		cols = cW >= 330 ? 2 : 1;
-		cw = (cW - gap * (cols - 1)) / cols;
-		for (int i = 0; i < q.length; i++) {
-			int x = cX + i % cols * (cw + gap), cy = y + i / cols * 27;
-			BoolSetting b = (BoolSetting) q[i][2];
-			String grp = (String) q[i][3];
-			card(g, "q" + i, x, cy, cw, 22, false);
-			Icons.center(g, (String) q[i][1], x + 13, cy + 11, 11, b.on() ? acc : UI_DIM);
-			Draw.text(g, Draw.fit((String) q[i][0], cw - 58), x + 25, cy + 7, UI_TEXT);
-			toggle(g, "qt" + i, x + cw - 26, cy + 6, b.on());
-			region(x, cy, x + cw, cy + 22, b::toggle, () -> go(categoryOf(grp), grp));
-			tooltipRegion(x, cy, x + cw, cy + 22, "Правая кнопка — все настройки");
-		}
-		y += (q.length + cols - 1) / cols * 27 + 6;
-		String cost = String.format("FPS %d · мод тратит %.2f мс на кадр", Math.round(kz.alish.aurorahud.perf.PerfFx.fpsAvg()), kz.alish.aurorahud.perf.Prof.total());
-		Draw.textScaled(g, cost, cX, y, 0.78f, UI_DIM, false);
-		contentH = y + 12 - start;
+		return y;
+	}
+
+	/** Дело, которое можно сделать в один клик. */
+	private record Task(String icon, String title, String sub, String words, Runnable run) {
+	}
+
+	private List<Task> tasks;
+
+	private List<Task> tasks() {
+		if (tasks != null) return tasks;
+		return tasks = List.of(
+				new Task("move", "Передвинуть панели", "Мышкой, прямо на экране", "двигать переместить расположение убрать редактор", this::editor),
+				new Task("volume", "Звуки и мемы", "Включить звук — услышат все рядом", "мемы саундборд myinstants майинстантс звук включить онлайн", () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this))),
+				new Task("theme", "Поменять цвет и стиль", "Готовые стили и свои цвета", "оформление тема внешний вид", () -> go("ui", null)),
+				new Task("perf", "Убрать лаги", "Ускорить игру, проверить FPS", "фпс fps тормозит оптимизация", () -> go("speed", "perf")),
+				new Task("map", "Открыть карту", "Метки, путь, пройденные места", "карта мира метка", () -> {
+					if (minecraft.player == null) toast("Карта открывается в игре: зайди в мир");
+					else minecraft.setScreen(new MapScreen());
+				}),
+				new Task("crosshair", "Настроить прицел", "Форма, цвет, метка попадания", "курсор крестик точка", () -> go("combat", "crosshair")),
+				new Task("voice", "Изменить голос", "Робот, бурундук, рация и другие", "войс эффект микрофон", () -> go("sound", "voice")),
+				new Task("cosmetics", "Плащ, крылья, питомец", "И своя картинка на плащ", "косметика скин", () -> go("cosmetics", "cosmetics")),
+				new Task("keys", "Поменять клавиши", "Что на какой кнопке", "бинды управление кнопки назначить", () -> go("keys", null)),
+				new Task("eye", "Спрятать координаты", "Для стрима и видео", "съемка скрыть стрим", () -> go("stream", "filming")),
+				new Task("ambient", "Время и погода", "День, ночь, дождь — только у тебя", "ночь день дождь солнце", () -> go("world", "extras")),
+				new Task("hud", "Убрать лишнее с экрана", "Выключить ненужные панели", "спрятать отключить выключить панели чистый экран", () -> go("hud", null)));
 	}
 
 	private static String fitBold(String s, int max) {
@@ -531,10 +643,19 @@ public class ConfigScreen extends UiScreen {
 
 	private void drawCards(GuiGraphics g, Category cat) {
 		List<SettingsGroup> list = groupsIn(cat.id);
-		int acc = accent();
 		int cols = cW >= 470 ? 3 : cW >= 290 ? 2 : 1, gap = 8;
 		int cw = (cW - gap * (cols - 1)) / cols, ch = 58;
 		int start = top - Math.round(scroll), y0 = start;
+		if (cat.id.equals("sound")) {
+			button(g, cX, y0, Math.min(cW, 170), 20, "Открыть звуки и мемы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
+			String key = keyOf("key.aurorahud.soundboard");
+			if (!key.isEmpty()) Draw.text(g, Draw.fit("В игре — клавиша " + key, cW - 182), cX + 180, y0 + 6, UI_DIM);
+			y0 += 28;
+		}
+		if (cat.id.equals("ui")) {
+			y0 = drawStyles(g, y0);
+			y0 = caption(g, "Подробные настройки", y0);
+		}
 		if (cat.id.equals("music")) {
 			button(g, cX, y0, Math.min(cW, 150), 20, "Открыть плеер", true, () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 			Draw.text(g, Draw.fit("Состояние: " + Music.status(), cW - 162), cX + 160, y0 + 6, UI_DIM);
@@ -546,6 +667,26 @@ public class ConfigScreen extends UiScreen {
 			button(g, cX + 212, y0, 90, 18, "Выключить все", false, () -> all(false));
 			y0 += 26;
 		}
+		if (cat.id.equals("hud")) {
+			List<SettingsGroup> rest = new ArrayList<>(list);
+			for (var e : HUD_PARTS.entrySet()) {
+				List<SettingsGroup> part = new ArrayList<>();
+				for (String id : e.getValue()) for (SettingsGroup x : list) if (x.id.equals(id)) part.add(x);
+				rest.removeAll(part);
+				if (part.isEmpty()) continue;
+				y0 = caption(g, e.getKey(), y0);
+				y0 = cards(g, part, y0, cols, gap, cw, ch) + 6;
+			}
+			if (!rest.isEmpty()) {
+				y0 = caption(g, "Остальное", y0);
+				y0 = cards(g, rest, y0, cols, gap, cw, ch);
+			}
+		} else y0 = cards(g, list, y0, cols, gap, cw, ch);
+		contentH = y0 - start;
+	}
+
+	private int cards(GuiGraphics g, List<SettingsGroup> list, int y0, int cols, int gap, int cw, int ch) {
+		int acc = accent();
 		for (int i = 0; i < list.size(); i++) {
 			SettingsGroup sg = list.get(i);
 			int x = cX + i % cols * (cw + gap), y = y0 + i / cols * (ch + gap);
@@ -570,8 +711,7 @@ public class ConfigScreen extends UiScreen {
 				region(x + cw - 32, y + 5, x + cw - 3, y + 27, en::toggle, null);
 			}
 		}
-		int rows = (list.size() + cols - 1) / cols;
-		contentH = y0 - start + rows * (ch + gap);
+		return y0 + (list.size() + cols - 1) / cols * (ch + gap);
 	}
 
 	private void all(boolean v) {
@@ -667,7 +807,7 @@ public class ConfigScreen extends UiScreen {
 				}
 				net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.stream.Moments.folder());
 			});
-			case "voice" -> bx = chip(g, bx, y, "Саундборд", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen()));
+			case "voice" -> bx = chip(g, bx, y, "Звуки и мемы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
 			default -> {
 			}
 		}
@@ -723,47 +863,149 @@ public class ConfigScreen extends UiScreen {
 
 	private final Map<String, Integer> blockH = new HashMap<>();
 
+	private record Hit(int score, String icon, String title, String sub, Runnable run) {
+	}
+
 	private void drawSearch(GuiGraphics g) {
-		String q = query.toLowerCase(Locale.ROOT).trim();
-		int x = cX, w = cW, y = top - Math.round(scroll), start = y, found = 0;
+		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
+		// сначала — куда пойти целиком: дела, разделы, клавиши
+		List<Hit> hits = new ArrayList<>();
+		for (Task t : tasks()) {
+			int k = Finder.score(query, t.title, t.sub + " " + t.words);
+			if (k > 0) hits.add(new Hit(k + 15, t.icon, t.title, t.sub, t.run));
+		}
+		record Found(int score, SettingsGroup g, List<Setting<?>> l) {
+		}
+		List<Found> found = new ArrayList<>();
 		for (SettingsGroup grp : hud().groups()) {
-			boolean gm = grp.title.toLowerCase(Locale.ROOT).contains(q);
-			List<Setting<?>> hits = new ArrayList<>();
-			for (Setting<?> s : grp.settings) {
-				if (s.hidden || !s.visibleIf.getAsBoolean()) continue;
-				if (gm || s.label.toLowerCase(Locale.ROOT).contains(q) || s.hint != null && s.hint.toLowerCase(Locale.ROOT).contains(q)) hits.add(s);
+			int gs = Finder.score(query, grp.title, grp.description + " " + Finder.words(grp.id));
+			if (gs > 0) hits.add(new Hit(gs + 10, icon(grp), grp.title, grp.description, () -> go(categoryOf(grp.id), grp.id)));
+			List<Setting<?>> l = new ArrayList<>();
+			int best = 0;
+			for (Setting<?> t : grp.settings) {
+				if (t.hidden || !t.visibleIf.getAsBoolean() || t.key.equals("enabled")) continue;
+				int k = Finder.score(query, t.label, t.hint);
+				if (k == 0) continue;
+				best = Math.max(best, k);
+				l.add(t);
 			}
-			if (hits.isEmpty()) continue;
-			if (gm && hits.size() > 5) hits = hits.subList(0, 5);
+			if (l.isEmpty()) continue;
+			l.sort((a, b) -> Finder.score(query, b.label, b.hint) - Finder.score(query, a.label, a.hint));
+			found.add(new Found(best + gs / 4, grp, l.size() > 4 ? l.subList(0, 4) : l));
+		}
+		for (net.minecraft.client.KeyMapping k : keys()) {
+			String n = net.minecraft.client.resources.language.I18n.get(k.getName());
+			int q = Finder.score(query, n, "клавиша кнопка");
+			if (q > 0) hits.add(new Hit(q - 20, "keys", n, "Клавиша: " + (k.isUnbound() ? "не назначена" : k.getTranslatedKeyMessage().getString()), () -> go("keys", null)));
+		}
+		hits.sort((a, b) -> b.score - a.score);
+		found.sort((a, b) -> b.score - a.score);
+		int n = Math.min(hits.size(), 6), gap = 6, cols = w >= 330 ? 2 : 1, cw = (w - gap * (cols - 1)) / cols;
+		if (n > 0) y = caption(g, "Перейти", y);
+		for (int i = 0; i < n; i++) {
+			Hit h = hits.get(i);
+			int hx = x + i % cols * (cw + gap), hy = y + i / cols * 36;
+			card(g, "hit" + h.title, hx, hy, cw, 30, i == 0);
+			Icons.center(g, h.icon, hx + 15, hy + 15, 12, accent());
+			Draw.text(g, Draw.fit(h.title, cw - 36), hx + 29, hy + 6, 0xFFFFFFFF);
+			Draw.textScaled(g, Draw.fit(h.sub, Math.round((cw - 36) / 0.75f)), hx + 29, hy + 18, 0.75f, UI_DIM, false);
+			region(hx, hy, hx + cw, hy + 30, h.run, null);
+		}
+		y += (n + cols - 1) / cols * 36 + (n > 0 ? 5 : 0);
+		if (!found.isEmpty()) y = caption(g, "Настройки — можно менять прямо здесь", y);
+		for (Found f : found.subList(0, Math.min(8, found.size()))) {
+			SettingsGroup grp = f.g;
 			float hv = anim("s" + grp.id, hovered(x, y, x + w, y + 18), 14);
 			Icons.draw(g, icon(grp), x + 2, y + 4, 10, accent());
 			Draw.bold(g, grp.title, x + 17, y + 5, 1f, Colors.lerp(UI_TEXT, 0xFFFFFFFF, hv), false);
-			Draw.textRight(g, "открыть", x + w - 12, y + 5, Colors.lerp(UI_DIM, accent(), hv));
+			Draw.textRight(g, "открыть раздел", x + w - 12, y + 5, Colors.lerp(UI_DIM, accent(), hv));
 			Icons.draw(g, "right", x + w - 11, y + 4, 10, Colors.lerp(UI_DIM, accent(), hv));
 			region(x, y, x + w, y + 18, () -> go(categoryOf(grp.id), grp.id), null);
-			y = block(g, hits, x, y + 19, w, "search" + grp.id);
-			found += hits.size();
+			y = block(g, f.l, x, y + 19, w, "search" + grp.id);
 		}
-		if (found == 0) {
-			Icons.center(g, "search", cX + cW / 2f, top + 50, 24, UI_DIM);
-			Draw.textCentered(g, "По запросу «" + query + "» ничего нет", cX + cW / 2, top + 72, UI_DIM);
+		if (n == 0 && found.isEmpty()) {
+			Icons.center(g, "search", cX + cW / 2f, top + 40, 24, UI_DIM);
+			Draw.textCentered(g, "По запросу «" + query + "» ничего нет", cX + cW / 2, top + 62, UI_TEXT);
+			Draw.textCentered(g, "Попробуй одно короткое слово: карта, звук, лаги, плащ", cX + cW / 2, top + 76, UI_DIM);
 		}
 		contentH = y - start + 4;
 	}
 
+	// ---------------------------------------------------------------- клавиши
+
+	private List<net.minecraft.client.KeyMapping> keyList;
+
+	private List<net.minecraft.client.KeyMapping> keys() {
+		if (keyList != null) return keyList;
+		keyList = new ArrayList<>();
+		for (var k : minecraft.options.keyMappings) if (k.getName().startsWith("key.aurorahud.") || k.getName().startsWith("key.craftofon.")) keyList.add(k);
+		return keyList;
+	}
+
+	/** Чем занята клавиша этого действия; пусто — не назначена. */
+	private String keyOf(String name) {
+		for (var k : keys()) if (k.getName().equals(name)) return k.isUnbound() ? "" : k.getTranslatedKeyMessage().getString();
+		return "";
+	}
+
+	private void bind(net.minecraft.client.KeyMapping k, com.mojang.blaze3d.platform.InputConstants.Key key) {
+		k.setKey(key);
+		net.minecraft.client.KeyMapping.resetMapping();
+		minecraft.options.save();
+	}
+
+	/** Другое действие на той же клавише. */
+	private net.minecraft.client.KeyMapping clash(net.minecraft.client.KeyMapping k) {
+		if (!k.isUnbound()) for (var o : minecraft.options.keyMappings) if (o != k && o.same(k)) return o;
+		return null;
+	}
+
+	private void drawKeys(GuiGraphics g) {
+		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
+		y += wrappedText(g, "Нажми на кнопку справа, а потом — нужную клавишу. Крестик убирает клавишу, Esc — отмена.", x, y, w, UI_DIM) + 6;
+		List<net.minecraft.client.KeyMapping> on = new ArrayList<>(), off = new ArrayList<>();
+		for (var k : keys()) (k.isUnbound() && k != waiting ? off : on).add(k);
+		for (int part = 0; part < 2; part++) {
+			List<net.minecraft.client.KeyMapping> l = part == 0 ? on : off;
+			if (l.isEmpty()) continue;
+			y = caption(g, part == 0 ? "Назначены" : "Без клавиши", y);
+			Draw.round(g, x, y, x + w, y + l.size() * 22 + 6, 9, UI_CARD);
+			Draw.outline(g, x, y, x + w, y + l.size() * 22 + 6, 9, UI_LINE);
+			int cy = y + 3;
+			for (var k : l) {
+				boolean wait = k == waiting, hv = hovered(x, cy, x + w, cy + 22) && mouseY >= top && mouseY < bottom;
+				if (hv) Draw.round(g, x + 4, cy + 1, x + w - 4, cy + 21, 6, 0x10FFFFFF);
+				String n = net.minecraft.client.resources.language.I18n.get(k.getName());
+				Draw.text(g, Draw.fit((k.getName().startsWith("key.craftofon.") ? "Крафтофон: " : "") + n, w - 160), x + 9, cy + 7, UI_TEXT);
+				var c = clash(k);
+				int bx = x + w - 124, bw = 96;
+				Draw.round(g, bx, cy + 3, bx + bw, cy + 19, 6, wait ? Colors.withAlpha(accent(), 0x70) : 0x20FFFFFF);
+				Draw.outline(g, bx, cy + 3, bx + bw, cy + 19, 6, wait ? accent() : c != null ? 0xFFFF7050 : UI_LINE);
+				Draw.textCentered(g, Draw.fit(wait ? "Жду клавишу…" : k.isUnbound() ? "назначить" : k.getTranslatedKeyMessage().getString(), bw - 8), bx + bw / 2, cy + 7, wait ? 0xFFFFFFFF : k.isUnbound() ? UI_DIM : 0xFFFFFFFF);
+				region(bx, cy, bx + bw, cy + 22, () -> waiting = k, null);
+				if (c != null) tooltipRegion(bx, cy, bx + bw, cy + 22, "На этой же клавише: " + net.minecraft.client.resources.language.I18n.get(c.getName()));
+				if (!k.isUnbound()) iconButton(g, "close", x + w - 15, cy + 11, 7, false, UI_DIM, "Убрать клавишу", () -> bind(k, com.mojang.blaze3d.platform.InputConstants.UNKNOWN));
+				cy += 22;
+			}
+			y = cy + 12;
+		}
+		contentH = y - start;
+	}
+
 	private int row(GuiGraphics g, Setting<?> s, int x, int y, int w) {
-		int h = 22;
+		// объяснение видно сразу, а не только при наведении
+		int h = s.hint != null ? 31 : 22;
 		boolean vis = y + h > top && y < bottom;
 		boolean inView = mouseY >= top && mouseY < bottom && drop == null;
 		float hv = vis ? anim("w" + s.key + s.label, inView && hovered(x - 5, y, x + w + 5, y + h), 16) : 0;
 		if (hv > 0.02f) Draw.round(g, x - 5, y + 1, x + w + 5, y + h - 1, 6, Colors.withAlpha(0xFFFFFF, Math.round(14 * hv)));
 		int cw = Math.min(150, Math.max(96, w * 2 / 5));
 		int lm = s instanceof BoolSetting ? w - 34 : w - cw - 12;
-		String shown = Draw.fit(s.label, lm - (s.hint != null ? 10 : 0));
-		int ty = y + 7, cy = y + h / 2;
+		String shown = Draw.fit(s.label, lm);
+		int ty = y + (s.hint != null ? 6 : 7), cy = y + h / 2;
 		if (vis) {
 			Draw.text(g, shown, x, ty, Colors.lerp(UI_TEXT, 0xFFFFFFFF, hv));
-			if (s.hint != null) Icons.draw(g, "info", x + Draw.width(shown) + 4, ty, 8, Colors.withAlpha(UI_DIM, 150));
+			if (s.hint != null) Draw.textScaled(g, Draw.fit(s.hint, Math.round(lm / 0.75f)), x, y + 18, 0.75f, UI_DIM, false);
 			if (inView) tooltipRegion(x, y, x + lm, y + h, s.hint != null ? s.hint : shown.equals(s.label) ? null : s.label);
 		}
 		int cx = x + w - cw, vw = 42;
@@ -1026,6 +1268,12 @@ public class ConfigScreen extends UiScreen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
+		if (waiting != null) {
+			// боковые кнопки мыши тоже подходят
+			if (e.button() > 1) bind(waiting, com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(e.button()));
+			waiting = null;
+			return true;
+		}
 		// клики по прокрученному содержимому за пределами окна не считаются
 		if (drop == null && e.x() >= cX - 5 && e.x() < cX + cW + 5 && (e.y() >= bottom && e.y() < wy + wh || e.y() >= wy + 36 && e.y() < top - 2)) return true;
 		return super.mouseClicked(e, dbl);

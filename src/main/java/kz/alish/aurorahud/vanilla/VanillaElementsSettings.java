@@ -54,7 +54,7 @@ public final class VanillaElementsSettings extends SettingsGroup {
 	public final List<Element> elements = new ArrayList<>();
 
 	public VanillaElementsSettings() {
-		super("vanilla_ui", "Ванильный интерфейс", "Переставь или спрячь то, что рисует сама игра и сервер: строку над хотбаром, большие титулы, боссбар, скорборд, Tab, субтитры.");
+		super("vanilla_ui", "Скорборд, боссбар, Tab", "Передвинь или спрячь то, что рисует игра и сервер.");
 		elements.add(new Element(this, VanillaHudElements.OVERLAY_MESSAGE, "actionbar", "Строка над хотбаром", 0.5f, 1f));
 		elements.add(new Element(this, VanillaHudElements.TITLE_AND_SUBTITLE, "title", "Большие титулы", 0.5f, 0.5f));
 		elements.add(new Element(this, VanillaHudElements.BOSS_BAR, "bossbar", "Боссбар", 0.5f, 0f));

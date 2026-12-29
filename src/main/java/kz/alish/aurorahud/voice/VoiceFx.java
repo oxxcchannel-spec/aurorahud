@@ -104,7 +104,16 @@ public final class VoiceFx {
 		return file.getFileName().toString().replaceAll("(?i)\\.(wav|mp3)$", "");
 	}
 
+	/** Только для меня: в голосовой чат не идёт. */
+	private static volatile boolean solo;
+	/** Текущая громкость звука для выравнивания: резкие и перегруженные звуки становятся тише. */
+	private static float loud;
+
 	public static void play(Path file) {
+		play(file, displayName(file), false);
+	}
+
+	public static void play(Path file, String name, boolean onlyMe) {
 		try {
 			Stream src = Stream.open(file);
 			synchronized (VoiceFx.class) {
@@ -112,7 +121,9 @@ public final class VoiceFx {
 				current = src;
 				if (old != null) old.close();
 				VOICE_Q.clear();
-				playingName = displayName(file);
+				playingName = name;
+				solo = onlyMe;
+				loud = 0;
 				ensurePlayer();
 			}
 		} catch (Exception e) {
@@ -154,6 +165,16 @@ public final class VoiceFx {
 		player.start();
 	}
 
+	/** Мемы бывают оглушительными: всё, что громче обычной речи, плавно убавляется. */
+	static void level(short[] a) {
+		double s = 0;
+		for (short v : a) s += (double) v * v;
+		float rms = (float) Math.sqrt(s / a.length) / 32768f, was = loud;
+		loud = Math.max(rms, loud * 0.985f);
+		float k0 = was < 0.001f ? Math.min(1, 0.16f / Math.max(0.16f, loud)) : 0.16f / Math.max(0.16f, was), k1 = 0.16f / Math.max(0.16f, loud);
+		for (int i = 0; i < a.length; i++) a[i] = (short) (a[i] * (k0 + (k1 - k0) * i / a.length));
+	}
+
 	private static void playerLoop() {
 		long next = System.nanoTime();
 		long idleSince = 0;
@@ -187,7 +208,8 @@ public final class VoiceFx {
 			}
 			idleSince = 0;
 			float vol = settings != null ? settings.soundboardVolume.f() : 0.8f;
-			boolean hear = settings == null || settings.sbHearSelf.on();
+			boolean mine = solo, hear = mine || settings == null || settings.sbHearSelf.on();
+			if (settings == null || settings.sbLevel.on()) level(frame);
 			float lvol = settings != null ? settings.sbLocalVolume.f() : 0.6f;
 			short[] voice = new short[960];
 			for (int i = 0; i < 960; i++) {
@@ -197,7 +219,7 @@ public final class VoiceFx {
 				bytes[i * 2] = (byte) ls;
 				bytes[i * 2 + 1] = (byte) (ls >> 8);
 			}
-			if (!VOICE_Q.offer(voice)) {
+			if (!mine && !VOICE_Q.offer(voice)) {
 				VOICE_Q.poll();
 				VOICE_Q.offer(voice);
 			}

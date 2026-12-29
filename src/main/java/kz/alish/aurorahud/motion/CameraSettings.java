@@ -13,7 +13,7 @@ public final class CameraSettings extends SettingsGroup {
 	public final FloatSetting fly = add(new FloatSetting("fly", "Крен на элитрах", 1f, 0f, 2.5f, 0.05f).percent());
 
 	public CameraSettings() {
-		super("camera", "Камера", "Лёгкий наклон в движении и мягкое приземление. Если укачивает — уменьши или выключи.");
+		super("camera", "Наклон камеры", "Лёгкий наклон в движении и мягкое приземление. Если укачивает — выключи.");
 		for (var s : settings) if (s != enabled) s.visibleIf = enabled::on;
 	}
 }

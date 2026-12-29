@@ -18,7 +18,7 @@ public class MountModule extends BarModule {
 	final ColorSetting jumpColor = add(new ColorSetting("jump_color", "Цвет прыжка", Theme.Slot.ACCENT));
 
 	public MountModule() {
-		super("mount", "Маунт", "Здоровье лошади/верблюда и сила прыжка.",
+		super("mount", "Лошадь и верблюд", "Здоровье того, на ком едешь, и сила прыжка.",
 				true, Anchor.BOTTOM_CENTER, 61, -60, Theme.Slot.HEALTH, 80, 6, Style.LIQUID, TextMode.VALUE);
 		replaces(VanillaHudElements.MOUNT_HEALTH);
 		reverse.set(true);

@@ -32,15 +32,17 @@ public final class VoiceSettings extends SettingsGroup {
 	public final IntSetting gateLevel = add(new IntSetting("gate_level", "Порог шумодава", -45, -70, -20).suffix(" дБ").showIf(gate::on));
 	public final EnumSetting<Effect> others = add(new EnumSetting<>("others", "Эффект на чужие голоса (слышишь только ты)", Effect.OFF)
 			.hint("Шутка для себя: все вокруг говорят как роботы или бурундуки. Другие ничего не замечают."));
-	public final FloatSetting soundboardVolume = add(new FloatSetting("sb_volume", "Громкость саундборда", 0.8f, 0.1f, 1.5f, 0.05f).percent()
-			.hint("MP3 и WAV из папки config/aurorahud/sounds проигрываются в голосовой чат (до конца, любой длины). Окно саундборда — клавишей «Саундборд»."));
-	public final BoolSetting sbHearSelf = add(new BoolSetting("sb_hear_self", "Слышать саундборд самому", true)
-			.hint("Звук саундборда играет и у тебя в наушниках (на устройстве вывода Windows по умолчанию). Другие слышат его через голосовой чат."));
-	public final FloatSetting sbLocalVolume = add(new FloatSetting("sb_local_volume", "Громкость саундборда для себя", 0.6f, 0.05f, 1.5f, 0.05f).percent()
-			.showIf(sbHearSelf::on).hint("Меняет только то, как громко слышишь ты. Для других — «Громкость саундборда»."));
-	public final BoolSetting talkingHud = add(new BoolSetting("talking_hud", "Показывать, кто говорит (модуль «Голос»)", true));
+	public final FloatSetting soundboardVolume = add(new FloatSetting("sb_volume", "Громкость звуков для друзей", 0.8f, 0.1f, 1.5f, 0.05f).percent()
+			.hint("Как громко звуки из панели слышат все рядом."));
+	public final BoolSetting sbHearSelf = add(new BoolSetting("sb_hear_self", "Слышать звуки самому", true)
+			.hint("Звук играет и у тебя в наушниках. Друзья слышат его через голосовой чат."));
+	public final FloatSetting sbLocalVolume = add(new FloatSetting("sb_local_volume", "Громкость звуков для меня", 0.6f, 0.05f, 1.5f, 0.05f).percent()
+			.showIf(sbHearSelf::on).hint("Меняет только то, как громко слышишь ты. На друзей не влияет."));
+	public final BoolSetting sbLevel = add(new BoolSetting("sb_level", "Не оглушать", true)
+			.hint("Слишком громкие мемы сами становятся тише — и для друзей, и для тебя."));
+	public final BoolSetting talkingHud = add(new BoolSetting("talking_hud", "Показывать, кто говорит", true));
 
 	public VoiceSettings() {
-		super("voice", "Голосовой чат", "Плюшки для Simple Voice Chat: изменение голоса, усиление и шумодав, саундборд и панель «кто говорит».");
+		super("voice", "Голос и мемы", "Изменить свой голос, сделать микрофон громче, убрать шум, включить звуки для всех.");
 	}
 }

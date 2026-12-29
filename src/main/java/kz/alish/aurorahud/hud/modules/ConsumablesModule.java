@@ -40,7 +40,7 @@ public class ConsumablesModule extends HudModule {
 	}
 
 	public ConsumablesModule() {
-		super("consumables", "Расходники", "Сколько осталось стрел, тотемов, жемчуга, яблок и фейерверков.",
+		super("consumables", "Стрелы, тотемы, жемчуг", "Сколько осталось стрел, тотемов, жемчуга, яблок и фейерверков.",
 				true, Anchor.BOTTOM_CENTER, 120, -4);
 	}
 

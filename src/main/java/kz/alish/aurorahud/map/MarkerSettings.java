@@ -23,7 +23,7 @@ public final class MarkerSettings extends SettingsGroup {
 	public final BoolSetting hideNear = add(new BoolSetting("hide_near", "Прятать, когда стоишь рядом", true));
 
 	public MarkerSettings() {
-		super("markers", "Маркеры", "Метки карты в игре: столб света, ромбик с названием и расстоянием, указатель у края экрана.");
+		super("markers", "Метки в мире", "Луч света, название и расстояние до твоих меток.");
 		beamAlpha.showIf(beams::on);
 	}
 }

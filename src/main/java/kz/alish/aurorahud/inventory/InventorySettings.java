@@ -35,7 +35,7 @@ public final class InventorySettings extends SettingsGroup {
 	public final BoolSetting tipMod = add(new BoolSetting("tip_mod", "Подсказка: из какого мода", false));
 
 	public InventorySettings() {
-		super("inventory", "Инвентарь", "Окна инвентаря, сундуков, печей: анимация, подсветка, сводка, прогресс, подсказки к предметам.");
+		super("inventory", "Удобный инвентарь", "Подсветка, сводка, прогресс печей и подсказки к предметам.");
 		openTime.showIf(openAnim::on);
 		highlight.showIf(() -> sameItems.on() || hoverGlow.on());
 	}

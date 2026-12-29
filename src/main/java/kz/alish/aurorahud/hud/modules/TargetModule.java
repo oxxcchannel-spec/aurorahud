@@ -32,7 +32,7 @@ public class TargetModule extends BarModule {
 	private final List<float[]> numbers = new ArrayList<>(); // {amount, time, xOffset}
 
 	public TargetModule() {
-		super("target", "Цель", "Существо под прицелом: имя, здоровье, урон, который ты наносишь.",
+		super("target", "Кто под прицелом", "Имя, здоровье и урон того, на кого смотришь.",
 				true, Anchor.TOP_CENTER, 0, 34, Theme.Slot.HEALTH, 120, 6, Style.LIQUID, TextMode.VALUE_MAX);
 		textPos.set(TextPos.RIGHT);
 		icon.set(false);

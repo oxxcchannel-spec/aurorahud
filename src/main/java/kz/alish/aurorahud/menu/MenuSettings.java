@@ -37,6 +37,6 @@ public final class MenuSettings extends SettingsGroup {
 	}
 
 	public MenuSettings() {
-		super("menu", "Меню", "Оформление главного меню, списка серверов и паузы + быстрый вход на последний сервер.");
+		super("menu", "Главное меню и пауза", "Фон, вид меню и быстрый вход на последний сервер.");
 	}
 }

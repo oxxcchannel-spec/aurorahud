@@ -51,7 +51,7 @@ public class InfoModule extends HudModule {
 	private boolean hasLast;
 
 	public InfoModule() {
-		super("info", "Инфо-панель", "Координаты, направление, FPS, пинг, время и прочее — что включишь.",
+		super("info", "Координаты, FPS и пинг", "Координаты, направление, FPS, пинг, время — что включишь, то и видно.",
 				true, Anchor.TOP_LEFT, 4, 4);
 		labelColor.showIf(labels::on);
 	}

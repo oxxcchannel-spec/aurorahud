@@ -26,7 +26,7 @@ public class CombatModule extends HudModule {
 			SHIELD = new ItemStack(Items.SHIELD), WIND = new ItemStack(Items.WIND_CHARGE), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
 
 	public CombatModule() {
-		super("combat_hud", "Комбат-панель", "Дистанция удара, CPS, тотемы, кулдауны и тотемы соперников — одна аккуратная панель.",
+		super("combat_hud", "Панель боя", "Дистанция удара, CPS, тотемы и перезарядка — всё в одной панели.",
 				false, Anchor.CENTER_LEFT, 4, 30);
 	}
 

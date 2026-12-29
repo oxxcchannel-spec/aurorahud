@@ -26,7 +26,7 @@ public class PerformanceModule extends HudModule {
 	private float gcTimer;
 
 	public PerformanceModule() {
-		super("performance", "Монитор FPS", "FPS, время кадра с графиком, загрузка памяти и сборка мусора — видно, что именно тормозит.",
+		super("performance", "График FPS", "FPS, время кадра и память — видно, что тормозит.",
 				false, Anchor.TOP_LEFT, 4, 80);
 	}
 

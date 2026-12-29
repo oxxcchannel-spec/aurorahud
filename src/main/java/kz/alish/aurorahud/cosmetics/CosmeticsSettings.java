@@ -146,7 +146,7 @@ public final class CosmeticsSettings extends SettingsGroup {
 	public final FloatSetting petDistance = add(new FloatSetting("pet_distance", "Расстояние до тебя", 1.4f, 0.8f, 3f, 0.1f).suffix(" бл"));
 
 	public CosmeticsSettings() {
-		super("cosmetics", "Косметика", "Плащ, объёмные крылья, ушки, хвосты, орбиты, питомец и частицы. Видят все игроки с Aurora HUD.");
+		super("cosmetics", "Плащ, крылья, питомцы", "Плащ, крылья, ушки, хвост и питомец. Видят все, у кого есть Aurora HUD.");
 		java.util.function.BooleanSupplier w = () -> !wings.is(Wings.NONE);
 		wingsColor.showIf(w);
 		wingsColor2.showIf(w);

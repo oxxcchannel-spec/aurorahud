@@ -19,6 +19,6 @@ public final class UiStyleSettings extends SettingsGroup {
 	public final BoolSetting hotbarMark = add(new BoolSetting("hotbar_mark", "Выделять ячейки хотбара", true));
 
 	public UiStyleSettings() {
-		super("ui_style", "Интерфейс", "Единый стиль для инвентаря, контейнеров, кнопок, подсказок и меню.");
+		super("ui_style", "Вид инвентаря и кнопок", "Единый стиль для инвентаря, сундуков, кнопок и подсказок.");
 	}
 }
