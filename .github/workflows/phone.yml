@@ -19,9 +19,9 @@ jobs:
           mkdir -p compat
           for m in sodium iris immediatelyfast simple-voice-chat ferrite-core; do
             case $m in iris) want='^1.10.8';; sodium) want='0.8.15-beta.1';; immediatelyfast) want='1.14.3';; *) want='.';; esac
-            j=$(curl -s -A "auroraphone-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
+            j=$(curl -s -A "craftofon-ci" "https://api.modrinth.com/v2/project/$m/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%221.21.11%22%5D")
             u=$(echo "$j" | jq -r --arg w "$want" '([.[]|select(.version_number|test($w))][0] // .[0]).files[0].url')
-            echo "$m $u"; curl -sL -A "auroraphone-ci" -o "compat/$m.jar" "$u"
+            echo "$m $u"; curl -sL -A "craftofon-ci" -o "compat/$m.jar" "$u"
           done
           for m in immediatelyfast iris; do mkdir -p /tmp/n/$m; unzip -qoj compat/$m.jar "META-INF/jars/*.jar" "META-INF/jarjar/*.jar" -d /tmp/n/$m || true; for f in /tmp/n/$m/*.jar; do case $f in *fabric-*) ;; *) cp "$f" compat/ ;; esac; done; done; ls -la compat
       - name: build
@@ -47,7 +47,7 @@ jobs:
           mkdir -p /tmp/out && cp /tmp/build_short.log /tmp/pulse.log /tmp/out/ || true
           [ -f /tmp/game.log ] && grep -vE "Downloading|^$|resource path" /tmp/game.log | tail -600 > /tmp/out/game.log || true
           find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/out/ \; || true
-          cp build/libs/auroraphone-*.jar /tmp/out/ 2>/dev/null || true; rm -f /tmp/out/*-sources.jar
+          cp build/libs/craftofon-*.jar /tmp/out/ 2>/dev/null || true; rm -f /tmp/out/*-sources.jar
           cd /tmp/out && git init -q -b phone-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" phone-out
 # повтор

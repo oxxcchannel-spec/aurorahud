@@ -3,7 +3,7 @@ plugins {
 }
 
 base {
-	archivesName = "auroraphone"
+	archivesName = "craftofon"
 }
 
 repositories {
@@ -27,7 +27,7 @@ dependencies {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "auroraphone-test"
+		modId = "craftofon-test"
 		enableGameTests = false
 		enableClientGameTests = true
 		eula = true

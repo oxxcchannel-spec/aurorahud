@@ -1,0 +1,15 @@
+{
+ "required": true,
+ "package": "kz.alish.craftofon.mixin",
+ "compatibilityLevel": "JAVA_21",
+ "client": [
+  "GameRendererMixin",
+  "CameraMixin",
+  "ItemInHandRendererMixin",
+  "PlayerModelMixin",
+  "BiomeManagerAccess"
+ ],
+ "injectors": {
+  "defaultRequire": 1
+ }
+}

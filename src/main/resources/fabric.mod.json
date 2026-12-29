@@ -1,18 +1,18 @@
 {
  "schemaVersion": 1,
- "id": "auroraphone",
+ "id": "craftofon",
  "version": "${version}",
- "name": "Aurora Phone",
- "description": "Телефон в Minecraft: звонки, видеозвонки, сообщения, фото. Работает на любом сервере: мод нужен только тебе и другу.",
+ "name": "Крафтофон",
+ "description": "Телефон для Minecraft: книжка со всеми, у кого есть мод на этом сервере, звонки, видеозвонки, сообщения, селфи и игра в блоки. На сервер ставить не нужно.",
  "authors": [
   "Alisher Bexeitov"
  ],
  "license": "MIT",
- "icon": "assets/auroraphone/icon.png",
+ "icon": "assets/craftofon/icon.png",
  "environment": "client",
  "entrypoints": {
   "client": [
-   "kz.alish.auroraphone.client.PhoneClient"
+   "kz.alish.craftofon.client.PhoneClient"
   ]
  },
  "depends": {
@@ -22,7 +22,7 @@
   "fabric-api": "*"
  },
  "mixins": [
-  "auroraphone.mixins.json"
+  "craftofon.mixins.json"
  ],
  "contact": {
   "sources": "https://github.com/oxxcchannel-spec/aurorahud"
