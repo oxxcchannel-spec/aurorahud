@@ -189,6 +189,7 @@ public class ChatShots implements FabricClientGameTest {
 			check("счётчики: " + TikTokChat.likes + " " + TikTokChat.followers + " " + TikTokChat.viewers + " " + TikTokChat.gifts, TikTokChat.likes == 12415 && TikTokChat.followers == 2358 && TikTokChat.viewers == 57 && TikTokChat.gifts == 5);
 			check("вопросы только со знаком ?: " + Questions.LIST.size(), Questions.LIST.size() == 2);
 			check("панелей с подарком 3: " + WorldPanels.ALL.size(), WorldPanels.ALL.size() == 3);
+			c.waitTicks(10);
 			c.takeScreenshot("c1_world");
 			irc.send("@target-msg-id=bbb :tmi.twitch.tv CLEARMSG #finioxx :купи рекламу");
 			c.waitTicks(6);
@@ -200,7 +201,13 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(20);
 			check("не следует за мной", first.pos().distanceTo(was) < 0.05);
 			c.takeScreenshot("c2_stays");
-			// тащим за ручку
+			// тащим за ручку; остальные убираем, чтобы не закрывали
+			c.runOnClient(mc -> {
+				for (var q : List.copyOf(Questions.LIST)) if (q != first.question) Questions.remove(q);
+				WorldPanels.settings.gifts.set(false);
+				WorldPanels.settings.answerSeconds.set(60);
+			});
+			c.waitTicks(10);
 			look(c, first, 20, 9);
 			c.takeScreenshot("c3_aim");
 			c.getInput().holdMouse(0);
@@ -246,10 +253,10 @@ public class ChatShots implements FabricClientGameTest {
 			check("ушёл далеко — вопросы вернулись ко мне", c.computeOnClient(mc -> WorldPanels.of(first.question).pos().distanceTo(mc.player.getEyePosition())) < 8);
 			for (int i = 0; i < 6; i++) tt.send(tt("chat", "Гость" + i, "вопрос номер " + i + "?"));
 			c.waitTicks(30);
-			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 8);
+			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 7);
 			c.takeScreenshot("c13_many");
 			key(c, GLFW.GLFW_KEY_DOWN);
-			check("↓ убирает", Questions.LIST.size() == 7);
+			check("↓ убирает", Questions.LIST.size() == 6);
 			c.runOnClient(mc -> mc.player.setYRot(180));
 			key(c, GLFW.GLFW_KEY_RIGHT);
 			c.waitTicks(20);

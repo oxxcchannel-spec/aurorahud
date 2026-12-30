@@ -90,16 +90,16 @@ public final class WorldPanels {
 		Vec3 eye = mc.player.getEyePosition();
 		double d = settings.distance.f();
 		float base = mc.player.getYRot() + settings.spot.e().yaw;
-		// ширина соседней панели в градусах
-		double step = Math.toDegrees(2.25 * settings.size.f() / d);
 		Vec3 best = null;
 		float bestYaw = base;
-		for (int i = 0; i < 9; i++) {
-			float yaw = (float) (base + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * step);
+		measure(p);
+		for (int i = 0; i < 60; i++) {   // от центра в стороны, пока не найдётся свободное место
+			float yaw = base + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * 4;
 			double r = Math.toRadians(yaw);
 			Vec3 at = eye.add(-Math.sin(r) * d, settings.height.f(), Math.cos(r) * d);
 			boolean free = true;
-			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null && o.target.distanceTo(at) < 1.9 * settings.size.f()) free = false;
+			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null
+					&& Math.hypot(o.target.x - at.x, o.target.z - at.z) < (o.w + p.w) / 2.0 * unit() + 0.12 && Math.abs(o.target.y - at.y) < (o.h + p.h) / 2.0 * unit() + 0.1) free = false;
 			if (best == null || free) {
 				best = at;
 				bestYaw = yaw;
@@ -320,7 +320,7 @@ public final class WorldPanels {
 			hot = null;
 			for (int i = order.size() - 1; i >= 0; i--) {   // ближняя панель закрывает дальнюю
 				Panel p = order.get(i);
-				double[] l = p.closing != 0 || p.depth > 14 ? null : local(p);
+				double[] l = p.closing != 0 || p.depth > 14 || p.depth < 0.9 ? null : local(p);
 				if (l == null) continue;
 				double x = l[0] + p.w / 2.0, y = l[1] + p.h / 2.0;
 				if (x < -3 || y < -3 || x > p.w + 3 || y > p.h + 3) continue;
@@ -388,7 +388,8 @@ public final class WorldPanels {
 
 	private static void draw(GuiGraphics g, Panel p, long now, int waiting) {
 		float in = Math.min(1f, (now - p.born) / 260f), out = p.closing == 0 ? 1f : Math.max(0f, 1f - (now - p.closing) / 200f);
-		float a = in * out;
+		// подошёл вплотную — панель тает и не закрывает обзор
+		float a = in * out * (p == held ? 1f : Mth.clamp((float) (p.depth - 0.7) / 0.7f, 0f, 1f));
 		if (a < 0.03f) return;
 		g.pose().pushMatrix();
 		g.pose().mul(p.back.invert(new Matrix3x2f()));
