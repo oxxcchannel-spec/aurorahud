@@ -1,0 +1,345 @@
+12-30 09:22:18.018   480   726 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10174, mPackageName='kz.alish.craftofon'}
+12-30 09:22:18.022   946   946 D MediaPlayerList: Name of package changed: kz.alish.craftofon
+12-30 09:22:18.046   480   806 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kz.alish.craftofon/.app.MainActivity} from uid 2000
+12-30 09:22:18.277   480   806 V SplashScreenExceptionList: SplashScreen checking exception for package kz.alish.craftofon (target sdk:33) -> false
+12-30 09:22:18.458   480   514 I ActivityManager: Start proc 3426:kz.alish.craftofon/u0a174 for next-top-activity {kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}
+12-30 09:22:18.514   480   872 D CoreBackPreview: Window{806b6dc u0 Splash Screen kz.alish.craftofon}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b79016b, mPriority=0}
+12-30 09:22:18.524  3426  3426 I alish.craftofon: Late-enabling -Xcheck:jni
+12-30 09:22:18.798   946   946 D MediaPlayerList: Name of package changed: kz.alish.craftofon
+12-30 09:22:18.978  3426  3426 I alish.craftofon: Using CollectorTypeCC GC.
+12-30 09:22:18.979  3426  3426 W alish.craftofon: Unexpected CPU variant for x86: x86_64.
+12-30 09:22:18.979  3426  3426 W alish.craftofon: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-30 09:22:19.021   480  1584 W BackupTransportManager: Package kz.alish.craftofon enabled setting: 0
+12-30 09:22:19.076  3426  3426 W ziparchive: Unable to open '/data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/base.dm': No such file or directory
+12-30 09:22:19.076  3426  3426 W ziparchive: Unable to open '/data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/base.dm': No such file or directory
+12-30 09:22:19.094  3426  3426 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/base.apk. target_sdk_version=33, uses_libraries=, library_path=/data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/kz.alish.craftofon
+12-30 09:22:19.105  3426  3426 V GraphicsEnvironment: ANGLE Developer option for 'kz.alish.craftofon' set to: 'default'
+12-30 09:22:19.106  3426  3426 V GraphicsEnvironment: ANGLE GameManagerService for kz.alish.craftofon: false
+12-30 09:22:19.296   975   975 D CarrierSvcBindHelper: onPackageAdded: kz.alish.craftofon
+12-30 09:22:19.475   480  2566 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@38416dd, mPriority=0}
+12-30 09:22:19.763   975   975 D CarrierSvcBindHelper: onPackageModified: kz.alish.craftofon
+12-30 09:22:20.179   480   502 W ziparchive: Unable to open '/data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/base.dm': No such file or directory
+12-30 09:22:20.256   480   502 I ActivityTaskManager: Displayed kz.alish.craftofon/.app.MainActivity: +2s132ms
+12-30 09:22:20.294   480   872 D CoreBackPreview: Window{806b6dc u0 Splash Screen kz.alish.craftofon}: Setting back callback null
+12-30 09:22:20.306   480  2359 W InputManager-JNI: Input channel object '806b6dc Splash Screen kz.alish.craftofon (client)' was disposed without first being removed with the input manager!
+12-30 09:22:20.455   975   975 D ImsResolver: maybeAddedImsService, packageName: kz.alish.craftofon
+12-30 09:22:20.459  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:20.491   975   975 D ImsResolver: maybeAddedImsService, packageName: kz.alish.craftofon
+12-30 09:22:22.433  1049  2671 I FontLog : Package kz.alish.craftofon has no metadata [CONTEXT service_id=132 ]
+12-30 09:22:22.463  1301  3142 I BlockstoreStorage: Clearing Blockstore Data for package kz.alish.craftofon [CONTEXT service_id=258 ]
+12-30 09:22:24.206  3695  3695 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:24.229  3695  3695 I AndroidRuntime: Using default boot image
+12-30 09:22:24.229  3695  3695 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:24.235  1567  1567 I AiAiEcho: EchoSearch: AppFetcherImpl is initialized with [19] apps [time=27, reason=kz.alish.craftofon is added]
+12-30 09:22:24.553  3695  3695 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:25.829  3695  3695 D AndroidRuntime: Shutting down VM
+12-30 09:22:26.769   480  2513 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{9b2bd27 com.google.android.as/10119} BLOCKED
+12-30 09:22:26.794  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x80001(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:26.844   480  2513 D ContentCapturePerUserService: Notified activity assist data for activity: Token{be888dd ActivityRecord{3a3cc52 u0 kz.alish.craftofon/.app.MainActivity} t9}} without a session Id
+12-30 09:22:26.849  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x80001(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:26.877   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{47323a5 com.google.android.googlequicksearchbox/10113} BLOCKED
+12-30 09:22:26.878   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{80a37a com.google.android.apps.messaging/10112} BLOCKED
+12-30 09:22:26.878   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{2f0f72b com.google.android.apps.docs/10121} BLOCKED
+12-30 09:22:26.879   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{22a8788 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 09:22:26.948  1489  1489 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x80001(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:22:27.043   480   895 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2e7662f, mPriority=0}
+12-30 09:22:30.543   480  2359 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2a3a498, mPriority=0}
+12-30 09:22:31.651  4339  4339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:31.667  4339  4339 I AndroidRuntime: Using default boot image
+12-30 09:22:31.667  4339  4339 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:31.920  4339  4339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:33.098  4339  4339 D AndroidRuntime: Shutting down VM
+12-30 09:22:34.099   480   734 D ConnectivityService: requestNetwork for uid/pid:10174/3426 activeRequest: null callbackRequest: 121 [NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: kz.alish.craftofon UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-30 09:22:34.106   480   683 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: kz.alish.craftofon UnderlyingNetworks: Null] ]
+12-30 09:22:34.106   480   683 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: kz.alish.craftofon UnderlyingNetworks: Null] ]
+12-30 09:22:34.106   480   683 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: kz.alish.craftofon UnderlyingNetworks: Null] ]
+12-30 09:22:34.106   480   683 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=122, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: kz.alish.craftofon UnderlyingNetworks: Null] ]
+12-30 09:22:34.387  3426  3442 I alish.craftofon: Background concurrent copying GC freed 122601(4634KB) AllocSpace objects, 5(164KB) LOS objects, 49% free, 3990KB/7981KB, paused 6.069ms,6us total 65.028ms
+12-30 09:22:34.649   480   734 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{67bae3f com.google.android.gm/10145} BLOCKED
+12-30 09:22:34.799  3426  3441 I alish.craftofon: Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-30 09:22:34.953  3426  3441 I alish.craftofon: Compiler allocated 4355KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 09:22:35.370  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:37.386   480  1061 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{af8d05f com.google.android.settings.intelligence/10107} BLOCKED
+12-30 09:22:37.388   480  1061 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{3e7daac com.google.android.settings.intelligence/10107} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{5ae8c1e com.google.android.youtube/10138} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{736fcff com.google.android.googlequicksearchbox/10113} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{fb99acc com.google.android.apps.messaging/10112} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{4f94115 com.android.camera2/10143} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{b334c2a com.google.android.gm/10145} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{8886a1b com.google.android.setupwizard/10116} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{52d0118 com.google.android.apps.maps/10139} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{e4b97b8 com.google.android.apps.photos/10140} BLOCKED
+12-30 09:22:37.907   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{f23e5d com.google.android.calendar/10123} BLOCKED
+12-30 09:22:37.908   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{15db67 com.google.android.projection.gearhead/10108} BLOCKED
+12-30 09:22:37.908   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{eb9d991 com.android.remoteprovisioner/10151} BLOCKED
+12-30 09:22:38.620  4903  4903 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:38.653  4903  4903 I AndroidRuntime: Using default boot image
+12-30 09:22:38.653  4903  4903 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:38.976  4903  4903 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:39.603  4351  4351 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:39.758  4939  4939 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:40.136  4903  4903 D AndroidRuntime: Shutting down VM
+12-30 09:22:41.290  5040  5040 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:41.311  5040  5040 I AndroidRuntime: Using default boot image
+12-30 09:22:41.311  5040  5040 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:41.403  3426  3442 I alish.craftofon: Background concurrent copying GC freed 172943(5033KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6100KB/11MB, paused 34us,6us total 198.402ms
+12-30 09:22:41.748  5040  5040 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:42.682  4725  4725 I HibernationPolicy: ization.services=Thu Jan 01 00:00:00 UTC 1970, com.google.android.apps.youtube.music=Wed Dec 30 09:22:08 UTC 2026, com.android.bluetoothmidiservice=Thu Jan 01 00:00:00 UTC 1970, com.android.traceur=Thu Jan 01 00:00:00 UTC 1970, com.android.storagemanager.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, com.google.android.cellbroadcastreceiver=Thu Jan 01 00:00:00 UTC 1970, com.android.phone.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, android.auto_generated_rro_product__=Thu Jan 01 00:00:00 UTC 1970, com.android.bluetooth=Wed Dec 30 09:21:57 UTC 2026, com.android.providers.contacts=Wed Dec 30 09:22:25 UTC 2026, com.android.internal.systemui.navbar.gestural_narrow_back=Thu Jan 01 00:00:00 UTC 1970, kz.alish.craftofon=Wed Dec 30 09:22:35 UTC 2026, com.google.android.inputmethod.latin=Wed Dec 30 09:22:39 UTC 2026, android.auto_generated_rro_vendor__=Thu Jan 01 00:00:00 UTC 1970, com.google.android.apps.restore=Thu Jan 01 00:00:00 UTC 1970}
+12-30 09:22:42.792  5040  5040 D AndroidRuntime: Shutting down VM
+12-30 09:22:43.911   480  2411 W NotificationService: Toast already killed. pkg=kz.alish.craftofon token=android.os.BinderProxy@da8e98c
+12-30 09:22:44.313  5112  5112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:44.328  5112  5112 I AndroidRuntime: Using default boot image
+12-30 09:22:44.328  5112  5112 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:44.613  5112  5112 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:45.532  5152  5152 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:45.730  5196  5196 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:45.791  5112  5112 D AndroidRuntime: Shutting down VM
+12-30 09:22:45.921  5227  5227 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:46.079  5251  5251 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:46.482  5274  5274 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:46.584  5304  5304 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:47.640  5363  5363 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:47.655  5363  5363 I AndroidRuntime: Using default boot image
+12-30 09:22:47.655  5363  5363 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:47.841  5363  5363 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:48.827  5408  5408 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:48.892  5363  5363 D AndroidRuntime: Shutting down VM
+12-30 09:22:49.202  5430  5430 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:49.598  5450  5450 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:49.774  5474  5474 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:49.996  5500  5500 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:50.093  5521  5521 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:50.191  5544  5544 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:50.194  5542  5542 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:50.203  5542  5542 I AndroidRuntime: Using default boot image
+12-30 09:22:50.203  5542  5542 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:50.331  3426  3442 I alish.craftofon: Background young concurrent copying GC freed 152002(4332KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 9184KB/11MB, paused 35us,7us total 144.510ms
+12-30 09:22:50.369   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{33916a7 com.google.android.googlequicksearchbox/10113} BLOCKED
+12-30 09:22:50.369   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{5fb754 com.google.android.gm/10145} BLOCKED
+12-30 09:22:50.488  5542  5542 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:50.608  5573  5573 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:51.018  5609  5609 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:51.142  5635  5635 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:22:52.171  5542  5542 D AndroidRuntime: Shutting down VM
+12-30 09:22:53.144  5666  5666 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:53.149  5666  5666 I AndroidRuntime: Using default boot image
+12-30 09:22:53.149  5666  5666 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:53.350  5666  5666 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:54.385  5666  5666 D AndroidRuntime: Shutting down VM
+12-30 09:22:55.569  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:55.752   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{1f6a329 com.google.android.as/10119} BLOCKED
+12-30 09:22:55.753  3426  3442 I alish.craftofon: Background young concurrent copying GC freed 98304(2845KB) AllocSpace objects, 3(60KB) LOS objects, 0% free, 7777KB/7777KB, paused 29us,548us total 231.552ms
+12-30 09:22:56.089   480  2513 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{a5eff14 com.google.android.settings.intelligence/10107} BLOCKED
+12-30 09:22:57.753  5870  5870 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:22:57.773  5870  5870 I AndroidRuntime: Using default boot image
+12-30 09:22:57.773  5870  5870 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:22:57.963  5870  5870 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:22:59.016  5870  5870 D AndroidRuntime: Shutting down VM
+12-30 09:22:59.891  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:59.910   480  2411 D ContentCapturePerUserService: Notified activity assist data for activity: Token{be888dd ActivityRecord{3a3cc52 u0 kz.alish.craftofon/.app.MainActivity} t9}} without a session Id
+12-30 09:22:59.911  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:22:59.967  1489  1489 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:22:59.996   480  1739 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7cc759d, mPriority=0}
+12-30 09:23:01.923  5947  5947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:01.937  5947  5947 I AndroidRuntime: Using default boot image
+12-30 09:23:01.937  5947  5947 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:02.055  5947  5947 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:02.380  5963  5963 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:02.463  5981  5981 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:02.535  5998  5998 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:02.612  6016  6016 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:03.084  5947  5947 D AndroidRuntime: Shutting down VM
+12-30 09:23:04.076  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, true)
+12-30 09:23:04.116  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, true)
+12-30 09:23:04.207  1489  1489 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x3000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:23:04.526  3426  3442 I alish.craftofon: Background young concurrent copying GC freed 98950(2844KB) AllocSpace objects, 0(0B) LOS objects, 0% free, 7624KB/7624KB, paused 42us,9us total 311.173ms
+12-30 09:23:04.561   480  1061 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d51e442, mPriority=0}
+12-30 09:23:04.562  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.585  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.597  1489  1489 I AndroidIME: AbstractIme.onActivate():86 PasswordIme.onActivate() : EditorInfo = inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:23:04.632   480  2359 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@10f56c0, mPriority=0}
+12-30 09:23:04.692  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.727   480  1061 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@77dfe87, mPriority=0}
+12-30 09:23:04.728  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.743  1489  1489 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0xc001(Normal) imeOptions=0x4 privateImeOptions=null actionName=SEND actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x2000 hintText=non-empty label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:23:04.824   480   802 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b80834c, mPriority=0}
+12-30 09:23:04.881  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.895  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:23:04.939   480  2411 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7034011, mPriority=0}
+12-30 09:23:04.950  1489  1489 I AndroidIME: AbstractIme.onActivate():86 PasswordIme.onActivate() : EditorInfo = inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-30 09:23:05.028   480   734 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@8cacc4d, mPriority=0}
+12-30 09:23:05.682   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{cac1d57 com.google.android.gm/10145} BLOCKED
+12-30 09:23:06.255   480  2359 D CoreBackPreview: Window{6a7efc6 u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4aa4adb, mPriority=0}
+12-30 09:23:06.673  6080  6080 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:06.804  6099  6099 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:06.949  6119  6119 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:07.036  6136  6136 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:07.155  6160  6160 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:07.383  6177  6177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:07.397  6177  6177 I AndroidRuntime: Using default boot image
+12-30 09:23:07.397  6177  6177 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:07.621  6177  6177 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:08.354  6198  6198 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.429  6220  6220 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.493  6237  6237 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.545  6254  6254 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.584  6271  6271 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.621  6288  6288 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:08.673  6177  6177 D AndroidRuntime: Shutting down VM
+12-30 09:23:09.591  6314  6314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:09.596  6314  6314 I AndroidRuntime: Using default boot image
+12-30 09:23:09.596  6314  6314 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:09.726  6314  6314 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:10.365   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{22be9ac com.google.android.apps.messaging/10112} BLOCKED
+12-30 09:23:10.587  6347  6347 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:10.669  6365  6365 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:10.775  6314  6314 D AndroidRuntime: Shutting down VM
+12-30 09:23:10.809  6385  6385 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:10.917  6404  6404 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:12.463   480  2119 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kz.alish.craftofon/.app.MainActivity (has extras)} from uid 2000
+12-30 09:23:13.840  6640  6640 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:13.848  6640  6640 I AndroidRuntime: Using default boot image
+12-30 09:23:13.848  6640  6640 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:13.983  6640  6640 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:15.089  6640  6640 D AndroidRuntime: Shutting down VM
+12-30 09:23:19.181   480   500 I MediaFocusControl: requestAudioFocus() from uid/pid 10174/3426 AA=USAGE_VOICE_COMMUNICATION/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@25bf680 callingPack=kz.alish.craftofon req=2 flags=0x0 sdk=33
+12-30 09:23:19.525  6882  6882 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:19.539  6882  6882 I AndroidRuntime: Using default boot image
+12-30 09:23:19.540  6882  6882 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:19.802  6882  6882 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:20.082  3426  3441 I alish.craftofon: Compiler allocated 4397KB to compile int io.github.jaredmdobson.concentus.OpusEncoder.opus_encode_native(short[], int, int, byte[], int, int, int, short[], int, int, int, int, int, int)
+12-30 09:23:20.126  3426  3441 I alish.craftofon: Compiler allocated 5361KB to compile int io.github.jaredmdobson.concentus.CeltEncoder.celt_encode_with_ec(short[], int, int, byte[], int, int, io.github.jaredmdobson.concentus.EntropyCoder)
+12-30 09:23:20.959  6882  6882 D AndroidRuntime: Shutting down VM
+12-30 09:23:22.468  7029  7029 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:22.470  7029  7029 I AndroidRuntime: Using default boot image
+12-30 09:23:22.470  7029  7029 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:22.702  7029  7029 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:26.220  7029  7029 D AndroidRuntime: Shutting down VM
+12-30 09:23:26.637  7093  7093 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:26.845  7114  7114 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:33.902  7195  7195 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:34.063  7214  7214 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:34.160  7231  7231 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:34.210  7249  7249 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:35.902  7280  7280 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:35.968  7297  7297 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:36.027  7314  7314 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 09:23:37.146  7356  7356 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:37.169  7356  7356 I AndroidRuntime: Using default boot image
+12-30 09:23:37.169  7356  7356 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:37.586  7356  7356 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:38.094   480   536 I AppsFilter: interaction: PackageSetting{6ce13e6 kz.alish.craftofon/10174} -> PackageSetting{67da8b com.google.android.googlequicksearchbox/10113} BLOCKED
+12-30 09:23:42.208  7356  7356 D AndroidRuntime: Shutting down VM
+12-30 09:23:43.283   417  2657 I CameraService: CameraService::connect call (PID 3426 "kz.alish.craftofon", camera ID 1) and Camera API version 1
+12-30 09:23:43.302   417  2657 I Camera2ClientBase: Camera 1: Opened. Client: kz.alish.craftofon (PID 3426, UID 10174)
+12-30 09:23:45.105  3426  3442 I alish.craftofon: Background concurrent copying GC freed 60158(4907KB) AllocSpace objects, 6(348KB) LOS objects, 49% free, 6119KB/11MB, paused 19us,13us total 176.085ms
+12-30 09:23:51.191  3426  3442 I alish.craftofon: Background concurrent copying GC freed 86014(7081KB) AllocSpace objects, 14(816KB) LOS objects, 49% free, 5815KB/11MB, paused 26us,10us total 392.364ms
+12-30 09:23:52.117  7443  7443 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:52.139  7443  7443 I AndroidRuntime: Using default boot image
+12-30 09:23:52.139  7443  7443 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:52.841  7443  7443 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:23:53.341  3426  3441 I alish.craftofon: Compiler allocated 5428KB to compile int io.github.jaredmdobson.concentus.CeltEncoder.celt_encode_with_ec(short[], int, int, byte[], int, int, io.github.jaredmdobson.concentus.EntropyCoder)
+12-30 09:23:56.259  7443  7443 D AndroidRuntime: Shutting down VM
+12-30 09:23:59.402  7473  7473 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:23:59.406  7473  7473 I AndroidRuntime: Using default boot image
+12-30 09:23:59.406  7473  7473 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:23:59.540  7473  7473 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:02.238  7473  7473 D AndroidRuntime: Shutting down VM
+12-30 09:24:03.946  7496  7496 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:03.950  7496  7496 I AndroidRuntime: Using default boot image
+12-30 09:24:03.950  7496  7496 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:04.022  7496  7496 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:05.296  7496  7496 D AndroidRuntime: Shutting down VM
+12-30 09:24:06.568  3426  4539 I Craftofon: звук: отправлено 2349, сыграно 2140
+12-30 09:24:06.574  3426  3426 I Craftofon: видео: отправлено 130, принято 207
+12-30 09:24:06.599  3426  3441 I alish.craftofon: Compiler allocated 4160KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-30 09:24:06.971   417  2879 I Camera2ClientBase: Closed Camera 1. Client was: kz.alish.craftofon (PID 3426, UID 10174)
+12-30 09:24:08.979   480  2132 W NotificationService: Toast already killed. pkg=kz.alish.craftofon token=android.os.BinderProxy@c885067
+12-30 09:24:13.097  7565  7565 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:13.099  7565  7565 I AndroidRuntime: Using default boot image
+12-30 09:24:13.099  7565  7565 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:13.178  7565  7565 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:13.415   480  2564 I ActivityTaskManager: START u0 {act=ring flg=0x10000000 cmp=kz.alish.craftofon/.app.MainActivity (has extras)} from uid 10174
+12-30 09:24:13.539   480  1096 I ActivityTaskManager: Activity reported stop, but no longer stopping: ActivityRecord{3a3cc52 u0 kz.alish.craftofon/.app.MainActivity} t9} RESUMED
+12-30 09:24:13.554  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:24:14.756  7565  7565 D AndroidRuntime: Shutting down VM
+12-30 09:24:16.036  7676  7676 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:16.040  7676  7676 I AndroidRuntime: Using default boot image
+12-30 09:24:16.040  7676  7676 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:16.128  7676  7676 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:17.155  7676  7676 D AndroidRuntime: Shutting down VM
+12-30 09:24:18.169   417   571 I CameraService: CameraService::connect call (PID 3426 "kz.alish.craftofon", camera ID 1) and Camera API version 1
+12-30 09:24:18.173   417   571 I Camera2ClientBase: Camera 1: Opened. Client: kz.alish.craftofon (PID 3426, UID 10174)
+12-30 09:24:18.436   480  2561 I MediaFocusControl: requestAudioFocus() from uid/pid 10174/3426 AA=USAGE_VOICE_COMMUNICATION/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@25bf680 callingPack=kz.alish.craftofon req=2 flags=0x0 sdk=33
+12-30 09:24:19.683  3426  3442 I alish.craftofon: Background young concurrent copying GC freed 31540(2318KB) AllocSpace objects, 8(464KB) LOS objects, 13% free, 7084KB/8152KB, paused 55us,11us total 188.369ms
+12-30 09:24:27.448  3426  4539 I Craftofon: звук: отправлено 2742, сыграно 2545
+12-30 09:24:27.451  3426  3426 I Craftofon: видео: отправлено 50, принято 260
+12-30 09:24:27.832   417  2166 I Camera2ClientBase: Closed Camera 1. Client was: kz.alish.craftofon (PID 3426, UID 10174)
+12-30 09:24:29.800   480  1653 W NotificationService: Toast already killed. pkg=kz.alish.craftofon token=android.os.BinderProxy@f1bdb5c
+12-30 09:24:30.351   480  1653 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kz.alish.craftofon/.app.MainActivity} from uid 2000
+12-30 09:24:32.406  7795  7795 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:32.410  7795  7795 I AndroidRuntime: Using default boot image
+12-30 09:24:32.410  7795  7795 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:32.584  7795  7795 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:33.672  7795  7795 D AndroidRuntime: Shutting down VM
+12-30 09:24:34.708  7827  7827 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:34.712  7827  7827 I AndroidRuntime: Using default boot image
+12-30 09:24:34.712  7827  7827 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:34.789  7827  7827 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:35.843  7827  7827 D AndroidRuntime: Shutting down VM
+12-30 09:24:37.419  7852  7852 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:37.421  7852  7852 I AndroidRuntime: Using default boot image
+12-30 09:24:37.421  7852  7852 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:37.475  7852  7852 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:38.600  7852  7852 D AndroidRuntime: Shutting down VM
+12-30 09:24:39.133   480   570 W NotificationService: Toast already killed. pkg=kz.alish.craftofon token=android.os.BinderProxy@b3b9967
+12-30 09:24:41.572  7901  7901 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:41.575  7901  7901 I AndroidRuntime: Using default boot image
+12-30 09:24:41.575  7901  7901 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:41.636  7901  7901 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:42.654  7901  7901 D AndroidRuntime: Shutting down VM
+12-30 09:24:45.649  7929  7929 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:45.651  7929  7929 I AndroidRuntime: Using default boot image
+12-30 09:24:45.651  7929  7929 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:45.718  7929  7929 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:46.741  7929  7929 D AndroidRuntime: Shutting down VM
+12-30 09:24:48.327  7960  7960 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:48.329  7960  7960 I AndroidRuntime: Using default boot image
+12-30 09:24:48.329  7960  7960 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:48.419  7960  7960 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:49.577  7960  7960 D AndroidRuntime: Shutting down VM
+12-30 09:24:50.473   480   900 D CoreBackPreview: Window{885df2f u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4922a41, mPriority=0}
+12-30 09:24:50.598  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:24:52.322  7989  7989 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:24:52.325  7989  7989 I AndroidRuntime: Using default boot image
+12-30 09:24:52.325  7989  7989 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:24:52.394  7989  7989 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:24:53.422  7989  7989 D AndroidRuntime: Shutting down VM
+12-30 09:24:54.267   480   872 D CoreBackPreview: Window{885df2f u0 kz.alish.craftofon/kz.alish.craftofon.app.MainActivity}: Setting back callback null
+12-30 09:24:54.272   480   857 W InputManager-JNI: Input channel object '885df2f kz.alish.craftofon/kz.alish.craftofon.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 09:24:54.309  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:24:59.029   480  2551 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=kz.alish.craftofon/.app.MainActivity} from uid 2000
+12-30 09:24:59.189   480   502 W ziparchive: Unable to open '/data/app/~~pC9gBudF1k6855lSRewnmA==/kz.alish.craftofon-bHOtkU6r3SWmXxQovwR1Bg==/base.dm': No such file or directory
+12-30 09:24:59.219  1489  1489 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=kz.alish.craftofon fieldId=-1 fieldName=null extras=null}, false)
+12-30 09:25:01.085  8038  8038 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:25:01.088  8038  8038 I AndroidRuntime: Using default boot image
+12-30 09:25:01.088  8038  8038 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:25:01.145  8038  8038 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:25:02.158  8038  8038 D AndroidRuntime: Shutting down VM
+12-30 09:25:03.756  8063  8063 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:25:03.758  8063  8063 I AndroidRuntime: Using default boot image
+12-30 09:25:03.758  8063  8063 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:25:03.813  8063  8063 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:25:04.825  8063  8063 D AndroidRuntime: Shutting down VM
+12-30 09:25:05.555   480  2551 I MediaFocusControl: requestAudioFocus() from uid/pid 10174/3426 AA=USAGE_VOICE_COMMUNICATION/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@25bf680 callingPack=kz.alish.craftofon req=2 flags=0x0 sdk=33
+12-30 09:25:06.387  8087  8087 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:25:06.394  8087  8087 I AndroidRuntime: Using default boot image
+12-30 09:25:06.394  8087  8087 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:25:06.492  8087  8087 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:25:08.583  8087  8087 D AndroidRuntime: Shutting down VM
+12-30 09:25:09.479  8106  8106 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 09:25:09.481  8106  8106 I AndroidRuntime: Using default boot image
+12-30 09:25:09.481  8106  8106 I AndroidRuntime: Leaving lock profiling enabled
+12-30 09:25:09.550  8106  8106 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 09:25:11.589  8106  8106 D AndroidRuntime: Shutting down VM
+12-30 09:25:12.467  3426  4539 I Craftofon: звук: отправлено 3080, сыграно 2817
