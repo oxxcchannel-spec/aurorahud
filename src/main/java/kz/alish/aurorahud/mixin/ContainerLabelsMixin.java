@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Подписи контейнеров светлым текстом (ванильный тёмно-серый не читается на тёмной панели). */
 @Mixin({AbstractContainerScreen.class, InventoryScreen.class})
 public abstract class ContainerLabelsMixin {
-	@Inject(method = "renderLabels", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
 	private void aurora$labels(GuiGraphicsExtractor g, int mx, int my, CallbackInfo ci) {
 		if (UiStyle.labels((AbstractContainerScreen<?>) (Object) this, g)) ci.cancel();
 	}

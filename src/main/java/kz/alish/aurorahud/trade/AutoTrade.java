@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -45,7 +45,7 @@ public final class AutoTrade {
 								mc.gui.setScreen(new kz.alish.aurorahud.sort.SortScreen());
 							}))
 					.bounds(a.aurora$getLeftPos(), a.aurora$getTopPos() + a.aurora$getImageHeight() + 4, a.aurora$getImageWidth(), 18).build();
-			Screens.getButtons(chest).add(b);
+			Screens.getWidgets(chest).add(b);
 		});
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof MerchantScreen ms) || settings == null || !settings.enabled.on() || !HudManager.get().masterOn()) return;
@@ -54,8 +54,8 @@ public final class AutoTrade {
 			int x = a.aurora$getLeftPos() + a.aurora$getImageWidth() - 132, y = a.aurora$getTopPos() - 22;
 			oneBtn = Button.builder(Component.literal("⟳ Авто: выбранная"), b -> toggle(ms, Mode.ONE)).bounds(x, y, 80, 18).build();
 			allBtn = Button.builder(Component.literal("⟳ Все"), b -> toggle(ms, Mode.ALL)).bounds(x + 82, y, 50, 18).build();
-			Screens.getButtons(ms).add(oneBtn);
-			Screens.getButtons(ms).add(allBtn);
+			Screens.getWidgets(ms).add(oneBtn);
+			Screens.getWidgets(ms).add(allBtn);
 		});
 	}
 
@@ -80,7 +80,7 @@ public final class AutoTrade {
 
 	private static void stop(String why) {
 		if (mode != Mode.OFF && why != null) {
-			Minecraft.getInstance().gui.setOverlayMessage(Component.literal("Автоторговля: " + why + (done > 0 ? " · сделок: " + done : "")), false);
+			Minecraft.getInstance().gui.hud.setOverlayMessage(Component.literal("Автоторговля: " + why + (done > 0 ? " · сделок: " + done : "")), false);
 		}
 		mode = Mode.OFF;
 		labels();
@@ -133,7 +133,7 @@ public final class AutoTrade {
 				}
 				break;
 			}
-			mc.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, ClickType.QUICK_MOVE, mc.player);
+			mc.gameMode.handleContainerInput(menu.containerId, 2, 0, ContainerInput.QUICK_MOVE, mc.player);
 			done++;
 			misses = 0;
 			justTook = true;

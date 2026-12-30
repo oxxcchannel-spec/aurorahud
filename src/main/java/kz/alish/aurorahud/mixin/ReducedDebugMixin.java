@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** В режиме съёмки F3 без координат. */
 @Mixin(Minecraft.class)
 public class ReducedDebugMixin {
-	@Inject(method = "showOnlyReducedInfo", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "showOnlyReducedInfo", at = @At("HEAD"), cancellable = true)
 	private void aurora$reduced(CallbackInfoReturnable<Boolean> cir) {
 		if (Filming.coords()) cir.setReturnValue(true);
 	}

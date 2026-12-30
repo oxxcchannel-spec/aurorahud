@@ -417,7 +417,7 @@ public final class BotBrain {
 		// новичок иногда машет мимо
 		if (!canHit) {
 			if (ready && dist < d.reach + 0.9 && whiff == 0 && chance(0.05f * (1 - d.tricks))) {
-				bot.swing(InteractionHand.MAIN_HAND);
+				bot.swing(InteractionHand.MAIN_HAND, bot.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), true);
 				bot.resetAttackStrengthTicker();
 				whiff = 20;
 			}

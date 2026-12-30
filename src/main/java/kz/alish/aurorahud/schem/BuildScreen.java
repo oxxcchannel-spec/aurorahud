@@ -273,7 +273,7 @@ public class BuildScreen extends UiScreen {
 
 	private static boolean hasShift() {
 		long win = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-		return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.InputConstants.KEY_LSHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
 	}
 
 	// ---------------- материалы

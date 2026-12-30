@@ -73,7 +73,7 @@ public final class VanillaPreset {
 		o.enableVsync().set(false);
 		o.menuBackgroundBlurriness().set(0);
 		o.save();
-		if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
+		if (mc.levelRenderer != null) mc.levelExtractor.allChanged();
 		return (hard ? "Жёсткий" : "Сбалансированный") + " пресет применён: прорисовка " + o.renderDistance().get() + ", облака и тени выкл.";
 	}
 
@@ -100,7 +100,7 @@ public final class VanillaPreset {
 			}
 			mc.options.save();
 			Files.deleteIfExists(file());
-			if (mc.levelRenderer != null) mc.levelRenderer.allChanged();
+			if (mc.levelRenderer != null) mc.levelExtractor.allChanged();
 			return "Настройки графики возвращены как были";
 		} catch (Exception e) {
 			return "Не удалось вернуть: " + e.getMessage();

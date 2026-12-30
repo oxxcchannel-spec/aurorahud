@@ -2,15 +2,15 @@ package kz.alish.aurorahud.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 
@@ -50,7 +50,8 @@ public final class BlockTextures {
 		int rgb = e.rgb;
 		if (e.tintIndex >= 0) {
 			try {
-				int tint = Minecraft.getInstance().getBlockColors().getColor(st, level, pos, e.tintIndex);
+				var src = Minecraft.getInstance().getBlockColors().getTintSource(st, e.tintIndex);
+				int tint = src == null ? -1 : src.colorInWorld(st, level, pos);
 				if (tint != -1) rgb = multiply(rgb, tint);
 			} catch (Throwable ignored) {
 			}
@@ -67,21 +68,22 @@ public final class BlockTextures {
 				boolean water = st.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
 				return new Entry(water ? 0xFFFFFF : 0xE0641A, water ? 0 : -1);
 			}
-			BlockStateModel model = mc.getBlockRenderer().getBlockModel(st);
+			BlockStateModel model = mc.getModelManager().getBlockStateModelSet().get(st);
 			TextureAtlasSprite sprite = null;
 			int tint = -1;
-			List<BlockModelPart> parts = model.collectParts(RANDOM);
+			List<BlockStateModelPart> parts = new java.util.ArrayList<>();
+			model.collectParts(RANDOM, parts);
 			outer:
 			for (Direction d : new Direction[]{Direction.UP, null}) {
-				for (BlockModelPart part : parts) {
+				for (BlockStateModelPart part : parts) {
 					for (BakedQuad q : part.getQuads(d)) {
-						sprite = q.sprite();
-						tint = q.tintIndex();
+						sprite = q.materialInfo().sprite();
+						tint = q.materialInfo().tintIndex();
 						break outer;
 					}
 				}
 			}
-			if (sprite == null) sprite = model.particleIcon();
+			if (sprite == null) sprite = model.particleMaterial().sprite();
 			if (sprite == null) return new Entry(fb, -1);
 			Integer avg = SPRITES.computeIfAbsent(sprite.contents().name(), BlockTextures::average);
 			if (avg == null || avg == -1) return new Entry(fb, -1);

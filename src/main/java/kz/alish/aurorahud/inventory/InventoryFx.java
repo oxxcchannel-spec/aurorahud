@@ -7,7 +7,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.DrawItemStackOverlayCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.ExtractItemDecorationsCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -50,7 +50,7 @@ public final class InventoryFx {
 			if (!(screen instanceof AbstractContainerScreen<?> cs)) return;
 			long openedAt = System.nanoTime();
 			boolean[] pushed = {false};
-			ScreenEvents.beforeRender(screen).register((s, g, mx, my, td) -> {
+			ScreenEvents.beforeExtract(screen).register((s, g, mx, my, td) -> {
 				pushed[0] = false;
 				if (!on() || !settings.openAnim.on()) return;
 				float t = (System.nanoTime() - openedAt) / 1_000_000_000f / settings.openTime.f();
@@ -62,7 +62,7 @@ public final class InventoryFx {
 				g.pose().translate(-s.width / 2f, -s.height / 2f);
 				pushed[0] = true;
 			});
-			ScreenEvents.afterRender(screen).register((s, g, mx, my, td) -> {
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, td) -> {
 				if (pushed[0]) {
 					g.pose().popMatrix();
 					pushed[0] = false;
@@ -77,7 +77,7 @@ public final class InventoryFx {
 			});
 		});
 
-		DrawItemStackOverlayCallback.EVENT.register(InventoryFx::itemOverlay);
+		ExtractItemDecorationsCallback.EVENT.register(InventoryFx::itemOverlay);
 		ItemTooltipCallback.EVENT.register((stack, ctx, type, lines) -> {
 			if (on()) tooltip(stack, lines);
 		});

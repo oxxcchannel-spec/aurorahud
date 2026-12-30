@@ -3,11 +3,9 @@ package kz.alish.aurorahud.music;
 import kz.alish.aurorahud.AuroraHud;
 import kz.alish.aurorahud.render.Anim;
 import kz.alish.aurorahud.render.Colors;
-import kz.alish.aurorahud.render.TextBatch;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -58,7 +56,7 @@ public final class LyricWorld {
 	private static final List<Stamp> STAMPS = new ArrayList<>();
 	private static boolean failed;
 	/** Боковые слои рисуются раньше лицевых, чтобы края букв смешивались правильно. */
-	private static final TextBatch SIDE = new TextBatch(), FRONT = new TextBatch();
+	private static final int SIDE = 0, FRONT = 1;
 
 	private LyricWorld() {
 	}
@@ -71,7 +69,7 @@ public final class LyricWorld {
 		return Music.settings;
 	}
 
-	public static void render(WorldRenderContext ctx) {
+	public static void render(WorldDraw ctx) {
 		if (failed || !Music.on() || !s().anyWorld()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
@@ -83,7 +81,7 @@ public final class LyricWorld {
 		}
 	}
 
-	private static void draw(WorldRenderContext ctx, Minecraft mc) {
+	private static void draw(WorldDraw ctx, Minecraft mc) {
 		long ns = System.nanoTime();
 		float dt = Math.min(0.1f, (ns - lastNs) / 1e9f);
 		lastNs = ns;
@@ -98,8 +96,6 @@ public final class LyricWorld {
 			SKY.clear();
 			kLine = gLine = -2;
 			STAMPS.clear();
-			SIDE.reset();
-			FRONT.reset();
 		}
 		boolean has = song != null && !song.lines().isEmpty() && Music.track() != null;
 		shown = Anim.approach(shown, has && Music.playing() ? 1 : has ? 0.45f : 0, 5, dt);
@@ -114,18 +110,10 @@ public final class LyricWorld {
 		int cur = song.at(now);
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
-		MultiBufferSource buf = FRONT;
+		WorldDraw buf = ctx;
 		if (s().sky.on()) sky(mc, buf, cam, song, cur, now, pt, dt);
-		flush();
 		if (s().ground.on()) ground(mc, buf, cam, song, cur, now, pt);
-		flush();
 		if (s().karaoke.on()) karaoke(mc, buf, cam, song, cur, now, pt, dt);
-		flush();
-	}
-
-	private static void flush() {
-		SIDE.flush();
-		FRONT.flush();
 	}
 
 	// ------------------------------------------------------------------ буквы
@@ -178,13 +166,13 @@ public final class LyricWorld {
 				(float) n.x, (float) n.y, (float) n.z, 0, (float) p.x, (float) p.y, (float) p.z, 1).scale(s, -s, s);
 	}
 
-	private static void text(MultiBufferSource buf, Matrix4f m, FormattedCharSequence t, float x, float y, int c, boolean through) {
+	private static void text(WorldDraw buf, int layer, Matrix4f m, FormattedCharSequence t, float x, float y, int c, boolean through) {
 		if (Colors.a(c) < 6) return;
-		Minecraft.getInstance().font.drawInBatch(t, x, y, c, false, m, buf, through ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, FULL_BRIGHT);
+		buf.text(m, t, x, y, c, through, FULL_BRIGHT, layer);
 	}
 
 	/** Слово с объёмом: несколько тёмных слоёв сзади и цветной спереди; спетая часть залита цветом. */
-	private static void word(MultiBufferSource buf, Matrix4f base, Glyphs g, float x, float y, float fill, int sung, int rest, float alpha, float scale, boolean through) {
+	private static void word(WorldDraw buf, Matrix4f base, Glyphs g, float x, float y, float fill, int sung, int rest, float alpha, float scale, boolean through) {
 		Matrix4f m = base;
 		if (scale != 1f) {
 			m = new Matrix4f(base).translate(x + g.width / 2f, y + 4, 0).scale(scale, scale, 1).translate(-(x + g.width / 2f), -(y + 4), 0);
@@ -196,18 +184,18 @@ public final class LyricWorld {
 			Matrix4f bm = new Matrix4f(m);
 			for (int i = 2; i >= 1; i--) {
 				Matrix4f lm = bm.translate(0, 0, -depth * 0.65f * i, new Matrix4f());
-				text(SIDE, lm, g.all, x + depth * 0.33f * i, y + depth * 0.33f * i, side, through);
+				text(buf, SIDE, lm, g.all, x + depth * 0.33f * i, y + depth * 0.33f * i, side, through);
 			}
 		}
 		if (front != 0) {
-			text(buf, m, g.all, x, y, Colors.mulAlpha(front, alpha), through);
+			text(buf, FRONT, m, g.all, x, y, Colors.mulAlpha(front, alpha), through);
 			return;
 		}
 		float edge = fill * g.ch.length;
 		for (int i = 0; i < g.ch.length; i++) {
 			float k = Math.max(0, Math.min(1, edge - i));
 			float lift = (float) Math.sin(Math.PI * Math.min(1, Math.max(0, (edge - i + 0.6f) / 2.2f))) * 0.9f;
-			text(buf, m, g.ch[i], x + g.x[i], y - lift, Colors.mulAlpha(Colors.lerp(rest, sung, k), alpha), through);
+			text(buf, FRONT, m, g.ch[i], x + g.x[i], y - lift, Colors.mulAlpha(Colors.lerp(rest, sung, k), alpha), through);
 		}
 	}
 
@@ -217,7 +205,7 @@ public final class LyricWorld {
 		return (now - w.start()) / (float) (w.end() - w.start());
 	}
 
-	private static float rows(MultiBufferSource buf, Matrix4f m, Layout l, float top, long now, int sung, int rest, float alpha, boolean through, boolean pop) {
+	private static float rows(WorldDraw buf, Matrix4f m, Layout l, float top, long now, int sung, int rest, float alpha, boolean through, boolean pop) {
 		float y = top;
 		for (Row r : l.rows) {
 			for (int i = 0; i < r.words.size(); i++) {
@@ -237,7 +225,7 @@ public final class LyricWorld {
 
 	// ------------------------------------------------------------------ караоке
 
-	private static void karaoke(Minecraft mc, MultiBufferSource buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt, float dt) {
+	private static void karaoke(Minecraft mc, WorldDraw buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt, float dt) {
 		var p = mc.player;
 		float yaw = p.getViewYRot(pt), pitch = p.getViewXRot(pt);
 		boolean mirror = mc.options.getCameraType().isMirrored();
@@ -317,7 +305,7 @@ public final class LyricWorld {
 
 	// ------------------------------------------------------------------ на блоках
 
-	private static void ground(Minecraft mc, MultiBufferSource buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt) {
+	private static void ground(Minecraft mc, WorldDraw buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt) {
 		if (cur != gLine) {
 			gLine = cur;
 			if (cur >= 0 && now < song.lines().get(cur).end()) {
@@ -431,7 +419,7 @@ public final class LyricWorld {
 
 	private static final Map<Lyrics.Line, Layout> SKY = new HashMap<>();
 
-	private static void sky(Minecraft mc, MultiBufferSource buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt, float dt) {
+	private static void sky(Minecraft mc, WorldDraw buf, Vec3 cam, Lyrics.Song song, int cur, long now, float pt, float dt) {
 		float yaw = mc.player.getViewYRot(pt);
 		if (Float.isNaN(sYaw)) sYaw = yaw;
 		// буквы висят на месте и догоняют взгляд, только если ты сильно отвернулся

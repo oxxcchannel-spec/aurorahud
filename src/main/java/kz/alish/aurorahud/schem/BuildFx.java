@@ -10,13 +10,13 @@ import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.map.MapStorage;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Theme;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -244,7 +244,7 @@ public final class BuildFx {
 	}
 
 	static void msg(String s) {
-		Minecraft.getInstance().gui.setOverlayMessage(Component.literal(s), false);
+		Minecraft.getInstance().gui.hud.setOverlayMessage(Component.literal(s), false);
 	}
 
 	public static BlockPos target(Minecraft mc) {
@@ -376,7 +376,7 @@ public final class BuildFx {
 		for (int i = 9; i < 36; i++) {
 			if (inv.getItem(i).is(need)) {
 				// ячейки 9–35 инвентаря совпадают с номерами слотов меню инвентаря
-				mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, i, inv.getSelectedSlot(), ClickType.SWAP, mc.player);
+				mc.gameMode.handleContainerInput(mc.player.inventoryMenu.containerId, i, inv.getSelectedSlot(), ContainerInput.SWAP, mc.player);
 				return;
 			}
 		}
@@ -397,7 +397,7 @@ public final class BuildFx {
 
 	// ------------------------------------------------------------------ отрисовка
 
-	public static void renderWorld(WorldRenderContext ctx) {
+	public static void renderWorld(WorldDraw ctx) {
 		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;

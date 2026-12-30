@@ -52,7 +52,7 @@ public class ClockModule extends HudModule {
 	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int width = w.i(), h = height(ctx);
 		Draw.panel(g, 0, 0, width, h);
-		long t = ctx.mc.level == null ? 6000 : ctx.mc.level.getDayTime();
+		long t = ctx.mc.level == null ? 6000 : ctx.mc.level.getOverworldClockTime();
 		long dt = Math.floorMod(t, 24000L);
 		float cx = width / 2f, cy = width / 2f + 2, r = width / 2f - 8;
 

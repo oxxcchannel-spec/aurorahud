@@ -6,7 +6,7 @@ import com.mojang.math.Axis;
 import kz.alish.aurorahud.AuroraHud;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Colors;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -46,7 +46,7 @@ public final class CosmeticsRender {
 		return ANIM.computeIfAbsent(p.getUUID(), k -> new Anim());
 	}
 
-	public static void render(WorldRenderContext ctx) {
+	public static void render(WorldDraw ctx) {
 		CosmeticsSettings s = CosmeticsFx.settings;
 		if (failed || s == null || !HudManager.get().masterOn()) return;
 		Minecraft mc = Minecraft.getInstance();
@@ -76,7 +76,7 @@ public final class CosmeticsRender {
 		}
 	}
 
-	private static void drawPet(WorldRenderContext ctx, Minecraft mc, Look l) {
+	private static void drawPet(WorldDraw ctx, Minecraft mc, Look l) {
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
 		Vec3 pos = CosmeticsFx.voxelPos(pt);
@@ -92,7 +92,7 @@ public final class CosmeticsRender {
 	}
 
 	/** Питомец из кубиков у другого игрока: плавно следует за ним сбоку. */
-	private static void drawRemotePet(WorldRenderContext ctx, Minecraft mc, AbstractClientPlayer p, Look l) {
+	private static void drawRemotePet(WorldDraw ctx, Minecraft mc, AbstractClientPlayer p, Look l) {
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Anim a = anim(p);
 		Vec3 pp = p.getPosition(pt);
@@ -113,7 +113,7 @@ public final class CosmeticsRender {
 		VoxelPets.draw(v, ps, l.pet, l.petBody, l.petAccent, time);
 	}
 
-	private static void draw(WorldRenderContext ctx, Minecraft mc, Player p, Look l) {
+	private static void draw(WorldDraw ctx, Minecraft mc, Player p, Look l) {
 		if (l.wings == CosmeticsSettings.Wings.NONE && l.head == CosmeticsSettings.Head.NONE
 				&& l.back == CosmeticsSettings.Back.NONE && l.orbit == CosmeticsSettings.Orbit.NONE) return;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);

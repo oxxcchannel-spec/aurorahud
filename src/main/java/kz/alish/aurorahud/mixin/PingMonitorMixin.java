@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PingDebugMonitor.class)
 public class PingMonitorMixin {
-	@Inject(method = "onPongReceived", at = @At("HEAD"), require = 0)
+	@Inject(method = "onPongReceived", at = @At("HEAD"))
 	private void aurora$pong(ClientboundPongResponsePacket p, CallbackInfo ci) {
 		PingTracker.onPong(p.time());
 	}

@@ -186,24 +186,24 @@ public final class CosmeticsFx {
 
 	private static EntityType<? extends Entity> typeOf(CosmeticsSettings.Pet p) {
 		return switch (p) {
-			case ALLAY -> EntityType.ALLAY;
-			case BEE -> EntityType.BEE;
-			case VEX -> EntityType.VEX;
-			case BAT -> EntityType.BAT;
-			case PARROT -> EntityType.PARROT;
-			case PHANTOM -> EntityType.PHANTOM;
-			case AXOLOTL -> EntityType.AXOLOTL;
-			case FOX -> EntityType.FOX;
-			case CAT -> EntityType.CAT;
-			case WOLF -> EntityType.WOLF;
-			case SHEEP -> EntityType.SHEEP;
-			case CHICKEN -> EntityType.CHICKEN;
-			case RABBIT -> EntityType.RABBIT;
-			case FROG -> EntityType.FROG;
-			case SLIME -> EntityType.SLIME;
-			case SNOW_GOLEM -> EntityType.SNOW_GOLEM;
-			case HAPPY_GHAST -> EntityType.HAPPY_GHAST;
-			case SPIRIT, CUBE_SLIME, DRAGON, GHOST -> EntityType.ARMOR_STAND; // невидимая подставка только для имени
+			case ALLAY -> net.minecraft.world.entity.EntityTypes.ALLAY;
+			case BEE -> net.minecraft.world.entity.EntityTypes.BEE;
+			case VEX -> net.minecraft.world.entity.EntityTypes.VEX;
+			case BAT -> net.minecraft.world.entity.EntityTypes.BAT;
+			case PARROT -> net.minecraft.world.entity.EntityTypes.PARROT;
+			case PHANTOM -> net.minecraft.world.entity.EntityTypes.PHANTOM;
+			case AXOLOTL -> net.minecraft.world.entity.EntityTypes.AXOLOTL;
+			case FOX -> net.minecraft.world.entity.EntityTypes.FOX;
+			case CAT -> net.minecraft.world.entity.EntityTypes.CAT;
+			case WOLF -> net.minecraft.world.entity.EntityTypes.WOLF;
+			case SHEEP -> net.minecraft.world.entity.EntityTypes.SHEEP;
+			case CHICKEN -> net.minecraft.world.entity.EntityTypes.CHICKEN;
+			case RABBIT -> net.minecraft.world.entity.EntityTypes.RABBIT;
+			case FROG -> net.minecraft.world.entity.EntityTypes.FROG;
+			case SLIME -> net.minecraft.world.entity.EntityTypes.SLIME;
+			case SNOW_GOLEM -> net.minecraft.world.entity.EntityTypes.SNOW_GOLEM;
+			case HAPPY_GHAST -> net.minecraft.world.entity.EntityTypes.HAPPY_GHAST;
+			case SPIRIT, CUBE_SLIME, DRAGON, GHOST -> net.minecraft.world.entity.EntityTypes.ARMOR_STAND; // невидимая подставка только для имени
 			default -> null;
 		};
 	}
@@ -267,7 +267,7 @@ public final class CosmeticsFx {
 			e.setNoGravity(true);
 			e.noPhysics = true;
 			e.setSilent(true);
-			e.setInvulnerable(true);
+			e.setPermanentlyInvulnerable(true);
 			if (e instanceof Mob m) m.setNoAi(true);
 			if (want.voxel()) e.setInvisible(true);
 			lastSize = -1;

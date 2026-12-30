@@ -121,7 +121,7 @@ public class TargetModule extends BarModule {
 		}
 		g.pose().pushMatrix();
 		g.pose().translate(0, ns);
-		super.extractRenderState(g, ctx);
+		super.render(g, ctx);
 		g.pose().popMatrix();
 
 		// цифры урона

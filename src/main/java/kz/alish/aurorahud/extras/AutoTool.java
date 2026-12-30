@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -73,7 +73,7 @@ public final class AutoTool {
 		}
 		if (fromInv >= 0) {
 			if (prevSlot < 0) prevSlot = cur;
-			mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, fromInv, cur, ClickType.SWAP, p);
+			mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, fromInv, cur, ContainerInput.SWAP, p);
 		} else if (best >= 0 && best != cur) {
 			if (prevSlot < 0) prevSlot = cur;
 			inv.setSelectedSlot(best);

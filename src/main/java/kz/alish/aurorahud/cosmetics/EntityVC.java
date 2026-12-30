@@ -3,7 +3,7 @@ package kz.alish.aurorahud.cosmetics;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import kz.alish.aurorahud.AuroraHud;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -26,7 +26,7 @@ public final class EntityVC implements VertexConsumer {
 		this.light = light;
 	}
 
-	public static VertexConsumer of(MultiBufferSource src, Vec3 at) {
+	public static VertexConsumer of(WorldDraw src, Vec3 at) {
 		return new EntityVC(src.getBuffer(RenderTypes.entityTranslucent(WHITE)), lightAt(at));
 	}
 
@@ -77,6 +77,11 @@ public final class EntityVC implements VertexConsumer {
 
 	@Override
 	public VertexConsumer setUv2(int u, int v) {
+		return this;
+	}
+
+	@Override
+	public VertexConsumer setUv3(float u, float v) {
 		return this;
 	}
 

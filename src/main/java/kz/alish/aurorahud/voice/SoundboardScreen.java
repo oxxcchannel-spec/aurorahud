@@ -254,7 +254,7 @@ public class SoundboardScreen extends UiScreen {
 			refreshed = System.currentTimeMillis();
 		}
 		int y0 = top - Math.round(scroll);
-		button(g, wx + 12, y0, 130, 18, "Открыть папку", false, () -> Util.getPlatform().openPath(VoiceFx.folder()));
+		button(g, wx + 12, y0, 130, 18, "Открыть папку", false, () -> com.mojang.blaze3d.Blaze3D.openPath(VoiceFx.folder()));
 		Draw.textScaled(g, "Положи туда MP3 или WAV — они появятся здесь", wx + 150, y0 + 6, 0.8f, UI_DIM, false);
 		int gap = 6, cols = Math.max(2, (ww - 24) / 145), w = (ww - 24 - gap * (cols - 1)) / cols;
 		for (int i = 0; i < files.size(); i++) {

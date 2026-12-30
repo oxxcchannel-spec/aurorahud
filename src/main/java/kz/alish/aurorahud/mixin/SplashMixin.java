@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SplashRenderer.class)
 public abstract class SplashMixin {
-	@Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void aurora$splash(GuiGraphicsExtractor g, int w, Font font, float a, CallbackInfo ci) {
 		if (MenuFx.ownTitle()) ci.cancel();
 	}

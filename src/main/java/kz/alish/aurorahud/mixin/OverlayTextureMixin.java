@@ -17,7 +17,7 @@ public abstract class OverlayTextureMixin {
 	@Final
 	private DynamicTexture texture;
 
-	@Inject(method = "<init>", at = @At("TAIL"), require = 0)
+	@Inject(method = "<init>", at = @At("TAIL"))
 	private void aurora$init(CallbackInfo ci) {
 		CombatFx.overlay = texture;
 	}

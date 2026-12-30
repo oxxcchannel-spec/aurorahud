@@ -51,7 +51,7 @@ final class Duel {
 	final int count, rounds;
 	private final Arena arena;
 	private final List<AuroraBot> bots = new ArrayList<>();
-	private final ServerBossEvent bar = new ServerBossEvent(Component.literal("⚔"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
+	private final ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.literal("⚔"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
 	FightStats mine = new FightStats();
 	private State state = State.OVER;
 	private int timer, wins, losses, fight;

@@ -803,7 +803,7 @@ public class ConfigScreen extends UiScreen {
 						Files.createDirectories(kz.alish.aurorahud.cosmetics.CapeImage.dir());
 					} catch (Exception ignored) {
 					}
-					net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.cosmetics.CapeImage.dir());
+					com.mojang.blaze3d.Blaze3D.openPath(kz.alish.aurorahud.cosmetics.CapeImage.dir());
 				});
 			}
 			case "moments" -> bx = chip(g, bx, y, "Папка с метками", false, () -> {
@@ -811,7 +811,7 @@ public class ConfigScreen extends UiScreen {
 					Files.createDirectories(kz.alish.aurorahud.stream.Moments.folder());
 				} catch (Exception ignored) {
 				}
-				net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.stream.Moments.folder());
+				com.mojang.blaze3d.Blaze3D.openPath(kz.alish.aurorahud.stream.Moments.folder());
 			});
 			case "voice" -> bx = chip(g, bx, y, "Звуки и мемы", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
 			default -> {

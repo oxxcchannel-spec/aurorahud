@@ -44,7 +44,7 @@ public class TextInputScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
-		if (e.key() == org.lwjgl.glfw.InputConstants.KEY_RETURN || e.key() == org.lwjgl.glfw.InputConstants.KEY_NUMPADENTER) {
+		if (e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || e.key() == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) {
 			done();
 			return true;
 		}

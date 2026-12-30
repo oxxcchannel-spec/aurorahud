@@ -28,7 +28,7 @@ public final class InvMove {
 		if (active) {
 			for (KeyMapping k : keys) {
 				InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(k);
-				boolean down = key.getType() == InputConstants.Type.KEYBOARD && key.getValue() > 0 && org.lwjgl.glfw.GLFW.glfwGetKey(mc.getWindow().handle(), key.getValue()) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+				boolean down = key.getType() == InputConstants.Type.KEYBOARD && key.getValue() > 0 && com.mojang.blaze3d.platform.InputConstants.isKeyDown(key.getValue());
 				k.setDown(down);
 			}
 			was = true;

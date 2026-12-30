@@ -264,7 +264,7 @@ final class UhcPlay {
 			Predicate<ItemStack> tool = tool(s);
 			if (b.has(tool) && !b.hold(tool)) return false;
 			if (b.aimError > 12 && !s.is(Blocks.COBWEB)) return false;
-			if (t % 4 == 0) bot.swing(InteractionHand.MAIN_HAND);
+			if (t % 4 == 0) bot.swing(InteractionHand.MAIN_HAND, bot.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), true);
 			done += s.getDestroyProgress(bot, bot.level(), at);
 			ServerLevel lv = bot.level();
 			lv.destroyBlockProgress(bot.getId(), at, (int) (done * 10));

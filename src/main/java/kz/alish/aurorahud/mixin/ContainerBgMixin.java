@@ -20,8 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin({ContainerScreen.class, ShulkerBoxScreen.class, HopperScreen.class, DispenserScreen.class, CraftingScreen.class,
 		AbstractFurnaceScreen.class, BrewingStandScreen.class, InventoryScreen.class})
 public abstract class ContainerBgMixin {
-	@Inject(method = "renderBg", at = @At("HEAD"), cancellable = true, require = 0)
-	private void aurora$bg(GuiGraphicsExtractor g, float pt, int mx, int my, CallbackInfo ci) {
+	@Inject(method = "extractBackground", at = @At(value = "INVOKE", target = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = At.Shift.AFTER), cancellable = true)
+	private void aurora$bg(GuiGraphicsExtractor g, int mx, int my, float pt, CallbackInfo ci) {
 		if (UiStyle.containerBg((AbstractContainerScreen<?>) (Object) this, g, mx, my)) ci.cancel();
 	}
 }

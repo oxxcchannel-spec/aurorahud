@@ -174,7 +174,7 @@ final class BotBody {
 		ItemStack st = bot.getItemInHand(hand);
 		if (st.isEmpty() || cooldown(st)) return false;
 		var r = bot.gameMode.useItem(bot, bot.level(), st, hand);
-		if (r.consumesAction() && !bot.isUsingItem()) bot.swing(hand);
+		if (r.consumesAction() && !bot.isUsingItem()) bot.swing(hand, bot.getItemInHand(hand).getAttackAnimation(), true);
 		return r.consumesAction();
 	}
 
@@ -188,7 +188,7 @@ final class BotBody {
 		Vec3 hit = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
 		if (bot.getEyePosition().distanceToSqr(hit) > 5.0 * 5.0) return false;
 		var r = bot.gameMode.useItemOn(bot, bot.level(), st, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, pos, false));
-		if (r.consumesAction()) bot.swing(InteractionHand.MAIN_HAND);
+		if (r.consumesAction()) bot.swing(InteractionHand.MAIN_HAND, bot.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), true);
 		return r.consumesAction();
 	}
 
@@ -259,7 +259,7 @@ final class BotBody {
 		boolean crit = bot.fallDistance > 0 && !bot.onGround() && !bot.isSprinting() && bot.getAttackStrengthScale(0.5f) > 0.9f;
 		if (e instanceof LivingEntity && crit) bot.stats.crits++;
 		bot.attack(e);
-		bot.swing(InteractionHand.MAIN_HAND);
+		bot.swing(InteractionHand.MAIN_HAND, bot.getItemInHand(InteractionHand.MAIN_HAND).getAttackAnimation(), true);
 	}
 
 	/** Удар с подменой: замах одним оружием, урон и чары — другого (пробитие булавы на силе меча). */

@@ -6,7 +6,7 @@ import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.music.Beat;
 import kz.alish.aurorahud.music.Music;
 import kz.alish.aurorahud.render.Colors;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -89,7 +89,7 @@ public final class AmbientFx {
 
 	/** 0 — день, 1 — глубокая ночь. */
 	private static float night(ClientLevel l) {
-		long t = Math.floorMod(l.getDayTime(), 24000L);
+		long t = Math.floorMod(l.getOverworldClockTime(), 24000L);
 		if (t < 12800 || t > 23200) return 0;
 		return Math.min(1, Math.min((t - 12800) / 1400f, (23200 - t) / 1400f));
 	}
@@ -337,7 +337,7 @@ public final class AmbientFx {
 
 	// ------------------------------------------------------------------ рисование
 
-	public static void render(WorldRenderContext ctx) {
+	public static void render(WorldDraw ctx) {
 		if (failed || !HudManager.get().masterOn()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;

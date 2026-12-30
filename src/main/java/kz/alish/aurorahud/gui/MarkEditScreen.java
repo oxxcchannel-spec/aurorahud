@@ -106,7 +106,11 @@ public class MarkEditScreen extends Screen {
 		EditBox b = new EditBox(font, x, y, w, 16, Component.literal(""));
 		b.setMaxLength(9);
 		b.setValue(String.valueOf(v));
-		b.setFilter(s -> s.isEmpty() || s.equals("-") || s.matches("-?\\d{0,8}"));
+		String[] good = {b.getValue()};
+		b.setResponder(s -> {
+			if (s.matches("-?\\d{0,8}")) good[0] = s;
+			else b.setValue(good[0]);
+		});
 		addRenderableWidget(b);
 		return b;
 	}

@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -78,11 +78,11 @@ public final class ChestSorter {
 	}
 
 	private static void msg(String s) {
-		Minecraft.getInstance().gui.setOverlayMessage(Component.literal(s), false);
+		Minecraft.getInstance().gui.hud.setOverlayMessage(Component.literal(s), false);
 	}
 
 	private static void chat(Component c) {
-		if (settings.chatReport.on()) Minecraft.getInstance().gui.getChat().addMessage(c);
+		if (settings.chatReport.on()) Minecraft.getInstance().gui.hud.getChat().addMessage(c);
 	}
 
 	public static void stop(String why) {
@@ -266,7 +266,7 @@ public final class ChestSorter {
 	public static String itemName(String id) {
 		return NAMES.computeIfAbsent(id, k -> {
 			try {
-				return BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(k)).getName().getString();
+				return new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(k))).getHoverName().getString();
 			} catch (Exception e) {
 				return k;
 			}
@@ -300,7 +300,7 @@ public final class ChestSorter {
 	}
 
 	/** Рамки в мире: выбор в меню склада, найденные сундуки, текущий сундук при сортировке. */
-	public static void renderWorld(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext ctx) {
+	public static void renderWorld(kz.alish.aurorahud.render.WorldDraw ctx) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || settings == null || !HudManager.get().masterOn()) return;
 		Vec3 cam = ctx.worldState().cameraRenderState.pos;
@@ -371,7 +371,7 @@ public final class ChestSorter {
 			int id = s.getMenu().containerId;
 			for (int i = 0; i < settings.clicksPerTick.i() && !clicks.isEmpty(); i++) {
 				int[] c = clicks.poll();
-				mc.gameMode.handleInventoryMouseClick(id, c[0], 0, c.length > 1 && c[1] == 1 ? ClickType.QUICK_MOVE : ClickType.PICKUP, mc.player);
+				mc.gameMode.handleContainerInput(id, c[0], 0, c.length > 1 && c[1] == 1 ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP, mc.player);
 			}
 			if (clicks.isEmpty()) {
 				readOpen(mc); // актуальное состояние после кликов

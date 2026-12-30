@@ -5,10 +5,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import kz.alish.aurorahud.compat.Access;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Colors;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.BlockOutlineRenderState;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -46,7 +46,7 @@ public final class WorldFx {
 	// ---------------- обводка блока ----------------
 
 	/** @return true — рисовать и ванильную обводку. */
-	public static boolean beforeOutline(WorldRenderContext ctx, BlockOutlineRenderState st) {
+	public static boolean beforeOutline(WorldDraw ctx, BlockOutlineRenderState st) {
 		if (!on()) return true;
 		WorldSettings s = settings;
 		if (s.outline.is(WorldSettings.Outline.VANILLA)) return true;

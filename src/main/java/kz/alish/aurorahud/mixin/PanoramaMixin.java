@@ -1,23 +1,24 @@
 package kz.alish.aurorahud.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import kz.alish.aurorahud.menu.MenuFx;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.Panorama;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Вместо панорамы — своя сцена (главное меню и все меню до входа в мир). */
-@Mixin(PanoramaRenderer.class)
+@Mixin(Panorama.class)
 public abstract class PanoramaMixin {
-	@Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 0)
-	private void aurora$panorama(GuiGraphicsExtractor g, int w, int h, boolean spin, CallbackInfo ci) {
-		if (MenuFx.replacePanorama(g, w, h)) ci.cancel();
+	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+	private void aurora$panorama(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
+		if (MenuFx.replacePanorama(g, g.guiWidth(), g.guiHeight())) ci.cancel();
 	}
 
-	@Inject(method = "render", at = @At("TAIL"), require = 0)
-	private void aurora$after(GuiGraphicsExtractor g, int w, int h, boolean spin, CallbackInfo ci) {
-		MenuFx.afterPanorama(g, w, h);
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void aurora$after(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
+		MenuFx.afterPanorama(g, g.guiWidth(), g.guiHeight());
 	}
 }

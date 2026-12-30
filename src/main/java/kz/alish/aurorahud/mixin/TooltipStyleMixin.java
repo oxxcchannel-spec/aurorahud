@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TooltipRenderUtil.class)
 public abstract class TooltipStyleMixin {
-	@Inject(method = "renderTooltipBackground", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractTooltipBackground", at = @At("HEAD"), cancellable = true)
 	private static void aurora$tooltip(GuiGraphicsExtractor g, int x, int y, int w, int h, Identifier style, CallbackInfo ci) {
 		// у предметов со своим стилем подсказки (особые тултипы из ресурспаков) оставляем ваниль
 		if (!UiStyle.tooltips() || style != null) return;

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Фон всех стандартных кнопок — в стиле темы. Текст и иконки рисует ванила. */
 @Mixin(AbstractButton.class)
 public abstract class ButtonStyleMixin {
-	@Inject(method = "renderDefaultSprite", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true)
 	private void aurora$button(GuiGraphicsExtractor g, CallbackInfo ci) {
 		if (!UiStyle.buttons()) return;
 		AbstractWidget w = (AbstractWidget) (Object) this;

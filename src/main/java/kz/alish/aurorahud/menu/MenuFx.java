@@ -46,7 +46,7 @@ public final class MenuFx {
 
 		ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
 			if (!(screen instanceof TitleScreen) || !on()) return;
-			var widgets = Screens.getButtons(screen);
+			var widgets = Screens.getWidgets(screen);
 			if (settings.quickJoin.on() && !settings.lastIp.s().isBlank()) {
 				String name = settings.lastName.s().isBlank() ? settings.lastIp.s() : settings.lastName.s();
 				Button b = Button.builder(Component.literal("▶ Продолжить: " + trim(name, 22)), btn -> join(client, screen))
@@ -54,10 +54,10 @@ public final class MenuFx {
 				widgets.add(b);
 			}
 			// другие моды (CineReplay, Mod Menu) добавляют кнопки позже нас — раскладываем на каждом кадре
-			ScreenEvents.beforeRender(screen).register((s, g, mx, my, td) -> {
-				if (on() && settings.leftLayout.on()) layoutTitle(Screens.getButtons(s), s.width, s.height);
+			ScreenEvents.beforeExtract(screen).register((s, g, mx, my, td) -> {
+				if (on() && settings.leftLayout.on()) layoutTitle(Screens.getWidgets(s), s.width, s.height);
 			});
-			ScreenEvents.afterRender(screen).register((s, g, mx, my, td) -> {
+			ScreenEvents.afterExtract(screen).register((s, g, mx, my, td) -> {
 				if (!on()) return;
 				if (settings.customTitle.on()) logo(g, s);
 				if (settings.card.on()) card(g, s);

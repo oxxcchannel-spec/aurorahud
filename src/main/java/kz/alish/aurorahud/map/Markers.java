@@ -8,7 +8,7 @@ import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,7 +57,7 @@ public final class Markers {
 
 	// ---------------- столбы в мире ----------------
 
-	public static void renderWorld(WorldRenderContext ctx) {
+	public static void renderWorld(WorldDraw ctx) {
 		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;

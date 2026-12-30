@@ -8,7 +8,7 @@ import kz.alish.aurorahud.map.Projector;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -213,7 +213,7 @@ public final class ExtrasFx {
 		return Shot.NONE;
 	}
 
-	public static void renderWorld(WorldRenderContext ctx) {
+	public static void renderWorld(WorldDraw ctx) {
 		if (!on() || !cs().trajectories.on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		Player p = mc.player;

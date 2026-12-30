@@ -31,7 +31,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -122,28 +121,31 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.music.Music.stop();
 			kz.alish.aurorahud.map.MapStorage.shutdown();
 		});
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
+		kz.alish.aurorahud.render.WorldDraw draw = new kz.alish.aurorahud.render.WorldDraw(), outline = new kz.alish.aurorahud.render.WorldDraw();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(x -> {
 			long t0 = kz.alish.aurorahud.perf.Prof.start();
+			var c = draw.begin(x);
 			kz.alish.aurorahud.ambient.AmbientFx.render(c);
 			kz.alish.aurorahud.music.LyricWorld.render(c);
+			kz.alish.aurorahud.map.Markers.renderWorld(c);
+			kz.alish.aurorahud.extras.ExtrasFx.renderWorld(c);
+			kz.alish.aurorahud.combat.CombatFx.renderWorld(c);
+			kz.alish.aurorahud.schem.BuildFx.renderWorld(c);
+			kz.alish.aurorahud.sort.ChestSorter.renderWorld(c);
+			kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c);
+			c.end();
 			kz.alish.aurorahud.perf.Prof.end(1, t0);
 		});
 		kz.alish.aurorahud.menu.MenuFx.register();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.map.Markers.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.extras.ExtrasFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.combat.CombatFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		kz.alish.aurorahud.combat.CombatFx.register();
 		kz.alish.aurorahud.trade.AutoTrade.register();
 		kz.alish.aurorahud.sort.ChestSorter.registerEvents();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.schem.BuildFx.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.sort.ChestSorter.renderWorld(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> { long t0 = kz.alish.aurorahud.perf.Prof.start(); kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c); kz.alish.aurorahud.perf.Prof.end(1, t0); });
 		for (kz.alish.aurorahud.vanilla.VanillaElementsSettings.Element el : vanillaUi.elements) {
 			HudElementRegistry.replaceElement(el.id, original -> (graphics, tracker) -> {
 				// компас вверху по центру закрывал полосу босса и боя — опускаем её под него
 				int under = el.id.equals(VanillaHudElements.BOSS_BAR) && hud.masterOn() ? kz.alish.aurorahud.vanilla.VanillaElementsSettings.underCompass(hud) : 0;
 				if (!hud.masterOn() || !el.changed() && under == 0) {
-					original.render(graphics, tracker);
+					original.extractRenderState(graphics, tracker);
 					return;
 				}
 				if (el.hide.on()) return;
@@ -154,7 +156,7 @@ public class AuroraHud implements ClientModInitializer {
 				graphics.pose().scale(s, s);
 				graphics.pose().translate(-px, -py);
 				try {
-					original.render(graphics, tracker);
+					original.extractRenderState(graphics, tracker);
 				} finally {
 					graphics.pose().popMatrix();
 				}
@@ -163,7 +165,11 @@ public class AuroraHud implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
 				client.execute(() -> kz.alish.aurorahud.map.MapStorage.get().close()));
 		kz.alish.aurorahud.inventory.InventoryFx.register();
-		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register(kz.alish.aurorahud.world.WorldFx::beforeOutline);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((x, st) -> {
+			boolean vanilla = kz.alish.aurorahud.world.WorldFx.beforeOutline(outline.begin(x), st);
+			outline.end();
+			return vanilla;
+		});
 
 		// Наш HUD рисуется перед чатом, чтобы чат оставался сверху
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id("hud"), (g, tr) -> {
@@ -186,7 +192,7 @@ public class AuroraHud implements ClientModInitializer {
 				for (HudModule m : ms) {
 					if (m.suppressesVanilla(e.getKey())) return;
 				}
-				original.render(graphics, tracker);
+				original.extractRenderState(graphics, tracker);
 			});
 		}
 
@@ -320,7 +326,7 @@ public class AuroraHud implements ClientModInitializer {
 					wps.add(wp);
 					var ms = kz.alish.aurorahud.map.MapScanner.settings;
 					wps.changed();
-					boolean shift = (GLFW.glfwGetKey(mc.getWindow().handle(), InputConstants.KEY_LSHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(mc.getWindow().handle(), InputConstants.KEY_RSHIFT) == GLFW.GLFW_PRESS);
+					boolean shift = (com.mojang.blaze3d.platform.InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(InputConstants.KEY_RSHIFT));
 					if (mc.gui.screen() == null && ms != null && (ms.editOnPlace.on() || shift)) {
 						mc.gui.setScreen(kz.alish.aurorahud.gui.MarkEditScreen.waypoint(null, wp, true));
 					} else {

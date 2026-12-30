@@ -70,7 +70,7 @@ public class EffectsModule extends HudModule {
 	public EffectsModule() {
 		super("effects", "Эффекты", "Активные эффекты с таймерами-кольцами, мигание перед концом.",
 				true, Anchor.TOP_RIGHT, -4, 4);
-		replaces(VanillaHudElements.STATUS_EFFECTS);
+		replaces(VanillaHudElements.MOB_EFFECTS);
 		perRow.showIf(() -> layout.is(Layout.GRID));
 		goodColor.showIf(() -> !effectColor.on());
 		badColor.showIf(() -> !effectColor.on());

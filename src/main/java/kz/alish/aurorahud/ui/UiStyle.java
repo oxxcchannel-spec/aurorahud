@@ -471,7 +471,7 @@ public final class UiStyle {
 		Draw.outline(g, x1, y1, x2, y2, Math.min(3, r()), Colors.withAlpha(acc, 110));
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player != null) {
-			InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, 30, 0.0625f, mx, my, mc.player);
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, 30, 0.0625f, mx, my, mc.player);
 		}
 		arrow(g, x + 135, y + 28, 16, 0.9f);
 	}

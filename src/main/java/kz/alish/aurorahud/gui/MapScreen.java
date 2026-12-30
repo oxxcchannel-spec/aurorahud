@@ -18,7 +18,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Optional;
@@ -725,7 +724,7 @@ public class MapScreen extends UiScreen {
 
 	private static boolean hasShiftDown() {
 		long win = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-		return GLFW.glfwGetKey(win, InputConstants.KEY_LSHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(win, InputConstants.KEY_RSHIFT) == GLFW.GLFW_PRESS;
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || com.mojang.blaze3d.platform.InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
 	}
 
 	@Override

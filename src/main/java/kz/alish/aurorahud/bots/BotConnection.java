@@ -35,7 +35,7 @@ public final class BotConnection extends ServerGamePacketListenerImpl {
 	public void send(Packet<?> packet, @Nullable ChannelFutureListener listener) {
 		// У настоящего игрока отдачу применяет клиент. Сервер в Player.attack шлёт пакет и откатывает скорость —
 		// запоминаем скорость в момент отправки и вернём её боту в начале следующего тика.
-		if (bot != null && packet instanceof ClientboundSetEntityMotionPacket m && m.getId() == bot.getId()) {
+		if (bot != null && packet instanceof ClientboundSetEntityMotionPacket m && m.id() == bot.getId()) {
 			bot.pendingMotion = bot.getDeltaMovement();
 		}
 	}

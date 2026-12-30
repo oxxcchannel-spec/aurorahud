@@ -110,7 +110,7 @@ public abstract class UiScreen extends Screen {
 			super.extractBackground(g, mx, my, partial);
 			return;
 		}
-		if (kz.alish.aurorahud.hud.HudManager.get().general.blur.on()) renderBlurredBackground(g);
+		if (kz.alish.aurorahud.hud.HudManager.get().general.blur.on()) extractBlurredBackground(g);
 		g.fillGradient(0, 0, width, height, 0x38080512, 0x70080512);
 	}
 

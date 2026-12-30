@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Тотем (событие 35) игра обрабатывает прямо при получении пакета, до самого существа он не доходит. */
 @Mixin(ClientPacketListener.class)
 public abstract class TotemMixin {
-	@Inject(method = "handleEntityEvent", at = @At("TAIL"), require = 0)
+	@Inject(method = "handleEntityEvent", at = @At("TAIL"))
 	private void aurora$totem(ClientboundEntityEventPacket p, CallbackInfo ci) {
 		var level = Minecraft.getInstance().level;
 		if (p.getEventId() != 35 || level == null || !(p.getEntity(level) instanceof LivingEntity e)) return;

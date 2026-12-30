@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Наш фон поверх панорамы/размытия, но под кнопками. */
 @Mixin(Screen.class)
 public abstract class ScreenBackgroundMixin {
-	@Inject(method = "renderBackground", at = @At("TAIL"), require = 0)
+	@Inject(method = "extractBackground", at = @At("TAIL"))
 	private void aurora$bg(GuiGraphicsExtractor g, int mx, int my, float pt, CallbackInfo ci) {
 		MenuFx.screenBackground((Screen) (Object) this, g);
 	}

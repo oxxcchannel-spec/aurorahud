@@ -64,7 +64,7 @@ public final class ChatEffects {
 				banner(mc, "💜 " + who + " шлёт сердечки!");
 			}
 			case "totem" -> {
-				mc.gameRenderer.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
+				mc.player.displayItemActivation(new ItemStack(Items.TOTEM_OF_UNDYING));
 				LocalPlayer p = mc.player;
 				for (int i = 0; i < 60; i++) {
 					mc.level.addParticle(ParticleTypes.TOTEM_OF_UNDYING, p.getX(), p.getY() + 1.2, p.getZ(),
@@ -114,7 +114,7 @@ public final class ChatEffects {
 			int[] pal = palettes[RND.nextInt(palettes.length)];
 			FireworkExplosion.Shape shape = FireworkExplosion.Shape.values()[RND.nextInt(FireworkExplosion.Shape.values().length)];
 			FireworkExplosion ex = new FireworkExplosion(shape, IntList.of(pal[0], pal[1]), IntList.of(0xFFFFFF), RND.nextBoolean(), true);
-			lv.createFireworks(p.getX() + Math.cos(a) * d, p.getY() + 9 + RND.nextDouble() * 5, p.getZ() + Math.sin(a) * d, 0, 0, 0, List.of(ex));
+			lv.createFireworks(p.getX() + Math.cos(a) * d, p.getY() + 9 + RND.nextDouble() * 5, p.getZ() + Math.sin(a) * d, 0, 0, 0, List.of(ex), true);
 		}
 	}
 }

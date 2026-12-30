@@ -84,7 +84,7 @@ public enum Category {
 		if (MOB_IDS.contains(p) || p.endsWith("_head") || p.endsWith("_skull")) return p.endsWith("_head") || p.endsWith("_skull") ? DECOR : MOB_DROPS;
 		if (p.contains("_ore") || ORE_IDS.contains(p)) return ORES;
 		if (FARM_IDS.contains(p) || p.endsWith("_seeds") || p.endsWith("_sapling") || p.endsWith("_propagule") || st.is(ItemTags.SAPLINGS)
-				|| st.is(ItemTags.LEAVES) || st.is(ItemTags.SMALL_FLOWERS) || p.endsWith("_tulip") || p.endsWith("_orchid")) return FARM;
+				|| st.is(ItemTags.LEAVES) || st.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SMALL_FLOWERS) || p.endsWith("_tulip") || p.endsWith("_orchid")) return FARM;
 		if (p.endsWith("_dye") || p.endsWith("_banner") || p.endsWith("_carpet") || p.endsWith("_candle") || p.equals("candle")) return DECOR;
 		if (p.startsWith("music_disc") || p.endsWith("_spawn_egg") || p.endsWith("_pottery_sherd") || p.endsWith("_banner_pattern")) return MISC;
 		if (tab != null) {

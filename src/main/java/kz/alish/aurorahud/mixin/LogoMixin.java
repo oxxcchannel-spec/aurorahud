@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LogoRenderer.class)
 public abstract class LogoMixin {
-	@Inject(method = "renderLogo(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IFI)V", at = @At("HEAD"), cancellable = true)
 	private void aurora$logo(GuiGraphicsExtractor g, int w, float a, int y, CallbackInfo ci) {
 		if (MenuFx.ownTitle()) ci.cancel();
 	}

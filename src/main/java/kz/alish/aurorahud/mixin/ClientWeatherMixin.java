@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** «Всегда ясно» — только на клиенте (серверный мир не трогаем). */
 @Mixin(Level.class)
 public abstract class ClientWeatherMixin {
-	@Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
 	private void aurora$rain(float pt, CallbackInfoReturnable<Float> cir) {
 		if ((Object) this instanceof ClientLevel && ExtrasFx.clearWeather()) cir.setReturnValue(0f);
 	}
 
-	@Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "getThunderLevel", at = @At("HEAD"), cancellable = true)
 	private void aurora$thunder(float pt, CallbackInfoReturnable<Float> cir) {
 		if ((Object) this instanceof ClientLevel && ExtrasFx.clearWeather()) cir.setReturnValue(0f);
 	}

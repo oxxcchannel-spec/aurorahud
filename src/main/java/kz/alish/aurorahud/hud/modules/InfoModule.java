@@ -90,7 +90,7 @@ public class InfoModule extends HudModule {
 			else if (info != null) l.add(new Line("Пинг", Math.max(0, kz.alish.aurorahud.net.PingTracker.ping(mc)) + " мс"));
 		}
 		if ((gameTime.on() || day.on()) && mc.level != null) {
-			long t = mc.level.getDayTime();
+			long t = mc.level.getOverworldClockTime();
 			if (gameTime.on()) {
 				long dt = Math.floorMod(t, 24000L);
 				int h = (int) ((dt / 1000 + 6) % 24), m = (int) (dt % 1000 * 60 / 1000);

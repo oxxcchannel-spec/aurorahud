@@ -179,8 +179,7 @@ public class NearbyModule extends HudModule {
 		}
 		ItemStack egg = EGGS.computeIfAbsent(e.getType(), t -> {
 			try {
-				SpawnEggItem it = SpawnEggItem.byId(t);
-				return it == null ? ItemStack.EMPTY : new ItemStack(it);
+				return SpawnEggItem.byId(t).map(h -> new ItemStack(h.value())).orElse(ItemStack.EMPTY);
 			} catch (Throwable ex) {
 				return ItemStack.EMPTY;
 			}

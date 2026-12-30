@@ -30,7 +30,7 @@ public abstract class FreelookCameraMixin {
 	@Shadow
 	protected abstract float getMaxZoom(float maxZoom);
 
-	@Inject(method = "setup", at = @At("TAIL"))
+	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void aurora$freelook(CallbackInfo ci) {
 		if (!FreelookFx.active()) return;
 		Minecraft mc = Minecraft.getInstance();

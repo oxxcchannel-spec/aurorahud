@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import kz.alish.aurorahud.cosmetics.Voxel;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Colors;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -213,7 +213,7 @@ public final class CombatFx {
 		if (settings == null) return;
 		settings.hitboxes.toggle();
 		HudManager.get().save();
-		Minecraft.getInstance().gui.setOverlayMessage(net.minecraft.network.chat.Component.literal(
+		Minecraft.getInstance().gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal(
 				"Хитбоксы: " + (settings.hitboxes.on() ? "вкл" : "выкл")), false);
 	}
 
@@ -225,7 +225,7 @@ public final class CombatFx {
 		return 0;
 	}
 
-	public static void renderWorld(WorldRenderContext ctx) {
+	public static void renderWorld(WorldDraw ctx) {
 		if (!on() || !settings.hitboxes.on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null || mc.player == null) return;

@@ -15,7 +15,7 @@ public abstract class SliderStyleMixin {
 	@Shadow
 	protected double value;
 
-	@Inject(method = "renderWidget", at = @At("HEAD"), cancellable = true, require = 0)
+	@Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
 	private void aurora$slider(GuiGraphicsExtractor g, int mx, int my, float pt, CallbackInfo ci) {
 		if (!UiStyle.buttons()) return;
 		AbstractWidget w = (AbstractWidget) (Object) this;

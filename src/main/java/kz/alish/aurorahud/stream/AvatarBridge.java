@@ -3,7 +3,6 @@ package kz.alish.aurorahud.stream;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -40,7 +39,7 @@ public final class AvatarBridge {
 			InputConstants.KEY_RETURN, InputConstants.KEY_BACKSPACE, InputConstants.KEY_SLASH, InputConstants.KEY_PERIOD, InputConstants.KEY_COMMA, InputConstants.KEY_SEMICOLON,
 			InputConstants.KEY_APOSTROPHE, InputConstants.KEY_LBRACKET, InputConstants.KEY_RBRACKET, InputConstants.KEY_MINUS, InputConstants.KEY_EQUALS,
 			InputConstants.KEY_UP, InputConstants.KEY_DOWN, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_F1, InputConstants.KEY_F2, InputConstants.KEY_F3, InputConstants.KEY_F5};
-	private static final boolean[] PREV = new boolean[InputConstants.KEY_LAST + 1];
+	private static final boolean[] PREV = new boolean[1024];
 	private static float lastYaw, lastPitch;
 	private static boolean hasRot;
 	private static double lastMx = Double.NaN, lastMy;
@@ -62,7 +61,7 @@ public final class AvatarBridge {
 			return;
 		}
 		long win = mc.getWindow().handle();
-		boolean focused = GLFW.glfwGetWindowAttrib(win, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+		boolean focused = mc.isWindowActive();
 		int tl = 0, tr = 0;
 		if (focused) {
 			tl = taps(win, LEFT);
@@ -77,8 +76,8 @@ public final class AvatarBridge {
 			sp = mc.options.keyJump.isDown();
 			sh = mc.options.keyShift.isDown();
 		}
-		boolean l = focused && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-		boolean r = focused && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+		boolean l = focused && mc.mouseHandler.isLeftPressed();
+		boolean r = focused && mc.mouseHandler.isRightPressed();
 
 		double dx = 0, dy = 0, pitch = 0;
 		if (mc.player != null && mc.gui.screen() == null) {
@@ -94,8 +93,7 @@ public final class AvatarBridge {
 			lastMx = Double.NaN;
 		} else {
 			hasRot = false;
-			double[] x = new double[1], y = new double[1];
-			GLFW.glfwGetCursorPos(win, x, y);
+			double[] x = {mc.mouseHandler.xpos()}, y = {mc.mouseHandler.ypos()};
 			if (!Double.isNaN(lastMx)) {
 				dx = (x[0] - lastMx) * 0.25;
 				dy = (y[0] - lastMy) * 0.25;
@@ -120,7 +118,7 @@ public final class AvatarBridge {
 	private static int taps(long win, int[] keys) {
 		int n = 0;
 		for (int k : keys) {
-			boolean down = GLFW.glfwGetKey(win, k) == GLFW.GLFW_PRESS;
+			boolean down = com.mojang.blaze3d.platform.InputConstants.isKeyDown(k);
 			if (down && !PREV[k]) n++;
 			PREV[k] = down;
 		}

@@ -3,7 +3,7 @@ package kz.alish.aurorahud.extras;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -60,10 +60,10 @@ public final class AutoRefill {
 		if (best < 0) return;
 		if (best < 9) {
 			// в хотбаре — подтягиваем в текущий слот, чтобы рука не прыгала
-			mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, 36 + best, slot, ClickType.SWAP, p);
+			mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, 36 + best, slot, ContainerInput.SWAP, p);
 		} else {
 			// слоты 9–35 инвентаря совпадают с номерами слотов меню инвентаря
-			mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, best, slot, ClickType.SWAP, p);
+			mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, best, slot, ContainerInput.SWAP, p);
 		}
 	}
 }
