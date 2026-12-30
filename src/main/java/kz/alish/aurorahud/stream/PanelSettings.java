@@ -41,12 +41,12 @@ public final class PanelSettings extends SettingsGroup {
 	}
 
 	public final BoolSetting questions = add(new BoolSetting("questions", "Вопросы появляются в мире", true)
-			.hint("Панель парит на месте. Наведи прицел на «Перетащить», зажми кнопку мыши и веди. Колёсико — ближе и дальше."));
+			.hint("Панель висит в мире, как табличка: не двигается и не поворачивается. Наведи прицел на «Перетащить», зажми кнопку мыши и веди. Колёсико — ближе и дальше."));
 	public final BoolSetting onlyMark = add(new BoolSetting("only_mark", "Только сообщения со знаком «?»", true)
 			.hint("Выключи — тогда вопросы без «?» («как дела») тоже станут панелями.").showIf(questions::on));
 	public final BoolSetting gifts = add(new BoolSetting("gifts", "Подарки тоже появляются в мире", true));
 	public final IntSetting giftSeconds = add(new IntSetting("gift_seconds", "Сколько секунд висит подарок", 12, 3, 120).suffix(" с").showIf(gifts::on));
-	public final EnumSetting<Follow> follow = add(new EnumSetting<>("follow", "Следовать за мной", Follow.AUTO)
+	public final EnumSetting<Follow> follow = add(new EnumSetting<>("follow2", "Следовать за мной", Follow.STAY)
 			.hint("Еду или лечу — это лодка, вагонетка, лошадь, элитры и полёт в креативе. Переключать в игре — клавиша X."));
 	public final EnumSetting<Spot> spot = add(new EnumSetting<>("spot", "Где появляется новая панель", Spot.FRONT));
 	public final FloatSetting distance = add(new FloatSetting("distance", "На каком расстоянии", 3.2f, 1.5f, 10f, 0.1f).suffix(" бл."));
@@ -55,8 +55,7 @@ public final class PanelSettings extends SettingsGroup {
 	public final IntSetting life = add(new IntSetting("life", "Убирать вопрос самому через", 0, 0, 900).suffix(" с").hint("0 — вопрос висит, пока сам не уберёшь."));
 	public final FloatSetting size = add(new FloatSetting("size", "Размер", 1f, 0.5f, 2.5f, 0.05f).percent());
 	public final FloatSetting opacity = add(new FloatSetting("opacity", "Плотность фона", 0.92f, 0.2f, 1f, 0.05f).percent());
-	public final FloatSetting levitate = add(new FloatSetting("levitate", "Сила левитации", 1f, 0f, 3f, 0.1f).percent().hint("0 — панель висит неподвижно."));
-	public final IntSetting leash = add(new IntSetting("leash", "Возвращать ко мне, если ушёл дальше", 24, 0, 200).suffix(" бл.").hint("0 — остаётся там, где висела. Позвать все панели к себе — клавиша →."));
+	public final IntSetting leash = add(new IntSetting("leash2", "Возвращать ко мне, если ушёл дальше", 0, 0, 200).suffix(" бл.").hint("0 — остаётся там, где висела. Позвать все панели к себе — клавиша →."));
 	public final BoolSetting answerButton = add(new BoolSetting("answer_button", "Кнопка «Ответить» рядом с «Убрать»", true));
 	public final IntSetting answerSeconds = add(new IntSetting("answer_seconds", "Сколько секунд висит мой ответ", 12, 3, 60).suffix(" с"));
 	public final BoolSetting obs = add(new BoolSetting("obs_questions", "Мой ответ виден и на сцене «Разговоры»", true)
@@ -65,6 +64,6 @@ public final class PanelSettings extends SettingsGroup {
 	public final ColorSetting giftColor = add(new ColorSetting("gift_color", "Цвет подарков", 0xFFFF7AB8));
 
 	public PanelSettings() {
-		super("stream_panels", "Вопросы и подарки в мире", "Парящие панели: можно таскать прицелом, отвечать и убирать.");
+		super("stream_panels", "Вопросы и подарки в мире", "Таблички в мире: стоят на месте, можно таскать прицелом, отвечать и убирать.");
 	}
 }

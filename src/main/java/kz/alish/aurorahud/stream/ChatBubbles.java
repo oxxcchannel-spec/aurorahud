@@ -47,7 +47,6 @@ public final class ChatBubbles {
 	public static void renderHud(GuiGraphicsExtractor g, Projector proj, Minecraft mc) {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on() || mc.player == null) return;
-		WorldPanels.render(g, proj, mc);
 		long now = System.currentTimeMillis();
 		long life = s.seconds.i() * 1000L;
 		BUBBLES.removeIf(b -> now - b.born > life);

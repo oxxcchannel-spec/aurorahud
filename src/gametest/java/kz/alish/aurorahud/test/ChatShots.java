@@ -208,9 +208,10 @@ public class ChatShots implements FabricClientGameTest {
 			// панель стоит на месте, когда я ухожу и отворачиваюсь
 			var first = c.computeOnClient(mc -> WorldPanels.of(Questions.LIST.getFirst()));
 			var was = first.pos();
+			float wasYaw = first.yaw();
 			w.getServer().runCommand("execute as @a at @s run tp @s ~4 ~ ~-3 25 0");
 			c.waitTicks(20);
-			check("не следует за мной", first.pos().distanceTo(was) < 0.05);
+			check("стоит на месте и не поворачивается", first.pos().equals(was) && first.yaw() == wasYaw);
 			c.takeScreenshot("c2_stays");
 			// тащим за ручку; остальные убираем, чтобы не закрывали
 			c.runOnClient(mc -> {
@@ -261,7 +262,9 @@ public class ChatShots implements FabricClientGameTest {
 			check("← возвращает", Questions.LIST.contains(first.question));
 			w.getServer().runCommand("tp @a ~40 ~ ~ 0 0");
 			c.waitTicks(25);
-			check("ушёл далеко — вопросы вернулись ко мне", c.computeOnClient(mc -> WorldPanels.of(first.question).pos().distanceTo(mc.player.getEyePosition())) < 8);
+			check("ушёл далеко — табличка осталась", first.question != null && c.computeOnClient(mc -> WorldPanels.of(first.question).pos().distanceTo(mc.player.getEyePosition())) > 20);
+			key(c, InputConstants.KEY_RIGHT);
+			check("→ зовёт к себе", c.computeOnClient(mc -> WorldPanels.of(first.question).pos().distanceTo(mc.player.getEyePosition())) < 8);
 			for (int i = 0; i < 6; i++) tt.send(tt("chat", "Гость" + i, "вопрос номер " + i + "?"));
 			c.waitTicks(30);
 			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 7);
@@ -277,7 +280,9 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(10);
 			c.takeScreenshot("c15_third");
 			c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-			// следование
+			// следование: сначала выключено, включаем сами
+			check("по умолчанию стоят", WorldPanels.settings.follow.e() == PanelSettings.Follow.STAY);
+			c.runOnClient(mc -> WorldPanels.settings.follow.set(PanelSettings.Follow.AUTO));
 			c.runOnClient(mc -> mc.player.setYRot(0));
 			key(c, InputConstants.KEY_RIGHT);
 			c.waitTicks(25);
@@ -344,6 +349,20 @@ public class ChatShots implements FabricClientGameTest {
 				c.takeScreenshot("d2_turn" + i);
 			}
 			var dp = c.computeOnClient(mc -> WorldPanels.ALL.getFirst());
+			// обходим табличку: сбоку и сзади
+			var at = c.computeOnClient(mc -> dp.pos());
+			float ay = dp.yaw();
+			String[] steps = {"3 ~ ~-1", "4 ~ ~3", "0 ~ ~6.5"};
+			for (int i = 0; i < 3; i++) {
+				w.getServer().runCommand("execute as @a at @s run tp @s ~" + steps[i]);
+				c.waitTicks(6);
+				c.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at.add(0, -0.6, 0)));
+				c.waitTicks(6);
+				c.takeScreenshot("d5_walk" + i);
+				w.getServer().runCommand("execute as @a at @s run tp @s ~-" + steps[i].split(" ")[0] + " ~ ~" + (steps[i].split("~")[2].startsWith("-") ? "1" : "-" + steps[i].split("~")[2]));
+				c.waitTicks(4);
+			}
+			check("обошёл — не сдвинулась", dp.pos().equals(at) && dp.yaw() == ay);
 			look(c, dp, 60, 40);
 			c.takeScreenshot("d3_aim");
 			look(c, dp, 30, -12);

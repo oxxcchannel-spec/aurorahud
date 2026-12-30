@@ -1,23 +1,27 @@
 package kz.alish.aurorahud.stream;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import kz.alish.aurorahud.map.Projector;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import kz.alish.aurorahud.render.Icons;
-import kz.alish.aurorahud.render.Shapes;
+import kz.alish.aurorahud.render.WorldDraw;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Парящие панели: стоят в мире на своём месте, их можно взять прицелом и перенести. */
+/** Таблички в мире: настоящие плоскости, стоят и смотрят туда, где их поставили. Можно взять прицелом и перенести. */
 public final class WorldPanels {
 	private enum Act { MOVE, REMOVE, ANSWER }
 
@@ -26,15 +30,14 @@ public final class WorldPanels {
 		public final Questions.Question question;
 		TwitchChat.Msg msg;
 		String text;
-		Vec3 pos, target;
+		/** Середина таблички, куда повёрнута и сколько блоков в одной её точке. */
+		Vec3 pos;
+		float yaw;
+		double u = 0.02;
 		long born = System.currentTimeMillis(), touched = born, closing;
-		final double phase = Math.random() * 6.28;
-		// заполняется при отрисовке
 		int w, h;
+		/** Расстояние от камеры. */
 		double depth;
-		/** Середина на экране и размер; seen — видна ли. */
-		float sx, sy, k = 1;
-		boolean seen;
 		/** Насколько проявились ручка и кнопки (0…1). */
 		float open;
 
@@ -42,6 +45,10 @@ public final class WorldPanels {
 			question = q;
 			msg = m;
 			text = m.text();
+		}
+
+		public float yaw() {
+			return yaw;
 		}
 
 		public Vec3 pos() {
@@ -58,6 +65,7 @@ public final class WorldPanels {
 	private static Act hotAct;
 	private static long hotAt;
 	private static double heldDist, heldX, heldY;
+	private static float heldYaw;
 	/** Кнопка мыши, начатая на панели, до отпускания не ломает блоки. */
 	private static boolean eaten;
 	private static long lastFrame;
@@ -85,44 +93,59 @@ public final class WorldPanels {
 		place(Minecraft.getInstance(), p);
 	}
 
-	/** Поставить перед игроком на свободное место. */
+	/** Поставить перед игроком на свободное место. Дальше табличка сама не двигается. */
 	private static void place(Minecraft mc, Panel p) {
 		if (mc.player == null) return;
 		Vec3 eye = mc.player.getEyePosition();
 		double d = settings.distance.f();
 		measure(p);
 		// считаем в точках экрана: при широком обзоре углы и блоки обманывают
-		double r = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(r), fz = Math.cos(r), rx = -fz, rz = fx;
+		float yaw = mc.player.getYRot();
+		Vec3 fwd = Vec3.directionFromRotation(0, yaw), rt = right(yaw);
 		double w = mc.getWindow().getGuiScaledWidth() / 2.0, h = mc.getWindow().getGuiScaledHeight() / 2.0, f = h / Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
-		double k = scale(d), pw = p.w * k / 2, ph = p.h * k / 2;
+		double k = settings.size.f(), pw = p.w * k / 2, ph = p.h * k / 2;
 		double start = Math.tan(Math.toRadians(settings.spot.e().yaw)) * f, maxX = Math.max(1, w - pw - 6), maxUp = Math.max(ph + 15, h - ph - 4);
-		double low = Mth.clamp(ph + 14 + (settings.height.f() - 0.7) * f / d, -maxUp, maxUp), cost = 1e9;
-		Vec3 best = null;
+		double low = Mth.clamp(ph + 14 + (settings.height.f() - 0.7) * f / d, -maxUp, maxUp), cost = 1e9, bx = 0, by = low;
 		for (double up = low; up <= maxUp; up += 8) for (double x = -maxX; x <= maxX; x += 8) {
 			// ближе к середине — лучше; справа внизу чат, туда в последнюю очередь
 			double off = x - Mth.clamp(start, -maxX, maxX), c = Math.abs(off) * (off > 0 ? 2.2 : 1) + (up - low);
 			if (c >= cost) continue;
-			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null) {
-				double ox = o.target.x - eye.x, oz = o.target.z - eye.z, z = ox * fx + oz * fz;
+			for (Panel o : ALL) if (o != p && o.closing == 0 && o.pos != null) {
+				Vec3 to = o.pos.subtract(eye);
+				double z = to.dot(fwd);
 				if (z < 0.3) continue;
-				double ok = scale(o.target.distanceTo(eye));
-				double dx = (o.w * ok / 2 + pw + 5) - Math.abs((ox * rx + oz * rz) / z * f - x), dy = (o.h * ok / 2 + ph - 12) - Math.abs((o.target.y - eye.y) / z * f - up);
+				double ok = o.u * f / z;
+				double dx = (o.w * ok / 2 + pw + 5) - Math.abs(to.dot(rt) / z * f - x), dy = (o.h * ok / 2 + ph - 12) - Math.abs(to.y / z * f - up);
 				if (dx > 0 && dy > 0) c += 1000 + dx * dy;   // места нет совсем — туда, где закрывает меньше всего
 			}
 			if (c >= cost) continue;
 			cost = c;
-			double z = d / Math.sqrt(1 + x * x / f / f);
-			best = eye.add((fx + rx * x / f) * z, up / f * z, (fz + rz * x / f) * z);
+			bx = x;
+			by = up;
 		}
-		p.target = best;
-		if (p.pos == null) p.pos = best.add(0, -0.35, 0);
+		Vec3 to = fwd.add(rt.scale(bx / f)).add(0, by / f, 0);
+		// рядом стена — ставим ближе, чтобы табличка не ушла в блоки; на вид размер тот же
+		double t = 1;
+		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+			Vec3 end = eye.add(to.add(rt.scale(i * pw / f)).add(0, j * ph / f, 0).scale(d + 0.2));
+			var hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+			if (hit.getType() != HitResult.Type.MISS) t = Math.min(t, Math.max(0.35, eye.distanceTo(hit.getLocation()) / eye.distanceTo(end) - 0.04));
+		}
+		p.pos = eye.add(to.scale(d * t));
+		p.yaw = yaw;
+		p.u = k * d * t / f;
 	}
 
-	/** Позвать все панели к себе. */
+	/** Позвать таблички к себе: сколько помещается, остальные вернутся в очередь. */
 	public static void recall(Minecraft mc) {
 		base = null;
-		for (Panel p : ALL) p.target = null;
-		for (Panel p : ALL) place(mc, p);
+		List<Panel> l = ALL.stream().filter(p -> p.closing == 0).toList();
+		for (Panel p : l) p.pos = null;
+		int n = 0;
+		for (Panel p : l) {
+			if (p.question != null && ++n > settings.max.i()) ALL.remove(p);
+			else place(mc, p);
+		}
 	}
 
 	/** Показать вопрос перед собой. */
@@ -131,7 +154,7 @@ public final class WorldPanels {
 		Panel p = of(q);
 		if (p == null) add(new Panel(q, q.msg));
 		else {
-			p.target = null;
+			p.pos = null;
 			place(mc, p);
 		}
 	}
@@ -157,7 +180,7 @@ public final class WorldPanels {
 		Projector pr = proj;
 		Panel best = null;
 		double bs = -2;
-		for (Panel p : ALL) if (p.question != null && p.closing == 0 && p.pos != null && pr != null) {
+		for (Panel p : ALL) if (p.question != null && p.closing == 0 && p.pos != null) {
 			double s = p.pos.subtract(pr.camX, pr.camY, pr.camZ).normalize().dot(pr.look());
 			if (s > bs) {
 				bs = s;
@@ -186,8 +209,7 @@ public final class WorldPanels {
 			if (p.closing != 0) continue;
 			boolean gone = !on || (p.question == null ? !settings.gifts.on() || now - p.touched > settings.giftSeconds.i() * 1000L && held != p : !settings.questions.on() || !Questions.LIST.contains(p.question));
 			if (gone) close(p);
-			else if (settings.leash.i() > 0 && held != p && p.target != null && p.target.distanceTo(mc.player.getEyePosition()) > settings.leash.i()) {
-				p.target = null;
+			else if (settings.leash.i() > 0 && held != p && p.pos != null && p.pos.distanceTo(mc.player.getEyePosition()) > settings.leash.i()) {
 				p.pos = null;
 				place(mc, p);
 			}
@@ -196,7 +218,7 @@ public final class WorldPanels {
 		if (!on || !settings.questions.on()) return;
 		if (settings.life.i() > 0) for (Panel p : List.copyOf(ALL)) if (p.question != null && p.closing == 0 && p.question.answer == null && held != p && now - p.born > settings.life.i() * 1000L) remove(p);
 		int n = 0;
-		for (Panel p : ALL) if (p.question != null && p.closing == 0) n++;
+		for (Panel p : ALL) if (p.question != null && p.closing == 0 && (p.pos == null || p.pos.distanceTo(mc.player.getEyePosition()) < 24)) n++;   // оставленные далеко не мешают новым
 		for (Questions.Question q : Questions.LIST) {
 			if (n >= settings.max.i()) break;
 			if (of(q) != null) continue;
@@ -246,11 +268,11 @@ public final class WorldPanels {
 		if (base == null) {
 			// панели остались сбоку, сзади или далеко — собираем их перед собой, остальных не трогаем
 			Vec3 eye = mc.player.getEyePosition(pt);
-			for (Panel p : ALL) if (p.target != null && p != held) {
-				Vec3 to = p.target.subtract(eye);
+			for (Panel p : ALL) if (p.pos != null && p != held) {
+				Vec3 to = p.pos.subtract(eye);
 				float side = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - look);
 				if (Math.abs(side) > 50 || to.length() > settings.distance.f() + 4) {
-					p.target = null;
+					p.pos = null;
 					place(mc, p);
 				}
 			}
@@ -269,8 +291,9 @@ public final class WorldPanels {
 		baseYaw += turn;
 		double cos = Math.cos(Math.toRadians(turn)), sin = Math.sin(Math.toRadians(turn));
 		for (Panel p : ALL) {
-			if (p.pos != null) p.pos = spin(p.pos.add(d), now, cos, sin);
-			if (p.target != null) p.target = spin(p.target.add(d), now, cos, sin);
+			if (p == held || p.pos == null) continue;
+			p.pos = spin(p.pos.add(d), now, cos, sin);
+			p.yaw += turn;
 		}
 	}
 
@@ -310,7 +333,8 @@ public final class WorldPanels {
 		held = p;
 		heldX = l[0];
 		heldY = l[1];
-		heldDist = Mth.clamp(p.depth, 1, 30);
+		heldDist = Mth.clamp(l[2], 1, 30);
+		heldYaw = Mth.wrapDegrees(p.yaw - yaw(proj.look()));
 		click(Minecraft.getInstance(), 1.3f);
 	}
 
@@ -330,13 +354,17 @@ public final class WorldPanels {
 	/** Место в мире у точки панели (x, y от левого верхнего угла); для проверок. */
 	public static Vec3 point(Panel p, double x, double y) {
 		double dx = (x < 0 ? p.w + x : x) - p.w / 2.0, dy = (y < 0 ? p.h + y : y) - p.h / 2.0;
-		return proj.at(p.sx + dx * p.k - proj.w / 2.0, p.sy + dy * p.k - proj.h / 2.0, p.depth);
+		return p.pos.add(side(p).scale(dx * p.u)).add(0, -dy * p.u, 0);
 	}
 
 	/** Сколько пар панелей закрывают друг друга (для проверок). */
 	public static int overlaps() {
 		int n = 0;
-		for (Panel a : ALL) for (Panel b : ALL) if (a != b && a.seen && b.seen && Math.abs(a.sx - b.sx) < (a.w + b.w) / 2f * a.k && Math.abs(a.sy - b.sy) < ((a.h + b.h) / 2f - BAR - FOOT) * a.k) n++;
+		for (Panel a : ALL) for (Panel b : ALL) if (a != b && a.pos != null && b.pos != null) {
+			double[] m = proj.project(a.pos.x, a.pos.y, a.pos.z), o = proj.project(b.pos.x, b.pos.y, b.pos.z);
+			double k = a.u * proj.focal() / m[2], q = b.u * proj.focal() / o[2];
+			if (Math.abs(m[0] - o[0]) < (a.w * k + b.w * q) / 2 && Math.abs(m[1] - o[1]) < ((a.h - BAR - FOOT) * k + (b.h - BAR - FOOT) * q) / 2) n++;
+		}
 		return n / 2;
 	}
 
@@ -347,22 +375,46 @@ public final class WorldPanels {
 
 	// ---- отрисовка ----
 
-	private static Projector proj;
+	private static final Projector proj = new Projector();
 
-	/** Размер панели на расстоянии d. От угла обзора не зависит: текст всегда читается. */
-	private static float scale(double d) {
-		float k = (float) Mth.clamp(3.2 / Math.max(0.1, d), 0.7, 1.15);
-		if (Math.abs(k - 1) < 0.12f) k = 1;   // ровно один к одному — буквы чёткие
-		return k * settings.size.f();
+	private static Vec3 cam() {
+		return new Vec3(proj.camX, proj.camY, proj.camZ);
 	}
 
-	/** Точка под прицелом в координатах панели (от её середины). */
+	private static float yaw(Vec3 look) {
+		return (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+	}
+
+	private static Vec3 right(float yaw) {
+		double r = Math.toRadians(yaw);
+		return new Vec3(-Math.cos(r), 0, -Math.sin(r));
+	}
+
+	/** Лицевая сторона — откуда смотрит игрок: сзади надпись тоже читается, а не зеркалится. */
+	private static boolean back(Panel p) {
+		return cam().subtract(p.pos).dot(Vec3.directionFromRotation(0, p.yaw)) > 0;
+	}
+
+	private static Vec3 side(Panel p) {
+		return right(back(p) ? p.yaw + 180 : p.yaw);
+	}
+
+	/** Куда на табличке попадает прицел: x, y от середины и расстояние; null — мимо плоскости. */
 	private static double[] local(Panel p) {
-		return p.seen ? new double[]{(proj.w / 2.0 - p.sx) / p.k, (proj.h / 2.0 - p.sy) / p.k} : null;
+		if (p.pos == null) return null;
+		Vec3 look = proj.look(), n = Vec3.directionFromRotation(0, p.yaw), to = p.pos.subtract(cam());
+		double c = look.dot(n);
+		if (Math.abs(c) < 0.02) return null;
+		double t = to.dot(n) / c;
+		if (t < 0.05) return null;
+		Vec3 q = look.scale(t).subtract(to);
+		return new double[]{q.dot(side(p)) / p.u, -q.y / p.u, t};
 	}
 
-	static void render(GuiGraphicsExtractor g, Projector pr, Minecraft mc) {
-		proj = pr;
+	public static void renderWorld(WorldDraw ctx) {
+		Minecraft mc = Minecraft.getInstance();
+		if (settings == null || mc.player == null || mc.level == null) return;
+		proj.setup(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
 		long now = System.currentTimeMillis();
 		float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
 		lastFrame = now;
@@ -374,28 +426,33 @@ public final class WorldPanels {
 		hot = held;
 		hotAct = Act.MOVE;
 		hotAt = now;
-		if (!TwitchChat.settings.chat.on() || ALL.isEmpty() || level != mc.level) return;
+		if (!TwitchChat.settings.chat.on() || ALL.isEmpty() || level != mc.level || mc.gui.hud.isHidden()) return;
 		follow(mc, dt);
-				if (held != null) {
-			// под прицелом остаётся та точка, за которую взяли
-			held.target = pr.at(-heldX * scale(heldDist), -heldY * scale(heldDist), heldDist);
+		if (held != null) {   // несём в руках: поворачивается вместе со мной, отпустил — застыла
+			Vec3 look = proj.look();
+			held.yaw = yaw(look) + heldYaw;
+			held.pos = cam().add(look.scale(heldDist));
+			held.pos = held.pos.subtract(side(held).scale(heldX * held.u)).add(0, heldY * held.u, 0);
 		}
 		List<Panel> order = new ArrayList<>(ALL);
-		order.removeIf(p -> p.pos == null || p.target == null);
+		order.removeIf(p -> p.pos == null);
 		for (Panel p : order) {
-			p.pos = p.pos.lerp(p.target, 1 - Math.exp(-dt * (p == held ? 26 : 9)));
 			measure(p);
-			put(p, pr, mc, now);
+			p.depth = p.pos.distanceTo(cam());
 		}
 		order.sort(Comparator.comparingDouble((Panel p) -> -p.depth));
+		Panel aim = held;
 		if (held == null) {
 			hot = null;
-			for (int i = order.size() - 1; i >= 0; i--) {   // ближняя панель закрывает дальнюю
+			for (int i = order.size() - 1; i >= 0; i--) {   // ближняя табличка закрывает дальнюю
 				Panel p = order.get(i);
-				double[] l = p.closing != 0 || p.depth > 20 || p.depth < 0.9 ? null : local(p);
-				if (l == null) continue;
+				double[] l = p.closing != 0 ? null : local(p);
+				if (l == null || l[2] > 20) continue;
 				double x = l[0] + p.w / 2.0, y = l[1] + p.h / 2.0;
 				if (x < -3 || y < -3 || x > p.w + 3 || y > p.h + 3) continue;
+				Vec3 end = cam().add(proj.look().scale(l[2] - 0.05));
+				if (mc.level.clip(new ClipContext(cam(), end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player)).getType() != HitResult.Type.MISS) continue;   // за блоком
+				aim = p;
 				Act a = y < BAR + 2 && x < p.w * 0.62 ? Act.MOVE : y > p.h - FOOT ? hasAnswer(p) && x > p.w / 2.0 ? Act.ANSWER : Act.REMOVE : null;
 				if (a != null) {
 					hot = p;
@@ -404,21 +461,13 @@ public final class WorldPanels {
 				break;
 			}
 		}
-		int waiting = Questions.LIST.size() - (int) ALL.stream().filter(p -> p.question != null && p.closing == 0).count();
-		boolean over = false;
-		for (Panel p : order) if (p.seen) {
-			double[] l = local(p);
-			// ручка и кнопки видны, только когда смотришь на панель
-			boolean aim = p == held || held == null && Math.abs(l[0]) < p.w / 2.0 + 4 && Math.abs(l[1]) < p.h / 2.0 + 4;
-			p.open = Mth.clamp(p.open + (aim ? dt : -dt) * 7, 0, 1);
-			draw(g, p, now, waiting);
-			over |= p.closing == 0 && Math.abs(l[0]) < p.w / 2.0 && Math.abs(l[1]) < p.h / 2.0;
+		int waiting = Questions.LIST.size() - (int) ALL.stream().filter(p -> p.question != null && p.closing == 0).count(), layer = 1;
+		for (Panel p : order) {
+			// ручка и кнопки видны, только когда смотришь на табличку
+			p.open = Mth.clamp(p.open + (p == aim ? dt : -dt) * 7, 0, 1);
+			new Sheet(ctx, p, layer).draw(now, Math.max(0, waiting));
+			layer += 2;
 		}
-		if (over && held == null) {   // панель закрывает прицел — рисуем его поверх
-			Draw.disc(g, pr.w / 2f, pr.h / 2f, 2.6f, 0xC0140C22);
-			Draw.disc(g, pr.w / 2f, pr.h / 2f, 1.6f, 0xFFFFFFFF);
-		}
-		Draw.alpha = 1f;
 	}
 
 	private static boolean hasAnswer(Panel p) {
@@ -444,77 +493,134 @@ public final class WorldPanels {
 		p.h = BAR + 21 + lines(p).size() * 10 + (a.isEmpty() ? 0 : a.size() * 10 + 7) + 5 + FOOT;
 	}
 
-	/** Место на экране. Панель всегда смотрит прямо на игрока, поэтому не перекашивается при повороте. */
-	private static void put(Panel p, Projector pr, Minecraft mc, long now) {
-		double lv = p == held ? 0 : settings.levitate.f();
-		double[] m = pr.project(p.pos.x, p.pos.y + Math.sin(now / 1000.0 * 1.5 + p.phase) * 0.04 * lv, p.pos.z);
-		p.depth = m[2];
-		p.seen = m[2] > 0.4;
-		// размер — по настоящему расстоянию, а не по глубине: у края экрана панель не растёт
-		p.k = scale(p == held ? heldDist : p.pos.distanceTo(new Vec3(pr.camX, pr.camY, pr.camZ)));
-		double gs = mc.getWindow().getGuiScale();
-		p.sx = (float) m[0];
-		p.sy = (float) m[1];
-		// левый верхний угол — ровно на точку экрана, иначе буквы мутные
-		p.sx += (float) (Math.round((p.sx - p.w / 2f * p.k) * gs) / gs - (p.sx - p.w / 2f * p.k));
-		p.sy += (float) (Math.round((p.sy - p.h / 2f * p.k) * gs) / gs - (p.sy - p.h / 2f * p.k));
-	}
+	/** Рисование на плоскости таблички: x вправо, y вниз от левого верхнего угла. */
+	private static final class Sheet {
+		private final WorldDraw ctx;
+		private final Panel p;
+		private final int layer;
+		private final Vec3 r, n, o;
+		private final double lift;
+		private final VertexConsumer v;
+		private float alpha = 1;
 
-	private static void draw(GuiGraphicsExtractor g, Panel p, long now, int waiting) {
-		float in = Math.min(1f, (now - p.born) / 260f), out = p.closing == 0 ? 1f : Math.max(0f, 1f - (now - p.closing) / 200f);
-		// подошёл вплотную — панель тает и не закрывает обзор
-		float a = in * out * (p == held ? 1f : Mth.clamp((float) (p.depth - 0.7) / 0.7f, 0f, 1f));
-		if (a < 0.03f) return;
-		g.pose().pushMatrix();
-		g.pose().translate(p.sx - p.w / 2f * p.k, p.sy - p.h / 2f * p.k + (1 - in) * 8);
-		g.pose().scale(p.k, p.k);
-		Draw.alpha = a;
-		boolean gift = p.question == null, answered = !gift && p.question.answer != null, my = p == hot;
-		int w = p.w, top = BAR, bot = p.h - FOOT, c = gift ? settings.giftColor.c() : answered ? 0xFF6DF08C : settings.questionColor.c();
-		int bg = Math.round(settings.opacity.f() * 255);
-		Shapes.glow(g, 4, top + 5, w - 4, bot + 1, 9, Colors.withAlpha(0x000000, 90));
-		Draw.round(g, 0, top, w, bot, 7, Colors.withAlpha(0x17102A, bg));
-		Draw.outline(g, 0, top, w, bot, 7, Colors.withAlpha(c, p == held ? 0xFF : Math.round(0x58 + 0x90 * p.open)));
-		// кто пишет
-		int y = top + 6;
-		Draw.disc(g, 12, y + 4, 5, c);
-		if (gift) Icons.center(g, "gift", 12, y + 4, 7, 0xFF17102A);
-		else Draw.textCentered(g, "?", 12, y, 0xFF17102A);
-		String side = !gift && waiting > 0 ? "ещё " + waiting : p.msg.src().label;
-		float sw = Draw.width(side) * 0.75f;
-		Draw.textScaled(g, side, w - 8 - sw, y + 1, 0.75f, !gift && waiting > 0 ? c : p.msg.src().color, false);
-		ChatText.draw(g, ChatText.one(p.msg.nick(), p.msg.color(), w - 32 - Math.round(sw)), 21, y);
-		y += 14;
-		for (FormattedCharSequence l : lines(p)) {
-			ChatText.draw(g, l, 9, y);
-			y += 10;
+		Sheet(WorldDraw ctx, Panel p, int layer) {
+			this.ctx = ctx;
+			this.p = p;
+			this.layer = layer;
+			r = side(p);
+			n = new Vec3(-r.z, 0, r.x);
+			o = p.pos.subtract(cam()).subtract(r.scale(p.w / 2.0 * p.u)).add(0, p.h / 2.0 * p.u, 0);
+			lift = 0.0006 * Math.max(1, p.depth);   // слои чуть ближе друг друга, чтобы не мерцали
+			v = ctx.getBuffer(RenderTypes.debugQuads(), layer);
 		}
-		List<FormattedCharSequence> ans = answer(p);
-		if (!ans.isEmpty()) {
-			y += 4;
-			Draw.round(g, 9, y - 1, 11, y + ans.size() * 10 - 2, 1, 0xFF6DF08C);
-			for (FormattedCharSequence l : ans) {
-				ChatText.draw(g, l, 16, y);
-				y += 10;
+
+		private void dot(double x, double y, int z, int c) {
+			v.addVertex((float) (o.x + r.x * x * p.u + n.x * lift * z), (float) (o.y - y * p.u), (float) (o.z + r.z * x * p.u + n.z * lift * z)).setColor(Colors.mulAlpha(c, alpha));
+		}
+
+		private static double[][] path(double x1, double y1, double x2, double y2, double rad) {
+			rad = Math.min(rad, Math.min(x2 - x1, y2 - y1) / 2);
+			double[][] a = new double[29][];
+			for (int i = 0; i < 28; i++) {
+				int q = i / 7;
+				double t = Math.PI / 2 * (q + i % 7 / 6.0);
+				a[i] = new double[]{(q == 0 || q == 3 ? x2 - rad : x1 + rad) + Math.cos(t) * rad, (q < 2 ? y2 - rad : y1 + rad) + Math.sin(t) * rad};
+			}
+			a[28] = a[0];
+			return a;
+		}
+
+		private void fill(double x1, double y1, double x2, double y2, double rad, int z, int c) {
+			double[][] a = path(x1, y1, x2, y2, rad);
+			double cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+			for (int i = 0; i < 28; i++) {
+				dot(cx, cy, z, c);
+				dot(cx, cy, z, c);
+				dot(a[i][0], a[i][1], z, c);
+				dot(a[i + 1][0], a[i + 1][1], z, c);
 			}
 		}
-		if (p.open > 0.02f) {
-			Draw.alpha = a * p.open;
-			String grip = p == held ? "Отпусти — останется тут" : "Перетащить";
-			button(g, 0, 0, Math.min(w, Draw.width(grip) + 24), grip, "move", my && hotAct == Act.MOVE, c);
-			boolean two = hasAnswer(p);
-			int mid = two ? w / 2 : w;
-			button(g, 0, bot + 3, mid - (two ? 1 : 0), "Убрать", "close", my && hotAct == Act.REMOVE, 0xFFFF6B7A);
-			if (two) button(g, mid + 2, bot + 3, w, answered ? "Изменить" : "Ответить", "lyrics", my && hotAct == Act.ANSWER, 0xFF6DF08C);
-		}
-		g.pose().popMatrix();
-		Draw.alpha = 1f;
-	}
 
-	private static void button(GuiGraphicsExtractor g, int x1, int y, int x2, String t, String icon, boolean on, int c) {
-		Draw.round(g, x1, y, x2, y + 15, 6, on ? c : 0xE62A2140);
-		int tc = on ? 0xFF140C22 : 0xFFEDE6FA, tw = Draw.width(t) + 11, x = (x1 + x2 - tw) / 2;
-		Icons.draw(g, icon, x, y + 3.5f, 8, tc);
-		Draw.text(g, t, x + 11, y + 4, tc);
+		/** Кайма: от линии наружу на out точек, цвет меняется от c к c2. */
+		private void ring(double x1, double y1, double x2, double y2, double rad, double out, int z, int c, int c2) {
+			double[][] a = path(x1, y1, x2, y2, rad), b = path(x1 - out, y1 - out, x2 + out, y2 + out, rad + out);
+			for (int i = 0; i < 28; i++) {
+				dot(a[i][0], a[i][1], z, c);
+				dot(b[i][0], b[i][1], z, c2);
+				dot(b[i + 1][0], b[i + 1][1], z, c2);
+				dot(a[i + 1][0], a[i + 1][1], z, c);
+			}
+		}
+
+		private void text(FormattedCharSequence t, double x, double y, float k) {
+			int a = Math.round(255 * alpha);
+			if (a < 8) return;
+			double q = lift * 4;
+			Matrix4f m = new Matrix4f((float) r.x, 0, (float) r.z, 0, 0, 1, 0, 0, (float) n.x, 0, (float) n.z, 0,
+					(float) (o.x + r.x * x * p.u + n.x * q), (float) (o.y - y * p.u), (float) (o.z + r.z * x * p.u + n.z * q), 1).scale((float) p.u * k, (float) -p.u * k, (float) p.u * k);
+			ctx.text(m, t, 0, 0, a << 24 | 0xFFFFFF, false, 0xF000F0, layer + 1);
+		}
+
+		private static Component word(String s, int c) {
+			return Draw.ui(s).copy().withColor(c & 0xFFFFFF);
+		}
+
+		private void button(double x1, double y, double x2, String t, boolean on, int c, boolean grip) {
+			fill(x1, y, x2, y + 15, 6, 2, on ? c : 0xF02A2140);
+			int tc = on ? 0xFF140C22 : 0xFFEDE6FA, tw = Draw.width(t) + (grip ? 11 : 0);
+			double x = (x1 + x2 - tw) / 2;
+			if (grip) {
+				for (int i = 0; i < 6; i++) fill(x + i % 2 * 3.5, y + 3.5 + i / 2 * 3, x + i % 2 * 3.5 + 1.7, y + 5.2 + i / 2 * 3, 0.8, 3, tc);
+				x += 11;
+			}
+			text(word(t, tc).getVisualOrderText(), x, y + 4, 1);
+		}
+
+		void draw(long now, int waiting) {
+			float in = Math.min(1f, (now - p.born) / 260f), out = p.closing == 0 ? 1f : Math.max(0f, 1f - (now - p.closing) / 200f);
+			// подошёл вплотную — тает и не закрывает обзор
+			float a = alpha = in * out * (p == held ? 1f : Mth.clamp((float) (p.depth - 0.5) / 0.5f, 0f, 1f));
+			if (a < 0.03f) return;
+			boolean gift = p.question == null, answered = !gift && p.question.answer != null, my = p == hot;
+			int w = p.w, top = BAR, bot = p.h - FOOT, c = gift ? settings.giftColor.c() : answered ? 0xFF6DF08C : settings.questionColor.c();
+			ring(0, top, w, bot, 7, 5, 0, 0x50000000, 0);
+			fill(0, top, w, bot, 7, 1, Colors.withAlpha(0x17102A, Math.round(settings.opacity.f() * 255)));
+			int line = Colors.withAlpha(c, p == held ? 0xFF : Math.round(0x70 + 0x80 * p.open));
+			ring(1, top + 1, w - 1, bot - 1, 6, 1, 2, line, line);
+			// кто пишет
+			double y = top + 6;
+			if (gift) text(ChatText.comp("🎁", c).getVisualOrderText(), 7, y, 1);
+			else {
+				fill(7, y - 1, 17, y + 9, 5, 2, c);
+				text(word("?", 0x17102A).getVisualOrderText(), 12 - Draw.width("?") / 2.0, y, 1);
+			}
+			String s = !gift && waiting > 0 ? "ещё " + waiting : p.msg.src().label;
+			double sw = Draw.width(s) * 0.75;
+			text(word(s, !gift && waiting > 0 ? c : p.msg.src().color).getVisualOrderText(), w - 8 - sw, y + 1, 0.75f);
+			text(ChatText.one(p.msg.nick(), p.msg.color(), w - 32 - (int) Math.round(sw)), 21, y, 1);
+			y += 14;
+			for (FormattedCharSequence l : lines(p)) {
+				text(l, 9, y, 1);
+				y += 10;
+			}
+			List<FormattedCharSequence> ans = answer(p);
+			if (!ans.isEmpty()) {
+				y += 4;
+				fill(9, y - 1, 11, y + ans.size() * 10 - 2, 1, 2, 0xFF6DF08C);
+				for (FormattedCharSequence l : ans) {
+					text(l, 16, y, 1);
+					y += 10;
+				}
+			}
+			if (p.open > 0.02f) {
+				alpha = a * p.open;
+				String grip = p == held ? "Отпусти — останется тут" : "Перетащить";
+				button(0, 0, Math.min(w, Draw.width(grip) + 24), grip, my && hotAct == Act.MOVE, c, true);
+				boolean two = hasAnswer(p);
+				double mid = two ? w / 2.0 : w;
+				button(0, bot + 3, mid - (two ? 1 : 0), "Убрать", my && hotAct == Act.REMOVE, 0xFFFF6B7A, false);
+				if (two) button(mid + 1, bot + 3, w, answered ? "Изменить" : "Ответить", my && hotAct == Act.ANSWER, 0xFF6DF08C, false);
+			}
+		}
 	}
 }

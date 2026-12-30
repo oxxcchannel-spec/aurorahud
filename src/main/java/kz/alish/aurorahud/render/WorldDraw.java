@@ -19,8 +19,11 @@ import java.util.Map;
  * записываются сюда, а в конце сдаются одним куском на каждый слой.
  */
 public final class WorldDraw {
-	private final Map<RenderType, Rec> open = new LinkedHashMap<>();
+	private final Map<Key, Rec> open = new LinkedHashMap<>();
 	private LevelRenderContext ctx;
+
+	private record Key(RenderType type, int order) {
+	}
 
 	public WorldDraw begin(LevelRenderContext c) {
 		ctx = c;
@@ -37,7 +40,12 @@ public final class WorldDraw {
 	}
 
 	public VertexConsumer getBuffer(RenderType type) {
-		return open.computeIfAbsent(type, k -> new Rec());
+		return getBuffer(type, 0);
+	}
+
+	/** order — слой: меньшие рисуются раньше. */
+	public VertexConsumer getBuffer(RenderType type, int order) {
+		return open.computeIfAbsent(new Key(type, order), k -> new Rec());
 	}
 
 	/** Текст в мире. order — слой: меньшие рисуются раньше. */
@@ -53,9 +61,9 @@ public final class WorldDraw {
 
 	public void end() {
 		PoseStack ps = new PoseStack();
-		for (Map.Entry<RenderType, Rec> e : open.entrySet()) {
+		for (Map.Entry<Key, Rec> e : open.entrySet()) {
 			Rec r = e.getValue();
-			if (r.n > 0) out().submitCustomGeometry(ps, e.getKey(), (pose, v) -> r.play(v));
+			if (r.n > 0) out().order(e.getKey().order).submitCustomGeometry(ps, e.getKey().type, (pose, v) -> r.play(v));
 		}
 	}
 

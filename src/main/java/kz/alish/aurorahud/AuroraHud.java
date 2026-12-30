@@ -133,6 +133,7 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.schem.BuildFx.renderWorld(c);
 			kz.alish.aurorahud.sort.ChestSorter.renderWorld(c);
 			kz.alish.aurorahud.cosmetics.CosmeticsRender.render(c);
+			kz.alish.aurorahud.stream.WorldPanels.renderWorld(c);
 			c.end();
 			kz.alish.aurorahud.perf.Prof.end(1, t0);
 		});
