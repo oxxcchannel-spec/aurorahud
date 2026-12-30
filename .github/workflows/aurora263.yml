@@ -28,13 +28,16 @@ jobs:
       - name: play
         run: |
           [ -f /tmp/fail ] && exit 0
-          sudo apt-get update -qq > /dev/null; sudo apt-get install --no-install-recommends -y -qq xvfb libgl1-mesa-dri libglx-mesa0 pulseaudio libasound2-plugins libopenal1 pulseaudio-utils espeak-ng sox > /dev/null
+          sudo apt-get update -qq > /dev/null; sudo apt-get install -y -qq xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 mesa-utils pulseaudio libasound2-plugins libopenal1 pulseaudio-utils espeak-ng sox > /dev/null
           (pulseaudio --start --exit-idle-time=-1; sleep 2; pactl load-module module-null-sink sink_name=v; pactl set-default-sink v; pactl set-default-source v.monitor; pactl info) > /tmp/pulse.log 2>&1 || true
           espeak-ng -v ru -w /tmp/sp.wav 'Привет, это проверка связи. Пойдём на базу, я нашёл алмазы и железо. Осторожно, сзади крипер!' && sox /tmp/sp.wav -r 48000 -c 1 -b 16 -e signed-integer /tmp/speech.raw gain -n -9 || true
           printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
           python3 pvp/gen.py || true; export AURORA_PACK=$PWD/pvp/aurora_pvp
           for d in build/run/clientGameTest run; do mkdir -p $d/config/voicechat; printf 'onboarding_finished=true\ndisabled=false\nmuted=false\n' > $d/config/voicechat/voicechat-client.properties; done
           export JAVA_TOOL_OPTIONS=-Dfabric.client.gametest.disableNetworkSynchronizer=true
+          export SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1
+          xvfb-run -a -s "-screen 0 1920x1080x24" glxinfo -B > /tmp/out/glx.txt 2>&1 || true
+          (while sleep 5; do grep -q "Failed to create backend Vulkan" /tmp/game.log 2>/dev/null && pkill -f KnotClient; done) &
           for try in 1 2 3; do
           LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 1300 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
           grep -q 'Timeout loading world' /tmp/game.log || break
