@@ -117,7 +117,7 @@ public final class KitLayouts {
 		for (int i = 0; i < 36; i++) if (out[i] != null) inv.setItem(i, out[i]);
 		if (out[36] != null) p.setItemSlot(EquipmentSlot.OFFHAND, out[36]);
 		for (ItemStack rest : pool) {
-			if (!inv.add(rest)) p.drop(rest, net.minecraft.util.Prediction.SERVER_ONLY);
+			if (!inv.add(rest)) p.drop(rest, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		return true;
 	}
