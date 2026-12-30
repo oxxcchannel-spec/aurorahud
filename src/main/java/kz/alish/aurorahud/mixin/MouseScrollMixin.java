@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MouseScrollMixin {
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
 	private void aurora$scroll(long window, double horizontal, double vertical, CallbackInfo ci) {
-		if (ZoomFx.onScroll(vertical)) ci.cancel();
+		if (kz.alish.aurorahud.stream.WorldPanels.scroll(vertical) || ZoomFx.onScroll(vertical)) ci.cancel();
 	}
 }

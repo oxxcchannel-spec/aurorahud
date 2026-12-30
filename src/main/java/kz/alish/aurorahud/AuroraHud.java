@@ -107,6 +107,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.sort.ChestSorter.settings = hud.registerGroup(new kz.alish.aurorahud.sort.ChestSortSettings());
 		kz.alish.aurorahud.schem.BuildFx.settings = hud.registerGroup(new kz.alish.aurorahud.schem.BuildSettings());
 		kz.alish.aurorahud.stream.TwitchChat.settings = hud.registerGroup(new kz.alish.aurorahud.stream.StreamSettings());
+		kz.alish.aurorahud.stream.WorldPanels.settings = hud.registerGroup(new kz.alish.aurorahud.stream.PanelSettings());
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> { kz.alish.aurorahud.stream.Tts.shutdown(); kz.alish.aurorahud.stream.TikTokChat.close(); kz.alish.aurorahud.stream.AvatarBridge.stop(); });
 		kz.alish.aurorahud.stream.Moments.settings = hud.registerGroup(new kz.alish.aurorahud.stream.MomentSettings());
 		kz.alish.aurorahud.stream.Filming.settings = hud.registerGroup(new kz.alish.aurorahud.stream.FilmingSettings());
@@ -207,8 +208,8 @@ public class AuroraHud implements ClientModInitializer {
 		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
 		kz.alish.aurorahud.stream.Questions.doneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_done", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, category));
-		kz.alish.aurorahud.stream.Questions.nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, category));
-		kz.alish.aurorahud.stream.Questions.prevKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, category));
+		kz.alish.aurorahud.stream.Questions.recallKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_recall", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, category));
+		kz.alish.aurorahud.stream.Questions.undoKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_undo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, category));
 		kz.alish.aurorahud.stream.Questions.answerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, category));
 		kz.alish.aurorahud.stream.Questions.listKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
 		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));

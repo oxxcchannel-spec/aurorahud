@@ -92,14 +92,14 @@ public class ConfigScreen extends UiScreen {
 		cat("sound", "voice", "voice_hud", "alerts");
 		cat("tools", "build", "build_hud", "chest_sort", "autotrade");
 		cat("speed", "perf", "performance");
-		cat("stream", "stream", "stream_chat", "moments", "filming");
+		cat("stream", "stream", "stream_panels", "stream_chat", "moments", "filming");
 		String[][] ic = {{"music", "lyrics"}, {"beat", "beat"}, {"music_hud", "music"}, {"ambient", "ambient"}, {"world", "outline"}, {"extras", "extras"},
 				{"alerts", "alerts"}, {"screen_fx", "screenfx"}, {"hands", "hands"}, {"camera", "camera"}, {"zoom", "zoom"}, {"freelook", "freelook"},
 				{"combat", "combat"}, {"combat_hud", "combat"}, {"combo", "combo"}, {"damage_dir", "damage"}, {"crosshair", "crosshair"}, {"target", "target"},
 				{"consumables", "consum"}, {"map", "map"}, {"markers", "marker"}, {"minimap", "minimap"}, {"nearby", "nearby"}, {"compass", "compass"},
 				{"cosmetics", "cosmetics"}, {"general", "general"}, {"theme", "theme"}, {"ui_style", "ui"}, {"inventory", "inventory"}, {"menu", "menu"},
 				{"vanilla_ui", "vanilla"}, {"build", "build"}, {"build_hud", "build"}, {"chest_sort", "sort"}, {"autotrade", "trade"}, {"voice", "voice"},
-				{"voice_hud", "voice"}, {"perf", "perf"}, {"performance", "perf"}, {"stream", "stream"}, {"stream_chat", "stream"}, {"health", "health"}, {"food", "food"}, {"armor", "armor"},
+				{"voice_hud", "voice"}, {"perf", "perf"}, {"performance", "perf"}, {"stream", "stream"}, {"stream_chat", "stream"}, {"stream_panels", "layers"}, {"health", "health"}, {"food", "food"}, {"armor", "armor"},
 				{"air", "air"}, {"xp", "xp"}, {"mount", "mount"}, {"hotbar", "hotbar"}, {"effects", "effects"}, {"equipment", "equipment"}, {"info", "info"},
 				{"clock", "clock"}, {"session", "session"}, {"keystrokes", "keys"}, {"server", "server"}, {"block_info", "block"}, {"flight", "flight"},
 				{"moments", "stream"}, {"filming", "camera"}, {"route", "marker"}, {"biome_title", "biome"}, {"pickup_feed", "pickup"}};
@@ -782,6 +782,11 @@ public class ConfigScreen extends UiScreen {
 				if (kz.alish.aurorahud.perf.VanillaPreset.hasBackup()) bx = chip(g, bx, y, "Вернуть", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.restore(minecraft)));
 			}
 			case "build" -> bx = chip(g, bx, y, "Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
+			case "stream_panels" -> {
+				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
+				bx = chip(g, bx, y, "Тест вопроса", false, kz.alish.aurorahud.stream.TwitchChat::testQuestion);
+				bx = chip(g, bx, y, "Тест подарка", false, kz.alish.aurorahud.stream.TwitchChat::testGift);
+			}
 			case "stream" -> {
 				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
 				bx = chip(g, bx, y, "Проверить озвучку", false, () -> {

@@ -31,7 +31,10 @@ public final class StreamFeed {
 		LOG.add(m);
 		if (LOG.size() > KEEP) LOG.remove(0);
 		version++;
-		if (m.event()) return;
+		if (m.event()) {
+			if (m.text().startsWith("подарил")) WorldPanels.gift(m);
+			return;
+		}
 		if (m.past()) {   // было до запуска игры: в чат и вопросы — да, звук и эффекты — нет
 			if (!m.text().startsWith("!")) Questions.onMessage(mc, m);
 			return;

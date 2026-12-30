@@ -12,6 +12,7 @@
 		"EntityTeamColorMixin",
 		"GameRendererFovMixin",
 		"MouseScrollMixin",
+		"PanelClickMixin",
 		"FpsLimitMixin",
 		"ParticleLimitMixin",
 		"EntityCullMixin",

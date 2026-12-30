@@ -11,6 +11,19 @@ public final class Projector {
 	public double camX, camY, camZ;
 	private double fx, fy, fz, rx, ry, rz, ux, uy, uz, f, aspect, rollC = 1, rollS, dip;
 	public int w, h;
+	private static float real;
+	private static long realAt;
+
+	/** Настоящий угол обзора этого кадра: с бегом, зумом и водой. */
+	public static void fov(float v) {
+		real = v;
+		realAt = System.currentTimeMillis();
+	}
+
+	/** Куда смотрит камера. */
+	public Vec3 look() {
+		return new Vec3(fx, fy, fz);
+	}
 
 	public void setup(Minecraft mc, int w, int h) {
 		this.w = w;
@@ -40,7 +53,7 @@ public final class Projector {
 		ux = ry * fz - rz * fy;
 		uy = rz * fx - rx * fz;
 		uz = rx * fy - ry * fx;
-		double fov = Math.toRadians(mc.options.fov().get() / Math.max(1f, ZoomFx.currentDivisor()));
+		double fov = Math.toRadians(System.currentTimeMillis() - realAt < 1000 && real > 1 ? real : mc.options.fov().get() / Math.max(1f, ZoomFx.currentDivisor()));
 		f = 1 / Math.tan(fov / 2);
 		aspect = w / (double) h;
 		double roll = Math.toRadians(kz.alish.aurorahud.motion.MotionFx.roll());

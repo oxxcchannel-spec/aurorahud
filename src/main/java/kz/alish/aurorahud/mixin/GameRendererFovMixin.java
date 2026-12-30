@@ -15,5 +15,6 @@ public class GameRendererFovMixin {
 		float d = ZoomFx.divisor();
 		float k = useFovSetting ? kz.alish.aurorahud.motion.MotionFx.fov() : 1f;
 		if (d > 1.001f || k < 0.9999f) cir.setReturnValue(cir.getReturnValue() / d * k);
+		if (useFovSetting) kz.alish.aurorahud.map.Projector.fov(cir.getReturnValue());
 	}
 }

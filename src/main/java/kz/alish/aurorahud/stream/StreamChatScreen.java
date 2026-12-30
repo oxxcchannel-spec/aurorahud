@@ -123,16 +123,15 @@ public class StreamChatScreen extends UiScreen {
 			return;
 		}
 		int y = top - Math.round(scroll), y0 = y;
-		Questions.Question now = Questions.current();
 		for (Questions.Question q : List.copyOf(Questions.LIST)) {
 			List<FormattedCharSequence> l = font.split(Draw.ui(q.msg.text()), ww - 48);
 			int h = 40 + l.size() * 10 + (q.answer == null ? 0 : 12);
-			boolean cur = q == now;
+			boolean cur = WorldPanels.of(q) != null;
 			if (y + h > top && y < bottom) {
 				Draw.round(g, wx + 12, y, wx + ww - 14, y + h - 5, 8, cur ? Colors.withAlpha(0xFFC94D, 0x24) : UI_CARD);
 				Draw.outline(g, wx + 12, y, wx + ww - 14, y + h - 5, 8, cur ? 0xB0FFC94D : UI_LINE);
 				Draw.text(g, Draw.fit(q.msg.nick(), ww - 180), wx + 22, y + 5, q.msg.color());
-				String sub = q.msg.src().label + " · " + ago(q.msg.time()) + (cur ? " · сейчас в мире" : "");
+				String sub = q.msg.src().label + " · " + ago(q.msg.time()) + (cur ? " · висит в мире" : "");
 				Draw.textScaled(g, sub, wx + ww - 24 - Draw.width(sub) * 0.8f, y + 6, 0.8f, cur ? 0xFFFFD98A : UI_DIM, false);
 				int ly = y + 17;
 				for (FormattedCharSequence s : l) {
@@ -143,7 +142,7 @@ public class StreamChatScreen extends UiScreen {
 				int by = y + h - 24, bx = wx + ww - 20;
 				small(g, bx - 54, by, 54, "Убрать", false, () -> Questions.remove(q));
 				small(g, bx - 124, by, 66, "Ответить", cur, () -> Questions.ask(minecraft, q, this));
-				if (!cur) small(g, bx - 194, by, 66, "Показать", false, () -> Questions.show(q));
+				small(g, bx - 208, by, 80, cur ? "Ко мне" : "Показать", false, () -> Questions.show(q));
 			}
 			y += h;
 		}

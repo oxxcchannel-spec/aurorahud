@@ -131,6 +131,13 @@ public class ChatShots implements FabricClientGameTest {
 		c.waitTicks(4);
 	}
 
+	private void look(ClientGameTestContext c, WorldPanels.Panel p, double x, double y) {
+		for (int i = 0; i < 3; i++) {
+			c.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, WorldPanels.point(p, x, y)));
+			c.waitTicks(5);
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c) {
 		Ws tt, irc;
@@ -165,7 +172,8 @@ public class ChatShots implements FabricClientGameTest {
 			check("связь с TikTok, без Origin", tt.clients.size() == 1 && !tt.origin);
 			check("Twitch: строки по порядку " + irc.got.size(), irc.got.size() == 4 && irc.got.get(0).startsWith("CAP") && irc.got.get(3).startsWith("JOIN #finioxx"));
 			check("Twitch подключён: " + TwitchChat.status(), TwitchChat.status().contains("✔"));
-			check("ранний вопрос пришёл", c.computeOnClient(mc -> Questions.LIST.size()) == 1);
+			check("раннее сообщение пришло", c.computeOnClient(mc -> StreamFeed.LOG.size()) == 1);
+			tt.send("{\"event\":\"room\",\"data\":{\"roomId\":\"1\",\"followers\":2357,\"likes\":12400,\"viewers\":57}}");
 			tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🎮 Игра\",\"kind\":null,\"q\":[]}}");
 			tt.send(tt("chat", "Аружан", "привет, крутой скин!"));
 			tt.send(tt("follow", "Данияр", ""));
@@ -175,49 +183,91 @@ public class ChatShots implements FabricClientGameTest {
 			irc.send("@badges=moderator/1;color=#1E90FF;display-name=Kotik;id=aaa :kotik!k@k PRIVMSG #finioxx :сколько лет моду?\r\n@id=bbb;display-name=Spam :spam!k@k PRIVMSG #finioxx :купи рекламу\r\n");
 			c.waitTicks(30);
 			check("в чате всё: " + c.computeOnClient(mc -> StreamFeed.LOG.size()), StreamFeed.LOG.size() == 8);
-			check("вопросов 4: " + Questions.LIST.size(), Questions.LIST.size() == 4);
+			tt.send("{\"event\":\"like\",\"data\":{\"uniqueId\":\"x\",\"nickname\":\"Саша\",\"likeCount\":15,\"totalLikeCount\":12415}}");
+			c.waitTicks(4);
+			check("счётчики: " + TikTokChat.likes + " " + TikTokChat.followers + " " + TikTokChat.viewers + " " + TikTokChat.gifts, TikTokChat.likes == 12415 && TikTokChat.followers == 2358 && TikTokChat.viewers == 57 && TikTokChat.gifts == 5);
+			check("вопросы только со знаком ?: " + Questions.LIST.size(), Questions.LIST.size() == 2);
+			check("панелей с подарком 3: " + WorldPanels.ALL.size(), WorldPanels.ALL.size() == 3);
 			c.takeScreenshot("c1_world");
 			irc.send("@target-msg-id=bbb :tmi.twitch.tv CLEARMSG #finioxx :купи рекламу");
 			c.waitTicks(6);
 			check("стёртое модератором пропало", StreamFeed.LOG.size() == 7);
-			key(c, GLFW.GLFW_KEY_RIGHT);
-			c.waitTicks(8);
-			check("→ следующий", c.computeOnClient(mc -> Questions.current().msg.nick()).equals("Маша"));
-			c.takeScreenshot("c2_long");
-			c.runOnClient(mc -> mc.player.setXRot(70));
+			// панель стоит на месте, когда я ухожу и отворачиваюсь
+			var first = c.computeOnClient(mc -> WorldPanels.of(Questions.LIST.getFirst()));
+			var was = first.pos();
+			w.getServer().runCommand("tp @a ~4 ~ ~-3 25 0");
+			c.waitTicks(20);
+			check("не следует за мной", first.pos().distanceTo(was) < 0.05);
+			c.takeScreenshot("c2_stays");
+			// тащим за ручку
+			look(c, first, 20, 9);
+			c.takeScreenshot("c3_aim");
+			c.getInput().holdMouse(0);
+			c.waitTicks(4);
+			check("взял прицелом", WorldPanels.held() == first);
+			c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() - 45));
 			c.waitTicks(6);
-			c.takeScreenshot("c3_down");
-			c.runOnClient(mc -> {
-				mc.player.setXRot(5);
-				mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-			});
-			c.waitTicks(8);
-			c.takeScreenshot("c4_third");
-			c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-			key(c, GLFW.GLFW_KEY_DOWN);
-			check("↓ убирает", Questions.LIST.size() == 3);
-			key(c, GLFW.GLFW_KEY_LEFT);
+			c.getInput().scroll(-3);
+			c.waitTicks(12);
+			c.takeScreenshot("c4_drag");
+			c.getInput().releaseMouse(0);
+			c.waitTicks(4);
+			var put = first.pos();
+			check("перенёс: " + String.format("%.2f", put.distanceTo(was)), WorldPanels.held() == null && put.distanceTo(was) > 2);
+			c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 60));
+			c.waitTicks(10);
+			check("осталась, где поставил", first.pos().distanceTo(put) < 0.3);
+			// кнопка «Ответить»
 			check("OBS: на игровой сцене молчим", tt.got.isEmpty());
-			tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🗨 Разговоры\",\"kind\":\"ask\",\"cur\":{\"n\":\"Ким\",\"t\":\"ты откуда\"},\"q\":[{\"i\":7,\"n\":\"Kotik\",\"t\":\"сколько лет моду?\"}]}}");
-			c.waitTicks(6);
-			key(c, GLFW.GLFW_KEY_UP);
-			check("↑ открывает ответ", c.computeOnClient(mc -> mc.screen instanceof kz.alish.aurorahud.gui.TextInputScreen));
+			tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🗨 Разговоры\",\"kind\":\"ask\",\"cur\":null,\"q\":[]}}");
+			look(c, first, -30, -12);
+			c.getInput().pressMouse(1);
+			c.waitTicks(5);
+			check("«Ответить» открывает ввод", c.computeOnClient(mc -> mc.screen instanceof kz.alish.aurorahud.gui.TextInputScreen));
 			c.getInput().typeChars("Скоро узнаете!");
-			c.waitTicks(3);
-			c.takeScreenshot("c5_answer_input");
 			key(c, GLFW.GLFW_KEY_ENTER);
 			c.waitTicks(10);
-			String a = c.computeOnClient(mc -> Questions.current().answer);
-			check("ответ записан: " + a, "Скоро узнаете!".equals(a));
-			check("OBS получил ответ", tt.got.stream().anyMatch(s -> s.contains("\"pin\"") && s.contains("Скоро узнаете!")));
-			c.takeScreenshot("c6_answer");
-			c.runOnClient(mc -> {
-				for (var q : List.copyOf(Questions.LIST)) if (q.msg.nick().equals("Kotik")) Questions.remove(q);
-			});
-			c.waitTicks(4);
-			check("OBS: убран из очереди", tt.got.stream().anyMatch(s -> s.contains("\"drop\"") && s.contains("7")));
-			c.runOnClient(mc -> Questions.undo());
-			check("вернуть", Questions.LIST.stream().anyMatch(q -> q.msg.nick().equals("Kotik")));
+			check("ответ записан", "Скоро узнаете!".equals(first.question.answer));
+			check("OBS получил ответ", tt.got.stream().anyMatch(x -> x.contains("\"pin\"") && x.contains("Скоро узнаете!")));
+			look(c, first, 60, 40);
+			c.takeScreenshot("c5_answer");
+			// кнопка «Убрать», блок сзади цел
+			look(c, first, 30, -12);
+			c.takeScreenshot("c6_remove");
+			int n = Questions.LIST.size();
+			c.getInput().pressMouse(0);
+			c.waitTicks(8);
+			check("«Убрать» убирает", Questions.LIST.size() == n - 1 && !Questions.LIST.contains(first.question));
+			key(c, GLFW.GLFW_KEY_LEFT);
+			check("← возвращает", Questions.LIST.contains(first.question));
+			w.getServer().runCommand("tp @a ~40 ~ ~ 0 0");
+			c.waitTicks(25);
+			check("ушёл далеко — вопросы вернулись ко мне", c.computeOnClient(mc -> WorldPanels.of(first.question).pos().distanceTo(mc.player.getEyePosition())) < 8);
+			for (int i = 0; i < 6; i++) tt.send(tt("chat", "Гость" + i, "вопрос номер " + i + "?"));
+			c.waitTicks(30);
+			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 8);
+			c.takeScreenshot("c13_many");
+			key(c, GLFW.GLFW_KEY_DOWN);
+			check("↓ убирает", Questions.LIST.size() == 7);
+			c.runOnClient(mc -> mc.player.setYRot(180));
+			key(c, GLFW.GLFW_KEY_RIGHT);
+			c.waitTicks(20);
+			c.takeScreenshot("c14_recall");
+			c.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+			c.waitTicks(10);
+			c.takeScreenshot("c15_third");
+			c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			// без панели под прицелом мышь работает как обычно
+			c.runOnClient(mc -> Questions.clear());
+			w.getServer().runCommand("gamemode creative @a");
+			w.getServer().runCommand("tp @a ~ ~ ~ 0 60");
+			c.waitTicks(10);
+			var hit = c.computeOnClient(mc -> ((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos());
+			c.getInput().pressMouse(0);
+			c.waitTicks(5);
+			check("блоки ломаются как раньше", c.computeOnClient(mc -> mc.level.getBlockState(hit).isAir()));
+			c.runOnClient(mc -> mc.player.setXRot(0));
+			tt.send(tt("chat", "Маша", "а во что будем играть сегодня вечером? можно с тобой на сервер зайти?"));
 			for (int i = 0; i < 250; i++) tt.send(tt("chat", "Зритель" + i % 9, "сообщение номер " + i));
 			c.waitTicks(20);
 			check("250 сообщений залпом дошли", StreamFeed.LOG.stream().filter(m -> m.text().startsWith("сообщение номер")).count() == 250);
@@ -246,6 +296,9 @@ public class ChatShots implements FabricClientGameTest {
 			c.setScreen(() -> new ConfigScreen(null, "stream_chat"));
 			c.waitTicks(12);
 			c.takeScreenshot("c10_corner");
+			c.setScreen(() -> new ConfigScreen(null, "stream_panels"));
+			c.waitTicks(12);
+			c.takeScreenshot("c16_panels");
 			c.runOnClient(mc -> mc.setScreen(null));
 			c.runOnClient(mc -> {
 				mc.options.guiScale().set(3);
@@ -256,7 +309,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.runOnClient(mc -> Questions.clear());
 			c.waitTicks(10);
 			c.takeScreenshot("c12_none");
-			for (String[] q : new String[][]{{"чат", "stream"}, {"тикток", "stream"}, {"вопросы", "stream"}}) {
+			for (String[] q : new String[][]{{"чат", "stream"}, {"тикток", "stream"}, {"вопросы", "stream_panels"}, {"лайки", "stream_chat"}, {"подарки", "stream"}}) {
 				String b = c.computeOnClient(mc -> best(q[0]));
 				check("поиск «" + q[0] + "» → " + b, b.startsWith(q[1]));
 			}

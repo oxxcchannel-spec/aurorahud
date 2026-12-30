@@ -75,18 +75,18 @@ public final class ChatBubbles {
 	public static void renderHud(GuiGraphics g, Projector proj, Minecraft mc) {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on() || mc.player == null) return;
-		Questions.render(g, proj, mc, false);
+		WorldPanels.render(g, proj, mc);
 		long now = System.currentTimeMillis();
 		long life = s.seconds.i() * 1000L;
 		BUBBLES.removeIf(b -> now - b.born > life);
 		if (BUBBLES.isEmpty() || !s.world.on()) return;
 		int n = Math.min(s.count.i(), BUBBLES.size());
-		float[] a = anchor(proj, mc, s.questions.on());   // вопросы с одной стороны, остальное с другой
+		float[] a = anchor(proj, mc);
 		if (a != null) drawStack(g, BUBBLES.subList(BUBBLES.size() - n, BUBBLES.size()), (int) a[0], (int) a[1], a[2], now, life, true);
 	}
 
 	/** Точка в мире сбоку от игрока на экране: x, y, размер; null — за спиной. */
-	static float[] anchor(Projector proj, Minecraft mc, boolean other) {
+	static float[] anchor(Projector proj, Minecraft mc) {
 		var s = TwitchChat.settings;
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		var p = mc.player;
@@ -97,7 +97,7 @@ public final class ChatBubbles {
 		// вперёд и вправо в мировых осях
 		double fx = -Math.sin(yr), fz = Math.cos(yr);
 		double rx = -fz, rz = fx;
-		double side = (s.side.e() == StreamSettings.Side.RIGHT) != other ? 1 : -1;
+		double side = s.side.e() == StreamSettings.Side.RIGHT ? 1 : -1;
 		double sc = Math.max(0.3, p.getScale());
 		double ahead = first ? 1.6 : 0.2, out = first ? 1.05 : 1.0;
 		double[] sp = proj.project(pos.x + rx * side * out * sc + fx * ahead * sc, pos.y + (first ? p.getEyeHeight() + 0.1 : p.getBbHeight() + 0.25), pos.z + rz * side * out * sc + fz * ahead * sc);

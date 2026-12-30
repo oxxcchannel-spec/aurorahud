@@ -254,6 +254,19 @@ public final class TwitchChat {
 		return 0xFF000000 | Math.min(255, r) << 16 | Math.min(255, g) << 8 | Math.min(255, b);
 	}
 
+	private static void fake(String nick, String text, boolean event) {
+		INBOX.add(new Msg(nick, parseColor(null, nick), text, System.currentTimeMillis(), false, false, StreamFeed.Source.TIKTOK, "", nick, event, false, false));
+	}
+
+	public static void testQuestion() {
+		String[] q = {"во что сегодня играем?", "можно к тебе на сервер?", "а сколько лет моду?", "ты откуда?", "когда следующий стрим?"};
+		fake("Зритель_" + ThreadLocalRandom.current().nextInt(100, 999), q[ThreadLocalRandom.current().nextInt(q.length)], false);
+	}
+
+	public static void testGift() {
+		fake("Зритель_" + ThreadLocalRandom.current().nextInt(100, 999), "подарил Роза ×" + ThreadLocalRandom.current().nextInt(2, 20), true);
+	}
+
 	/** Тестовое сообщение (кнопка в настройках). */
 	public static void test() {
 		String[] nicks = {"Зритель_228", "kotik_mur", "MineFan", "Ender_Girl"};

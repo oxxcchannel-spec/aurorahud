@@ -23,6 +23,75 @@ public final class TikTokChat {
 	private static long retryAt, pingAt;
 	private static volatile long heard;
 	private static volatile boolean live;
+	/** Счётчики эфира; -1 — ещё не знаем. */
+	public static volatile int likes = -1, followers = -1, viewers = -1, gifts;
+	/** Последний раз, когда счётчик вырос (для вспышки). */
+	public static volatile long likedAt, followedAt, giftAt;
+	private static final java.util.Map<String, long[]> LIKERS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static String room = "";
+
+	public static boolean live() {
+		return ws != null && live;
+	}
+
+	private static int num(JsonObject o, String k) {
+		try {
+			return o.has(k) ? (int) Math.min(Integer.MAX_VALUE, o.get(k).getAsDouble()) : 0;
+		} catch (RuntimeException e) {
+			return 0;
+		}
+	}
+
+	private static void likes(int v) {
+		if (v <= likes) return;
+		if (likes >= 0) likedAt = System.currentTimeMillis();
+		likes = v;
+	}
+
+	private static void stats(String ev, JsonObject d) {
+		switch (ev) {
+			case "room" -> {
+				String id = str(d, "roomId");
+				if (!id.isEmpty() && !id.equals(room)) {   // новый эфир — считаем заново
+					room = id;
+					likes = -1;
+					viewers = -1;
+					gifts = 0;
+					LIKERS.clear();
+				}
+				likes(num(d, "likes"));
+				if (num(d, "followers") > 0) followers = num(d, "followers");
+				if (num(d, "viewers") > 0) viewers = num(d, "viewers");
+			}
+			case "viewers" -> viewers = num(d, "n");
+			case "like" -> {
+				int n = num(d, "likeCount");
+				likes(Math.max(num(d, "totalLikeCount"), 0));
+				if (TwitchChat.settings.likers.on() && n > 0) {
+					long now = System.currentTimeMillis();
+					long[] l = LIKERS.computeIfAbsent(str(d, "uniqueId"), k -> new long[2]);
+					l[0] += n;
+					if (now - l[1] > 20000) {
+						String nick = str(d, "nickname").isBlank() ? "Зритель" : str(d, "nickname");
+						TwitchChat.INBOX.add(new TwitchChat.Msg(nick, TwitchChat.parseColor(null, str(d, "uniqueId")), "поставил ❤ " + l[0], now, false, false, StreamFeed.Source.TIKTOK, "", str(d, "uniqueId"), true, false, false));
+						l[0] = 0;
+						l[1] = now;
+					}
+				}
+			}
+			case "follow" -> {
+				followers = Math.max(followers + (followers >= 0 ? 1 : 0), num(d, "followCount"));
+				followedAt = System.currentTimeMillis();
+			}
+			case "gift" -> {
+				if (str(d, "giftType").equals("1") && str(d, "repeatEnd").equals("false")) return;
+				gifts += Math.max(1, num(d, "repeatCount"));
+				giftAt = System.currentTimeMillis();
+			}
+			default -> {
+			}
+		}
+	}
 	private static volatile JsonObject state;
 	private static CompletableFuture<?> tail = CompletableFuture.completedFuture(null);
 
@@ -138,6 +207,7 @@ public final class TikTokChat {
 				if (ev.equals("offline")) live = false;
 				return;
 			}
+			stats(ev, d);
 			switch (ev) {
 				case "state" -> state = d;
 				case "ui" -> {

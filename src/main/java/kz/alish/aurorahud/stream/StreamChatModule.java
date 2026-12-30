@@ -24,7 +24,65 @@ public class StreamChatModule extends HudModule {
 	private final IntSetting wide = add(new IntSetting("width", "Ширина", 165, 100, 320).suffix("px"));
 	private final IntSetting hide = add(new IntSetting("hide_after", "Прятать сообщение через", 0, 0, 600).suffix(" с").hint("0 — не прятать никогда."));
 	private final FloatSetting back = add(new FloatSetting("back", "Плотность фона", 0.55f, 0f, 1f, 0.05f).percent());
-	private final BoolSetting mark = add(new BoolSetting("mark_questions", "Выделять вопросы", true));
+	private final BoolSetting mark = add(new BoolSetting("mark_questions", "Выделять вопросы и подарки", true));
+
+	private final BoolSetting showLikes = add(new BoolSetting("show_likes", "Счётчик лайков", true));
+	private final BoolSetting showFollowers = add(new BoolSetting("show_followers", "Счётчик подписчиков", true));
+	private final BoolSetting showViewers = add(new BoolSetting("show_viewers", "Сколько зрителей", true));
+	private final BoolSetting showGifts = add(new BoolSetting("show_gifts", "Счётчик подарков", true));
+	private final FloatSetting counterSize = add(new FloatSetting("counter_size", "Размер счётчиков", 1f, 0.7f, 2f, 0.05f).percent());
+	private final BoolSetting messages = add(new BoolSetting("messages", "Показывать сообщения", true).hint("Выключи, чтобы остались только счётчики."));
+
+	private record Count(String icon, String text, int color, long at) {
+	}
+
+	private List<Count> counts(boolean edit) {
+		List<Count> l = new ArrayList<>();
+		boolean live = TikTokChat.live();
+		if (!edit && !live) return l;
+		boolean demo = edit && !live;
+		if (showLikes.on()) l.add(new Count("health", num(demo ? 12480 : Math.max(0, TikTokChat.likes)), 0xFFFF5C7A, TikTokChat.likedAt));
+		if (showFollowers.on() && (demo || TikTokChat.followers >= 0)) l.add(new Count("users", num(demo ? 2357 : TikTokChat.followers), 0xFFB48CFF, TikTokChat.followedAt));
+		if (showViewers.on() && (demo || TikTokChat.viewers >= 0)) l.add(new Count("eye", num(demo ? 86 : TikTokChat.viewers), 0xFF7FD3FF, 0));
+		if (showGifts.on()) l.add(new Count("gift", num(demo ? 7 : TikTokChat.gifts), 0xFFFF9ACB, TikTokChat.giftAt));
+		return l;
+	}
+
+	/** 12480 → «12 480», миллионы коротко. */
+	private static String num(int v) {
+		return v >= 1_000_000 ? String.format(java.util.Locale.ROOT, "%.1f млн", v / 1e6) : String.format(java.util.Locale.ROOT, "%,d", v).replace(',', ' ');
+	}
+
+	private int countW(Count c) {
+		return Math.round((Draw.width(c.text) + 13) * counterSize.f()) + 7;
+	}
+
+	/** Высота строк со счётчиками; g == null — только посчитать. */
+	private int counters(GuiGraphics g, List<Count> l) {
+		if (l.isEmpty()) return 0;
+		float k = counterSize.f();
+		int row = Math.round(11 * k) + 2, x = 6, y = 4;
+		long now = System.currentTimeMillis();
+		for (Count c : l) {
+			int w = countW(c);
+			if (x > 6 && x + w > wide.i()) {
+				x = 6;
+				y += row;
+			}
+			if (g != null) {
+				float hot = Math.max(0f, 1f - (now - c.at) / 600f);
+				g.pose().pushMatrix();
+				g.pose().translate(x, y);
+				g.pose().scale(k, k);
+				float s = 9 + 3 * hot;
+				kz.alish.aurorahud.render.Icons.center(g, c.icon, 4.5f, 4.5f, s, c.color);
+				Draw.text(g, c.text, 12, 0, Colors.lerp(0xFFFFFFFF, c.color, hot));
+				g.pose().popMatrix();
+			}
+			x += w;
+		}
+		return y + row - 1;
+	}
 
 	private final List<Row> rows = new ArrayList<>();
 	private int builtVersion = -1, builtW, builtLines;
@@ -32,7 +90,7 @@ public class StreamChatModule extends HudModule {
 	private long builtAt;
 
 	public StreamChatModule() {
-		super("stream_chat", "Чат стрима в углу", "Все сообщения из TikTok и Twitch подряд. Перетащить в другой угол — клавиша H.", true, Anchor.BOTTOM_RIGHT, -4, -62);
+		super("stream_chat", "Чат и лайки в углу", "Лайки, подписчики, зрители, подарки и все сообщения TikTok и Twitch. Перетащить в другой угол — клавиша H.", true, Anchor.BOTTOM_RIGHT, -4, -62);
 	}
 
 	private static final List<TwitchChat.Msg> DEMO = List.of(new TwitchChat.Msg("Аружан", 0xFFFF8FB1, "привет, крутой скин!", 0, false, false, StreamFeed.Source.TIKTOK, "", "", false, false, false),
@@ -76,7 +134,7 @@ public class StreamChatModule extends HudModule {
 		if (ctx.editing) return true;
 		if (TwitchChat.settings == null || !TwitchChat.settings.chat.on()) return false;
 		build(ctx);
-		return !rows.isEmpty();
+		return messages.on() && !rows.isEmpty() || !counts(false).isEmpty();
 	}
 
 	@Override
@@ -87,7 +145,8 @@ public class StreamChatModule extends HudModule {
 	@Override
 	public int height(HudContext ctx) {
 		build(ctx);
-		return Math.max(1, rows.size()) * 10 + 6;
+		int top = counters(null, counts(ctx.editing));
+		return (messages.on() ? Math.max(top > 0 ? 0 : 1, rows.size()) * 10 : 0) + (top > 0 ? top + 1 + (messages.on() && !rows.isEmpty() ? 3 : 0) : 6);
 	}
 
 	@Override
@@ -96,12 +155,18 @@ public class StreamChatModule extends HudModule {
 		int w = width(ctx), h = height(ctx);
 		if (back.f() > 0.01f) Draw.round(g, 0, 0, w, h, 6, Colors.withAlpha(0x120A1E, Math.round(back.f() * 255)));
 		long now = System.currentTimeMillis();
-		int y = 3;
+		int top = counters(g, counts(ctx.editing));
+		if (!messages.on()) return;
+		if (top > 0 && !rows.isEmpty()) Draw.rect(g, 6, top + 1, w - 6, top + 2, 0x24FFFFFF);
+		int y = top > 0 ? top + 4 : 3;
 		float old = Draw.alpha;
 		for (Row r : rows) {
 			long age = now - r.msg.time();
 			if (!ctx.editing && !r.msg.past()) Draw.alpha = old * Math.min(1f, 0.15f + age / 200f);
-			if (mark.on() && !r.msg.event() && (r.msg.ask() || StreamFeed.isAsk(r.msg.text()))) Draw.rect(g, 3, y - 1, w - 3, y + 9, 0x2EFFC94D);
+			if (mark.on()) {
+				if (Questions.is(r.msg)) Draw.rect(g, 3, y - 1, w - 3, y + 9, 0x2EFFC94D);
+				else if (r.msg.event() && r.msg.text().startsWith("подарил")) Draw.rect(g, 3, y - 1, w - 3, y + 9, 0x3CFF7AB8);
+			}
 			Draw.rect(g, 4, y - (r.first ? 0 : 1), 6, y + 9, Colors.withAlpha(r.msg.src().color, 0xD0));
 			g.drawString(Draw.font(), r.seq, 10, y, Draw.col(0xFFFFFFFF), Draw.textShadow && !Draw.smoothFont);
 			Draw.alpha = old;
