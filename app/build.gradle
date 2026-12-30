@@ -1,0 +1,23 @@
+plugins { id "com.android.application" }
+
+android {
+	namespace "kz.alish.craftofon.app"
+	compileSdk 34
+	defaultConfig {
+		applicationId "kz.alish.craftofon"
+		minSdk 26
+		targetSdk 33
+		versionCode 1
+		versionName "1.0"
+	}
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+	lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+	implementation "com.google.code.gson:gson:2.11.0"
+	implementation "io.github.jaredmdobson:concentus:1.0.2"
+}

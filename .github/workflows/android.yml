@@ -1,0 +1,52 @@
+name: android
+on:
+  push:
+    branches: [android]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: phone, path: mod}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 21}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.10.2'}
+      - name: build
+        run: |
+          mkdir -p /tmp/out; rm -rf mod/.github
+          gradle :app:assembleRelease :app:assembleDebug --no-daemon --console=plain > /tmp/build.log 2>&1 || touch /tmp/fail
+          grep -E "error:|warning: \[|FAILED|BUILD|went wrong|^>|\^|symbol|location" -A3 /tmp/build.log | head -300 > /tmp/out/build.log || true
+          cp app/build/outputs/apk/release/*.apk /tmp/out/ || true
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); cp $BT/lib/apksigner.jar /tmp/out/ || true
+          [ ! -f /tmp/fail ]
+      - name: peer
+        run: |
+          mkdir -p /tmp/lib /tmp/peer; cd /tmp/lib
+          curl -sLO https://repo1.maven.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar
+          curl -sLO https://repo1.maven.org/maven2/io/github/jaredmdobson/concentus/1.0.2/concentus-1.0.2.jar
+          cd $GITHUB_WORKSPACE; S=mod/src/main/java/kz/alish/craftofon
+          javac -encoding UTF-8 -cp "/tmp/lib/*" -d /tmp/peer $S/Pkt.java $S/net/*.java test/Peer.java
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: phone
+        uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
+          script: python3 test/run.py
+      - name: publish
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b android-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" android-out
