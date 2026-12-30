@@ -20,7 +20,8 @@ public final class TikTokChat {
 	private static volatile WebSocket ws;
 	private static volatile boolean connecting;
 	private static volatile int gen;
-	private static long retryAt;
+	private static long retryAt, pingAt;
+	private static volatile long heard;
 	private static volatile boolean live;
 	private static volatile JsonObject state;
 	private static CompletableFuture<?> tail = CompletableFuture.completedFuture(null);
@@ -43,6 +44,21 @@ public final class TikTokChat {
 		var s = TwitchChat.settings;
 		if (!s.chat.on() || !s.tiktok.on()) {
 			if (ws != null || connecting) close();
+			return;
+		}
+		WebSocket c = ws;
+		if (c != null) {
+			// Java не всегда сообщает, что соединение оборвалось, поэтому проверяем сами
+			long now = System.currentTimeMillis();
+			if (now - heard > 14000 || c.isInputClosed() || c.isOutputClosed()) {
+				close();
+				retryAt = now + 1000;
+			} else if (now - pingAt > 4000) {
+				pingAt = now;
+				synchronized (TikTokChat.class) {
+					tail = tail.handle((a, b) -> null).thenCompose(x -> c.sendPing(java.nio.ByteBuffer.allocate(0))).orTimeout(5, java.util.concurrent.TimeUnit.SECONDS);
+				}
+			}
 			return;
 		}
 		if (ws != null || connecting || System.currentTimeMillis() < retryAt) return;
@@ -156,18 +172,27 @@ public final class TikTokChat {
 				w.abort();
 				return;
 			}
+			heard = System.currentTimeMillis();
 			ws = w;
 			w.request(1);
 		}
 
 		@Override
 		public CompletionStage<?> onText(WebSocket w, CharSequence data, boolean last) {
+			heard = System.currentTimeMillis();
 			buf.append(data);
 			if (last) {
 				String s = buf.toString();
 				buf.setLength(0);
 				if (me == gen) handle(s);
 			}
+			w.request(1);
+			return null;
+		}
+
+		@Override
+		public CompletionStage<?> onPong(WebSocket w, java.nio.ByteBuffer m) {
+			heard = System.currentTimeMillis();
 			w.request(1);
 			return null;
 		}

@@ -69,6 +69,12 @@ public class ChatShots implements FabricClientGameTest {
 					in.readFully(d);
 					for (int i = 0; i < n; i++) d[i] ^= m[i & 3];
 					if (op == 8) break;
+					if (op == 9) {
+						synchronized (s) {
+							s.getOutputStream().write(new byte[]{(byte) 0x8A, 0});
+						}
+						continue;
+					}
 					String t = new String(d, StandardCharsets.UTF_8);
 					got.add(t);
 					if (irc && t.startsWith("JOIN")) one(s, ":justinfan!j@j JOIN " + t.substring(5));
