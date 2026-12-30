@@ -466,7 +466,7 @@ public final class WorldPanels {
 			// ручка и кнопки видны, только когда смотришь на табличку
 			p.open = Mth.clamp(p.open + (p == aim ? dt : -dt) * 7, 0, 1);
 			new Sheet(ctx, p, layer).draw(now, Math.max(0, waiting));
-			layer += 2;
+			layer += 5;
 		}
 	}
 
@@ -500,7 +500,6 @@ public final class WorldPanels {
 		private final int layer;
 		private final Vec3 r, n, o;
 		private final double lift;
-		private final VertexConsumer v;
 		private float alpha = 1;
 
 		Sheet(WorldDraw ctx, Panel p, int layer) {
@@ -510,11 +509,12 @@ public final class WorldPanels {
 			r = side(p);
 			n = new Vec3(-r.z, 0, r.x);
 			o = p.pos.subtract(cam()).subtract(r.scale(p.w / 2.0 * p.u)).add(0, p.h / 2.0 * p.u, 0);
-			lift = 0.0006 * Math.max(1, p.depth);   // слои чуть ближе друг друга, чтобы не мерцали
-			v = ctx.getBuffer(RenderTypes.debugQuads(), layer);
+			lift = 0.0012 * Math.max(1, p.depth);   // слои чуть ближе друг друга, чтобы не мерцали
 		}
 
 		private void dot(double x, double y, int z, int c) {
+			// каждый слой рисуется отдельно: внутри одного игра сама переставляет куски
+			VertexConsumer v = ctx.getBuffer(RenderTypes.debugQuads(), layer + z);
 			v.addVertex((float) (o.x + r.x * x * p.u + n.x * lift * z), (float) (o.y - y * p.u), (float) (o.z + r.z * x * p.u + n.z * lift * z)).setColor(Colors.mulAlpha(c, alpha));
 		}
 
@@ -558,7 +558,7 @@ public final class WorldPanels {
 			double q = lift * 4;
 			Matrix4f m = new Matrix4f((float) r.x, 0, (float) r.z, 0, 0, 1, 0, 0, (float) n.x, 0, (float) n.z, 0,
 					(float) (o.x + r.x * x * p.u + n.x * q), (float) (o.y - y * p.u), (float) (o.z + r.z * x * p.u + n.z * q), 1).scale((float) p.u * k, (float) -p.u * k, (float) p.u * k);
-			ctx.text(m, t, 0, 0, a << 24 | 0xFFFFFF, false, 0xF000F0, layer + 1);
+			ctx.text(m, t, 0, 0, a << 24 | 0xFFFFFF, false, 0xF000F0, layer + 4);
 		}
 
 		private static Component word(String s, int c) {
