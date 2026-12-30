@@ -82,7 +82,7 @@ public final class ChestSorter {
 	}
 
 	private static void chat(Component c) {
-		if (settings.chatReport.on()) Minecraft.getInstance().gui.hud.getChat().addMessage(c);
+		if (settings.chatReport.on()) Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(c);
 	}
 
 	public static void stop(String why) {
