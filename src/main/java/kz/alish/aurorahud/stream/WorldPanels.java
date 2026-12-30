@@ -93,11 +93,11 @@ public final class WorldPanels {
 		Vec3 best = null;
 		float bestYaw = base;
 		measure(p);
-		for (int n = 0; n < 17 * 4; n++) {   // от центра в стороны, не дальше края экрана; нет места — ряд выше
-			int i = n % 17, row = n / 17;
+		for (int n = 0; n < 21 * 12; n++) {   // от центра в стороны, не дальше края экрана; нет места — ряд выше
+			int i = n % 21, row = n / 21;
 			float yaw = base + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * 4;
 			double r = Math.toRadians(yaw);
-			Vec3 at = eye.add(-Math.sin(r) * d, settings.height.f() + row * 0.55 * settings.size.f(), Math.cos(r) * d);
+			Vec3 at = eye.add(-Math.sin(r) * d, settings.height.f() + row * 0.2 * settings.size.f(), Math.cos(r) * d);
 			boolean free = true;
 			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null
 					&& Math.hypot(o.target.x - at.x, o.target.z - at.z) < (o.w + p.w) / 2.0 * unit() + 0.12 && Math.abs(o.target.y - at.y) < (o.h + p.h) / 2.0 * unit() + 0.1) free = false;

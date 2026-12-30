@@ -197,7 +197,7 @@ public class ChatShots implements FabricClientGameTest {
 			// панель стоит на месте, когда я ухожу и отворачиваюсь
 			var first = c.computeOnClient(mc -> WorldPanels.of(Questions.LIST.getFirst()));
 			var was = first.pos();
-			w.getServer().runCommand("tp @a ~4 ~ ~-3 25 0");
+			w.getServer().runCommand("execute as @a at @s run tp @s ~4 ~ ~-3 25 0");
 			c.waitTicks(20);
 			check("не следует за мной", first.pos().distanceTo(was) < 0.05);
 			c.takeScreenshot("c2_stays");
