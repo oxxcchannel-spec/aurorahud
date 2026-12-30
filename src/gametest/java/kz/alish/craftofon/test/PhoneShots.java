@@ -151,7 +151,7 @@ public class PhoneShots implements FabricClientGameTest {
 			c.getInput().resizeWindow(1366, 768);
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(5);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			for (String s : new String[]{"time set 3000", "gamemode creative @a", "fill -7 -60 -14 7 -52 -14 minecraft:stone_bricks", "fill -7 -60 -13 -5 -54 -9 minecraft:cherry_log", "fill 4 -60 -9 7 -57 -9 minecraft:oak_planks",
 					"setblock 2 -60 -4 minecraft:chest", "setblock -2 -60 -5 minecraft:lantern", "summon minecraft:cat -1.2 -60 -3 {NoAI:1b}", "setblock 2 -60 6 minecraft:cherry_log", "fill -6 -60 12 9 -57 12 minecraft:oak_planks",
@@ -692,7 +692,7 @@ public class PhoneShots implements FabricClientGameTest {
 		close();
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(3);
-			mc.resizeDisplay();
+			mc.resizeGui();
 		});
 		screen("BOOK", null);
 		shot("p17_scale3");
@@ -700,7 +700,7 @@ public class PhoneShots implements FabricClientGameTest {
 		// чужой игрок рядом: сначала с телефоном, потом делает селфи
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);
-			mc.resizeDisplay();
+			mc.resizeGui();
 			int i = 0;
 			for (String n : new String[]{"Sasasako", "Danik"}) {
 				var o = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(n.getBytes()), n));
