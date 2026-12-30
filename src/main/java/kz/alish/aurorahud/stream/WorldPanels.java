@@ -244,6 +244,12 @@ public final class WorldPanels {
 		return true;
 	}
 
+	/** Точка панели под прицелом от левого верхнего угла (для проверок). */
+	public static String under(Panel p) {
+		double[] l = local(p);
+		return l == null ? "нет" : String.format("%.0f %.0f из %d %d, прицел %s", l[0] + p.w / 2.0, l[1] + p.h / 2.0, p.w, p.h, hot == p ? hotAct : "мимо");
+	}
+
 	/** Место в мире у точки панели (x, y от левого верхнего угла); для проверок. */
 	public static Vec3 point(Panel p, double x, double y) {
 		double[] r = right(p.yaw);
@@ -327,7 +333,16 @@ public final class WorldPanels {
 			}
 		}
 		int waiting = Questions.LIST.size() - (int) ALL.stream().filter(p -> p.question != null && p.closing == 0).count();
-		for (Panel p : order) if (p.back != null) draw(g, p, now, waiting);
+		boolean over = false;
+		for (Panel p : order) if (p.back != null) {
+			draw(g, p, now, waiting);
+			double[] l = local(p);
+			over |= p.closing == 0 && Math.abs(l[0]) < p.w / 2.0 && Math.abs(l[1]) < p.h / 2.0;
+		}
+		if (over && held == null) {   // панель закрывает прицел — рисуем его поверх
+			Draw.disc(g, pr.w / 2f, pr.h / 2f, 2.6f, 0xC0140C22);
+			Draw.disc(g, pr.w / 2f, pr.h / 2f, 1.6f, 0xFFFFFFFF);
+		}
 		Draw.alpha = 1f;
 	}
 

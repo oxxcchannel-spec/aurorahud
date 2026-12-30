@@ -135,6 +135,7 @@ public class ChatShots implements FabricClientGameTest {
 		for (int i = 0; i < 3; i++) {
 			c.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, WorldPanels.point(p, x, y)));
 			c.waitTicks(5);
+			System.out.println("MENUTEST прицел " + x + "," + y + " → " + c.computeOnClient(mc -> WorldPanels.under(p) + " yaw " + mc.player.getYRot() + " pitch " + mc.player.getXRot() + " глаз " + mc.player.getEyePosition() + " камера " + mc.gameRenderer.getMainCamera().position() + " панель " + p.pos() + " точка " + WorldPanels.point(p, x, y)));
 		}
 	}
 
