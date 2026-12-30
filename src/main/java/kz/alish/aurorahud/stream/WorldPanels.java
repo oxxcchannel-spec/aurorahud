@@ -90,24 +90,29 @@ public final class WorldPanels {
 		if (mc.player == null) return;
 		Vec3 eye = mc.player.getEyePosition();
 		double d = settings.distance.f();
-		float base = mc.player.getYRot() + settings.spot.e().yaw;
-		Vec3 best = null;
 		measure(p);
-		double u = unit(d), low = settings.height.f() - 0.7 + (p.h / 2.0 + 14) * u;   // низ панели — чуть выше прицела
-		double top = (mc.getWindow().getGuiScaledHeight() / 2.0 - 12 - p.h / 2.0) * u, cost = 1e9;
-		for (int row = 0; row < 16; row++) for (int i = -10; i <= 10; i++) {   // ближе к центру — лучше; справа внизу чат, туда в последнюю очередь
-			double c = Math.abs(i) * (i > 0 ? 9 : 4) + row * 5;
-			if (c >= cost || row > 0 && low + row * 0.25 > top) continue;
-			double r = Math.toRadians(base + i * 4);
-			Vec3 at = eye.add(-Math.sin(r) * d, low + row * 0.25, Math.cos(r) * d);
-			boolean free = true;
-			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null
-					&& Math.hypot(o.target.x - at.x, o.target.z - at.z) < ((o.w + p.w) / 2.0 + 5) * u && Math.abs(o.target.y - at.y) < ((o.h + p.h) / 2.0 - 12) * u) free = false;
-			if (best == null) best = at;
-			if (free) {
-				best = at;
-				cost = c;
+		// считаем в точках экрана: при широком обзоре углы и блоки обманывают
+		double r = Math.toRadians(mc.player.getYRot()), fx = -Math.sin(r), fz = Math.cos(r), rx = -fz, rz = fx;
+		double w = mc.getWindow().getGuiScaledWidth() / 2.0, h = mc.getWindow().getGuiScaledHeight() / 2.0, f = h / Math.tan(Math.toRadians(mc.options.fov().get() / 2.0));
+		double k = scale(d), pw = p.w * k / 2, ph = p.h * k / 2;
+		double start = Math.tan(Math.toRadians(settings.spot.e().yaw)) * f, maxX = Math.max(1, w - pw - 6), maxUp = Math.max(ph + 15, h - ph - 4);
+		double low = Mth.clamp(ph + 14 + (settings.height.f() - 0.7) * f / d, -maxUp, maxUp), cost = 1e9;
+		Vec3 best = null;
+		for (double up = low; up <= maxUp; up += 8) for (double x = -maxX; x <= maxX; x += 8) {
+			// ближе к середине — лучше; справа внизу чат, туда в последнюю очередь
+			double off = x - Mth.clamp(start, -maxX, maxX), c = Math.abs(off) * (off > 0 ? 2.2 : 1) + (up - low);
+			if (c >= cost) continue;
+			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null) {
+				double ox = o.target.x - eye.x, oz = o.target.z - eye.z, z = ox * fx + oz * fz;
+				if (z < 0.3) continue;
+				double ok = scale(o.target.distanceTo(eye));
+				double dx = (o.w * ok / 2 + pw + 5) - Math.abs((ox * rx + oz * rz) / z * f - x), dy = (o.h * ok / 2 + ph - 12) - Math.abs((o.target.y - eye.y) / z * f - up);
+				if (dx > 0 && dy > 0) c += 1000 + dx * dy;   // места нет совсем — туда, где закрывает меньше всего
 			}
+			if (c >= cost) continue;
+			cost = c;
+			double z = d / Math.sqrt(1 + x * x / f / f);
+			best = eye.add((fx + rx * x / f) * z, up / f * z, (fz + rz * x / f) * z);
 		}
 		p.target = best;
 		if (p.pos == null) p.pos = best.add(0, -0.35, 0);
@@ -349,12 +354,6 @@ public final class WorldPanels {
 		float k = (float) Mth.clamp(3.2 / Math.max(0.1, d), 0.7, 1.15);
 		if (Math.abs(k - 1) < 0.12f) k = 1;   // ровно один к одному — буквы чёткие
 		return k * settings.size.f();
-	}
-
-	/** Блоков в одной точке панели на расстоянии d — по обычному обзору, без зума и бега. */
-	private static double unit(double d) {
-		Minecraft mc = Minecraft.getInstance();
-		return scale(d) * d * Math.tan(Math.toRadians(mc.options.fov().get() / 2.0)) / (mc.getWindow().getGuiScaledHeight() / 2.0);
 	}
 
 	/** Точка под прицелом в координатах панели (от её середины). */
