@@ -2,10 +2,10 @@ package kz.alish.aurorahud.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import kz.alish.aurorahud.AuroraHud;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -35,7 +35,7 @@ public final class Shapes {
 	}
 
 	/** Сколько пикселей экрана в одной единице текущей системы координат. */
-	public static float pixelScale(GuiGraphics g) {
+	public static float pixelScale(GuiGraphicsExtractor g) {
 		var m = g.pose();
 		float s = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01());
 		return Math.max(0.25f, s * Minecraft.getInstance().getWindow().getGuiScale());
@@ -91,17 +91,17 @@ public final class Shapes {
 		return shadow;
 	}
 
-	private static void quad(GuiGraphics g, Identifier id, int x, int y, int w, int h, float u, float v, int uw, int vh, int size, int c) {
+	private static void quad(GuiGraphicsExtractor g, Identifier id, int x, int y, int w, int h, float u, float v, int uw, int vh, int size, int c) {
 		if (w <= 0 || h <= 0) return;
 		g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, w, h, uw, vh, size, size, c);
 	}
 
-	private static int radiusPx(GuiGraphics g, int r) {
+	private static int radiusPx(GuiGraphicsExtractor g, int r) {
 		return Math.max(1, Math.min(160, Math.round(r * pixelScale(g))));
 	}
 
 	/** Скруглённый прямоугольник; цвет уже с учётом общей прозрачности. */
-	static void round(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+	static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
 		int p = radiusPx(g, r);
 		Identifier id = disc(p);
 		g.fill(x1 + r, y1, x2 - r, y2, c);
@@ -110,7 +110,7 @@ public final class Shapes {
 		corners(g, id, x1, y1, x2, y2, r, p, c);
 	}
 
-	private static void corners(GuiGraphics g, Identifier id, int x1, int y1, int x2, int y2, int r, int p, int c) {
+	private static void corners(GuiGraphicsExtractor g, Identifier id, int x1, int y1, int x2, int y2, int r, int p, int c) {
 		quad(g, id, x1, y1, r, r, 0, 0, p, p, 2 * p, c);
 		quad(g, id, x2 - r, y1, r, r, p, 0, p, p, 2 * p, c);
 		quad(g, id, x1, y2 - r, r, r, 0, p, p, p, 2 * p, c);
@@ -118,7 +118,7 @@ public final class Shapes {
 	}
 
 	/** Тонкая рамка толщиной 1 единицу. */
-	static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+	static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
 		int p = radiusPx(g, r);
 		int t = Math.max(1, Math.min(p, Math.round(pixelScale(g))));
 		g.fill(x1 + r, y1, x2 - r, y1 + 1, c);
@@ -129,7 +129,7 @@ public final class Shapes {
 	}
 
 	/** Круг с дробным центром. */
-	static void disc(GuiGraphics g, float cx, float cy, float r, int c) {
+	static void disc(GuiGraphicsExtractor g, float cx, float cy, float r, int c) {
 		int p = Math.max(1, Math.min(160, Math.round(r * pixelScale(g))));
 		g.pose().pushMatrix();
 		g.pose().translate(cx - r, cy - r);
@@ -140,7 +140,7 @@ public final class Shapes {
 	}
 
 	/** Мягкая тень или свечение вокруг прямоугольника. */
-	public static void glow(GuiGraphics g, int x1, int y1, int x2, int y2, int size, int color) {
+	public static void glow(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int size, int color) {
 		int c = Draw.col(color);
 		if (Colors.a(c) < 2 || size <= 0) return;
 		Identifier id = shadowTex();

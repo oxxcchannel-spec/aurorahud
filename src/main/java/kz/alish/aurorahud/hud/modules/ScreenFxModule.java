@@ -10,7 +10,7 @@ import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Эффекты на весь экран: виньетка при малом HP, вспышка урона, иней при замерзании, жар при горении. */
 public class ScreenFxModule extends HudModule {
@@ -65,7 +65,7 @@ public class ScreenFxModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		if (ctx.editing) return;
 		int w = ctx.screenW, h = ctx.screenH;
 		float k = intensity.f();
@@ -114,7 +114,7 @@ public class ScreenFxModule extends HudModule {
 	}
 
 	/** Виньетка из градиентов по четырём краям. */
-	private void vignette(GuiGraphics g, int w, int h, int c, float sizeMul) {
+	private void vignette(GuiGraphicsExtractor g, int w, int h, int c, float sizeMul) {
 		int band = Math.round(Math.min(w, h) * thickness.i() / 100f * sizeMul);
 		if (band <= 0) return;
 		int clear = Colors.withAlpha(c, 0);

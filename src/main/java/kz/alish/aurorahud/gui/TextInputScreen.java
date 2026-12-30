@@ -1,7 +1,8 @@
 package kz.alish.aurorahud.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.config.TextSetting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,7 +44,7 @@ public class TextInputScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
-		if (e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || e.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+		if (e.key() == org.lwjgl.glfw.InputConstants.KEY_RETURN || e.key() == org.lwjgl.glfw.InputConstants.KEY_NUMPADENTER) {
 			done();
 			return true;
 		}
@@ -57,13 +58,13 @@ public class TextInputScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		if (minecraft != null) minecraft.setScreen(parent);
+		if (minecraft != null) minecraft.gui.setScreen(parent);
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float pt) {
-		super.render(g, mx, my, pt);
-		g.drawCenteredString(font, setting.label, width / 2, height / 2 - 40, 0xFFFFFFFF);
-		if (!setting.key.isEmpty()) g.drawCenteredString(font, "Цвета: &d, &b, &l (жирный) — как в чате", width / 2, height / 2 + 56, 0xFFAAAAAA);
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
+		super.extractRenderState(g, mx, my, pt);
+		g.centeredText(font, setting.label, width / 2, height / 2 - 40, 0xFFFFFFFF);
+		if (!setting.key.isEmpty()) g.centeredText(font, "Цвета: &d, &b, &l (жирный) — как в чате", width / 2, height / 2 + 56, 0xFFAAAAAA);
 	}
 }

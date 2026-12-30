@@ -2,7 +2,7 @@ package kz.alish.aurorahud.map;
 
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -18,7 +18,7 @@ public final class MapDraw {
 	 * Нарисовать область мира. Экранная точка (sx, sy) соответствует мировой (wx, wz); scale — пикселей на блок.
 	 * Рисует в прямоугольнике [x1,y1]-[x2,y2] (обрезка уже должна быть включена вызывающим).
 	 */
-	public static void tiles(GuiGraphics g, int layer, float sx, float sy, double wx, double wz, float scale,
+	public static void tiles(GuiGraphicsExtractor g, int layer, float sx, float sy, double wx, double wz, float scale,
 							 int x1, int y1, int x2, int y2, boolean loadNew, int maxUploads) {
 		boolean cave = layer != MapDepth.SURFACE;
 		// под пещерами тускло видна поверхность — так проще понять, где ты
@@ -31,7 +31,7 @@ public final class MapDraw {
 		layer(g, layer, sx, sy, wx, wz, scale, x1, y1, x2, y2, loadNew, maxUploads);
 	}
 
-	private static void layer(GuiGraphics g, int layer, float sx, float sy, double wx, double wz, float scale,
+	private static void layer(GuiGraphicsExtractor g, int layer, float sx, float sy, double wx, double wz, float scale,
 							 int x1, int y1, int x2, int y2, boolean loadNew, int maxUploads) {
 		long now = System.nanoTime() / 16_000_000L;
 		if (now != frameStamp) {
@@ -66,7 +66,7 @@ public final class MapDraw {
 	}
 
 	/** Стрелка игрока, повёрнутая по углу (градусы, 0 = вверх, по часовой). */
-	public static void arrow(GuiGraphics g, float cx, float cy, float angleDeg, float size, int fill, int outline) {
+	public static void arrow(GuiGraphicsExtractor g, float cx, float cy, float angleDeg, float size, int fill, int outline) {
 		g.pose().pushMatrix();
 		g.pose().translate(cx, cy);
 		g.pose().rotate((float) Math.toRadians(angleDeg));
@@ -87,7 +87,7 @@ public final class MapDraw {
 	}
 
 	/** Ромбик метки с буквами. */
-	public static void marker(GuiGraphics g, float x, float y, int color, String label, boolean showLabel) {
+	public static void marker(GuiGraphicsExtractor g, float x, float y, int color, String label, boolean showLabel) {
 		int xi = Math.round(x), yi = Math.round(y);
 		for (int i = 0; i < 4; i++) Draw.rect(g, xi - i, yi - 3 + i, xi + i + 1, yi - 2 + i, color);
 		for (int i = 0; i < 3; i++) Draw.rect(g, xi - 2 + i, yi + 1 + i, xi + 3 - i, yi + 2 + i, color);
@@ -98,7 +98,7 @@ public final class MapDraw {
 	}
 
 	/** Метка-значок: кружок цвета метки с иконкой внутри и подписью снизу. */
-	public static void badge(GuiGraphics g, float x, float y, int color, String icon, String label, boolean showLabel, float size) {
+	public static void badge(GuiGraphicsExtractor g, float x, float y, int color, String icon, String label, boolean showLabel, float size) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(size, size);
@@ -118,7 +118,7 @@ public final class MapDraw {
 	 * Зона: полупрозрачная заливка, рамка и подпись по центру. Возвращает прямоугольник подписи
 	 * {x1, y1, x2, y2} в экранных координатах (для наведения), или null, если подпись не поместилась.
 	 */
-	public static int[] zone(GuiGraphics g, Zone z, float sx, float sy, double wx, double wz, float scale, boolean label, float maxText) {
+	public static int[] zone(GuiGraphicsExtractor g, Zone z, float sx, float sy, double wx, double wz, float scale, boolean label, float maxText) {
 		float x1 = sx + (float) ((z.x1 - wx) * scale), y1 = sy + (float) ((z.z1 - wz) * scale);
 		float x2 = sx + (float) ((z.x2 + 1 - wx) * scale), y2 = sy + (float) ((z.z2 + 1 - wz) * scale);
 		int ix1 = Math.round(x1), iy1 = Math.round(y1), ix2 = Math.max(ix1 + 1, Math.round(x2)), iy2 = Math.max(iy1 + 1, Math.round(y2));
@@ -150,11 +150,11 @@ public final class MapDraw {
 		return new int[]{Math.round(cx) - tw / 2 - 3, Math.round(cy) - 2, Math.round(cx) + tw / 2 + 3, Math.round(cy + 9 * ts + 1)};
 	}
 
-	private static void dashH(GuiGraphics g, int x1, int x2, int y, int c) {
+	private static void dashH(GuiGraphicsExtractor g, int x1, int x2, int y, int c) {
 		for (int x = x1; x < x2; x += 6) Draw.rect(g, x, y, Math.min(x2, x + 4), y + 1, c);
 	}
 
-	private static void dashV(GuiGraphics g, int y1, int y2, int x, int c) {
+	private static void dashV(GuiGraphicsExtractor g, int y1, int y2, int x, int c) {
 		for (int y = y1; y < y2; y += 6) Draw.rect(g, x, y, x + 1, Math.min(y2, y + 4), c);
 	}
 }

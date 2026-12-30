@@ -4,7 +4,7 @@ import kz.alish.aurorahud.config.Labeled;
 import kz.alish.aurorahud.AuroraHud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Примитивы рисования поверх GuiGraphics. Все цвета проходят через {@link #alpha},
+ * Примитивы рисования поверх GuiGraphicsExtractor. Все цвета проходят через {@link #alpha},
  * поэтому прозрачность модуля и затухание HUD работают для всего сразу.
  */
 public final class Draw {
@@ -98,22 +98,22 @@ public final class Draw {
 
 	// ---------- прямоугольники ----------
 
-	public static void rect(GuiGraphics g, int x1, int y1, int x2, int y2, int c) {
+	public static void rect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int c) {
 		if (x2 <= x1 || y2 <= y1 || Colors.a(c) == 0) return;
 		g.fill(x1, y1, x2, y2, col(c));
 	}
 
-	public static void rectWH(GuiGraphics g, int x, int y, int w, int h, int c) {
+	public static void rectWH(GuiGraphicsExtractor g, int x, int y, int w, int h, int c) {
 		rect(g, x, y, x + w, y + h, c);
 	}
 
-	public static void gradientV(GuiGraphics g, int x1, int y1, int x2, int y2, int top, int bottom) {
+	public static void gradientV(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int top, int bottom) {
 		if (x2 <= x1 || y2 <= y1) return;
 		g.fillGradient(x1, y1, x2, y2, col(top), col(bottom));
 	}
 
 	/** Горизонтальный градиент полосками по 1px. */
-	public static void gradientH(GuiGraphics g, int x1, int y1, int x2, int y2, int left, int right) {
+	public static void gradientH(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int left, int right) {
 		int w = x2 - x1;
 		if (w <= 0 || y2 <= y1) return;
 		for (int i = 0; i < w; i++) {
@@ -123,7 +123,7 @@ public final class Draw {
 	}
 
 	/** Прямоугольник со скруглёнными углами (радиус в пикселях GUI). */
-	public static void round(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+	public static void round(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
 		int w = x2 - x1, h = y2 - y1;
 		if (w <= 0 || h <= 0) return;
 		r = Math.min(r, Math.min(w, h) / 2);
@@ -150,7 +150,7 @@ public final class Draw {
 	}
 
 	/** Контур 1px со срезанными углами. */
-	public static void outline(GuiGraphics g, int x1, int y1, int x2, int y2, int r, int c) {
+	public static void outline(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
 		if (x2 - x1 < 2 || y2 - y1 < 2) return;
 		int sr = Math.min(r, Math.min(x2 - x1, y2 - y1) / 2);
 		if (smoothShapes && sr > 0) {
@@ -172,11 +172,11 @@ public final class Draw {
 	}
 
 	/** Панель в глобальном стиле (стекло / сплошная / рамка / подчёркивание / нет). */
-	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2) {
+	public static void panel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
 		panel(g, x1, y1, x2, y2, Theme.get(Theme.Slot.PANEL), Theme.get(Theme.Slot.BORDER));
 	}
 
-	public static void panel(GuiGraphics g, int x1, int y1, int x2, int y2, int bg, int border) {
+	public static void panel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int bg, int border) {
 		if (panelGlow != 0 && smoothShapes) Shapes.glow(g, x1 + 1, y1 + 1, x2 - 1, y2 - 1, 6, panelGlow);
 		if (panelShadow && panelStyle != PanelStyle.NONE && panelStyle != PanelStyle.UNDERLINE) {
 			if (smoothShapes) Shapes.glow(g, x1 + 2, y1 + 3, x2 - 2, y2 + 1, 5, 0x50000000);
@@ -203,7 +203,7 @@ public final class Draw {
 	 * Кольцо (или его часть). start — угол начала в долях оборота (0 = верх, по часовой),
 	 * sweep — доля окружности 0..1. Рисуется строками, поэтому дешёвое.
 	 */
-	public static void ring(GuiGraphics g, float cx, float cy, float radius, float thickness, float start, float sweep, int c) {
+	public static void ring(GuiGraphicsExtractor g, float cx, float cy, float radius, float thickness, float start, float sweep, int c) {
 		if (sweep <= 0 || Colors.a(c) == 0) return;
 		sweep = Math.min(1f, sweep);
 		float rOut = radius, rIn = Math.max(0, radius - thickness);
@@ -238,7 +238,7 @@ public final class Draw {
 		}
 	}
 
-	public static void disc(GuiGraphics g, float cx, float cy, float radius, int c) {
+	public static void disc(GuiGraphicsExtractor g, float cx, float cy, float radius, int c) {
 		if (smoothShapes) {
 			int cc = col(c);
 			if (Colors.a(cc) > 0) Shapes.disc(g, cx, cy, radius, cc);
@@ -249,26 +249,26 @@ public final class Draw {
 
 	// ---------- текст ----------
 
-	public static void text(GuiGraphics g, String s, int x, int y, int c) {
+	public static void text(GuiGraphicsExtractor g, String s, int x, int y, int c) {
 		int cc = col(c);
 		if (Colors.a(cc) < 4) return; // почти прозрачный текст не рисуем
 		if (smoothFont) smooth(g, line(s, false).seq, x, y, cc);
-		else g.drawString(font(), s, x, y, cc, textShadow);
+		else g.text(font(), s, x, y, cc, textShadow);
 	}
 
 	/** Гладкий шрифт с тонкой мягкой тенью: обычная тень игры для него слишком грубая. */
-	private static void smooth(GuiGraphics g, FormattedCharSequence q, int x, int y, int c) {
+	private static void smooth(GuiGraphicsExtractor g, FormattedCharSequence q, int x, int y, int c) {
 		if (textShadow) {
 			g.pose().pushMatrix();
 			g.pose().translate(0.4f, 0.5f);
-			g.drawString(font(), q, x, y, Colors.withAlpha(0x0A0612, Colors.a(c) * 3 / 4), false);
+			g.text(font(), q, x, y, Colors.withAlpha(0x0A0612, Colors.a(c) * 3 / 4), false);
 			g.pose().popMatrix();
 		}
-		g.drawString(font(), q, x, y, c, false);
+		g.text(font(), q, x, y, c, false);
 	}
 
 	/** Жирный текст (заголовки). */
-	public static void bold(GuiGraphics g, String s, float x, float y, float scale, int c, boolean centered) {
+	public static void bold(GuiGraphicsExtractor g, String s, float x, float y, float scale, int c, boolean centered) {
 		int cc = col(c);
 		if (Colors.a(cc) < 4) return;
 		g.pose().pushMatrix();
@@ -276,7 +276,7 @@ public final class Draw {
 		g.pose().scale(scale, scale);
 		int dx = centered ? -boldWidth(s) / 2 : 0;
 		if (smoothFont) smooth(g, line(s, true).seq, dx, 0, cc);
-		else g.drawString(font(), s, dx, 0, cc, textShadow);
+		else g.text(font(), s, dx, 0, cc, textShadow);
 		g.pose().popMatrix();
 	}
 
@@ -292,16 +292,16 @@ public final class Draw {
 		return s.substring(0, n).stripTrailing() + "…";
 	}
 
-	public static void textCentered(GuiGraphics g, String s, int cx, int y, int c) {
+	public static void textCentered(GuiGraphicsExtractor g, String s, int cx, int y, int c) {
 		text(g, s, cx - width(s) / 2, y, c);
 	}
 
-	public static void textRight(GuiGraphics g, String s, int rightX, int y, int c) {
+	public static void textRight(GuiGraphicsExtractor g, String s, int rightX, int y, int c) {
 		text(g, s, rightX - width(s), y, c);
 	}
 
 	/** Текст с масштабом (для крупных заголовков и мелких подписей). */
-	public static void textScaled(GuiGraphics g, String s, float x, float y, float scale, int c, boolean centered) {
+	public static void textScaled(GuiGraphicsExtractor g, String s, float x, float y, float scale, int c, boolean centered) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(scale, scale);
@@ -316,12 +316,12 @@ public final class Draw {
 
 	// ---------- предметы и спрайты ----------
 
-	public static void item(GuiGraphics g, ItemStack stack, int x, int y) {
+	public static void item(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
 		if (stack == null || stack.isEmpty()) return;
-		g.renderItem(stack, x, y);
+		g.item(stack, x, y);
 	}
 
-	public static void sprite(GuiGraphics g, Identifier sprite, int x, int y, int w, int h) {
+	public static void sprite(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h) {
 		int c = col(0xFFFFFFFF);
 		if (Colors.a(c) < 4) return;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h, c);

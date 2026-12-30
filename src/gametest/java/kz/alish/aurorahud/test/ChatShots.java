@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.gui.ConfigScreen;
 import kz.alish.aurorahud.gui.Finder;
 import kz.alish.aurorahud.hud.HudManager;
@@ -8,7 +9,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.*;
 import java.net.*;
@@ -135,7 +135,7 @@ public class ChatShots implements FabricClientGameTest {
 		for (int i = 0; i < 3; i++) {
 			c.runOnClient(mc -> mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, WorldPanels.point(p, x, y)));
 			c.waitTicks(5);
-			System.out.println("MENUTEST прицел " + x + "," + y + " → " + c.computeOnClient(mc -> WorldPanels.under(p) + " yaw " + mc.player.getYRot() + " pitch " + mc.player.getXRot() + " глаз " + mc.player.getEyePosition() + " камера " + mc.gameRenderer.getMainCamera().position() + " панель " + p.pos() + " точка " + WorldPanels.point(p, x, y)));
+			System.out.println("MENUTEST прицел " + x + "," + y + " → " + c.computeOnClient(mc -> WorldPanels.under(p) + " yaw " + mc.player.getYRot() + " pitch " + mc.player.getXRot() + " глаз " + mc.player.getEyePosition() + " камера " + mc.gameRenderer.mainCamera().position() + " панель " + p.pos() + " точка " + WorldPanels.point(p, x, y)));
 		}
 	}
 
@@ -166,7 +166,7 @@ public class ChatShots implements FabricClientGameTest {
 		for (String s : no) check("не вопрос: " + s, !StreamFeed.isAsk(s));
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(true).create()) {
 			c.getInput().resizeWindow(1366, 768);
-			c.runOnClient(mc -> mc.resizeDisplay());
+			c.runOnClient(mc -> mc.resizeGui());
 			w.getServer().runCommand("time set noon");
 			for (int i = 0; i < 200 && (tt.clients.isEmpty() || irc.clients.isEmpty()); i++) c.waitTicks(4);
 			c.waitTicks(20);
@@ -231,9 +231,9 @@ public class ChatShots implements FabricClientGameTest {
 			look(c, first, -30, -12);
 			c.getInput().pressMouse(1);
 			c.waitTicks(5);
-			check("«Ответить» открывает ввод", c.computeOnClient(mc -> mc.screen instanceof kz.alish.aurorahud.gui.TextInputScreen));
+			check("«Ответить» открывает ввод", c.computeOnClient(mc -> mc.gui.screen() instanceof kz.alish.aurorahud.gui.TextInputScreen));
 			c.getInput().typeChars("Скоро узнаете!");
-			key(c, GLFW.GLFW_KEY_ENTER);
+			key(c, InputConstants.KEY_RETURN);
 			c.waitTicks(10);
 			check("ответ записан", "Скоро узнаете!".equals(first.question.answer));
 			check("OBS получил ответ", tt.got.stream().anyMatch(x -> x.contains("\"pin\"") && x.contains("Скоро узнаете!")));
@@ -246,7 +246,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.getInput().pressMouse(0);
 			c.waitTicks(8);
 			check("«Убрать» убирает", Questions.LIST.size() == n - 1 && !Questions.LIST.contains(first.question));
-			key(c, GLFW.GLFW_KEY_LEFT);
+			key(c, InputConstants.KEY_LEFT);
 			check("← возвращает", Questions.LIST.contains(first.question));
 			w.getServer().runCommand("tp @a ~40 ~ ~ 0 0");
 			c.waitTicks(25);
@@ -255,10 +255,10 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(30);
 			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 7);
 			c.takeScreenshot("c13_many");
-			key(c, GLFW.GLFW_KEY_DOWN);
+			key(c, InputConstants.KEY_DOWN);
 			check("↓ убирает", Questions.LIST.size() == 6);
 			c.runOnClient(mc -> mc.player.setYRot(180));
-			key(c, GLFW.GLFW_KEY_RIGHT);
+			key(c, InputConstants.KEY_RIGHT);
 			c.waitTicks(20);
 			c.takeScreenshot("c14_recall");
 			c.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -267,7 +267,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			// следование
 			c.runOnClient(mc -> mc.player.setYRot(0));
-			key(c, GLFW.GLFW_KEY_RIGHT);
+			key(c, InputConstants.KEY_RIGHT);
 			c.waitTicks(25);
 			var fp = c.computeOnClient(mc -> WorldPanels.ALL.getFirst());
 			double d0 = c.computeOnClient(mc -> fp.pos().distanceTo(mc.player.getEyePosition()));
@@ -276,10 +276,10 @@ public class ChatShots implements FabricClientGameTest {
 			w.getServer().runCommand("ride @p mount @e[tag=b,limit=1]");
 			c.waitTicks(10);
 			check("в лодке — режим «за мной»", c.computeOnClient(mc -> mc.player.isPassenger() && WorldPanels.following(mc)));
-			c.getInput().holdKey(GLFW.GLFW_KEY_W);
+			c.getInput().holdKey(InputConstants.KEY_W);
 			c.waitTicks(60);
 			c.takeScreenshot("c17_boat");
-			c.getInput().releaseKey(GLFW.GLFW_KEY_W);
+			c.getInput().releaseKey(InputConstants.KEY_W);
 			double moved = fp.pos().distanceTo(before), d1 = c.computeOnClient(mc -> fp.pos().distanceTo(mc.player.getEyePosition()));
 			check(String.format("лодка: панель проехала %.1f, расстояние %.1f → %.1f", moved, d0, d1), moved > 1 && Math.abs(d1 - d0) < 1.2);
 			w.getServer().runCommand("ride @p dismount");
@@ -290,7 +290,7 @@ public class ChatShots implements FabricClientGameTest {
 			w.getServer().runCommand("execute as @a at @s run tp @s ~3 ~ ~2");
 			c.waitTicks(15);
 			check("пешком не следуют", fp.pos().distanceTo(stay) < 0.05);
-			key(c, GLFW.GLFW_KEY_X);
+			key(c, InputConstants.KEY_X);
 			check("X переключает: " + WorldPanels.settings.follow.e(), WorldPanels.settings.follow.e() == PanelSettings.Follow.ALWAYS);
 			c.waitTicks(4);
 			w.getServer().runCommand("execute as @a at @s run tp @s ~5 ~ ~5");
@@ -300,8 +300,8 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(30);
 			c.takeScreenshot("c18_turned");
 			check("развернулся — панель снова впереди", c.computeOnClient(mc -> fp.pos().subtract(mc.player.getEyePosition()).multiply(1, 0, 1).normalize().dot(mc.player.getLookAngle())) > 0.9);
-			key(c, GLFW.GLFW_KEY_X);
-			key(c, GLFW.GLFW_KEY_X);
+			key(c, InputConstants.KEY_X);
+			key(c, InputConstants.KEY_X);
 			check("X по кругу", WorldPanels.settings.follow.e() == PanelSettings.Follow.AUTO);
 			// без панели под прицелом мышь работает как обычно
 			c.runOnClient(mc -> Questions.clear());
@@ -328,8 +328,8 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(20);
 			check("после обрыва оба чата вернулись", StreamFeed.LOG.stream().anyMatch(m -> m.text().equals("связь вернулась")) && StreamFeed.LOG.stream().anyMatch(m -> m.text().equals("и тут тоже")));
 			check("ранний вопрос не задвоился", Questions.LIST.stream().filter(q -> q.msg.nick().equals("Ранний")).count() <= 1 && StreamFeed.LOG.stream().filter(m -> m.nick().equals("Ранний")).count() <= 1);
-			key(c, GLFW.GLFW_KEY_Z);
-			check("Z открывает список", c.computeOnClient(mc -> mc.screen instanceof StreamChatScreen));
+			key(c, InputConstants.KEY_Z);
+			check("Z открывает список", c.computeOnClient(mc -> mc.gui.screen() instanceof StreamChatScreen));
 			c.runOnClient(mc -> StreamChatScreen.tab(false));
 			c.waitTicks(8);
 			c.takeScreenshot("c7_list");
@@ -345,10 +345,10 @@ public class ChatShots implements FabricClientGameTest {
 			c.setScreen(() -> new ConfigScreen(null, "stream_panels"));
 			c.waitTicks(12);
 			c.takeScreenshot("c16_panels");
-			c.runOnClient(mc -> mc.setScreen(null));
+			c.runOnClient(mc -> mc.gui.setScreen(null));
 			c.runOnClient(mc -> {
 				mc.options.guiScale().set(3);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			c.waitTicks(10);
 			c.takeScreenshot("c11_scale3");

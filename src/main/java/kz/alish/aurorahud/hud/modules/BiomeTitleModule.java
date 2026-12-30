@@ -15,7 +15,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -140,7 +140,7 @@ public class BiomeTitleModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		String t = title, sub = subtitle;
 		float age = ctx.time - shownAt;
 		float life = duration.f();

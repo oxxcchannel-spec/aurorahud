@@ -152,22 +152,22 @@ public final class Questions {
 
 	public static void tick(Minecraft mc) {
 		// ответ повисел — вопрос закрыт
-		for (Question q : List.copyOf(LIST)) if (q.answer != null && System.currentTimeMillis() - q.answeredAt > WorldPanels.settings.answerSeconds.i() * 1000L && mc.screen == null && (WorldPanels.held() == null || WorldPanels.held().question != q)) remove(q);
+		for (Question q : List.copyOf(LIST)) if (q.answer != null && System.currentTimeMillis() - q.answeredAt > WorldPanels.settings.answerSeconds.i() * 1000L && mc.gui.screen() == null && (WorldPanels.held() == null || WorldPanels.held().question != q)) remove(q);
 		WorldPanels.tick(mc);
-		boolean free = mc.screen == null && mc.player != null;
+		boolean free = mc.gui.screen() == null && mc.player != null;
 		while (doneKey.consumeClick()) if (free && WorldPanels.focus() != null) {
 			remove(WorldPanels.focus());
-			mc.gui.setOverlayMessage(Component.literal(LIST.isEmpty() ? "✔ Вопросов больше нет" : "✔ Убрал. Осталось вопросов: " + LIST.size()), false);
+			mc.gui.hud.setOverlayMessage(Component.literal(LIST.isEmpty() ? "✔ Вопросов больше нет" : "✔ Убрал. Осталось вопросов: " + LIST.size()), false);
 		}
 		while (recallKey.consumeClick()) if (free) WorldPanels.recall(mc);
 		while (followKey.consumeClick()) if (free) WorldPanels.nextFollow(mc);
 		while (undoKey.consumeClick()) if (free) undo();
 		while (answerKey.consumeClick()) if (free && WorldPanels.focus() != null) ask(mc, WorldPanels.focus(), null);
-		while (listKey.consumeClick()) if (free) mc.setScreen(new StreamChatScreen(null));
+		while (listKey.consumeClick()) if (free) mc.gui.setScreen(new StreamChatScreen(null));
 	}
 
 	/** Окно ввода ответа. */
 	public static void ask(Minecraft mc, Question q, net.minecraft.client.gui.screens.Screen parent) {
-		mc.setScreen(new kz.alish.aurorahud.gui.TextInputScreen(parent, "Ответ для " + q.msg.nick() + ": " + Draw.fit(q.msg.text(), 260), q.answer == null ? "" : q.answer, 160, t -> answer(q, t)));
+		mc.gui.setScreen(new kz.alish.aurorahud.gui.TextInputScreen(parent, "Ответ для " + q.msg.nick() + ": " + Draw.fit(q.msg.text(), 260), q.answer == null ? "" : q.answer, 160, t -> answer(q, t)));
 	}
 }

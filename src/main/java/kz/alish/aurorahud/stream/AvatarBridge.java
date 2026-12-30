@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.stream;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
@@ -30,16 +31,16 @@ public final class AvatarBridge {
 	private static long retryAt;
 
 	/** клавиши «левой руки» и «правой руки» — для анимации тыков */
-	private static final int[] LEFT = {GLFW.GLFW_KEY_Q, GLFW.GLFW_KEY_W, GLFW.GLFW_KEY_E, GLFW.GLFW_KEY_R, GLFW.GLFW_KEY_T, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_S,
-			GLFW.GLFW_KEY_D, GLFW.GLFW_KEY_F, GLFW.GLFW_KEY_G, GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B,
-			GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_4, GLFW.GLFW_KEY_5, GLFW.GLFW_KEY_6, GLFW.GLFW_KEY_TAB,
-			GLFW.GLFW_KEY_CAPS_LOCK, GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_SPACE, GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_GRAVE_ACCENT};
-	private static final int[] RIGHT = {GLFW.GLFW_KEY_Y, GLFW.GLFW_KEY_U, GLFW.GLFW_KEY_I, GLFW.GLFW_KEY_O, GLFW.GLFW_KEY_P, GLFW.GLFW_KEY_H, GLFW.GLFW_KEY_J,
-			GLFW.GLFW_KEY_K, GLFW.GLFW_KEY_L, GLFW.GLFW_KEY_N, GLFW.GLFW_KEY_M, GLFW.GLFW_KEY_7, GLFW.GLFW_KEY_8, GLFW.GLFW_KEY_9, GLFW.GLFW_KEY_0,
-			GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_SLASH, GLFW.GLFW_KEY_PERIOD, GLFW.GLFW_KEY_COMMA, GLFW.GLFW_KEY_SEMICOLON,
-			GLFW.GLFW_KEY_APOSTROPHE, GLFW.GLFW_KEY_LEFT_BRACKET, GLFW.GLFW_KEY_RIGHT_BRACKET, GLFW.GLFW_KEY_MINUS, GLFW.GLFW_KEY_EQUAL,
-			GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_F1, GLFW.GLFW_KEY_F2, GLFW.GLFW_KEY_F3, GLFW.GLFW_KEY_F5};
-	private static final boolean[] PREV = new boolean[GLFW.GLFW_KEY_LAST + 1];
+	private static final int[] LEFT = {InputConstants.KEY_Q, InputConstants.KEY_W, InputConstants.KEY_E, InputConstants.KEY_R, InputConstants.KEY_T, InputConstants.KEY_A, InputConstants.KEY_S,
+			InputConstants.KEY_D, InputConstants.KEY_F, InputConstants.KEY_G, InputConstants.KEY_Z, InputConstants.KEY_X, InputConstants.KEY_C, InputConstants.KEY_V, InputConstants.KEY_B,
+			InputConstants.KEY_1, InputConstants.KEY_2, InputConstants.KEY_3, InputConstants.KEY_4, InputConstants.KEY_5, InputConstants.KEY_6, InputConstants.KEY_TAB,
+			InputConstants.KEY_CAPSLOCK, InputConstants.KEY_LSHIFT, InputConstants.KEY_LCONTROL, InputConstants.KEY_SPACE, InputConstants.KEY_ESCAPE, InputConstants.KEY_GRAVE};
+	private static final int[] RIGHT = {InputConstants.KEY_Y, InputConstants.KEY_U, InputConstants.KEY_I, InputConstants.KEY_O, InputConstants.KEY_P, InputConstants.KEY_H, InputConstants.KEY_J,
+			InputConstants.KEY_K, InputConstants.KEY_L, InputConstants.KEY_N, InputConstants.KEY_M, InputConstants.KEY_7, InputConstants.KEY_8, InputConstants.KEY_9, InputConstants.KEY_0,
+			InputConstants.KEY_RETURN, InputConstants.KEY_BACKSPACE, InputConstants.KEY_SLASH, InputConstants.KEY_PERIOD, InputConstants.KEY_COMMA, InputConstants.KEY_SEMICOLON,
+			InputConstants.KEY_APOSTROPHE, InputConstants.KEY_LBRACKET, InputConstants.KEY_RBRACKET, InputConstants.KEY_MINUS, InputConstants.KEY_EQUALS,
+			InputConstants.KEY_UP, InputConstants.KEY_DOWN, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_F1, InputConstants.KEY_F2, InputConstants.KEY_F3, InputConstants.KEY_F5};
+	private static final boolean[] PREV = new boolean[InputConstants.KEY_LAST + 1];
 	private static float lastYaw, lastPitch;
 	private static boolean hasRot;
 	private static double lastMx = Double.NaN, lastMy;
@@ -68,7 +69,7 @@ public final class AvatarBridge {
 			tr = taps(win, RIGHT);
 		}
 		boolean w = false, a = false, s = false, d = false, sp = false, sh = false;
-		if (focused && mc.screen == null && mc.options != null) {
+		if (focused && mc.gui.screen() == null && mc.options != null) {
 			w = mc.options.keyUp.isDown();
 			a = mc.options.keyLeft.isDown();
 			s = mc.options.keyDown.isDown();
@@ -80,7 +81,7 @@ public final class AvatarBridge {
 		boolean r = focused && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
 
 		double dx = 0, dy = 0, pitch = 0;
-		if (mc.player != null && mc.screen == null) {
+		if (mc.player != null && mc.gui.screen() == null) {
 			float yaw = mc.player.getYRot(), p = mc.player.getXRot();
 			if (hasRot) {
 				dx = Mth.wrapDegrees(yaw - lastYaw);

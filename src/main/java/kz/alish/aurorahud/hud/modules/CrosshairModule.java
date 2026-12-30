@@ -12,7 +12,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -93,7 +93,7 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int c0 = half();
 		Entity target = ctx.mc.crosshairPickEntity;
 		int col = color.c();
@@ -170,7 +170,7 @@ public class CrosshairModule extends kz.alish.aurorahud.hud.HudModule {
 		}
 	}
 
-	private void drawShape(GuiGraphics g, int c, int gp, int len, int lo, int hi, boolean isOutline, int col) {
+	private void drawShape(GuiGraphicsExtractor g, int c, int gp, int len, int lo, int hi, boolean isOutline, int col) {
 		int e = isOutline ? 1 : 0; // обводка длиннее на 1px
 		switch (shape.e()) {
 			case CROSS, CROSS_DOT, PLUS_THICK, T_SHAPE -> {

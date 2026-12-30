@@ -55,7 +55,7 @@ public final class ScreenshotClipboard {
 			} catch (InterruptedException ignored) {
 			}
 			boolean ok = copy(shot);
-			mc.execute(() -> mc.gui.setOverlayMessage(Component.literal(ok ? "📋 Скриншот скопирован — вставляй Ctrl+V" : "Скриншот сохранён (в буфер скопировать не получилось)"), false));
+			mc.execute(() -> mc.gui.hud.setOverlayMessage(Component.literal(ok ? "📋 Скриншот скопирован — вставляй Ctrl+V" : "Скриншот сохранён (в буфер скопировать не получилось)"), false));
 		}, "Aurora screenshot clipboard");
 		t.setDaemon(true);
 		t.start();

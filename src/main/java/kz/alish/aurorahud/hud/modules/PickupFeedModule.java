@@ -11,7 +11,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +80,7 @@ public class PickupFeedModule extends HudModule {
 			now.merge(st.getItem(), st.getCount(), Integer::sum);
 			icon.putIfAbsent(st.getItem(), st);
 		}
-		boolean frozen = ignoreScreens.on() && mc.screen != null;
+		boolean frozen = ignoreScreens.on() && mc.gui.screen() != null;
 		if (last != null && !frozen) {
 			for (Map.Entry<Item, Integer> e : now.entrySet()) {
 				int d = e.getValue() - last.getOrDefault(e.getKey(), 0);
@@ -121,7 +121,7 @@ public class PickupFeedModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		List<Entry> list = entries;
 		if (ctx.editing && entries.isEmpty()) {
 			list = new ArrayList<>();

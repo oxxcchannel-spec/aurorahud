@@ -5,7 +5,7 @@ import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Anim;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -39,15 +39,15 @@ public class StreamChatScreen extends UiScreen {
 	@Override
 	public void onClose() {
 		HudManager.get().save();
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		glassBackground(g, mx, my, partial);
 	}
 
-	private int tabChip(GuiGraphics g, int x, int y, String t, boolean on, boolean toChat) {
+	private int tabChip(GuiGraphicsExtractor g, int x, int y, String t, boolean on, boolean toChat) {
 		int w = Draw.width(t) + 16;
 		float hv = anim("tab" + toChat, hovered(x, y, x + w, y + 17), 14);
 		Draw.round(g, x, y, x + w, y + 17, 8, on ? Colors.shade(accent(), -0.3f) : Colors.lerp(0x14FFFFFF, 0x30FFFFFF, hv));
@@ -61,7 +61,7 @@ public class StreamChatScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		ww = Math.min(width - 16, 500);
 		wh = Math.min(height - 14, 340);
 		wx = (width - ww) / 2;
@@ -105,19 +105,19 @@ public class StreamChatScreen extends UiScreen {
 		}
 	}
 
-	private void empty(GuiGraphics g, String a, String b) {
+	private void empty(GuiGraphicsExtractor g, String a, String b) {
 		contentH = 0;
 		Draw.textCentered(g, a, wx + ww / 2, top + 54, UI_TEXT);
 		Draw.textScaled(g, b, wx + ww / 2f, top + 68, 0.85f, UI_DIM, true);
 	}
 
 	/** Кнопка внутри списка: работает только в видимой части. */
-	private void small(GuiGraphics g, int x, int y, int w, String t, boolean primary, Runnable r) {
+	private void small(GuiGraphicsExtractor g, int x, int y, int w, String t, boolean primary, Runnable r) {
 		if (y < top - 2 || y + 16 > bottom + 2) return;
 		button(g, x, y, w, 16, t, primary, r);
 	}
 
-	private void questions(GuiGraphics g) {
+	private void questions(GuiGraphicsExtractor g) {
 		if (Questions.LIST.isEmpty()) {
 			empty(g, "Вопросов пока нет", "Любое сообщение можно сделать вопросом: вкладка «Весь чат»");
 			return;
@@ -135,7 +135,7 @@ public class StreamChatScreen extends UiScreen {
 				Draw.textScaled(g, sub, wx + ww - 24 - Draw.width(sub) * 0.8f, y + 6, 0.8f, cur ? 0xFFFFD98A : UI_DIM, false);
 				int ly = y + 17;
 				for (FormattedCharSequence s : l) {
-					g.drawString(font, s, wx + 22, ly, 0xFFFFFFFF, false);
+					g.text(font, s, wx + 22, ly, 0xFFFFFFFF, false);
 					ly += 10;
 				}
 				if (q.answer != null) Draw.text(g, Draw.fit("Ответ: " + q.answer, ww - 50), wx + 22, ly + 1, 0xFF8DF5A6);
@@ -149,7 +149,7 @@ public class StreamChatScreen extends UiScreen {
 		contentH = y - y0;
 	}
 
-	private void log(GuiGraphics g) {
+	private void log(GuiGraphicsExtractor g) {
 		if (StreamFeed.LOG.isEmpty()) {
 			empty(g, "Сообщений пока нет", "Чат TikTok приходит, когда открыт OBS со сценами TikTok и идёт эфир");
 			return;
@@ -172,7 +172,7 @@ public class StreamChatScreen extends UiScreen {
 				Draw.rect(g, wx + 16, y + 2, wx + 18, y + h - 2, m.src().color);
 				int ly = y + 3;
 				for (FormattedCharSequence s : l) {
-					g.drawString(font, s, wx + 24, ly, 0xFFFFFFFF, false);
+					g.text(font, s, wx + 24, ly, 0xFFFFFFFF, false);
 					ly += 10;
 				}
 			}

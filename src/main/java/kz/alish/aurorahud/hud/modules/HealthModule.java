@@ -10,7 +10,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
@@ -93,7 +93,7 @@ public class HealthModule extends BarModule {
 	}
 
 	@Override
-	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
+	protected void overlay(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac) {
 		Player p = ctx.player;
 		if (absorption.on()) {
 			float abs = ctx.editing && !isActive(ctx) ? 4 : p.getAbsorptionAmount();

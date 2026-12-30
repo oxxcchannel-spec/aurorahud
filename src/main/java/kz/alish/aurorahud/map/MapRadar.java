@@ -2,7 +2,7 @@ package kz.alish.aurorahud.map;
 
 import kz.alish.aurorahud.render.Draw;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -22,7 +22,7 @@ public final class MapRadar {
 	 * (sx, sy) — экранная точка мировой (wx, wz); scale — пикселей на блок; [x1..x2]×[y1..y2] — видимая область.
 	 * Возвращает игрока под курсором (для подписи), если передан курсор.
 	 */
-	public static Player draw(GuiGraphics g, float sx, float sy, double wx, double wz, float scale,
+	public static Player draw(GuiGraphicsExtractor g, float sx, float sy, double wx, double wz, float scale,
 							  int x1, int y1, int x2, int y2, boolean bigMap, double mouseX, double mouseY) {
 		MapSettings s = MapScanner.settings;
 		Minecraft mc = Minecraft.getInstance();
@@ -72,7 +72,7 @@ public final class MapRadar {
 	}
 
 	/** Лицо игрока из скина (+ второй слой). */
-	public static void head(GuiGraphics g, Player p, float x, float y, int size) {
+	public static void head(GuiGraphicsExtractor g, Player p, float x, float y, int size) {
 		Draw.rect(g, Math.round(x) - 1, Math.round(y) - 1, Math.round(x) + size + 1, Math.round(y) + size + 1, 0xFF000000);
 		Identifier tex = null;
 		if (p instanceof AbstractClientPlayer acp) {

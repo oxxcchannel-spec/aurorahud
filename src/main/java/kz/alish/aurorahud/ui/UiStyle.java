@@ -6,7 +6,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
@@ -57,7 +57,7 @@ public final class UiStyle {
 
 	// ------------------------------------------------------------------ кнопки
 
-	public static void button(GuiGraphics g, int x, int y, int w, int h, boolean active, boolean hover) {
+	public static void button(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean active, boolean hover) {
 		Draw.alpha = 1f;
 		int acc = accent();
 		int base = Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), -0.1f), 0xE6);
@@ -79,7 +79,7 @@ public final class UiStyle {
 		}
 	}
 
-	public static void slider(GuiGraphics g, int x, int y, int w, int h, double value, boolean active, boolean hover, net.minecraft.network.chat.Component msg) {
+	public static void slider(GuiGraphicsExtractor g, int x, int y, int w, int h, double value, boolean active, boolean hover, net.minecraft.network.chat.Component msg) {
 		Draw.alpha = 1f;
 		int acc = accent();
 		int rad = Math.min(r(), h / 2);
@@ -91,7 +91,7 @@ public final class UiStyle {
 		Draw.round(g, hx - 2, y + 2, hx + 3, y + h - 2, 2, active ? 0xFFFFFFFF : 0xFF808080);
 		var font = Minecraft.getInstance().font;
 		int color = active ? 0xFFFFFFFF : 0xFFA0A0A0;
-		g.drawCenteredString(font, msg, x + w / 2, y + (h - 8) / 2, color);
+		g.centeredText(font, msg, x + w / 2, y + (h - 8) / 2, color);
 	}
 
 	// ------------------------------------------------------------------ спрайты
@@ -194,7 +194,7 @@ public final class UiStyle {
 	private static final java.util.Map<net.minecraft.resources.Identifier, Kind> CLASSIFIED = new java.util.HashMap<>();
 
 	/** true — спрайт нарисован в стиле темы, ванильный пропускаем. */
-	public static boolean sprite(GuiGraphics g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
+	public static boolean sprite(GuiGraphicsExtractor g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
 		if (!on()) return false;
 		Kind k = SPRITES.get(id);
 		if (k == null) {
@@ -318,7 +318,7 @@ public final class UiStyle {
 	}
 
 	/** Большие текстуры: фон контейнеров, разделители и фоны списков в меню. */
-	public static boolean texture(GuiGraphics g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
+	public static boolean texture(GuiGraphicsExtractor g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
 		if (!on() || !"minecraft".equals(id.getNamespace())) return false;
 		String p = id.getPath();
 		if (!p.startsWith("textures/gui/")) return false;
@@ -345,7 +345,7 @@ public final class UiStyle {
 		}
 		if (!p.startsWith("textures/gui/container/") || !containers()) return false;
 		var mc = Minecraft.getInstance();
-		if (!(mc.screen instanceof AbstractContainerScreen<?> s)) return false;
+		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s)) return false;
 		ContainerScreenAccessor a = (ContainerScreenAccessor) s;
 		int lx = a.aurora$getLeftPos(), ty = a.aurora$getTopPos(), iw = a.aurora$getImageWidth(), ih = a.aurora$getImageHeight();
 		if (Math.abs(x - lx) > 2 || Math.abs(y - ty) > 2 || w < iw - 10 || h < ih / 2) return false;
@@ -354,7 +354,7 @@ public final class UiStyle {
 	}
 
 	/** Любой контейнер без отдельной поддержки: панель + ячейки; остальное (кнопки, книга, иконки) ванила рисует сверху. */
-	private static void genericContainer(AbstractContainerScreen<?> s, GuiGraphics g, int x, int y, int w, int h) {
+	private static void genericContainer(AbstractContainerScreen<?> s, GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		panel(g, x, y, w, h);
 		for (Slot sl : s.getMenu().slots) {
 			if (!sl.isActive()) continue;
@@ -367,7 +367,7 @@ public final class UiStyle {
 		if (!containers()) return c;
 		int rgb = c & 0xFFFFFF;
 		if (rgb != 0x404040 && rgb != 0x685E4A && rgb != 0x342F25 && rgb != 0x3F3F3F) return c;
-		if (!(Minecraft.getInstance().screen instanceof AbstractContainerScreen<?>)) return c;
+		if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) return c;
 		int a = (c >>> 24) == 0 ? 0xFF : c >>> 24;
 		int to = rgb == 0x342F25 ? Colors.shade(Theme.get(Theme.Slot.TEXT_DIM), -0.35f) : Theme.get(Theme.Slot.TEXT_DIM);
 		return Colors.withAlpha(to, a);
@@ -380,7 +380,7 @@ public final class UiStyle {
 
 	// ------------------------------------------------------------------ подсказки
 
-	public static void tooltip(GuiGraphics g, int x, int y, int w, int h) {
+	public static void tooltip(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		Draw.alpha = 1f;
 		int acc = accent();
 		int x1 = x - 4, y1 = y - 4, x2 = x + w + 4, y2 = y + h + 4;
@@ -406,7 +406,7 @@ public final class UiStyle {
 	}
 
 	/** Фон контейнера вместо ванильной текстуры. true — отрисовали, ванилу пропускаем. */
-	public static boolean containerBg(AbstractContainerScreen<?> s, GuiGraphics g, int mx, int my) {
+	public static boolean containerBg(AbstractContainerScreen<?> s, GuiGraphicsExtractor g, int mx, int my) {
 		if (!containers() || !styledContainer(s)) return false;
 		ContainerScreenAccessor a = (ContainerScreenAccessor) s;
 		int x = a.aurora$getLeftPos(), y = a.aurora$getTopPos(), w = a.aurora$getImageWidth(), h = a.aurora$getImageHeight();
@@ -435,7 +435,7 @@ public final class UiStyle {
 	}
 
 	/** Панель окна: тень, фон темы, свечение сверху, рамка и акцентная полоса. */
-	public static void panel(GuiGraphics g, int x, int y, int w, int h) {
+	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		Draw.alpha = 1f;
 		int acc = accent();
 		int rad = r();
@@ -446,7 +446,7 @@ public final class UiStyle {
 		Draw.rect(g, x + rad + 2, y, x + w - rad - 2, y + 1, acc);
 	}
 
-	private static void slot(GuiGraphics g, int x, int y, Slot sl) {
+	private static void slot(GuiGraphicsExtractor g, int x, int y, Slot sl) {
 		int acc = accent();
 		boolean player = sl.container instanceof Inventory;
 		boolean hotbar = player && sl.getContainerSlot() < 9 && settings.hotbarMark.on();
@@ -463,7 +463,7 @@ public final class UiStyle {
 		}
 	}
 
-	private static void inventoryExtras(AbstractContainerScreen<?> s, GuiGraphics g, int x, int y, int mx, int my) {
+	private static void inventoryExtras(AbstractContainerScreen<?> s, GuiGraphicsExtractor g, int x, int y, int mx, int my) {
 		int acc = accent();
 		int x1 = x + 26, y1 = y + 8, x2 = x + 75, y2 = y + 78;
 		Draw.round(g, x1, y1, x2, y2, Math.min(3, r()), Colors.withAlpha(Colors.shade(Theme.get(Theme.Slot.PANEL), -0.6f), 0xE0));
@@ -477,7 +477,7 @@ public final class UiStyle {
 	}
 
 	/** Стрелка «→» с подложкой: крафт, печь. */
-	private static void arrow(GuiGraphics g, int x, int y, int len, float progress) {
+	private static void arrow(GuiGraphicsExtractor g, int x, int y, int len, float progress) {
 		int acc = accent();
 		int cy = y + 8;
 		Draw.round(g, x, cy - 2, x + len, cy + 2, 2, 0x50000000);
@@ -485,7 +485,7 @@ public final class UiStyle {
 		Draw.textScaled(g, "▶", x + len + 3, cy - 4, 1f, progress >= 1 ? acc : Colors.withAlpha(acc, 140), true);
 	}
 
-	private static void furnace(GuiGraphics g, int x, int y, AbstractFurnaceMenu m) {
+	private static void furnace(GuiGraphicsExtractor g, int x, int y, AbstractFurnaceMenu m) {
 		float cook = m.getBurnProgress();
 		arrow(g, x + 79, y + 34, 18, cook);
 		// огонь: вертикальная капсула, заполнение снизу
@@ -500,7 +500,7 @@ public final class UiStyle {
 		if (cook > 0) Draw.textScaled(g, Math.round(cook * 100) + "%", x + 88, y + 52, 0.6f, Theme.get(Theme.Slot.TEXT_DIM), true);
 	}
 
-	private static void brewing(GuiGraphics g, int x, int y, BrewingStandMenu m) {
+	private static void brewing(GuiGraphicsExtractor g, int x, int y, BrewingStandMenu m) {
 		int fuel = m.getFuel();
 		int fx = x + 60, fy = y + 44;
 		Draw.round(g, fx, fy, fx + 18, fy + 4, 2, 0x60000000);
@@ -515,17 +515,17 @@ public final class UiStyle {
 	}
 
 	/** Подписи контейнера (заголовок и «Инвентарь») светлым текстом темы. Координаты — относительные. */
-	public static boolean labels(AbstractContainerScreen<?> s, GuiGraphics g) {
+	public static boolean labels(AbstractContainerScreen<?> s, GuiGraphicsExtractor g) {
 		if (!containers() || !styledContainer(s)) return false;
 		ContainerScreenAccessor a = (ContainerScreenAccessor) s;
 		var font = Minecraft.getInstance().font;
 		int acc = accent();
 		int w = a.aurora$getImageWidth();
 		if (s instanceof InventoryScreen) {
-			g.drawString(font, s.getTitle(), a.aurora$getTitleLabelX(), a.aurora$getTitleLabelY(), Theme.get(Theme.Slot.TEXT_DIM), false);
+			g.text(font, s.getTitle(), a.aurora$getTitleLabelX(), a.aurora$getTitleLabelY(), Theme.get(Theme.Slot.TEXT_DIM), false);
 			return true;
 		}
-		g.drawString(font, s.getTitle(), a.aurora$getTitleLabelX(), a.aurora$getTitleLabelY(), acc, false);
+		g.text(font, s.getTitle(), a.aurora$getTitleLabelX(), a.aurora$getTitleLabelY(), acc, false);
 		if (settings.fillInfo.on()) {
 			int used = 0, total = 0;
 			for (Slot sl : s.getMenu().slots) {
@@ -540,7 +540,7 @@ public final class UiStyle {
 						used == total ? Theme.get(Theme.Slot.WARN) : Theme.get(Theme.Slot.TEXT_DIM), false);
 			}
 		}
-		g.drawString(font, a.aurora$getPlayerInventoryTitle(), a.aurora$getInventoryLabelX(), a.aurora$getInventoryLabelY(), Theme.get(Theme.Slot.TEXT_DIM), false);
+		g.text(font, a.aurora$getPlayerInventoryTitle(), a.aurora$getInventoryLabelX(), a.aurora$getInventoryLabelY(), Theme.get(Theme.Slot.TEXT_DIM), false);
 		return true;
 	}
 }

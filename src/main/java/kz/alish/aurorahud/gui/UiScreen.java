@@ -3,7 +3,7 @@ package kz.alish.aurorahud.gui;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -105,9 +105,9 @@ public abstract class UiScreen extends Screen {
 	}
 
 	/** Матовое стекло: размытый мир под окном. */
-	protected void glassBackground(GuiGraphics g, int mx, int my, float partial) {
+	protected void glassBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		if (minecraft == null || minecraft.level == null) {
-			super.renderBackground(g, mx, my, partial);
+			super.extractBackground(g, mx, my, partial);
 			return;
 		}
 		if (kz.alish.aurorahud.hud.HudManager.get().general.blur.on()) renderBlurredBackground(g);
@@ -115,7 +115,7 @@ public abstract class UiScreen extends Screen {
 	}
 
 	/** Окно: мягкая тень, стекло, тонкая рамка и отсвет акцента сверху. */
-	protected void window(GuiGraphics g, int x1, int y1, int x2, int y2, int accent) {
+	protected void window(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int accent) {
 		int r = 12;
 		kz.alish.aurorahud.render.Shapes.glow(g, x1 + 8, y1 + 12, x2 - 8, y2 + 2, 22, 0x90000000);
 		Draw.round(g, x1, y1, x2, y2, r, UI_BG);
@@ -126,7 +126,7 @@ public abstract class UiScreen extends Screen {
 
 	// ---------- виджеты ----------
 
-	protected void button(GuiGraphics g, int x, int y, int w, int h, String label, boolean primary, Runnable onClick) {
+	protected void button(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, boolean primary, Runnable onClick) {
 		float hv = anim("b" + label + w, hovered(x, y, x + w, y + h), 14);
 		int r = Math.min(6, h / 2);
 		int acc = accent();
@@ -142,7 +142,7 @@ public abstract class UiScreen extends Screen {
 	}
 
 	/** Круглая кнопка с иконкой. */
-	protected void iconButton(GuiGraphics g, String icon, int cx, int cy, int r, boolean filled, int color, String tip, Runnable onClick) {
+	protected void iconButton(GuiGraphicsExtractor g, String icon, int cx, int cy, int r, boolean filled, int color, String tip, Runnable onClick) {
 		float hv = anim("i" + icon + cx, hovered(cx - r, cy - r, cx + r, cy + r), 14);
 		if (filled) {
 			kz.alish.aurorahud.render.Shapes.glow(g, cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3, 8, Colors.withAlpha(color, 60 + Math.round(70 * hv)));
@@ -156,11 +156,11 @@ public abstract class UiScreen extends Screen {
 		tooltipRegion(cx - r, cy - r, cx + r, cy + r, tip);
 	}
 
-	protected void toggle(GuiGraphics g, int x, int y, boolean on) {
+	protected void toggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
 		toggle(g, "t" + x + ":" + y, x, y, on);
 	}
 
-	protected void toggle(GuiGraphics g, String key, int x, int y, boolean on) {
+	protected void toggle(GuiGraphicsExtractor g, String key, int x, int y, boolean on) {
 		int w = 19, h = 10;
 		float t = anim(key, on, 16);
 		Draw.round(g, x, y, x + w, y + h, 5, Colors.lerp(0x30FFFFFF, accent(), t));
@@ -168,7 +168,7 @@ public abstract class UiScreen extends Screen {
 	}
 
 	/** Ползунок: t — положение 0..1, onDrag получает новое t. */
-	protected void slider(GuiGraphics g, int x, int y, int w, float t, java.util.function.Consumer<Float> onDrag) {
+	protected void slider(GuiGraphicsExtractor g, int x, int y, int w, float t, java.util.function.Consumer<Float> onDrag) {
 		t = Math.max(0, Math.min(1, t));
 		boolean hov = hovered(x - 2, y - 5, x + w + 2, y + 7);
 		int acc = accent();
@@ -180,10 +180,10 @@ public abstract class UiScreen extends Screen {
 		dragRegion(x - 4, y - 6, x + w + 4, y + 8, mx -> onDrag.accept((float) Math.max(0, Math.min(1, (mx - x) / w))));
 	}
 
-	protected int wrappedText(GuiGraphics g, String s, int x, int y, int w, int color) {
+	protected int wrappedText(GuiGraphicsExtractor g, String s, int x, int y, int w, int color) {
 		List<FormattedCharSequence> lines = font.split(Draw.ui(s), w);
 		for (FormattedCharSequence l : lines) {
-			g.drawString(font, l, x, y, color, false);
+			g.text(font, l, x, y, color, false);
 			y += 10;
 		}
 		return lines.size() * 10;
@@ -191,10 +191,10 @@ public abstract class UiScreen extends Screen {
 
 	// ---------- общий цикл ----------
 
-	protected abstract void draw(GuiGraphics g);
+	protected abstract void draw(GuiGraphicsExtractor g);
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		mouseX = mx;
 		mouseY = my;
 		long now = System.nanoTime();
@@ -212,7 +212,7 @@ public abstract class UiScreen extends Screen {
 		current = 0;
 		Draw.textShadow = shadow;
 		Draw.alpha = oldAlpha;
-		super.render(g, mx, my, partial);
+		super.extractRenderState(g, mx, my, partial);
 		if (tooltip != null) {
 			g.setTooltipForNextFrame(font, font.split(Draw.ui(tooltip), 220), mx, my);
 		}

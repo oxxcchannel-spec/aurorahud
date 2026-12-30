@@ -3,7 +3,7 @@ package kz.alish.aurorahud.map;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /** Путь до точки: линия на карте и стрелка на экране. Между обычным миром и Незером координаты пересчитываются 1:8. */
@@ -59,13 +59,13 @@ public final class Route {
 		Goal g = goal();
 		if (g == null || g.portal) return;
 		if (Math.hypot(g.x - mc.player.getX(), g.z - mc.player.getZ()) < 5 && Math.abs(g.y - mc.player.getY()) < 12) {
-			mc.gui.setOverlayMessage(Component.literal("✔ Ты на месте: " + g.name), false);
+			mc.gui.hud.setOverlayMessage(Component.literal("✔ Ты на месте: " + g.name), false);
 			clear();
 		}
 	}
 
 	/** Пунктир от игрока до цели. */
-	public static void line(GuiGraphics g, float px, float py, float tx, float ty, int color, float maxLen) {
+	public static void line(GuiGraphicsExtractor g, float px, float py, float tx, float ty, int color, float maxLen) {
 		float dx = tx - px, dy = ty - py, len = (float) Math.hypot(dx, dy);
 		if (len < 2) return;
 		float n = Math.min(len, maxLen);

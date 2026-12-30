@@ -8,7 +8,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -65,7 +65,7 @@ public class CombatModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		Minecraft mc = ctx.mc;
 		int w = width(ctx), h = height(ctx);
 		Draw.panel(g, 0, 0, w, h);
@@ -126,11 +126,11 @@ public class CombatModule extends HudModule {
 		if (y == 4) Draw.text(g, "Комбат", 5, y, dim);
 	}
 
-	private static void icon(GuiGraphics g, ItemStack s, int x, int y) {
+	private static void icon(GuiGraphicsExtractor g, ItemStack s, int x, int y) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(0.625f, 0.625f);
-		g.renderItem(s, 0, 0);
+		g.item(s, 0, 0);
 		g.pose().popMatrix();
 	}
 }

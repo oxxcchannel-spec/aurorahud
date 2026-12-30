@@ -11,7 +11,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -63,7 +63,7 @@ public class KeystrokesModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		var o = ctx.mc.options;
 		boolean l = o.keyAttack.isDown(), r = o.keyUse.isDown();
 		if (l && !lastL) lClicks.add(System.currentTimeMillis());
@@ -98,7 +98,7 @@ public class KeystrokesModule extends HudModule {
 		}
 	}
 
-	private void cell(GuiGraphics g, HudContext ctx, int i, int x, int y, int w, int h, String label, String sub, boolean down) {
+	private void cell(GuiGraphicsExtractor g, HudContext ctx, int i, int x, int y, int w, int h, String label, String sub, boolean down) {
 		glow[i] = Anim.approach(glow[i], down ? 1f : 0f, 18f * ctx.animSpeed, ctx.dt);
 		int bg = Colors.lerp(idleColor.c(), Colors.withAlpha(pressed.c(), 200), glow[i]);
 		Draw.round(g, x, y, x + w, y + h, Draw.radius, bg);

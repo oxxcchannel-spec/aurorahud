@@ -27,7 +27,7 @@ public final class AutoRefill {
 		int slot = inv.getSelectedSlot();
 		ItemStack cur = inv.getSelectedItem();
 		var st = ExtrasFx.settings;
-		boolean on = st != null && st.autoRefill.on() && mc.screen == null && !p.isCreative() && !p.isSpectator();
+		boolean on = st != null && st.autoRefill.on() && mc.gui.screen() == null && !p.isCreative() && !p.isSpectator();
 		if (on && slot == lastSlot && lastItem != null && lastCount > 0 && cur.isEmpty() && !mc.options.keyDrop.isDown()
 				&& (lastItem instanceof BlockItem || st.autoRefillAll.on())) {
 			refill(mc, p, inv, slot);

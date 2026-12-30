@@ -8,7 +8,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -154,11 +154,11 @@ public final class FpsCheck {
 
 	public static void tick(Minecraft mc) {
 		if (!running()) return;
-		String why = mc.level == null || mc.player == null ? "вышел из мира" : mc.screen != null ? "открылось меню"
-				: mc.options.hideGui ? "интерфейс скрыт (F1)" : !mc.isWindowActive() && !TEST ? "окно игры не активно" : null;
+		String why = mc.level == null || mc.player == null ? "вышел из мира" : mc.gui.screen() != null ? "открылось меню"
+				: mc.gui.hud.isHidden() ? "интерфейс скрыт (F1)" : !mc.isWindowActive() && !TEST ? "окно игры не активно" : null;
 		if (why != null) {
 			cancel(why);
-			if (mc.level != null && mc.screen == null) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("Проверка FPS прервана: " + why), false);
+			if (mc.level != null && mc.gui.screen() == null) mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Проверка FPS прервана: " + why), false);
 		}
 	}
 
@@ -179,7 +179,7 @@ public final class FpsCheck {
 			finish();
 			report();
 			Minecraft mc = Minecraft.getInstance();
-			mc.execute(() -> mc.setScreen(new FpsScreen()));
+			mc.execute(() -> mc.gui.setScreen(new FpsScreen()));
 		} else begin();
 	}
 
@@ -210,7 +210,7 @@ public final class FpsCheck {
 		for (Result r : results) kz.alish.aurorahud.AuroraHud.LOGGER.info("Проверка FPS: {} {} мс, +{} FPS{}", r.f.name, r.msSaved, r.gain, r.sure ? "" : " (в пределах скачков)");
 	}
 
-	public static void overlay(GuiGraphics g) {
+	public static void overlay(GuiGraphicsExtractor g) {
 		if (!running()) return;
 		int total = features.size() * 2 + 1, w = 190, x = (g.guiWidth() - w) / 2, y = g.guiHeight() - 92;
 		String t = "Стой и не двигай мышь · " + Math.round((total - step) * (SETTLE + SAMPLE) / 1000f) + " с";

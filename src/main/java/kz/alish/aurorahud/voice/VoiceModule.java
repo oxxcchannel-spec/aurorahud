@@ -7,7 +7,7 @@ import kz.alish.aurorahud.map.MapRadar;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.entity.player.Player;
 
@@ -65,7 +65,7 @@ public class VoiceModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int w = width(ctx), h = height(ctx);
 		Draw.panel(g, 0, 0, w, h);
 		int acc = Theme.get(Theme.Slot.ACCENT), good = Theme.get(Theme.Slot.GOOD);

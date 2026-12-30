@@ -9,7 +9,7 @@ import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -49,7 +49,7 @@ public class ClockModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int width = w.i(), h = height(ctx);
 		Draw.panel(g, 0, 0, width, h);
 		long t = ctx.mc.level == null ? 6000 : ctx.mc.level.getDayTime();

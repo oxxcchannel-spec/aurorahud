@@ -10,7 +10,7 @@ import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Счётчик комбо: попадания подряд без большой паузы — «×7 КОМБО» с тряской. */
 public class ComboModule extends HudModule {
@@ -58,7 +58,7 @@ public class ComboModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int n = ctx.editing && !isActive(ctx) ? 7 : combo;
 		float s = ctx.editing && !isActive(ctx) ? 14.5f : sum;
 		float age = ctx.editing ? 1 : ctx.time - lastHit;

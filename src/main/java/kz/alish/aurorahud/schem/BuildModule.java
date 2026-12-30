@@ -5,7 +5,7 @@ import kz.alish.aurorahud.hud.HudContext;
 import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Прогресс стройки на экране: название, процент, слой, сколько видов блоков не хватает. */
 public class BuildModule extends HudModule {
@@ -29,7 +29,7 @@ public class BuildModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int w = width(ctx);
 		Draw.panel(g, 0, 0, w, 38);
 		String n = BuildFx.schem == null ? "Постройка" : BuildFx.schem.name;

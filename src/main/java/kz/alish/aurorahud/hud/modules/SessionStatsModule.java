@@ -7,7 +7,7 @@ import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +92,7 @@ public class SessionStatsModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int w = width(ctx);
 		if (panel.on()) Draw.panel(g, 0, 0, w, height(ctx));
 		Draw.text(g, "Сессия", 4, 3, Theme.get(Theme.Slot.ACCENT));

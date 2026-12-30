@@ -9,7 +9,7 @@ import kz.alish.aurorahud.map.Route;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Стрелка к выбранной метке: куда повернуть, сколько осталось и примерное время. */
 public class RouteModule extends HudModule {
@@ -68,7 +68,7 @@ public class RouteModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		var goal = Route.goal();
 		if (goal == null && !ctx.editing) return;
 		int w = width(ctx), col = goal == null ? Theme.get(Theme.Slot.ACCENT) : goal.color();

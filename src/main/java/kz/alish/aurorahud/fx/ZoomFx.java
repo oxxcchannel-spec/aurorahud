@@ -5,7 +5,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class ZoomFx {
 	public static ZoomSettings settings;
@@ -20,7 +20,7 @@ public final class ZoomFx {
 	public static boolean active() {
 		if (settings == null || !settings.enabled.on() || key == null) return false;
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.screen != null) return false;
+		if (mc.gui.screen() != null) return false;
 		return settings.toggle.on() ? toggled : key.isDown();
 	}
 
@@ -70,7 +70,7 @@ public final class ZoomFx {
 		return settings != null && settings.hideHud.on() && current > 1.05f;
 	}
 
-	public static void renderOverlay(GuiGraphics g) {
+	public static void renderOverlay(GuiGraphicsExtractor g) {
 		if (settings == null || !settings.vignette.on() || current < 1.05f) return;
 		float k = Math.min(1f, (current - 1f) / 2f);
 		int w = g.guiWidth(), h = g.guiHeight();

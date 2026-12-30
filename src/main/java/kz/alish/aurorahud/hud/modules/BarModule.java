@@ -14,7 +14,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -116,7 +116,7 @@ public abstract class BarModule extends HudModule {
 	}
 
 	/** Дополнительный слой поверх (поглощение, насыщение). Рисуется внутри полоски. */
-	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
+	protected void overlay(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac) {
 	}
 
 	/** Текст справа от числа (например «+4» поглощения). */
@@ -216,7 +216,7 @@ public abstract class BarModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		float max = Math.max(0.0001f, max(ctx));
 		float val = ctx.editing && !isActive(ctx) ? previewValue(ctx) : value(ctx);
 		float target = Math.max(0f, Math.min(1f, val / max));
@@ -289,7 +289,7 @@ public abstract class BarModule extends HudModule {
 		}
 	}
 
-	protected void drawBar(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac, float ghostF, int color) {
+	protected void drawBar(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac, float ghostF, int color) {
 		int bg = back.c();
 		Style st = style.e();
 		if (st == Style.LIQUID && kz.alish.aurorahud.perf.PerfFx.eco()) st = Style.GRADIENT;
@@ -342,12 +342,12 @@ public abstract class BarModule extends HudModule {
 		overlay(g, ctx, x, y, w, h, frac);
 	}
 
-	private void fillRect(GuiGraphics g, int x, int y, int w, int h, int fw, boolean rev, int c) {
+	private void fillRect(GuiGraphicsExtractor g, int x, int y, int w, int h, int fw, boolean rev, int c) {
 		if (rev) Draw.rect(g, x + w - fw, y, x + w, y + h, c);
 		else Draw.rect(g, x, y, x + fw, y + h, c);
 	}
 
-	private void drawLiquid(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac, boolean rev, int c) {
+	private void drawLiquid(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac, boolean rev, int c) {
 		float base = w * frac;
 		if (base <= 0.01f) return;
 		int light = Colors.shade(c, 0.35f), dark = Colors.shade(c, -0.25f);

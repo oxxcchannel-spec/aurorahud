@@ -64,7 +64,7 @@ public class BotsShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(6);
 				mc.options.framerateLimit().set(20);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			Path dp = w.getServer().computeOnServer(s -> s.getWorldPath(LevelResource.DATAPACK_DIR));
 			copy(Path.of(System.getenv("AURORA_PACK")), dp.resolve("aurora_pvp"));
@@ -223,7 +223,7 @@ public class BotsShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(5);
 				mc.options.framerateLimit().set(20);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			c.waitTicks(60);
 			c.takeScreenshot("p30_reopen");

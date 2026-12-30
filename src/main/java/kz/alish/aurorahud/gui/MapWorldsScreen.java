@@ -1,14 +1,14 @@
 package kz.alish.aurorahud.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.map.MapView;
 import kz.alish.aurorahud.map.MapWorlds;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -55,7 +55,7 @@ public class MapWorldsScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		Draw.rect(g, 0, 0, width, height, 0xFF0B0812);
 	}
 
@@ -84,7 +84,7 @@ public class MapWorldsScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		Draw.alpha = 1f;
 		int w = Math.min(560, width - 20), x = (width - w) / 2, top = 40, bottom = height - 12;
 		Draw.text(g, "Мои карты", x, 12, accent());
@@ -158,8 +158,8 @@ public class MapWorldsScreen extends UiScreen {
 	@Override
 	public boolean keyPressed(KeyEvent e) {
 		if (renaming != null) {
-			if (e.key() == GLFW.GLFW_KEY_ENTER || e.key() == GLFW.GLFW_KEY_KP_ENTER) finishRename(true);
-			else if (e.key() == GLFW.GLFW_KEY_ESCAPE) finishRename(false);
+			if (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER) finishRename(true);
+			else if (e.key() == InputConstants.KEY_ESCAPE) finishRename(false);
 			else return super.keyPressed(e);
 			return true;
 		}

@@ -5,7 +5,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Shapes;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Крупная плашка с названием при смене трека. */
 public final class MusicToast {
@@ -15,7 +15,7 @@ public final class MusicToast {
 	private MusicToast() {
 	}
 
-	public static void render(GuiGraphics g, float dt) {
+	public static void render(GuiGraphicsExtractor g, float dt) {
 		Music.Track t = Music.track();
 		boolean want = !MusicModule.shownOnHud() && Music.on() && Music.settings.toast.on() && t != null && Music.playing() && Music.trackAge() > 350 && Music.trackAge() < LIFE;
 		shown = Anim.approach(shown, want ? 1 : 0, 7, dt);

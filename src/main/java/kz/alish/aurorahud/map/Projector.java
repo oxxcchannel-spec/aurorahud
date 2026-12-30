@@ -28,7 +28,7 @@ public final class Projector {
 	public void setup(Minecraft mc, int w, int h) {
 		this.w = w;
 		this.h = h;
-		Vec3 cam = mc.gameRenderer.getMainCamera().position();
+		Vec3 cam = mc.gameRenderer.mainCamera().position();
 		camX = cam.x;
 		camY = cam.y;
 		camZ = cam.z;

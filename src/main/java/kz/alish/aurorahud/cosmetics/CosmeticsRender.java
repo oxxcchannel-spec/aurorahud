@@ -86,7 +86,7 @@ public final class CosmeticsRender {
 		VertexConsumer v = EntityVC.of(ctx.consumers(), pos.add(0, 0.3, 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(pos.x - cam.x, pos.y - cam.y, pos.z - cam.z);
-		ps.mulPose(Axis.YP.rotationDegrees(-CosmeticsFx.voxelYaw(pt)));
+		ps.rotate(Axis.YP.rotationDegrees(-CosmeticsFx.voxelYaw(pt)));
 		ps.scale(size, size, size);
 		VoxelPets.draw(v, ps, CosmeticsFx.voxelType(), l.petBody, l.petAccent, time);
 	}
@@ -107,7 +107,7 @@ public final class CosmeticsRender {
 		VertexConsumer v = EntityVC.of(ctx.consumers(), a.petPos.add(0, 0.3, 0));
 		PoseStack ps = new PoseStack();
 		ps.translate(a.petPos.x - cam.x, a.petPos.y - cam.y, a.petPos.z - cam.z);
-		ps.mulPose(Axis.YP.rotationDegrees(-a.petYaw));
+		ps.rotate(Axis.YP.rotationDegrees(-a.petYaw));
 		float size = l.petSize * 1.6f * Math.max(0.05f, p.getScale());
 		ps.scale(size, size, size);
 		VoxelPets.draw(v, ps, l.pet, l.petBody, l.petAccent, time);
@@ -154,7 +154,7 @@ public final class CosmeticsRender {
 
 		// ---- всё, что крепится к телу ----
 		ps.pushPose();
-		ps.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+		ps.rotate(Axis.YP.rotationDegrees(-bodyYaw));
 		applyPose(ps, poseAngle, poseShift);
 		if (crouch) {
 			ps.translate(0, 0, -0.1);
@@ -178,14 +178,14 @@ public final class CosmeticsRender {
 		// ---- голова ----
 		if (!(l.head == CosmeticsSettings.Head.NONE)) {
 			ps.pushPose();
-			ps.mulPose(Axis.YP.rotationDegrees(-bodyYaw));
+			ps.rotate(Axis.YP.rotationDegrees(-bodyYaw));
 			applyPose(ps, poseAngle, poseShift);
 			// шея: 24 px модели × 0.9375 (масштаб игрока) = 1.406 блока
 			float neck = 1.406f - crouchDrop - (crouch ? 0.07f : 0f);
 			ps.translate(0, neck, 0);
-			ps.mulPose(Axis.YP.rotationDegrees(-Mth.wrapDegrees(headYaw - bodyYaw)));
+			ps.rotate(Axis.YP.rotationDegrees(-Mth.wrapDegrees(headYaw - bodyYaw)));
 			// в позе лёжа голова смотрит вперёд: суммарный наклон = наклон тела + наклон головы
-			ps.mulPose(Axis.XP.rotationDegrees(pitch - poseAngle));
+			ps.rotate(Axis.XP.rotationDegrees(pitch - poseAngle));
 			drawHead(v, ps, l, time, !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), p, a);
 			ps.popPose();
 		}
@@ -194,7 +194,7 @@ public final class CosmeticsRender {
 	/** Поворот тела из стоячей позы: вокруг ног вперёд на angle°, как ванильная модель при плавании и полёте. */
 	static void applyPose(PoseStack ps, float angle, boolean shift) {
 		if (angle == 0f) return;
-		ps.mulPose(Axis.XP.rotationDegrees(angle));
+		ps.rotate(Axis.XP.rotationDegrees(angle));
 		if (shift) ps.translate(0, -1.0, -0.3);
 	}
 
@@ -247,7 +247,7 @@ public final class CosmeticsRender {
 		for (int side = -1; side <= 1; side += 2) {
 			ps.pushPose();
 			ps.translate(side * 0.04f, y, z);
-			ps.mulPose(Axis.YP.rotationDegrees(side * open));
+			ps.rotate(Axis.YP.rotationDegrees(side * open));
 			ps.translate(0, -h * 0.55f, 0);
 			Voxel.sprite(v, ps.last().pose(), shape, pal, px, px * 0.7f, side < 0);
 			ps.popPose();
@@ -266,7 +266,7 @@ public final class CosmeticsRender {
 			case HALO -> {
 				ps.pushPose();
 				ps.translate(0, top + 0.18f + (float) Math.sin(t * 2) * 0.02f, 0);
-				ps.mulPose(Axis.YP.rotationDegrees(t * 40));
+				ps.rotate(Axis.YP.rotationDegrees(t * 40));
 				Matrix4f hm = ps.last().pose();
 				int n = 20;
 				for (int i = 0; i < n; i++) {
@@ -301,7 +301,7 @@ public final class CosmeticsRender {
 				for (int side = -1; side <= 1; side += 2) {
 					ps.pushPose();
 					ps.translate(side * 0.12f, top, 0);
-					ps.mulPose(Axis.ZP.rotationDegrees(side * (10 + wob)));
+					ps.rotate(Axis.ZP.rotationDegrees(side * (10 + wob)));
 					Matrix4f em = ps.last().pose();
 					Voxel.cube(v, em, -0.05f, 0, -0.025f, 0.05f, 0.42f, 0.025f, c1);
 					Voxel.cube(v, em, -0.03f, 0.04f, 0.025f, 0.03f, 0.36f, 0.035f, c2);
@@ -347,7 +347,7 @@ public final class CosmeticsRender {
 				Voxel.cubeC(v, m, 0, top + 0.14f, 0, 0.03f, 0.1f, 0.03f, 0xFF888888);
 				ps.pushPose();
 				ps.translate(0, top + 0.2f, 0);
-				ps.mulPose(Axis.YP.rotationDegrees(t * 720));
+				ps.rotate(Axis.YP.rotationDegrees(t * 720));
 				Matrix4f pm = ps.last().pose();
 				Voxel.cubeC(v, pm, 0, 0, 0, 0.5f, 0.015f, 0.06f, c2);
 				Voxel.cubeC(v, pm, 0, 0, 0, 0.06f, 0.015f, 0.5f, Colors.shade(c2, -0.2f));
@@ -408,8 +408,8 @@ public final class CosmeticsRender {
 					float y = height * 0.6f + (float) Math.sin(t * 2 + i) * 0.15f;
 					ps.pushPose();
 					ps.translate(x, y, z);
-					ps.mulPose(Axis.YP.rotationDegrees(t * 90));
-					ps.mulPose(Axis.ZP.rotationDegrees(45));
+					ps.rotate(Axis.YP.rotationDegrees(t * 90));
+					ps.rotate(Axis.ZP.rotationDegrees(45));
 					Matrix4f cm = ps.last().pose();
 					Voxel.cubeC(v, cm, 0, 0, 0, 0.12f, 0.12f, 0.12f, c);
 					Voxel.cubeC(v, cm, 0, 0, 0, 0.07f, 0.07f, 0.16f, Colors.shade(c, 0.4f));
@@ -423,8 +423,8 @@ public final class CosmeticsRender {
 					float x = (float) Math.cos(a) * 0.7f, z = (float) Math.sin(a) * 0.7f;
 					ps.pushPose();
 					ps.translate(x, height * 0.45f + (float) Math.sin(t * 3 + i * 1.5) * 0.1f, z);
-					ps.mulPose(Axis.YP.rotationDegrees(t * 120 + i * 30));
-					ps.mulPose(Axis.XP.rotationDegrees(t * 80));
+					ps.rotate(Axis.YP.rotationDegrees(t * 120 + i * 30));
+					ps.rotate(Axis.XP.rotationDegrees(t * 80));
 					Voxel.cubeC(v, ps.last().pose(), 0, 0, 0, 0.1f, 0.1f, 0.1f, cols[i]);
 					ps.popPose();
 				}

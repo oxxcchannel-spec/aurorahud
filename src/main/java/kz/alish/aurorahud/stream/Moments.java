@@ -50,7 +50,7 @@ public final class Moments {
 
 	/** Клавиша: «только что было круто». */
 	public static void manual(Minecraft mc) {
-		if (mark("manual", "Отмечено вручную", 1000)) mc.gui.setOverlayMessage(Component.literal("⭐ Момент отмечен · " + count), false);
+		if (mark("manual", "Отмечено вручную", 1000)) mc.gui.hud.setOverlayMessage(Component.literal("⭐ Момент отмечен · " + count), false);
 	}
 
 	public static void kill(Player p) {
@@ -80,7 +80,7 @@ public final class Moments {
 	private static void auto(String kind, String text) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mark(kind, text, 3000) && settings.notice.on() && mc.gui != null) {
-			mc.execute(() -> mc.gui.setOverlayMessage(Component.literal("⭐ " + text), false));
+			mc.execute(() -> mc.gui.hud.setOverlayMessage(Component.literal("⭐ " + text), false));
 		}
 	}
 

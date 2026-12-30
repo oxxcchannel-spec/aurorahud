@@ -25,7 +25,7 @@ import kz.alish.aurorahud.hud.modules.TargetModule;
 import kz.alish.aurorahud.hud.modules.XpModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
@@ -191,45 +191,45 @@ public class AuroraHud implements ClientModInitializer {
 		}
 
 		KeyMapping.Category category = KeyMapping.Category.register(id("main"));
-		openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
-		openEditor = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.editor", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
-		kz.alish.aurorahud.fx.ZoomFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
-		mapKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.map", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, category));
-		waypointKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.waypoint", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
-		kz.alish.aurorahud.fx.FreelookFx.key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.freelook", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, category));
-		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping hitboxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping voiceFxKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping sortKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.chest_sort", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping ttsSkipKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_skip", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping ttsMuteKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.tts_mute", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping buildKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping pos1Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping pos2Key = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping soundboardKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
-		kz.alish.aurorahud.stream.Questions.doneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_done", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, category));
-		kz.alish.aurorahud.stream.Questions.recallKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_recall", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, category));
-		kz.alish.aurorahud.stream.Questions.undoKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_undo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, category));
-		kz.alish.aurorahud.stream.Questions.answerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, category));
-		kz.alish.aurorahud.stream.Questions.listKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
-		kz.alish.aurorahud.stream.Questions.followKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_follow", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
-		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
-		KeyMapping playKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping prevKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping lyricsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_lyrics", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
-		KeyMapping momentKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.moment", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, category));
-		KeyMapping filmingKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.filming", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, category));
-		KeyMapping profileKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.next_profile", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, category));
+		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.config", InputConstants.Type.KEYBOARD, InputConstants.KEY_RSHIFT, category));
+		openEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.editor", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, category));
+		kz.alish.aurorahud.fx.ZoomFx.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.zoom", InputConstants.Type.KEYBOARD, InputConstants.KEY_C, category));
+		mapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.map", InputConstants.Type.KEYBOARD, InputConstants.KEY_Y, category));
+		waypointKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.waypoint", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, category));
+		kz.alish.aurorahud.fx.FreelookFx.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.freelook", InputConstants.Type.KEYBOARD, InputConstants.KEY_LALT, category));
+		toggleHud = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.toggle", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping hitboxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.hitboxes", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping voiceFxKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.voice_effect", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping sortKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.chest_sort", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping ttsSkipKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.tts_skip", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping ttsMuteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.tts_mute", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping buildKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.build", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping pos1Key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.build_pos1", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping pos2Key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.build_pos2", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping soundboardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.soundboard", InputConstants.Type.KEYBOARD, InputConstants.KEY_U, category));
+		kz.alish.aurorahud.stream.Questions.doneKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_done", InputConstants.Type.KEYBOARD, InputConstants.KEY_DOWN, category));
+		kz.alish.aurorahud.stream.Questions.recallKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_recall", InputConstants.Type.KEYBOARD, InputConstants.KEY_RIGHT, category));
+		kz.alish.aurorahud.stream.Questions.undoKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_undo", InputConstants.Type.KEYBOARD, InputConstants.KEY_LEFT, category));
+		kz.alish.aurorahud.stream.Questions.answerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, category));
+		kz.alish.aurorahud.stream.Questions.listKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, category));
+		kz.alish.aurorahud.stream.Questions.followKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_follow", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, category));
+		KeyMapping playerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
+		KeyMapping playKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping nextKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping prevKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_prev", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping lyricsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_lyrics", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+		KeyMapping momentKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.moment", InputConstants.Type.KEYBOARD, InputConstants.KEY_GRAVE, category));
+		KeyMapping filmingKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.filming", InputConstants.Type.KEYBOARD, InputConstants.KEY_F7, category));
+		KeyMapping profileKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.next_profile", InputConstants.Type.KEYBOARD, InputConstants.KEY_F6, category));
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
 			// в прошлых версиях у звуков клавиши не было, и это сохранилось в настройках игры: назначаем один раз
 			var mem = kz.alish.aurorahud.gui.UiMemory.get();
 			if (mem.soundKey) return;
 			mem.soundKey = true;
 			mem.save();
-			InputConstants.Key k = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_U);
-			for (KeyMapping o : mc.options.keyMappings) if (o != soundboardKey && !o.getName().startsWith("key.debug") && KeyBindingHelper.getBoundKeyOf(o).equals(k)) {
-				if (!soundboardKey.isUnbound() && KeyBindingHelper.getBoundKeyOf(soundboardKey).equals(k)) soundboardKey.setKey(InputConstants.UNKNOWN);
+			InputConstants.Key k = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_U);
+			for (KeyMapping o : mc.options.keyMappings) if (o != soundboardKey && !o.getName().startsWith("key.debug") && KeyMappingHelper.getBoundKeyOf(o).equals(k)) {
+				if (!soundboardKey.isUnbound() && KeyMappingHelper.getBoundKeyOf(soundboardKey).equals(k)) soundboardKey.setKey(InputConstants.UNKNOWN);
 				KeyMapping.resetMapping();
 				return;
 			}
@@ -240,14 +240,14 @@ public class AuroraHud implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (momentKey.consumeClick()) kz.alish.aurorahud.stream.Moments.manual(mc);
 			while (filmingKey.consumeClick()) kz.alish.aurorahud.stream.Filming.toggle(mc);
-			while (profileKey.consumeClick()) if (!kz.alish.aurorahud.perf.FpsCheck.running()) mc.gui.setOverlayMessage(Component.literal(hud.nextProfile()), false);
+			while (profileKey.consumeClick()) if (!kz.alish.aurorahud.perf.FpsCheck.running()) mc.gui.hud.setOverlayMessage(Component.literal(hud.nextProfile()), false);
 			kz.alish.aurorahud.stream.Moments.tick(mc);
 			kz.alish.aurorahud.perf.FpsCheck.tick(mc);
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			kz.alish.aurorahud.music.Music.tick(mc);
 			kz.alish.aurorahud.ambient.AmbientFx.tick(mc);
-			while (playerKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.music.MusicScreen(null));
+			while (playerKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new kz.alish.aurorahud.music.MusicScreen(null));
 			while (playKey.consumeClick()) kz.alish.aurorahud.music.Music.toggle();
 			while (nextKey.consumeClick()) kz.alish.aurorahud.music.Music.next();
 			while (prevKey.consumeClick()) kz.alish.aurorahud.music.Music.prev();
@@ -255,7 +255,7 @@ public class AuroraHud implements ClientModInitializer {
 				var k = kz.alish.aurorahud.music.Music.settings.karaoke;
 				k.toggle();
 				hud.save();
-				mc.gui.setOverlayMessage(Component.literal(k.on() ? "Караоке в мире включено" : "Караоке в мире выключено"), false);
+				mc.gui.hud.setOverlayMessage(Component.literal(k.on() ? "Караоке в мире включено" : "Караоке в мире выключено"), false);
 			}
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
@@ -273,15 +273,15 @@ public class AuroraHud implements ClientModInitializer {
 				if (vs != null) {
 					vs.effect.cycle(1);
 					hud.save();
-					mc.gui.setOverlayMessage(Component.literal("Голос: " + vs.effect.e().label()), false);
+					mc.gui.hud.setOverlayMessage(Component.literal("Голос: " + vs.effect.e().label()), false);
 				}
 			}
-			while (soundboardKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen());
+			while (soundboardKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen());
 			kz.alish.aurorahud.combat.CombatFx.tick(mc);
 			kz.alish.aurorahud.trade.AutoTrade.tick(mc);
 			while (sortKey.consumeClick()) kz.alish.aurorahud.sort.ChestSorter.toggle();
 			kz.alish.aurorahud.sort.ChestSorter.tick(mc);
-			while (buildKey.consumeClick()) if (mc.screen == null) mc.setScreen(new kz.alish.aurorahud.schem.BuildScreen());
+			while (buildKey.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new kz.alish.aurorahud.schem.BuildScreen());
 			while (pos1Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos1();
 			while (pos2Key.consumeClick()) kz.alish.aurorahud.schem.BuildFx.setPos2();
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
@@ -292,7 +292,7 @@ public class AuroraHud implements ClientModInitializer {
 			while (ttsSkipKey.consumeClick()) kz.alish.aurorahud.stream.Tts.skip();
 			while (ttsMuteKey.consumeClick()) {
 				kz.alish.aurorahud.stream.Tts.toggleMute();
-				mc.gui.setOverlayMessage(Component.literal(kz.alish.aurorahud.stream.Tts.muted() ? "🔇 Озвучка чата выключена" : "🔊 Озвучка чата включена"), false);
+				mc.gui.hud.setOverlayMessage(Component.literal(kz.alish.aurorahud.stream.Tts.muted() ? "🔇 Озвучка чата выключена" : "🔊 Озвучка чата включена"), false);
 			}
 			kz.alish.aurorahud.voice.VoiceFx.tick();
 			kz.alish.aurorahud.cosmetics.CosmeticSync.tick(mc);
@@ -307,9 +307,9 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.cosmetics.CosmeticsFx.tick(mc);
 			kz.alish.aurorahud.fx.FreelookFx.tick(mc);
 			while (mapKey.consumeClick()) {
-				if (mc.screen != null || mc.player == null) continue;
-				if (kz.alish.aurorahud.stream.Filming.map()) mc.gui.setOverlayMessage(Component.literal("🎬 Режим съёмки: карта спрятана. Выключить — F7"), false);
-				else mc.setScreen(new kz.alish.aurorahud.gui.MapScreen());
+				if (mc.gui.screen() != null || mc.player == null) continue;
+				if (kz.alish.aurorahud.stream.Filming.map()) mc.gui.hud.setOverlayMessage(Component.literal("🎬 Режим съёмки: карта спрятана. Выключить — F7"), false);
+				else mc.gui.setScreen(new kz.alish.aurorahud.gui.MapScreen());
 			}
 			while (waypointKey.consumeClick()) {
 				if (mc.player != null && kz.alish.aurorahud.map.MapStorage.get().dimension() != null) {
@@ -320,11 +320,11 @@ public class AuroraHud implements ClientModInitializer {
 					wps.add(wp);
 					var ms = kz.alish.aurorahud.map.MapScanner.settings;
 					wps.changed();
-					boolean shift = (GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS);
-					if (mc.screen == null && ms != null && (ms.editOnPlace.on() || shift)) {
-						mc.setScreen(kz.alish.aurorahud.gui.MarkEditScreen.waypoint(null, wp, true));
+					boolean shift = (GLFW.glfwGetKey(mc.getWindow().handle(), InputConstants.KEY_LSHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(mc.getWindow().handle(), InputConstants.KEY_RSHIFT) == GLFW.GLFW_PRESS);
+					if (mc.gui.screen() == null && ms != null && (ms.editOnPlace.on() || shift)) {
+						mc.gui.setScreen(kz.alish.aurorahud.gui.MarkEditScreen.waypoint(null, wp, true));
 					} else {
-						mc.gui.setOverlayMessage(Component.literal("✔ Метка «" + name + "» поставлена · Shift+B — с названием и иконкой"), false);
+						mc.gui.hud.setOverlayMessage(Component.literal("✔ Метка «" + name + "» поставлена · Shift+B — с названием и иконкой"), false);
 					}
 				}
 			}
@@ -334,16 +334,16 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.perf.Prof.end(2, tickT0);
 			kz.alish.aurorahud.perf.Prof.tickDone();
 			while (openConfig.consumeClick()) {
-				if (mc.screen == null) mc.setScreen(new ConfigScreen(null));
+				if (mc.gui.screen() == null) mc.gui.setScreen(new ConfigScreen(null));
 			}
 			while (openEditor.consumeClick()) {
-				if (mc.screen == null) mc.setScreen(new EditorScreen(null));
+				if (mc.gui.screen() == null) mc.gui.setScreen(new EditorScreen(null));
 			}
 			while (toggleHud.consumeClick()) {
 				hud.general.master.toggle();
 				hud.save();
 				if (mc.player != null) {
-					mc.gui.setOverlayMessage(Component.literal(hud.masterOn() ? "Aurora HUD включён" : "Aurora HUD выключен"), false);
+					mc.gui.hud.setOverlayMessage(Component.literal(hud.masterOn() ? "Aurora HUD включён" : "Aurora HUD выключен"), false);
 				}
 			}
 		});

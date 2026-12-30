@@ -6,7 +6,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Icons;
 import kz.alish.aurorahud.render.Shapes;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -219,7 +219,7 @@ public final class WorldPanels {
 	static void nextFollow(Minecraft mc) {
 		var v = PanelSettings.Follow.values();
 		settings.follow.set(v[(settings.follow.e().ordinal() + 1) % v.length]);
-		mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("Панели: " + settings.follow.e().label().toLowerCase(java.util.Locale.ROOT)), false);
+		mc.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.literal("Панели: " + settings.follow.e().label().toLowerCase(java.util.Locale.ROOT)), false);
 		kz.alish.aurorahud.hud.HudManager.get().save();
 	}
 
@@ -356,12 +356,12 @@ public final class WorldPanels {
 		return new double[]{b.m00 * cx + b.m10 * cy + b.m20, b.m01 * cx + b.m11 * cy + b.m21};
 	}
 
-	static void render(GuiGraphics g, Projector pr, Minecraft mc) {
+	static void render(GuiGraphicsExtractor g, Projector pr, Minecraft mc) {
 		proj = pr;
 		long now = System.currentTimeMillis();
 		float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
 		lastFrame = now;
-		if (!down(mc) || mc.screen != null) {
+		if (!down(mc) || mc.gui.screen() != null) {
 			if (held != null) click(mc, 1.05f);
 			held = null;
 			eaten = false;
@@ -460,7 +460,7 @@ public final class WorldPanels {
 		p.back = f.invert(new Matrix3x2f());
 	}
 
-	private static void draw(GuiGraphics g, Panel p, long now, int waiting) {
+	private static void draw(GuiGraphicsExtractor g, Panel p, long now, int waiting) {
 		float in = Math.min(1f, (now - p.born) / 260f), out = p.closing == 0 ? 1f : Math.max(0f, 1f - (now - p.closing) / 200f);
 		// подошёл вплотную — панель тает и не закрывает обзор
 		float a = in * out * (p == held ? 1f : Mth.clamp((float) (p.depth - 0.7) / 0.7f, 0f, 1f));
@@ -519,7 +519,7 @@ public final class WorldPanels {
 		Draw.alpha = 1f;
 	}
 
-	private static void button(GuiGraphics g, int x1, int y, int x2, String t, String icon, boolean on, int c) {
+	private static void button(GuiGraphicsExtractor g, int x1, int y, int x2, String t, String icon, boolean on, int c) {
 		Draw.round(g, x1, y, x2, y + 15, 6, on ? c : 0x22FFFFFF);
 		int tc = on ? 0xFF140C22 : 0xFFEDE6FA, tw = Draw.width(t) + 11, x = (x1 + x2 - tw) / 2;
 		Icons.draw(g, icon, x, y + 3.5f, 8, tc);

@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.gui.ConfigScreen;
 import kz.alish.aurorahud.gui.Finder;
 import kz.alish.aurorahud.hud.HudManager;
@@ -65,7 +66,7 @@ public class MenuShots implements FabricClientGameTest {
 		c.waitTicks(80);
 		try (TestSingleplayerContext w = c.worldBuilder().setUseConsistentSettings(true).create()) {
 			c.getInput().resizeWindow(1366, 768);
-			c.runOnClient(mc -> mc.resizeDisplay());
+			c.runOnClient(mc -> mc.resizeGui());
 			c.waitTicks(60);
 			Map<String, String> want = new java.util.LinkedHashMap<>();
 			String[][] t = {{"прицел", "crosshair"}, {"ghbwtk", "crosshair"}, {"лаги", "perf"}, {"фпс", "perf|performance|info"}, {"мемы", "voice"}, {"крылья", "cosmetics"}, {"кординаты", "info|filming"}, {"координат", "info|filming"},
@@ -95,9 +96,9 @@ public class MenuShots implements FabricClientGameTest {
 			}));
 			c.setScreen(() -> null);
 			c.waitTicks(3);
-			c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_U);
+			c.getInput().pressKey(org.lwjgl.glfw.InputConstants.KEY_U);
 			c.waitTicks(5);
-			check("U открывает звуки", c.computeOnClient(mc -> mc.screen instanceof SoundboardScreen));
+			check("U открывает звуки", c.computeOnClient(mc -> mc.gui.screen() instanceof SoundboardScreen));
 
 			OnlineSounds.Feed f = c.computeOnClient(mc -> OnlineSounds.feed(""));
 			for (int i = 0; i < 200 && c.computeOnClient(mc -> f.loading); i++) c.waitTicks(2);
@@ -152,7 +153,7 @@ public class MenuShots implements FabricClientGameTest {
 			});
 			c.setScreen(SoundboardScreen::new);
 			c.waitTicks(10);
-			c.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_1);
+			c.getInput().pressKey(org.lwjgl.glfw.InputConstants.KEY_1);
 			c.waitTicks(6);
 			check("клавиша 1 играет избранное: " + VoiceFx.playingName, l.getFirst().name().equals(VoiceFx.playingName));
 			c.takeScreenshot("z2_favorites");
@@ -169,7 +170,7 @@ public class MenuShots implements FabricClientGameTest {
 			c.takeScreenshot("z4_files");
 			c.runOnClient(mc -> {
 				mc.options.guiScale().set(3);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			c.setScreen(() -> ConfigScreen.at("home"));
 			c.waitTicks(16);

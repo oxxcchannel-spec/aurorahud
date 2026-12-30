@@ -10,7 +10,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -114,7 +114,7 @@ public final class ExtrasFx {
 	}
 
 	/** Цифры урона и полоски здоровья — поверх мира, в экранных координатах. */
-	public static void renderHud(GuiGraphics g, Projector proj) {
+	public static void renderHud(GuiGraphicsExtractor g, Projector proj) {
 		if (!on()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
@@ -152,7 +152,7 @@ public final class ExtrasFx {
 		}
 	}
 
-	private static void healthBars(GuiGraphics g, Projector proj, Minecraft mc) {
+	private static void healthBars(GuiGraphicsExtractor g, Projector proj, Minecraft mc) {
 		double range = cs().hbarRange.i();
 		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		Entity target = mc.crosshairPickEntity;

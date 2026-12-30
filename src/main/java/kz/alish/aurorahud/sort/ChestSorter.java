@@ -90,7 +90,7 @@ public final class ChestSorter {
 		phase = Phase.IDLE;
 		clicks.clear();
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
+		if (mc.player != null && mc.gui.screen() instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
 	}
 
 	public static void toggle() {
@@ -99,7 +99,7 @@ public final class ChestSorter {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null && settings != null && settings.enabled.on()) mc.setScreen(new SortScreen());
+		if (mc.player != null && settings != null && settings.enabled.on()) mc.gui.setScreen(new SortScreen());
 	}
 
 	/** Сундук или бочка рядом. other — вторая половина двойного сундука. */
@@ -160,7 +160,7 @@ public final class ChestSorter {
 	public static void start(List<Cand> chosen, boolean dump) {
 		Minecraft mc = Minecraft.getInstance();
 		if (settings == null || !settings.enabled.on() || !HudManager.get().masterOn() || mc.player == null || mc.level == null) return;
-		if (mc.screen != null) mc.setScreen(null);
+		if (mc.gui.screen() != null) mc.gui.setScreen(null);
 		boxes.clear();
 		homes.clear();
 		clicks.clear();
@@ -245,7 +245,7 @@ public final class ChestSorter {
 
 	/** Запоминаем содержимое сундуков, которые ты открываешь сам. */
 	private static void trackManual(Minecraft mc) {
-		if (mc.screen instanceof AbstractContainerScreen<?> s && s.getMenu() instanceof ChestMenu cm) {
+		if (mc.gui.screen() instanceof AbstractContainerScreen<?> s && s.getMenu() instanceof ChestMenu cm) {
 			if (tracking == null && lastUse != null && System.currentTimeMillis() - lastUseAt < 3000) {
 				tracking = lastUse;
 				lastUse = null;
@@ -307,7 +307,7 @@ public final class ChestSorter {
 		var v = ctx.consumers().getBuffer(net.minecraft.client.renderer.rendertype.RenderTypes.debugFilledBox());
 		var m = new com.mojang.blaze3d.vertex.PoseStack().last().pose();
 		float pulse = 0.6f + 0.4f * (float) Math.sin(System.currentTimeMillis() / 180.0);
-		if (mc.screen instanceof SortScreen ss) {
+		if (mc.gui.screen() instanceof SortScreen ss) {
 			for (Cand c : ss.cands()) {
 				boolean on = ss.selected(c);
 				Category pin = StorageData.pinned(c.pos());
@@ -337,7 +337,7 @@ public final class ChestSorter {
 	}
 
 	/** Подписи над найденными сундуками (после закрытия меню, 30 секунд). */
-	public static void renderHud(net.minecraft.client.gui.GuiGraphics g, kz.alish.aurorahud.map.Projector proj) {
+	public static void renderHud(net.minecraft.client.gui.GuiGraphicsExtractor g, kz.alish.aurorahud.map.Projector proj) {
 		if (System.currentTimeMillis() > foundUntil || found.isEmpty()) return;
 		for (BlockPos p : found) {
 			double[] s = proj.project(p.getX() + 0.5, p.getY() + 1.3, p.getZ() + 0.5);
@@ -364,7 +364,7 @@ public final class ChestSorter {
 		}
 		// клики по открытому сундуку
 		if (!clicks.isEmpty()) {
-			if (!(mc.screen instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu)) {
+			if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu)) {
 				clicks.clear();
 				return;
 			}
@@ -405,7 +405,7 @@ public final class ChestSorter {
 			return;
 		}
 		// ждём окно сундука
-		if (!(mc.screen instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu)) {
+		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu)) {
 			if (++waitOpen > 40) {
 				opened = false;
 				msg("Сортировка: сундук не открылся, пропускаю");
@@ -437,7 +437,7 @@ public final class ChestSorter {
 	}
 
 	private static void readOpen(Minecraft mc) {
-		if (!(mc.screen instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu cm)) return;
+		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> s) || !(s.getMenu() instanceof ChestMenu cm)) return;
 		Box b = boxes.get(cursor);
 		b.size = cm.getRowCount() * 9;
 		b.items = new ItemStack[b.size];
@@ -687,7 +687,7 @@ public final class ChestSorter {
 
 	/** Одно посещение сундука: положить своё, забрать чужое (в пустые ячейки), положить своё ещё раз. */
 	private static void planVisit(Minecraft mc) {
-		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.screen).getMenu();
+		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.gui.screen()).getMenu();
 		Box b = boxes.get(cursor);
 		ItemStack[] box = b.items.clone();
 		for (int i = 0; i < box.length; i++) box[i] = box[i].copy();
@@ -773,7 +773,7 @@ public final class ChestSorter {
 
 	/** «Разложить инвентарь»: Shift-клик по своим предметам, которые уже лежат в этом сундуке. Хотбар не трогаем. */
 	private static void planDump(Minecraft mc) {
-		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.screen).getMenu();
+		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.gui.screen()).getMenu();
 		Box b = boxes.get(cursor);
 		java.util.Set<Item> here = new java.util.HashSet<>();
 		for (ItemStack s : b.items) if (!s.isEmpty()) here.add(s.getItem());
@@ -847,7 +847,7 @@ public final class ChestSorter {
 
 	/** Внутри сундука: объединить неполные стаки и расставить по порядку категорий. */
 	private static void planArrange(Minecraft mc) {
-		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.screen).getMenu();
+		ChestMenu cm = (ChestMenu) ((AbstractContainerScreen<?>) mc.gui.screen()).getMenu();
 		Box b = boxes.get(cursor);
 		ItemStack[] box = new ItemStack[b.size];
 		for (int i = 0; i < b.size; i++) box[i] = b.items[i].copy();

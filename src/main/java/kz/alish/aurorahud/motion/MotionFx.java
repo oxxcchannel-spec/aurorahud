@@ -97,7 +97,7 @@ public final class MotionFx {
 		if (!cameraOn()) return;
 		float d = dip();
 		if (d != 0) ps.translate(0, -d, 0);
-		if (Math.abs(roll) > 0.01f) ps.mulPose(Axis.ZP.rotationDegrees(roll));
+		if (Math.abs(roll) > 0.01f) ps.rotate(Axis.ZP.rotationDegrees(roll));
 	}
 
 	/** Приближение на ударах музыки (множитель угла обзора). */
@@ -123,9 +123,9 @@ public final class MotionFx {
 		ps.translate(side * s.x.f() - SWAY_X.pos * 0.16f * sw - SIDE.pos * 0.035f * mv + bobX + brX,
 				s.y.f() + SWAY_Y.pos * 0.13f * sw + DROP.pos * 0.07f * mv - bobY + brY - Math.max(0, -DIP.pos) * 0.12f * mv, -s.z.f());
 		ps.translate(px, py, pz);
-		ps.mulPose(Axis.YP.rotationDegrees(-SWAY_X.pos * 15 * sw));
-		ps.mulPose(Axis.XP.rotationDegrees(-SWAY_Y.pos * 12 * sw + DROP.pos * 7 * mv));
-		ps.mulPose(Axis.ZP.rotationDegrees(SWAY_X.pos * 9 * sw + SIDE.pos * 4 * mv + side * s.tilt.i() + Mth.sin(t * 1.1f) * 0.7f * id));
+		ps.rotate(Axis.YP.rotationDegrees(-SWAY_X.pos * 15 * sw));
+		ps.rotate(Axis.XP.rotationDegrees(-SWAY_Y.pos * 12 * sw + DROP.pos * 7 * mv));
+		ps.rotate(Axis.ZP.rotationDegrees(SWAY_X.pos * 9 * sw + SIDE.pos * 4 * mv + side * s.tilt.i() + Mth.sin(t * 1.1f) * 0.7f * id));
 		if (!empty && swing > 0 && !s.swing.is(MotionSettings.Swing.VANILLA)) swing(ps, s.swing.e(), side, swing);
 		float z = empty ? 1 : s.size.f();
 		if (z != 1) ps.scale(z, z, z);
@@ -139,24 +139,24 @@ public final class MotionFx {
 		switch (type) {
 			case SLASH -> {
 				ps.translate(-side * 0.42f * hit, 0.16f * wind + 0.05f * hit, -0.18f * hit);
-				ps.mulPose(Axis.YP.rotationDegrees(side * 38 * hit));
-				ps.mulPose(Axis.ZP.rotationDegrees(side * (62 * hit - 26 * wind)));
-				ps.mulPose(Axis.XP.rotationDegrees(-42 * hit));
+				ps.rotate(Axis.YP.rotationDegrees(side * 38 * hit));
+				ps.rotate(Axis.ZP.rotationDegrees(side * (62 * hit - 26 * wind)));
+				ps.rotate(Axis.XP.rotationDegrees(-42 * hit));
 			}
 			case STAB -> {
 				ps.translate(-side * 0.22f * hit, 0.12f * hit, -0.62f * hit + 0.3f * wind);
-				ps.mulPose(Axis.XP.rotationDegrees(-52 * hit));
-				ps.mulPose(Axis.YP.rotationDegrees(side * 10 * hit));
+				ps.rotate(Axis.XP.rotationDegrees(-52 * hit));
+				ps.rotate(Axis.YP.rotationDegrees(side * 10 * hit));
 			}
 			case SMOOTH -> {
 				float h = Mth.sin((float) Math.PI * ease(p));
 				ps.translate(-side * 0.16f * h, -0.06f * h, -0.22f * h);
-				ps.mulPose(Axis.XP.rotationDegrees(-48 * h));
-				ps.mulPose(Axis.ZP.rotationDegrees(side * 12 * h));
+				ps.rotate(Axis.XP.rotationDegrees(-48 * h));
+				ps.rotate(Axis.ZP.rotationDegrees(side * 12 * h));
 			}
 			case SPIN -> {
 				ps.translate(-side * 0.2f * hit, 0.08f * hit, -0.2f * hit);
-				ps.mulPose(Axis.XP.rotationDegrees(-360 * ease(p)));
+				ps.rotate(Axis.XP.rotationDegrees(-360 * ease(p)));
 			}
 			default -> {
 			}

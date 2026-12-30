@@ -74,7 +74,7 @@ public final class LyricWorld {
 	public static void render(WorldRenderContext ctx) {
 		if (failed || !Music.on() || !s().anyWorld()) return;
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null || mc.options.hideGui) return;
+		if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
 		try {
 			draw(ctx, mc);
 		} catch (Throwable t) {

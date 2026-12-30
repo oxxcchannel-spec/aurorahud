@@ -13,7 +13,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Icons;
 import kz.alish.aurorahud.render.Shapes;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 
 /** Карточка «Сейчас играет»: обложка, название, полоса, волна громкости и строка текста. */
@@ -78,7 +78,7 @@ public class MusicModule extends HudModule {
 		return s / 60 + ":" + String.format("%02d", s % 60);
 	}
 
-	public static void coverArt(GuiGraphics g, int x, int y, int size, int accent) {
+	public static void coverArt(GuiGraphicsExtractor g, int x, int y, int size, int accent) {
 		if (Music.hasCover()) {
 			int c = Draw.col(0xFFFFFFFF);
 			if (Colors.a(c) > 3) g.blit(RenderPipelines.GUI_TEXTURED, Music.cover(), x, y, 0f, 0f, size, size, 256, 256, 256, 256, c);
@@ -89,7 +89,7 @@ public class MusicModule extends HudModule {
 	}
 
 	/** Бегущая строка: длинное название плавно ездит туда-обратно. */
-	static void marquee(GuiGraphics g, String s, int x, int y, int max, int color, boolean bold, float time) {
+	static void marquee(GuiGraphicsExtractor g, String s, int x, int y, int max, int color, boolean bold, float time) {
 		int tw = bold ? Draw.boldWidth(s) : Draw.width(s);
 		if (tw <= max) {
 			if (bold) Draw.bold(g, s, x, y, 1, color, false);
@@ -112,7 +112,7 @@ public class MusicModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		Music.Track t = Music.track();
 		boolean sample = t == null;
 		if (sample) {
@@ -189,7 +189,7 @@ public class MusicModule extends HudModule {
 		lyric(g, W, H, acc);
 	}
 
-	private void lyric(GuiGraphics g, int W, int H, int acc) {
+	private void lyric(GuiGraphicsExtractor g, int W, int H, int acc) {
 		if (!line.on()) return;
 		Lyrics.Song song = Lyrics.song();
 		if (song == null || song.lines().isEmpty()) return;

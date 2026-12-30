@@ -79,7 +79,7 @@ public final class ChatEffects {
 	}
 
 	private static void banner(Minecraft mc, String text) {
-		mc.gui.setOverlayMessage(Component.literal(text), false);
+		mc.gui.hud.setOverlayMessage(Component.literal(text), false);
 	}
 
 	static void tick(Minecraft mc) {

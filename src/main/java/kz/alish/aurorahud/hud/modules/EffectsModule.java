@@ -13,7 +13,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -145,7 +145,7 @@ public class EffectsModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		List<MobEffectInstance> l = list(ctx);
 		int[] gr = grid(l.size());
 		boolean rightAligned = anchor.e().fx > 0.6f; // у правого края заполняем справа налево
@@ -158,7 +158,7 @@ public class EffectsModule extends HudModule {
 		}
 	}
 
-	private void drawEffect(GuiGraphics g, HudContext ctx, MobEffectInstance e, int x, int y) {
+	private void drawEffect(GuiGraphicsExtractor g, HudContext ctx, MobEffectInstance e, int x, int y) {
 		Holder<MobEffect> h = e.getEffect();
 		boolean good = h.value().getCategory() != MobEffectCategory.HARMFUL;
 		int accent = effectColor.on() ? (0xFF000000 | h.value().getColor()) : (good ? goodColor.c() : badColor.c());

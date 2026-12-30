@@ -9,7 +9,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Icons;
 import kz.alish.aurorahud.render.Shapes;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -30,7 +30,7 @@ public class MusicScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		glassBackground(g, mx, my, partial);
 	}
 
@@ -42,7 +42,7 @@ public class MusicScreen extends UiScreen {
 	@Override
 	public void onClose() {
 		HudManager.get().save();
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override
@@ -52,13 +52,13 @@ public class MusicScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		int ww = Math.min(width - 20, 620), wh = Math.min(height - 16, 340), wx = (width - ww) / 2, wy = (height - wh) / 2;
 		int acc = tint = Music.color();
 		window(g, wx, wy, wx + ww, wy + wh, acc);
 		Shapes.glow(g, wx + 40, wy + 40, wx + ww / 3, wy + wh / 2, 60, Colors.withAlpha(acc, 34 + Math.round(40 * Beat.pulse())));
 		iconButton(g, "close", wx + ww - 17, wy + 17, 9, false, UI_TEXT, "Закрыть", this::onClose);
-		iconButton(g, "general", wx + ww - 39, wy + 17, 9, false, UI_TEXT, "Все настройки музыки", () -> minecraft.setScreen(new ConfigScreen(this, "music")));
+		iconButton(g, "general", wx + ww - 39, wy + 17, 9, false, UI_TEXT, "Все настройки музыки", () -> minecraft.gui.setScreen(new ConfigScreen(this, "music")));
 
 		Music.Track t = Music.track();
 		int lw = Math.max(150, Math.min(210, ww * 2 / 5)), lx = wx + 18;
@@ -70,7 +70,7 @@ public class MusicScreen extends UiScreen {
 			Draw.bold(g, "Ничего не играет", mid, y, 1.1f, 0xFFFFFFFF, true);
 			int k = 0;
 			for (FormattedCharSequence l : font.split(Draw.ui(Music.on() ? "Включи трек в приложении Spotify. Вход в аккаунт не нужен." : "Музыка выключена в настройках."), lw - 10)) {
-				g.drawString(font, l, mid - font.width(l) / 2, y + 16 + 11 * k++, UI_DIM, false);
+				g.text(font, l, mid - font.width(l) / 2, y + 16 + 11 * k++, UI_DIM, false);
 			}
 			Draw.textCentered(g, Draw.fit(Music.status(), lw), mid, y + 20 + 11 * k, Colors.withAlpha(UI_DIM, 160));
 		} else {
@@ -116,7 +116,7 @@ public class MusicScreen extends UiScreen {
 		}
 	}
 
-	private void title(GuiGraphics g, String s, int x, int y, int w) {
+	private void title(GuiGraphicsExtractor g, String s, int x, int y, int w) {
 		float k = 1.25f;
 		int tw = Math.round(Draw.boldWidth(s) * k);
 		if (tw > w) {
@@ -126,7 +126,7 @@ public class MusicScreen extends UiScreen {
 		Draw.bold(g, s, x + w / 2f, y, k, 0xFFFFFFFF, true);
 	}
 
-	private int mode(GuiGraphics g, String label, BoolSetting b, int x, int y, int acc) {
+	private int mode(GuiGraphicsExtractor g, String label, BoolSetting b, int x, int y, int acc) {
 		int w = Draw.width(label) + 16;
 		float t = anim("m" + label, b.on(), 14), hv = anim("mh" + label, hovered(x, y, x + w, y + 18), 14);
 		Draw.round(g, x, y, x + w, y + 18, 9, Colors.lerp(Colors.withAlpha(0xFFFFFF, 0x14 + Math.round(12 * hv)), Colors.withAlpha(acc, 0x66), t));
@@ -136,7 +136,7 @@ public class MusicScreen extends UiScreen {
 		return x + w + 6;
 	}
 
-	private void lyrics(GuiGraphics g, int x, int top, int w, int bottom, int acc) {
+	private void lyrics(GuiGraphicsExtractor g, int x, int top, int w, int bottom, int acc) {
 		Lyrics.Song song = Lyrics.song();
 		if (song == null || song.lines().isEmpty()) {
 			String s = Music.track() == null ? "Здесь появится текст песни" : Lyrics.status().isEmpty() ? "текста для этой песни нет" : Lyrics.status();
@@ -179,7 +179,7 @@ public class MusicScreen extends UiScreen {
 				g.pose().pushMatrix();
 				g.pose().translate(x + 4 * on, ly + r * 13);
 				g.pose().scale(k, k);
-				if (Colors.a(c) > 5) g.drawString(font, sp[i].get(r), 0, 0, c, false);
+				if (Colors.a(c) > 5) g.text(font, sp[i].get(r), 0, 0, c, false);
 				g.pose().popMatrix();
 			}
 			long at = ls.get(i).start();

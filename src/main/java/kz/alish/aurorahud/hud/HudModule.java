@@ -5,7 +5,7 @@ import kz.alish.aurorahud.config.EnumSetting;
 import kz.alish.aurorahud.config.FloatSetting;
 import kz.alish.aurorahud.config.IntSetting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -76,7 +76,7 @@ public abstract class HudModule extends SettingsGroup {
 	}
 
 	/** Рисовать в локальных координатах. В ctx.editing надо показывать правдоподобное превью. */
-	public abstract void render(GuiGraphics g, HudContext ctx);
+	public abstract void render(GuiGraphicsExtractor g, HudContext ctx);
 
 	/** 20 раз в секунду. */
 	public void tick(Minecraft mc, HudContext ctx) {

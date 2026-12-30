@@ -75,7 +75,7 @@ public class MapShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(4);
 				mc.options.framerateLimit().set(20);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			w.getServer().runCommand("gamemode spectator @a");
 			first = c.computeOnClient(mc -> MapWorlds.currentId());
@@ -128,11 +128,11 @@ public class MapShots implements FabricClientGameTest {
 			terrain(1);
 			check("другой адрес с тем же зерном и рельефом — своя карта", !join("other.test", 11, 160).equals(a));
 			check("в списке нет пустых карт", c.computeOnClient(mc -> MapWorlds.all().stream().noneMatch(e -> e != MapWorlds.live() && MapWorlds.dimensions(e).isEmpty())));
-			c.runOnClient(mc -> mc.setScreen(new MapWorldsScreen(v -> mc.setScreen(new MapScreen(v)))));
+			c.runOnClient(mc -> mc.gui.setScreen(new MapWorldsScreen(v -> mc.gui.setScreen(new MapScreen(v)))));
 			c.waitTicks(20);
 			c.takeScreenshot("m3_worlds");
 			var eb = c.computeOnClient(mc -> MapWorlds.all().stream().filter(e -> e.id.equals(b)).findFirst().orElseThrow());
-			c.runOnClient(mc -> mc.setScreen(new MapScreen(new kz.alish.aurorahud.map.MapView(eb, "minecraft:overworld"))));
+			c.runOnClient(mc -> mc.gui.setScreen(new MapScreen(new kz.alish.aurorahud.map.MapView(eb, "minecraft:overworld"))));
 			c.waitTicks(25);
 			c.takeScreenshot("m4_view");
 			// старая карта прошлых версий с этим же адресом

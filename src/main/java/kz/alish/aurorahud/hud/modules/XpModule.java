@@ -8,7 +8,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class XpModule extends BarModule {
 	final BoolSetting sparks = add(new BoolSetting("sparks", "Искры на полоске", true));
@@ -58,7 +58,7 @@ public class XpModule extends BarModule {
 	}
 
 	@Override
-	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
+	protected void overlay(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac) {
 		int fw = Math.round(w * frac);
 		if (sparks.on() && fw > 4 && !kz.alish.aurorahud.perf.PerfFx.eco()) {
 			for (int i = 0; i < 5; i++) {

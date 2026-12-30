@@ -99,7 +99,7 @@ public class ShotsTest implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(6);
 				mc.options.framerateLimit().set(30);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			w.getServer().runCommand("gamerule minecraft:advance_time false");
 			w.getServer().runCommand("gamerule minecraft:advance_weather false");
@@ -235,7 +235,7 @@ public class ShotsTest implements FabricClientGameTest {
 				c.waitTicks(20);
 				shot(c, "menu_" + s);
 			}
-			c.runOnClient(mc -> mc.setScreen(new MusicScreen(null)));
+			c.runOnClient(mc -> mc.gui.setScreen(new MusicScreen(null)));
 			play(c, 13_300);
 			beats(c, 30);
 			shot(c, "player");
@@ -248,14 +248,14 @@ public class ShotsTest implements FabricClientGameTest {
 			c.waitTicks(15);
 			shot(c, "editor");
 			c.setScreen(() -> null);
-			c.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+			c.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
 			c.waitTicks(10);
 			shot(c, "inventory");
 			c.setScreen(() -> null);
 			// маленький экран ноутбука
 			c.runOnClient(mc -> {
 				mc.options.guiScale().set(3);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			c.setScreen(() -> ConfigScreen.at("home"));
 			c.waitTicks(15);

@@ -65,9 +65,9 @@ final class Ears {
 			ps.pushPose();
 			// основание уха — на углу макушки, чуть назад от центра
 			ps.translate(side * 5.2f * U, top, -0.6f * U);
-			ps.mulPose(Axis.YP.rotationDegrees(yaw));
-			ps.mulPose(Axis.ZP.rotationDegrees(roll));
-			ps.mulPose(Axis.XP.rotationDegrees(tilt));
+			ps.rotate(Axis.YP.rotationDegrees(yaw));
+			ps.rotate(Axis.ZP.rotationDegrees(roll));
+			ps.rotate(Axis.XP.rotationDegrees(tilt));
 			Matrix4f m = ps.last().pose();
 			if (fox) drawFox(v, m, outer, inner, tip, dark);
 			else drawCat(v, m, outer, inner, tip, dark);

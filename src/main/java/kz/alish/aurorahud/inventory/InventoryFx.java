@@ -8,10 +8,10 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.DrawItemStackOverlayCallback;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.gui.screen().v1.ScreenEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
@@ -85,7 +85,7 @@ public final class InventoryFx {
 
 	// ---------------- поверх окна ----------------
 
-	private static void afterRender(AbstractContainerScreen<?> s, GuiGraphics g) {
+	private static void afterRender(AbstractContainerScreen<?> s, GuiGraphicsExtractor g) {
 		HudManager.get().general.applyToDraw();
 		Draw.alpha = 1f;
 		int[] box = Access.screenBox(s);
@@ -128,7 +128,7 @@ public final class InventoryFx {
 		if (settings.summary.on() && !tooltip) summary(s, g, left, top, box[2]);
 	}
 
-	private static void infoBar(GuiGraphics g, int x, int y, int w, String a, String b, float pa, float pb) {
+	private static void infoBar(GuiGraphicsExtractor g, int x, int y, int w, String a, String b, float pa, float pb) {
 		if (y + 26 > g.guiHeight()) return;
 		Draw.panel(g, x, y, x + w, y + 24);
 		int acc = Theme.get(Theme.Slot.ACCENT), warn = Theme.get(Theme.Slot.WARN);
@@ -141,7 +141,7 @@ public final class InventoryFx {
 		Draw.rect(g, x + w - 5 - half, y + 15, x + w - 5 - half + Math.round(half * Math.max(0, Math.min(1, pb))), y + 18, warn);
 	}
 
-	private static void summary(AbstractContainerScreen<?> s, GuiGraphics g, int left, int top, int imageW) {
+	private static void summary(AbstractContainerScreen<?> s, GuiGraphicsExtractor g, int left, int top, int imageW) {
 		if (s instanceof InventoryScreen || s instanceof CreativeModeInventoryScreen || s instanceof CraftingScreen) return;
 		Map<Item, Integer> counts = new LinkedHashMap<>();
 		Map<Item, ItemStack> icons = new LinkedHashMap<>();
@@ -181,7 +181,7 @@ public final class InventoryFx {
 			g.pose().pushMatrix();
 			g.pose().translate(px + 4, y - 1);
 			g.pose().scale(0.625f, 0.625f);
-			g.renderItem(icon, 0, 0);
+			g.item(icon, 0, 0);
 			g.pose().popMatrix();
 			String name = icon.getHoverName().getString();
 			String cnt = "×" + e.getValue();
@@ -196,7 +196,7 @@ public final class InventoryFx {
 
 	// ---------------- поверх каждой иконки ----------------
 
-	private static void itemOverlay(GuiGraphics g, Font font, ItemStack st, int x, int y) {
+	private static void itemOverlay(GuiGraphicsExtractor g, Font font, ItemStack st, int x, int y) {
 		if (!on() || st.isEmpty()) return;
 		Draw.alpha = 1f;
 		if (settings.rarityMarks.on()) {
@@ -224,7 +224,7 @@ public final class InventoryFx {
 			g.pose().pushMatrix();
 			g.pose().translate(x + 0.5f, y + 0.5f);
 			g.pose().scale(0.5f, 0.5f);
-			g.drawString(font, t, 0, 0, c, true);
+			g.text(font, t, 0, 0, c, true);
 			g.pose().popMatrix();
 		}
 	}

@@ -3,8 +3,8 @@ package kz.alish.aurorahud.trade;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.mixin.ContainerScreenAccessor;
 import kz.alish.aurorahud.mixin.MerchantScreenAccessor;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.client.gui.screen().v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.gui.screen().v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
@@ -42,7 +42,7 @@ public final class AutoTrade {
 			Button b = Button.builder(Component.literal("⇅ Склад: сортировка и поиск"),
 							btn -> mc.execute(() -> {
 								if (mc.player != null) mc.player.closeContainer();
-								mc.setScreen(new kz.alish.aurorahud.sort.SortScreen());
+								mc.gui.setScreen(new kz.alish.aurorahud.sort.SortScreen());
 							}))
 					.bounds(a.aurora$getLeftPos(), a.aurora$getTopPos() + a.aurora$getImageHeight() + 4, a.aurora$getImageWidth(), 18).build();
 			Screens.getButtons(chest).add(b);
@@ -88,7 +88,7 @@ public final class AutoTrade {
 
 	public static void tick(Minecraft mc) {
 		if (mode == Mode.OFF) return;
-		if (!(mc.screen instanceof MerchantScreen ms) || mc.player == null || mc.gameMode == null || mc.getConnection() == null) {
+		if (!(mc.gui.screen() instanceof MerchantScreen ms) || mc.player == null || mc.gameMode == null || mc.getConnection() == null) {
 			mode = Mode.OFF;
 			return;
 		}

@@ -355,7 +355,7 @@ public final class BuildFx {
 
 	/** Смотришь на место из голограммы — нужный блок оказывается в руке. */
 	private static void autoPick(Minecraft mc) {
-		if (!settings.autoPick.on() || mc.screen != null || mc.gameMode == null) return;
+		if (!settings.autoPick.on() || mc.gui.screen() != null || mc.gameMode == null) return;
 		if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
 		BlockPos place = hit.getBlockPos().relative(hit.getDirection());
 		long key = place.asLong();

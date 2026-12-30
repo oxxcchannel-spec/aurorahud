@@ -5,10 +5,10 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.client.gui.screen().v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.gui.screen().v1.Screens;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -99,10 +99,10 @@ public final class MenuFx {
 
 	public static boolean ownTitle() {
 		Minecraft mc = Minecraft.getInstance();
-		return mc.screen instanceof TitleScreen && on() && settings.customTitle.on();
+		return mc.gui.screen() instanceof TitleScreen && on() && settings.customTitle.on();
 	}
 
-	private static void logo(GuiGraphics g, Screen s) {
+	private static void logo(GuiGraphicsExtractor g, Screen s) {
 		int x = settings.leftLayout.on() ? colX : s.width / 2 - 90;
 		int y = settings.leftLayout.on() ? colTop - 56 : 30;
 		float t = time();
@@ -132,7 +132,7 @@ public final class MenuFx {
 	}
 
 	/** Вызывается вместо панорамы. true — нарисовали свою сцену. */
-	public static boolean replacePanorama(GuiGraphics g, int w, int h) {
+	public static boolean replacePanorama(GuiGraphicsExtractor g, int w, int h) {
 		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return false;
 		switch (settings.titleBg.e()) {
 			case SCENE -> {
@@ -149,13 +149,13 @@ public final class MenuFx {
 	}
 
 	/** После ванильной панорамы — сияние и звёзды поверх (режим «Панорама + сияние»). */
-	public static void afterPanorama(GuiGraphics g, int w, int h) {
+	public static void afterPanorama(GuiGraphicsExtractor g, int w, int h) {
 		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return;
 		if (settings.titleBg.e() == MenuSettings.TitleBg.PANORAMA) background(g, w, h, false);
 	}
 
 	/** Вызывается из mixin'а в конце Screen.renderBackground — поверх панорамы, под кнопками. */
-	public static void screenBackground(Screen s, GuiGraphics g) {
+	public static void screenBackground(Screen s, GuiGraphicsExtractor g) {
 		if (!on() || !kz.alish.aurorahud.ui.UiStyle.backgrounds()) return;
 		if (s instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) return;
 		if (s instanceof kz.alish.aurorahud.gui.UiScreen || s instanceof net.minecraft.client.gui.screens.ChatScreen) return;
@@ -181,7 +181,7 @@ public final class MenuFx {
 	}
 
 	/** Сияние, звёзды и затемнение. Рисуется под кнопками. */
-	private static void background(GuiGraphics g, int w, int h, boolean pause) {
+	private static void background(GuiGraphicsExtractor g, int w, int h, boolean pause) {
 		Draw.alpha = 1f;
 		float t = time();
 		int base = Theme.get(Theme.Slot.PANEL);
@@ -217,7 +217,7 @@ public final class MenuFx {
 	}
 
 	/** Своя сцена для главного меню: ночное небо, луна, звёзды, падающие звёзды, сияние и слои гор. */
-	private static void scene(GuiGraphics g, int w, int h) {
+	private static void scene(GuiGraphicsExtractor g, int w, int h) {
 		float t = time();
 		int acc = Theme.get(Theme.Slot.ACCENT), good = Theme.get(Theme.Slot.GOOD), xp = Theme.get(Theme.Slot.XP);
 		// небо: глубокий градиент в цвет темы
@@ -286,7 +286,7 @@ public final class MenuFx {
 		Draw.gradientH(g, 0, 0, Math.round(w * 0.45f), h, 0x90000000, 0x00000000);
 	}
 
-	private static void card(GuiGraphics g, Screen s) {
+	private static void card(GuiGraphicsExtractor g, Screen s) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalDateTime now = LocalDateTime.now();
 		int hour = now.getHour();

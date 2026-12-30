@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.AuroraHud;
 import kz.alish.aurorahud.gui.*;
 import kz.alish.aurorahud.hud.HudManager;
@@ -9,7 +10,6 @@ import kz.alish.aurorahud.stream.*;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.util.List;
@@ -50,7 +50,7 @@ public class StreamShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(4);
 				mc.options.framerateLimit().set(20);
-				mc.resizeDisplay();
+				mc.resizeGui();
 				MapScanner.settings.trailWorld.set(true);
 			});
 			w.getServer().runCommand("gamemode creative @a");
@@ -76,21 +76,21 @@ public class StreamShots implements FabricClientGameTest {
 			c.takeScreenshot("s3_mark_edit");
 			c.setScreen(() -> null);
 
-			c.getInput().pressKey(GLFW.GLFW_KEY_GRAVE_ACCENT);
+			c.getInput().pressKey(InputConstants.KEY_GRAVE);
 			c.waitTicks(10);
 			check("ручная метка", marks().contains("\"manual\""));
-			c.getInput().pressKey(GLFW.GLFW_KEY_F7);
+			c.getInput().pressKey(InputConstants.KEY_F7);
 			c.waitTicks(5);
 			check("F7 включает режим съёмки", c.computeOnClient(mc -> Filming.on()));
-			c.getInput().pressKey(GLFW.GLFW_KEY_Y);
+			c.getInput().pressKey(InputConstants.KEY_Y);
 			c.waitTicks(5);
-			check("карта в режиме съёмки не открывается", c.computeOnClient(mc -> mc.screen == null));
+			check("карта в режиме съёмки не открывается", c.computeOnClient(mc -> mc.gui.screen() == null));
 			c.waitTicks(60);
 			c.takeScreenshot("s4_filming");
-			c.getInput().pressKey(GLFW.GLFW_KEY_F3);
+			c.getInput().pressKey(InputConstants.KEY_F3);
 			c.waitTicks(15);
 			c.takeScreenshot("s5_filming_f3");
-			c.getInput().pressKey(GLFW.GLFW_KEY_F3);
+			c.getInput().pressKey(InputConstants.KEY_F3);
 
 			String normal = c.computeOnClient(mc -> HudManager.get().exportString());
 			c.runOnClient(mc -> HudManager.get().readyProfiles());
@@ -156,7 +156,7 @@ public class StreamShots implements FabricClientGameTest {
 			for (int i = 0; i < 400 && c.computeOnClient(mc -> FpsCheck.running()); i++) c.waitTicks(20);
 			c.waitTicks(10);
 			System.out.println("MAPTEST FPS: " + c.computeOnClient(mc -> FpsCheck.failed + " " + FpsCheck.baseFps + " " + FpsCheck.results.size()));
-			check("проверка FPS дошла до конца", c.computeOnClient(mc -> FpsCheck.failed == null && FpsCheck.results.size() >= 6 && mc.screen instanceof kz.alish.aurorahud.perf.FpsScreen));
+			check("проверка FPS дошла до конца", c.computeOnClient(mc -> FpsCheck.failed == null && FpsCheck.results.size() >= 6 && mc.gui.screen() instanceof kz.alish.aurorahud.perf.FpsScreen));
 			check("после проверки настройки прежние", before.equals(c.computeOnClient(mc -> HudManager.get().exportString())));
 			c.takeScreenshot("s9_fps_result");
 			c.setScreen(() -> null);

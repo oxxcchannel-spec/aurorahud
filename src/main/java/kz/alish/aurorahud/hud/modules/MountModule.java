@@ -8,7 +8,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,7 +58,7 @@ public class MountModule extends BarModule {
 	}
 
 	@Override
-	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
+	protected void overlay(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac) {
 		if (!jump.on()) return;
 		float j = ctx.editing && !isActive(ctx) ? 0.6f : (ctx.player.jumpableVehicle() != null ? ctx.player.getJumpRidingScale() : 0);
 		int jy = y + h + 2;

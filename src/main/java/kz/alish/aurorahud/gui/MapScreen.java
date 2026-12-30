@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.map.MapDepth;
 import kz.alish.aurorahud.map.MapDraw;
 import kz.alish.aurorahud.map.MapRegion;
@@ -11,7 +12,7 @@ import kz.alish.aurorahud.map.XaeroImport;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
@@ -59,7 +60,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	private void show(kz.alish.aurorahud.map.MapView v) {
-		minecraft.setScreen(new MapScreen(v));
+		minecraft.gui.setScreen(new MapScreen(v));
 	}
 
 	@Override
@@ -101,7 +102,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		Draw.rect(g, 0, 0, width, height, 0xFF0B0812);
 	}
 
@@ -127,7 +128,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		if (view == null) {
 			drawMap(g);
 			return;
@@ -141,13 +142,13 @@ public class MapScreen extends UiScreen {
 	}
 
 	/** Какая это карта, её измерения и список остальных. */
-	private void worldBar(GuiGraphics g) {
+	private void worldBar(GuiGraphicsExtractor g) {
 		var e = view != null ? view.entry : kz.alish.aurorahud.map.MapWorlds.live();
 		if (e == null) return;
 		int x = 6, y = 22;
 		String t = e.title.length() > 40 ? e.title.substring(0, 39) + "…" : e.title;
 		int w = Draw.width(t) + 24;
-		button(g, x, y, w, 14, t + " ▾", view != null, () -> minecraft.setScreen(new MapWorldsScreen(this::show)));
+		button(g, x, y, w, 14, t + " ▾", view != null, () -> minecraft.gui.setScreen(new MapWorldsScreen(this::show)));
 		x += w + 4;
 		String now = MapStorage.get().dimension();
 		for (String d : dims(e, now)) {
@@ -223,7 +224,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	/** Слои глубины справа: сверху поверхность, ниже — этажи по 16 блоков. */
-	private void depthBar(GuiGraphics g) {
+	private void depthBar(GuiGraphicsExtractor g) {
 		List<Integer> all = layers();
 		if (all.size() < 2 && picked == null && layer == MapDepth.SURFACE) return;
 		int w = 78, row = 13, x = width - w - 6 - (sidebar ? 184 : 0), y = 56;
@@ -260,7 +261,7 @@ public class MapScreen extends UiScreen {
 		return dimCache;
 	}
 
-	private void drawMap(GuiGraphics g) {
+	private void drawMap(GuiGraphicsExtractor g) {
 		Draw.alpha = 1f;
 		if (minecraft == null || minecraft.player == null) return;
 		if (follow) centerOnPlayer();
@@ -469,11 +470,11 @@ public class MapScreen extends UiScreen {
 		}
 		if (button == 0) {
 			if (hoveredWp != null) {
-				minecraft.setScreen(MarkEditScreen.waypoint(this, hoveredWp, false));
+				minecraft.gui.setScreen(MarkEditScreen.waypoint(this, hoveredWp, false));
 				return true;
 			}
 			if (hoveredZone != null && !zoneMode) {
-				minecraft.setScreen(MarkEditScreen.zone(this, hoveredZone, false));
+				minecraft.gui.setScreen(MarkEditScreen.zone(this, hoveredZone, false));
 				return true;
 			}
 			if (zoneMode || hasShiftDown()) {
@@ -518,7 +519,7 @@ public class MapScreen extends UiScreen {
 		String name = "Метка " + (Waypoints.get().all().size() + 1);
 		Waypoint wp = new Waypoint(name, wx, y, wz, Waypoints.get().nextColor(), MapStorage.get().dimension());
 		Waypoints.get().add(wp);
-		minecraft.setScreen(MarkEditScreen.waypoint(this, wp, true));
+		minecraft.gui.setScreen(MarkEditScreen.waypoint(this, wp, true));
 	}
 
 	private static int infoAt(int wx, int wz) {
@@ -531,7 +532,7 @@ public class MapScreen extends UiScreen {
 		return r == null ? 0 : r.get(wx & 511, wz & 511);
 	}
 
-	private void contextMenu(GuiGraphics g) {
+	private void contextMenu(GuiGraphicsExtractor g) {
 		int wx = (int) Math.floor(menuWx), wz = (int) Math.floor(menuWz);
 		boolean going = kz.alish.aurorahud.map.Route.active();
 		String[] labels = {going ? "✕ Убрать путь" : "➤ Вести сюда", "⚑ Поставить метку здесь", "⌂ Новая зона", "⎘ Копировать координаты", "✛ Центр сюда"};
@@ -583,7 +584,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	/** Подсказка под курсором: биом, блок, высота. */
-	private void hoverInfo(GuiGraphics g) {
+	private void hoverInfo(GuiGraphicsExtractor g) {
 		if (MapScanner.settings != null && !MapScanner.settings.hoverInfo.on()) return;
 		if (menuOpen || mouseY < 18 || mouseY > height - 14) return;
 		int wx = (int) Math.floor(worldX(mouseX)), wz = (int) Math.floor(worldZ(mouseY));
@@ -621,7 +622,7 @@ public class MapScreen extends UiScreen {
 	}
 
 	/** Названия биомов поверх карты: центр каждого заметного биома на экране. */
-	private void biomeLabels(GuiGraphics g) {
+	private void biomeLabels(GuiGraphicsExtractor g) {
 		if (scale > 6) return;
 		int step = 24;
 		java.util.Map<Integer, double[]> acc = new java.util.HashMap<>();
@@ -651,7 +652,7 @@ public class MapScreen extends UiScreen {
 		}
 	}
 
-	private void legend(GuiGraphics g) {
+	private void legend(GuiGraphicsExtractor g) {
 		if (MapScanner.settings == null) return;
 		var layer = MapScanner.settings.layer.e();
 		if (layer == kz.alish.aurorahud.map.MapSettings.Layer.HEIGHT) {
@@ -669,7 +670,7 @@ public class MapScreen extends UiScreen {
 		}
 	}
 
-	private void sidebar(GuiGraphics g, String dim) {
+	private void sidebar(GuiGraphicsExtractor g, String dim) {
 		int w = 180, x = width - w - 4, y = 52;
 		java.util.List<Object> items = new java.util.ArrayList<>();
 		if (dim != null) {
@@ -697,14 +698,14 @@ public class MapScreen extends UiScreen {
 				col = wp.color;
 				cx = wp.x + 0.5;
 				cz = wp.z + 0.5;
-				edit = view != null ? null : () -> minecraft.setScreen(MarkEditScreen.waypoint(this, wp, false));
+				edit = view != null ? null : () -> minecraft.gui.setScreen(MarkEditScreen.waypoint(this, wp, false));
 			} else {
 				kz.alish.aurorahud.map.Zone z = (kz.alish.aurorahud.map.Zone) o;
 				label = z.label();
 				col = z.color;
 				cx = (z.x1 + z.x2 + 1) / 2.0;
 				cz = (z.z1 + z.z2 + 1) / 2.0;
-				edit = view != null ? null : () -> minecraft.setScreen(MarkEditScreen.zone(this, z, false));
+				edit = view != null ? null : () -> minecraft.gui.setScreen(MarkEditScreen.zone(this, z, false));
 			}
 			boolean hov = hovered(x + 2, iy, x + w - 2, iy + 13);
 			if (hov) Draw.round(g, x + 2, iy, x + w - 2, iy + 13, 2, Colors.withAlpha(col, 60));
@@ -724,7 +725,7 @@ public class MapScreen extends UiScreen {
 
 	private static boolean hasShiftDown() {
 		long win = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-		return GLFW.glfwGetKey(win, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(win, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+		return GLFW.glfwGetKey(win, InputConstants.KEY_LSHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(win, InputConstants.KEY_RSHIFT) == GLFW.GLFW_PRESS;
 	}
 
 	@Override
@@ -754,7 +755,7 @@ public class MapScreen extends UiScreen {
 						zs.nextColor(), MapStorage.get().dimension());
 				zs.add(z);
 				zoneMode = false;
-				minecraft.setScreen(MarkEditScreen.zone(this, z, true));
+				minecraft.gui.setScreen(MarkEditScreen.zone(this, z, true));
 			}
 			return true;
 		}
@@ -773,20 +774,20 @@ public class MapScreen extends UiScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (e.key() == GLFW.GLFW_KEY_ESCAPE && (zoneMode || selecting)) {
+		if (e.key() == InputConstants.KEY_ESCAPE && (zoneMode || selecting)) {
 			zoneMode = false;
 			selecting = false;
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_PAGE_UP || e.key() == GLFW.GLFW_KEY_PAGE_DOWN) {
+		if (e.key() == InputConstants.KEY_PAGEUP || e.key() == InputConstants.KEY_PAGEDOWN) {
 			if (view != null) view.push();
 			List<Integer> l = layers();
 			kz.alish.aurorahud.map.MapView.pop();
-			int i = l.indexOf(layer) + (e.key() == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1);
+			int i = l.indexOf(layer) + (e.key() == InputConstants.KEY_PAGEUP ? -1 : 1);
 			if (i >= 0 && i < l.size()) pick(l.get(i));
 			return true;
 		}
-		if (e.key() == GLFW.GLFW_KEY_SPACE && view == null) {
+		if (e.key() == InputConstants.KEY_SPACE && view == null) {
 			centerOnPlayer();
 			return true;
 		}

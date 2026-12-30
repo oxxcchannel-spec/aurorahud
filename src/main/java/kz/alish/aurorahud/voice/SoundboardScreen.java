@@ -1,19 +1,19 @@
 package kz.alish.aurorahud.voice;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.config.FloatSetting;
 import kz.alish.aurorahud.gui.UiScreen;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Icons;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -63,7 +63,7 @@ public class SoundboardScreen extends UiScreen {
 	@Override
 	public void onClose() {
 		HudManager.get().save();
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class SoundboardScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		glassBackground(g, mx, my, partial);
 	}
 
@@ -97,7 +97,7 @@ public class SoundboardScreen extends UiScreen {
 			// пока качалось, могли нажать другой звук
 			if (!i.path().equals(loading)) return;
 			loading = null;
-			if (minecraft.screen == this) VoiceFx.play(p, i.name(), solo);
+			if (minecraft.gui.screen() == this) VoiceFx.play(p, i.name(), solo);
 		}, e -> {
 			if (i.path().equals(loading)) loading = null;
 			toast(e);
@@ -105,7 +105,7 @@ public class SoundboardScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		int acc = accent();
 		ww = Math.min(width - 16, 620);
 		wh = Math.min(height - 14, 380);
@@ -128,7 +128,7 @@ public class SoundboardScreen extends UiScreen {
 		search.setY(wy + 18);
 		search.setWidth(searchW - 40);
 		if (!query.isEmpty()) iconButton(g, "close", sx + searchW - 11, wy + 22, 7, false, UI_DIM, "Очистить", () -> search.setValue(""));
-		iconButton(g, "close", wx + ww - 20, wy + 22, 9, false, UI_TEXT, "Закрыть", () -> minecraft.setScreen(null));
+		iconButton(g, "close", wx + ww - 20, wy + 22, 9, false, UI_TEXT, "Закрыть", () -> minecraft.gui.setScreen(null));
 		// поиск уходит на сайт, когда печатать перестали
 		if (!asked.equals(query) && System.currentTimeMillis() - typedAt > 450) {
 			asked = query;
@@ -190,7 +190,7 @@ public class SoundboardScreen extends UiScreen {
 		}
 	}
 
-	private void empty(GuiGraphics g, String icon, String a, String b) {
+	private void empty(GuiGraphicsExtractor g, String icon, String a, String b) {
 		contentH = 0;
 		Icons.center(g, icon, wx + ww / 2f, top + 34, 22, UI_DIM);
 		Draw.textCentered(g, a, wx + ww / 2, top + 54, UI_TEXT);
@@ -198,7 +198,7 @@ public class SoundboardScreen extends UiScreen {
 	}
 
 	/** Клетка со звуком. Возвращает, видна ли она. */
-	private boolean cell(GuiGraphics g, String key, int x, int y, int w, String name, int color, boolean now, boolean busy, Runnable left, Runnable right) {
+	private boolean cell(GuiGraphicsExtractor g, String key, int x, int y, int w, String name, int color, boolean now, boolean busy, Runnable left, Runnable right) {
 		int h = 30;
 		if (y + h < top || y > bottom) return false;
 		boolean in = mouseY >= top && mouseY < bottom;
@@ -217,7 +217,7 @@ public class SoundboardScreen extends UiScreen {
 			g.pose().pushMatrix();
 			g.pose().translate(x + 30, y + 15 - n * 4.5f + k * 9);
 			g.pose().scale(0.85f, 0.85f);
-			g.drawString(font, lines.get(k), 0, 0, Draw.col(now ? 0xFFFFFFFF : UI_TEXT), false);
+			g.text(font, lines.get(k), 0, 0, Draw.col(now ? 0xFFFFFFFF : UI_TEXT), false);
 			g.pose().popMatrix();
 		}
 		if (in) {
@@ -227,7 +227,7 @@ public class SoundboardScreen extends UiScreen {
 		return true;
 	}
 
-	private void grid(GuiGraphics g, List<OnlineSounds.Item> l, boolean numbers) {
+	private void grid(GuiGraphicsExtractor g, List<OnlineSounds.Item> l, boolean numbers) {
 		if (l.isEmpty()) return;
 		int gap = 6, cols = Math.max(2, (ww - 24) / 145), w = (ww - 24 - gap * (cols - 1)) / cols, y0 = top - Math.round(scroll);
 		for (int i = 0; i < l.size(); i++) {
@@ -248,7 +248,7 @@ public class SoundboardScreen extends UiScreen {
 		contentH = (l.size() + cols - 1) / cols * 36;
 	}
 
-	private void files(GuiGraphics g) {
+	private void files(GuiGraphicsExtractor g) {
 		if (files == null || System.currentTimeMillis() - refreshed > 2000) {
 			files = VoiceFx.soundFiles();
 			refreshed = System.currentTimeMillis();
@@ -269,7 +269,7 @@ public class SoundboardScreen extends UiScreen {
 		contentH = 26 + (files.size() + cols - 1) / cols * 36;
 	}
 
-	private void footer(GuiGraphics g, int acc) {
+	private void footer(GuiGraphicsExtractor g, int acc) {
 		int y = wy + wh - 32;
 		Draw.rect(g, wx + 12, y - 4, wx + ww - 12, y - 3, 0x18FFFFFF);
 		String now = VoiceFx.playingName;
@@ -285,7 +285,7 @@ public class SoundboardScreen extends UiScreen {
 		volume(g, "Мне", s.sbLocalVolume, wx + ww - 12 - vw, y, vw);
 	}
 
-	private void volume(GuiGraphics g, String name, FloatSetting f, int x, int y, int w) {
+	private void volume(GuiGraphicsExtractor g, String name, FloatSetting f, int x, int y, int w) {
 		Draw.textScaled(g, name, x, y + 1, 0.8f, UI_DIM, false);
 		Draw.textScaled(g, f.display(), x + w - Draw.width(f.display()) * 0.8f, y + 1, 0.8f, UI_TEXT, false);
 		slider(g, x, y + 16, w, (f.f() - f.min) / (f.max - f.min), v -> f.set(f.min + v * (f.max - f.min)));
@@ -304,7 +304,7 @@ public class SoundboardScreen extends UiScreen {
 			return true;
 		}
 		// 1–9 — избранные звуки
-		int n = e.key() - GLFW.GLFW_KEY_1;
+		int n = e.key() - InputConstants.KEY_1;
 		if (!search.isFocused() && n >= 0 && n < 9) {
 			if (n < OnlineSounds.favorites().size()) play(OnlineSounds.favorites().get(n), false);
 			return true;

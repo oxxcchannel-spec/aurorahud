@@ -3,7 +3,7 @@ package kz.alish.aurorahud.perf;
 import kz.alish.aurorahud.gui.UiScreen;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 import java.util.HashSet;
@@ -23,7 +23,7 @@ public class FpsScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		Draw.rect(g, 0, 0, width, height, 0xA00B0812);
 		int w = Math.min(400, width - 20), x = (width - w) / 2, rows = FpsCheck.results.size(), row = 19;
 		int tipH = 0;

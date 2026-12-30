@@ -32,7 +32,7 @@ public final class AutoTool {
 		var set = ExtrasFx.settings;
 		LocalPlayer p = mc.player;
 		if (set == null || !set.autoTool.on() || p == null || mc.level == null || mc.gameMode == null || p.isCreative() || p.isSpectator()
-				|| mc.screen != null) {
+				|| mc.gui.screen() != null) {
 			prevSlot = -1;
 			return;
 		}

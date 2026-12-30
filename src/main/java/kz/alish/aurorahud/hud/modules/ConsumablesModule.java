@@ -9,7 +9,7 @@ import kz.alish.aurorahud.hud.HudContext;
 import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -91,7 +91,7 @@ public class ConsumablesModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		List<Entry> l = entries(ctx);
 		for (int i = 0; i < l.size(); i++) {
 			Entry e = l.get(i);

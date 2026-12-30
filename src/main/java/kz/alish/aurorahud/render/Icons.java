@@ -1,7 +1,7 @@
 package kz.alish.aurorahud.render;
 
 import kz.alish.aurorahud.AuroraHud;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -16,7 +16,7 @@ public final class Icons {
 	}
 
 	/** Квадрат size×size с левым верхним углом (x, y). */
-	public static void draw(GuiGraphics g, String name, float x, float y, float size, int color) {
+	public static void draw(GuiGraphicsExtractor g, String name, float x, float y, float size, int color) {
 		int c = Draw.col(color);
 		if (Colors.a(c) < 4) return;
 		Identifier id = IDS.computeIfAbsent(name, n -> AuroraHud.id("textures/icon/" + n + ".png"));
@@ -27,7 +27,7 @@ public final class Icons {
 		g.pose().popMatrix();
 	}
 
-	public static void center(GuiGraphics g, String name, float cx, float cy, float size, int color) {
+	public static void center(GuiGraphicsExtractor g, String name, float cx, float cy, float size, int color) {
 		draw(g, name, cx - size / 2, cy - size / 2, size, color);
 	}
 }

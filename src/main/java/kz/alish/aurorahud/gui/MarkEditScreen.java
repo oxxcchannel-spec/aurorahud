@@ -1,5 +1,6 @@
 package kz.alish.aurorahud.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.map.Icons;
 import kz.alish.aurorahud.map.Waypoint;
 import kz.alish.aurorahud.map.Waypoints;
@@ -8,14 +9,13 @@ import kz.alish.aurorahud.map.Zones;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /** Редактор метки или зоны: название, иконка, цвет, координаты, удаление. */
 public class MarkEditScreen extends Screen {
@@ -95,7 +95,7 @@ public class MarkEditScreen extends Screen {
 				if (going) kz.alish.aurorahud.map.Route.clear();
 				else {
 					kz.alish.aurorahud.map.Route.set(wp);
-					minecraft.setScreen(null);
+					minecraft.gui.setScreen(null);
 				}
 			}).bounds(x, y + 24, w, 20).build());
 		}
@@ -140,7 +140,7 @@ public class MarkEditScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		if (minecraft != null) minecraft.setScreen(parent);
+		if (minecraft != null) minecraft.gui.setScreen(parent);
 	}
 
 	@Override
@@ -150,7 +150,7 @@ public class MarkEditScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (e.key() == GLFW.GLFW_KEY_ENTER || e.key() == GLFW.GLFW_KEY_KP_ENTER) {
+		if (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER) {
 			save();
 			return true;
 		}
@@ -189,7 +189,7 @@ public class MarkEditScreen extends Screen {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float pt) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		Draw.alpha = 1f;
 		Draw.rect(g, 0, 0, width, height, 0x88000000);
 		Draw.panel(g, panelX, panelY, panelX + panelW, panelY + panelH);
@@ -227,10 +227,10 @@ public class MarkEditScreen extends Screen {
 			Draw.text(g, "Z", bz.getX(), y, Theme.get(Theme.Slot.TEXT_DIM));
 		}
 		Draw.textScaled(g, "Enter — сохранить", panelX + panelW / 2f, panelY + panelH + 4, 0.7f, acc, true);
-		super.render(g, mx, my, pt);
+		super.extractRenderState(g, mx, my, pt);
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
 	}
 }

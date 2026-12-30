@@ -12,7 +12,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -124,7 +124,7 @@ public class NearbyModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		Minecraft mc = ctx.mc;
 		scan(mc);
 		int w = width(ctx), h = height(ctx);
@@ -172,7 +172,7 @@ public class NearbyModule extends HudModule {
 		}
 	}
 
-	private static void icon(GuiGraphics g, Entity e, int x, int y) {
+	private static void icon(GuiGraphicsExtractor g, Entity e, int x, int y) {
 		if (e instanceof Player p) {
 			MapRadar.head(g, p, x + 0.5f, y + 0.5f, 10);
 			return;
@@ -192,12 +192,12 @@ public class NearbyModule extends HudModule {
 		g.pose().pushMatrix();
 		g.pose().translate(x - 0.5f, y - 0.5f);
 		g.pose().scale(0.75f, 0.75f);
-		g.renderItem(egg, 0, 0);
+		g.item(egg, 0, 0);
 		g.pose().popMatrix();
 	}
 
 	/** Подписи над существами в мире, пока держишь Tab. Рисуется в абсолютных координатах экрана. */
-	public static void renderLabels(GuiGraphics g, Projector proj) {
+	public static void renderLabels(GuiGraphicsExtractor g, Projector proj) {
 		NearbyModule m = INSTANCE;
 		Minecraft mc = Minecraft.getInstance();
 		if (m == null || !m.enabled.on() || !m.worldLabels.on() || mc.player == null) return;

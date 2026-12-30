@@ -40,6 +40,6 @@ public final class Filming {
 	public static void toggle(Minecraft mc) {
 		settings.active.toggle();
 		HudManager.get().save();
-		mc.gui.setOverlayMessage(Component.literal(settings.active.on() ? "🎬 Режим съёмки: координаты и карта спрятаны" : "Режим съёмки выключен"), false);
+		mc.gui.hud.setOverlayMessage(Component.literal(settings.active.on() ? "🎬 Режим съёмки: координаты и карта спрятаны" : "Режим съёмки выключен"), false);
 	}
 }

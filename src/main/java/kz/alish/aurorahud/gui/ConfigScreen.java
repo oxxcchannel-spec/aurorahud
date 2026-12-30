@@ -18,7 +18,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Icons;
 import kz.alish.aurorahud.render.Shapes;
 import kz.alish.aurorahud.render.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -246,14 +246,14 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
 		glassBackground(g, mx, my, partial);
 	}
 
 	@Override
 	public void onClose() {
 		hud().save();
-		if (minecraft != null) minecraft.setScreen(parent);
+		if (minecraft != null) minecraft.gui.setScreen(parent);
 	}
 
 	@Override
@@ -310,7 +310,7 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		hud().general.applyToDraw();
 		if (Draw.smoothFont) Draw.textShadow = false;
 		layout();
@@ -403,7 +403,7 @@ public class ConfigScreen extends UiScreen {
 		}
 	}
 
-	private void drawRail(GuiGraphics g) {
+	private void drawRail(GuiGraphicsExtractor g) {
 		int acc = accent();
 		boolean slim = railW < 60;
 		int x = wx + 6, w = railW - 4;
@@ -443,17 +443,17 @@ public class ConfigScreen extends UiScreen {
 
 	private void editor() {
 		hud().save();
-		minecraft.setScreen(new EditorScreen(this));
+		minecraft.gui.setScreen(new EditorScreen(this));
 	}
 
 	// ---------------------------------------------------------------- главная
 
-	private int caption(GuiGraphics g, String t, int y) {
+	private int caption(GuiGraphicsExtractor g, String t, int y) {
 		Draw.bold(g, t, cX, y, 1f, UI_TEXT, false);
 		return y + 14;
 	}
 
-	private void card(GuiGraphics g, String key, int x, int y, int w, int h, boolean active) {
+	private void card(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, boolean active) {
 		boolean over = hovered(x, y, x + w, y + h) && mouseY >= top && mouseY < bottom;
 		float hv = anim("c" + key, over, 13), on = anim("ca" + key, active, 13);
 		int acc = accent();
@@ -462,7 +462,7 @@ public class ConfigScreen extends UiScreen {
 		Draw.outline(g, x, y, x + w, y + h, 8, Colors.lerp(UI_LINE, Colors.withAlpha(acc, 0xC0), Math.max(hv * 0.7f, on)));
 	}
 
-	private void drawHome(GuiGraphics g) {
+	private void drawHome(GuiGraphicsExtractor g) {
 		int y = top - Math.round(scroll), start = y;
 		int acc = accent();
 		// что сделать
@@ -510,13 +510,13 @@ public class ConfigScreen extends UiScreen {
 			Draw.bold(g, "Музыка", tx, y + 10, 1f, 0xFFFFFFFF, false);
 			Draw.text(g, Draw.fit(Music.on() ? "Включи трек в Spotify — он появится здесь" : "Выключена в разделе «Музыка»", tw), tx, y + 24, UI_DIM);
 		}
-		region(cX, y, cX + cW, y + 44, () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)), null);
+		region(cX, y, cX + cW, y + 44, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)), null);
 		int px = cX + cW - bw / 2 - 4;
 		if (t != null) {
 			iconButton(g, "prev", px - 28, y + 22, 9, false, UI_TEXT, "Предыдущий", Music::prev);
 			iconButton(g, Music.playing() ? "pause" : "play", px, y + 22, 12, true, mc, null, Music::toggle);
 			iconButton(g, "next", px + 28, y + 22, 9, false, UI_TEXT, "Следующий", Music::next);
-		} else iconButton(g, "right", cX + cW - 18, y + 22, 9, false, UI_TEXT, "Открыть плеер", () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
+		} else iconButton(g, "right", cX + cW - 18, y + 22, 9, false, UI_TEXT, "Открыть плеер", () -> minecraft.gui.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 		y += 56;
 
 		// быстрые переключатели
@@ -545,7 +545,7 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	/** Готовые стили и наборы эффектов. Возвращает, где закончил. */
-	private int drawStyles(GuiGraphics g, int y) {
+	private int drawStyles(GuiGraphicsExtractor g, int y) {
 		int acc = accent();
 		// стили
 		y = caption(g, "Готовые стили", y);
@@ -590,12 +590,12 @@ public class ConfigScreen extends UiScreen {
 		if (tasks != null) return tasks;
 		return tasks = List.of(
 				new Task("move", "Передвинуть панели", "Мышкой, прямо на экране", "двигать переместить расположение убрать редактор", this::editor),
-				new Task("volume", "Звуки и мемы", "Включить звук — услышат все рядом", "мемы саундборд myinstants майинстантс звук включить онлайн", () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this))),
+				new Task("volume", "Звуки и мемы", "Включить звук — услышат все рядом", "мемы саундборд myinstants майинстантс звук включить онлайн", () -> minecraft.gui.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this))),
 				new Task("theme", "Поменять цвет и стиль", "Готовые стили и свои цвета", "оформление тема внешний вид", () -> go("ui", null)),
 				new Task("perf", "Убрать лаги", "Ускорить игру, проверить FPS", "фпс fps тормозит оптимизация", () -> go("speed", "perf")),
 				new Task("map", "Открыть карту", "Метки, путь, пройденные места", "карта мира метка", () -> {
 					if (minecraft.player == null) toast("Карта открывается в игре: зайди в мир");
-					else minecraft.setScreen(new MapScreen());
+					else minecraft.gui.setScreen(new MapScreen());
 				}),
 				new Task("crosshair", "Настроить прицел", "Форма, цвет, метка попадания", "курсор крестик точка", () -> go("combat", "crosshair")),
 				new Task("voice", "Изменить голос", "Робот, бурундук, рация и другие", "войс эффект микрофон", () -> go("sound", "voice")),
@@ -611,7 +611,7 @@ public class ConfigScreen extends UiScreen {
 		return s;
 	}
 
-	private void styleCard(GuiGraphics g, StylePreset p, int x, int y, int w, int h) {
+	private void styleCard(GuiGraphicsExtractor g, StylePreset p, int x, int y, int w, int h) {
 		card(g, "st" + p.name(), x, y, w, h, p.active());
 		int[] c = p.theme.colors;
 		int panel = Colors.withAlpha(c[0], 0xF0), border = c[1], a = c[2] | 0xFF000000;
@@ -641,13 +641,13 @@ public class ConfigScreen extends UiScreen {
 
 	// ---------------------------------------------------------------- карточки раздела
 
-	private void drawCards(GuiGraphics g, Category cat) {
+	private void drawCards(GuiGraphicsExtractor g, Category cat) {
 		List<SettingsGroup> list = groupsIn(cat.id);
 		int cols = cW >= 470 ? 3 : cW >= 290 ? 2 : 1, gap = 8;
 		int cw = (cW - gap * (cols - 1)) / cols, ch = 58;
 		int start = top - Math.round(scroll), y0 = start;
 		if (cat.id.equals("sound")) {
-			button(g, cX, y0, Math.min(cW, 170), 20, "Открыть звуки и мемы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
+			button(g, cX, y0, Math.min(cW, 170), 20, "Открыть звуки и мемы", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
 			String key = keyOf("key.aurorahud.soundboard");
 			if (!key.isEmpty()) Draw.text(g, Draw.fit("В игре — клавиша " + key, cW - 182), cX + 180, y0 + 6, UI_DIM);
 			y0 += 28;
@@ -657,7 +657,7 @@ public class ConfigScreen extends UiScreen {
 			y0 = caption(g, "Подробные настройки", y0);
 		}
 		if (cat.id.equals("music")) {
-			button(g, cX, y0, Math.min(cW, 150), 20, "Открыть плеер", true, () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
+			button(g, cX, y0, Math.min(cW, 150), 20, "Открыть плеер", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 			Draw.text(g, Draw.fit("Состояние: " + Music.status(), cW - 162), cX + 160, y0 + 6, UI_DIM);
 			y0 += 28;
 		}
@@ -685,7 +685,7 @@ public class ConfigScreen extends UiScreen {
 		contentH = y0 - start;
 	}
 
-	private int cards(GuiGraphics g, List<SettingsGroup> list, int y0, int cols, int gap, int cw, int ch) {
+	private int cards(GuiGraphicsExtractor g, List<SettingsGroup> list, int y0, int cols, int gap, int cw, int ch) {
 		int acc = accent();
 		for (int i = 0; i < list.size(); i++) {
 			SettingsGroup sg = list.get(i);
@@ -702,7 +702,7 @@ public class ConfigScreen extends UiScreen {
 				g.pose().pushMatrix();
 				g.pose().translate(x + 8, y + 32 + k * 9);
 				g.pose().scale(0.75f, 0.75f);
-				g.drawString(font, lines.get(k), 0, 0, Draw.col(UI_DIM), false);
+				g.text(font, lines.get(k), 0, 0, Draw.col(UI_DIM), false);
 				g.pose().popMatrix();
 			}
 			region(x, y, x + cw, y + ch, () -> go(category, sg.id), en != null ? en::toggle : null);
@@ -720,7 +720,7 @@ public class ConfigScreen extends UiScreen {
 
 	// ---------------------------------------------------------------- просмотр модуля
 
-	private void preview(GuiGraphics g, HudModule m, int x, int y, int w) {
+	private void preview(GuiGraphicsExtractor g, HudModule m, int x, int y, int w) {
 		int h = 118;
 		Draw.round(g, x, y, x + w, y + h, 9, 0x50000000);
 		Draw.outline(g, x, y, x + w, y + h, 9, UI_LINE);
@@ -753,19 +753,19 @@ public class ConfigScreen extends UiScreen {
 
 	// ---------------------------------------------------------------- настройки
 
-	private int chip(GuiGraphics g, int x, int y, String label, boolean primary, Runnable r) {
+	private int chip(GuiGraphicsExtractor g, int x, int y, String label, boolean primary, Runnable r) {
 		int w = Draw.width(label) + 18;
 		button(g, x, y, w, 18, label, primary, r);
 		return x + w + 6;
 	}
 
-	private void drawGroup(GuiGraphics g, SettingsGroup grp) {
+	private void drawGroup(GuiGraphicsExtractor g, SettingsGroup grp) {
 		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
 		int bx = x;
 		boolean sure = System.currentTimeMillis() < confirmResetUntil;
 		switch (grp.id) {
 			case "music" -> {
-				bx = chip(g, bx, y, "Открыть плеер", true, () -> minecraft.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
+				bx = chip(g, bx, y, "Открыть плеер", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.music.MusicScreen(this)));
 			}
 			case "perf" -> {
 				bx = chip(g, bx, y, "Проверить FPS", true, () -> {
@@ -774,21 +774,21 @@ public class ConfigScreen extends UiScreen {
 						return;
 					}
 					var mc = minecraft;
-					mc.setScreen(null);
+					mc.gui.setScreen(null);
 					kz.alish.aurorahud.perf.FpsCheck.start(mc);
 				});
 				bx = chip(g, bx, y, "Жёсткий пресет", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, true)));
 				bx = chip(g, bx, y, "Сбалансированный", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.apply(minecraft, false)));
 				if (kz.alish.aurorahud.perf.VanillaPreset.hasBackup()) bx = chip(g, bx, y, "Вернуть", false, () -> toast(kz.alish.aurorahud.perf.VanillaPreset.restore(minecraft)));
 			}
-			case "build" -> bx = chip(g, bx, y, "Открыть стройку", true, () -> minecraft.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
+			case "build" -> bx = chip(g, bx, y, "Открыть стройку", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.schem.BuildScreen()));
 			case "stream_panels" -> {
-				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
+				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
 				bx = chip(g, bx, y, "Тест вопроса", false, kz.alish.aurorahud.stream.TwitchChat::testQuestion);
 				bx = chip(g, bx, y, "Тест подарка", false, kz.alish.aurorahud.stream.TwitchChat::testGift);
 			}
 			case "stream" -> {
-				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
+				bx = chip(g, bx, y, "Чат и вопросы", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.stream.StreamChatScreen(this)));
 				bx = chip(g, bx, y, "Проверить озвучку", false, () -> {
 					kz.alish.aurorahud.stream.Tts.applyVoice();
 					kz.alish.aurorahud.stream.Tts.say("Проверка озвучки. Привет, чат!");
@@ -813,7 +813,7 @@ public class ConfigScreen extends UiScreen {
 				}
 				net.minecraft.util.Util.getPlatform().openPath(kz.alish.aurorahud.stream.Moments.folder());
 			});
-			case "voice" -> bx = chip(g, bx, y, "Звуки и мемы", true, () -> minecraft.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
+			case "voice" -> bx = chip(g, bx, y, "Звуки и мемы", true, () -> minecraft.gui.setScreen(new kz.alish.aurorahud.voice.SoundboardScreen(this)));
 			default -> {
 			}
 		}
@@ -853,7 +853,7 @@ public class ConfigScreen extends UiScreen {
 		contentH = y - start + 6;
 	}
 
-	private int block(GuiGraphics g, List<Setting<?>> list, int x, int y, int w, String key) {
+	private int block(GuiGraphicsExtractor g, List<Setting<?>> list, int x, int y, int w, String key) {
 		if (list.isEmpty()) return y;
 		int h = Math.round(glide("block" + key + openGroupId, blockH.getOrDefault(key + openGroupId, list.size() * 22 + 6), 25));
 		Draw.round(g, x, y, x + w, y + h, 9, UI_CARD);
@@ -872,7 +872,7 @@ public class ConfigScreen extends UiScreen {
 	private record Hit(int score, String icon, String title, String sub, Runnable run) {
 	}
 
-	private void drawSearch(GuiGraphics g) {
+	private void drawSearch(GuiGraphicsExtractor g) {
 		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
 		// сначала — куда пойти целиком: дела, разделы, клавиши
 		List<Hit> hits = new ArrayList<>();
@@ -968,7 +968,7 @@ public class ConfigScreen extends UiScreen {
 		return null;
 	}
 
-	private void drawKeys(GuiGraphics g) {
+	private void drawKeys(GuiGraphicsExtractor g) {
 		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
 		y += wrappedText(g, "Нажми на кнопку справа, а потом — нужную клавишу. Крестик убирает клавишу, Esc — отмена.", x, y, w, UI_DIM) + 6;
 		List<net.minecraft.client.KeyMapping> on = new ArrayList<>(), off = new ArrayList<>();
@@ -1000,7 +1000,7 @@ public class ConfigScreen extends UiScreen {
 		contentH = y - start;
 	}
 
-	private int row(GuiGraphics g, Setting<?> s, int x, int y, int w) {
+	private int row(GuiGraphicsExtractor g, Setting<?> s, int x, int y, int w) {
 		// объяснение видно сразу, а не только при наведении
 		int h = s.hint != null ? 31 : 22;
 		boolean vis = y + h > top && y < bottom;
@@ -1056,7 +1056,7 @@ public class ConfigScreen extends UiScreen {
 				Draw.outline(g, cx, cy - 8, x + w, cy + 8, 6, hv > 0.5f ? Colors.withAlpha(accent(), 0x90) : UI_LINE);
 				String v = ts.s().isEmpty() ? "пусто" : ts.s().replace('&', '§');
 				Draw.text(g, Draw.fit(v, cw - 12), cx + 6, cy - 4, ts.s().isEmpty() ? UI_DIM : UI_TEXT);
-				region(x - 5, y, x + w + 5, y + h, () -> minecraft.setScreen(new TextInputScreen(this, ts)), ts::reset);
+				region(x - 5, y, x + w + 5, y + h, () -> minecraft.gui.setScreen(new TextInputScreen(this, ts)), ts::reset);
 			}
 		} else if (s instanceof ColorSetting cs) {
 			int col = cs.c();
@@ -1076,7 +1076,7 @@ public class ConfigScreen extends UiScreen {
 		return y + h;
 	}
 
-	private void value(GuiGraphics g, String v, int x, int y, int w, int h, Runnable up, Runnable down) {
+	private void value(GuiGraphicsExtractor g, String v, int x, int y, int w, int h, Runnable up, Runnable down) {
 		boolean hov = hovered(x, y, x + w, y + h);
 		Draw.round(g, x, y + 4, x + w, y + h - 4, 5, hov ? Colors.withAlpha(accent(), 0x40) : 0x14FFFFFF);
 		if (Draw.width(v) > w - 4 && v.contains(" (")) v = v.substring(0, v.indexOf(" ("));
@@ -1087,12 +1087,12 @@ public class ConfigScreen extends UiScreen {
 		tooltipRegion(x, y, x + w, y + h, "Левая кнопка — больше, правая — меньше");
 	}
 
-	private static void checker(GuiGraphics g, int x, int y, int w, int h) {
+	private static void checker(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		Draw.round(g, x, y, x + w, y + h, 4, 0xFF6A6A6A);
 		for (int i = 0; i < w / 6; i++) Draw.rect(g, x + 3 + i * 6, y + (i % 2) * h / 2, x + 6 + i * 6, y + (i % 2) * h / 2 + h / 2, 0xFF9A9A9A);
 	}
 
-	private void drawDrop(GuiGraphics g) {
+	private void drawDrop(GuiGraphicsExtractor g) {
 		var vals = drop.values();
 		int rh = 17, h = vals.length * rh + 6, w = Math.max(dropW, 90);
 		for (var v : vals) w = Math.max(w, Draw.width(v.label()) + 30);
@@ -1117,7 +1117,7 @@ public class ConfigScreen extends UiScreen {
 	}
 
 	/** Палитра: квадрат насыщенности и яркости, оттенок, прозрачность. */
-	private int picker(GuiGraphics g, ColorSetting cs, int x, int y, int w) {
+	private int picker(GuiGraphicsExtractor g, ColorSetting cs, int x, int y, int w) {
 		int col = cs.c(), a = Colors.a(col);
 		float[] hsv = Colors.toHsv(col);
 		if (pickerHue < 0) pickerHue = hsv[0];
@@ -1173,7 +1173,7 @@ public class ConfigScreen extends UiScreen {
 
 	// ---------------------------------------------------------------- профили
 
-	private void drawProfiles(GuiGraphics g) {
+	private void drawProfiles(GuiGraphicsExtractor g) {
 		int x = cX, w = cW, y = top - Math.round(scroll), start = y;
 		y += wrappedText(g, "Разные наборы для боя, стройки и стрима. Клавиша F6 переключает их по кругу, а изменения остаются в том профиле, который включён.", x, y, w, UI_DIM) + 6;
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd.MM HH:mm").withZone(ZoneId.systemDefault());
@@ -1202,7 +1202,7 @@ public class ConfigScreen extends UiScreen {
 			boolean cur = act == slot;
 			if (cur) info = "сейчас включён";
 			Draw.text(g, Draw.fit(hud().profileName(i), w - 240), x + 28, y + 6, cur ? accent() : UI_TEXT);
-			if (ex) region(x, y, x + 26 + Draw.width(hud().profileName(i)) + 10, y + 28, () -> minecraft.setScreen(new TextInputScreen(this, "Название профиля", hud().profileName(slot), 24, t -> hud().renameProfile(slot, t))), null);
+			if (ex) region(x, y, x + 26 + Draw.width(hud().profileName(i)) + 10, y + 28, () -> minecraft.gui.setScreen(new TextInputScreen(this, "Название профиля", hud().profileName(slot), 24, t -> hud().renameProfile(slot, t))), null);
 			Draw.textScaled(g, info, x + 28, y + 17, 0.75f, UI_DIM, false);
 			button(g, x + w - 76, y + 5, 70, 18, "Сохранить", false, () -> toast(hud().saveProfile(slot) ? "Сохранено: " + hud().profileName(slot) : "Не удалось сохранить"));
 			if (ex && !cur) button(g, x + w - 152, y + 5, 70, 18, "Включить", true, () -> toast(hud().switchProfile(slot) ? "Включён: " + hud().profileName(slot) : "Файл повреждён"));

@@ -8,7 +8,7 @@ import kz.alish.aurorahud.hud.HudContext;
 import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -58,7 +58,7 @@ public class StreamChatModule extends HudModule {
 	}
 
 	/** Высота строк со счётчиками; g == null — только посчитать. */
-	private int counters(GuiGraphics g, List<Count> l) {
+	private int counters(GuiGraphicsExtractor g, List<Count> l) {
 		if (l.isEmpty()) return 0;
 		float k = counterSize.f();
 		int row = Math.round(11 * k) + 2, x = 6, y = 4;
@@ -150,7 +150,7 @@ public class StreamChatModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		build(ctx);
 		int w = width(ctx), h = height(ctx);
 		if (back.f() > 0.01f) Draw.round(g, 0, 0, w, h, 6, Colors.withAlpha(0x120A1E, Math.round(back.f() * 255)));
@@ -168,7 +168,7 @@ public class StreamChatModule extends HudModule {
 				else if (r.msg.event() && r.msg.text().startsWith("подарил")) Draw.rect(g, 3, y - 1, w - 3, y + 9, 0x3CFF7AB8);
 			}
 			Draw.rect(g, 4, y - (r.first ? 0 : 1), 6, y + 9, Colors.withAlpha(r.msg.src().color, 0xD0));
-			g.drawString(Draw.font(), r.seq, 10, y, Draw.col(0xFFFFFFFF), Draw.textShadow && !Draw.smoothFont);
+			g.text(Draw.font(), r.seq, 10, y, Draw.col(0xFFFFFFFF), Draw.textShadow && !Draw.smoothFont);
 			Draw.alpha = old;
 			y += 10;
 		}

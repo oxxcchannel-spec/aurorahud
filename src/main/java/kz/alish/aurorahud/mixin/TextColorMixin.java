@@ -1,13 +1,13 @@
 package kz.alish.aurorahud.mixin;
 
 import kz.alish.aurorahud.ui.UiStyle;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /** Тёмно-серые подписи контейнеров (0x404040 и т. п.) не читаются на тёмной панели — перекрашиваем в цвет темы. */
-@Mixin(GuiGraphics.class)
+@Mixin(GuiGraphicsExtractor.class)
 public abstract class TextColorMixin {
 	@ModifyVariable(method = "drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
 	private int aurora$s(int color) {

@@ -41,7 +41,7 @@ public final class VoxelPets {
 		for (int side = -1; side <= 1; side += 2) {
 			ps.pushPose();
 			ps.translate(side * 0.03f, 0.24f, -0.07f);
-			ps.mulPose(Axis.YP.rotationDegrees(side * flap));
+			ps.rotate(Axis.YP.rotationDegrees(side * flap));
 			Matrix4f wm = ps.last().pose();
 			float x0 = side > 0 ? 0 : -0.22f, x1 = side > 0 ? 0.22f : 0;
 			Voxel.cube(v, wm, x0, -0.06f, -0.005f, x1, 0.14f, 0.005f, wing);
@@ -92,7 +92,7 @@ public final class VoxelPets {
 		for (int side = -1; side <= 1; side += 2) {
 			ps.pushPose();
 			ps.translate(side * 0.09f, 0.28f, 0.02f);
-			ps.mulPose(Axis.ZP.rotationDegrees(side * (15 + flap)));
+			ps.rotate(Axis.ZP.rotationDegrees(side * (15 + flap)));
 			Matrix4f wm = ps.last().pose();
 			float x0 = side > 0 ? 0 : -0.32f, x1 = side > 0 ? 0.32f : 0;
 			Voxel.cube(v, wm, x0, -0.005f, -0.12f, x1, 0.005f, 0.1f, wing);
@@ -105,7 +105,7 @@ public final class VoxelPets {
 		ps.pushPose();
 		// плавное покачивание и лёгкий наклон
 		ps.translate(0, Math.sin(t * 2.2f) * 0.025f, 0);
-		ps.mulPose(Axis.ZP.rotationDegrees((float) Math.sin(t * 1.3f) * 4f));
+		ps.rotate(Axis.ZP.rotationDegrees((float) Math.sin(t * 1.3f) * 4f));
 		Matrix4f m = ps.last().pose();
 		int body = Colors.withAlpha(Colors.lerp(c1, 0xFFFFFFFF, 0.15f), 205);
 		int shade = Colors.withAlpha(Colors.shade(c1, -0.12f), 205);

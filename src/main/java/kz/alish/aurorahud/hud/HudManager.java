@@ -10,7 +10,7 @@ import kz.alish.aurorahud.render.Draw;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -99,7 +99,7 @@ public final class HudManager {
 
 	// ---------------- отрисовка ----------------
 
-	public void render(GuiGraphics g, DeltaTracker tracker) {
+	public void render(GuiGraphicsExtractor g, DeltaTracker tracker) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		if (!masterOn() && !editing) return;
@@ -124,8 +124,8 @@ public final class HudManager {
 		Draw.panelGlow = glow > 0.02f ? kz.alish.aurorahud.render.Colors.withAlpha(kz.alish.aurorahud.music.Music.color(), Math.round(Math.min(1, glow) * 120)) : 0;
 
 		boolean idle = clock - lastActivity > general.idleDelay.i();
-		boolean screenHide = !editing && general.hideInScreens.on() && mc.screen != null
-				&& !(mc.screen instanceof kz.alish.aurorahud.gui.UiScreen);
+		boolean screenHide = !editing && general.hideInScreens.on() && mc.gui.screen() != null
+				&& !(mc.gui.screen() instanceof kz.alish.aurorahud.gui.UiScreen);
 		boolean f3Hide = !editing && general.hideInF3.on() && mc.getDebugOverlay().showDebugScreen();
 		for (HudModule m : modules) {
 			if (kz.alish.aurorahud.stream.Filming.hides(m.id) && !editing || kz.alish.aurorahud.perf.FpsCheck.hideHud) {

@@ -15,7 +15,7 @@ import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -181,7 +181,7 @@ public class HotbarModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		Player p = ctx.player;
 		int size = slot.i(), gp = gap.i(), pd = pad.i(), lf = lift.i();
 		boolean v = vertical();
@@ -285,7 +285,7 @@ public class HotbarModule extends HudModule {
 		}
 	}
 
-	private void drawSlot(GuiGraphics g, HudContext ctx, ItemStack st, int x, int y, int size, int idx, boolean selected) {
+	private void drawSlot(GuiGraphicsExtractor g, HudContext ctx, ItemStack st, int x, int y, int size, int idx, boolean selected) {
 		if (Colors.a(slotColor.c()) > 0 && !(hideEmptySlots.on() && st.isEmpty())) Draw.round(g, x, y, x + size, y + size, Math.min(2, Draw.radius), slotColor.c());
 		if (st.isEmpty()) return;
 
@@ -362,7 +362,7 @@ public class HotbarModule extends HudModule {
 		}
 	}
 
-	private void drawSelector(GuiGraphics g, int size, HudContext ctx) {
+	private void drawSelector(GuiGraphicsExtractor g, int size, HudContext ctx) {
 		int c = selectorColor.c();
 		switch (selector.e()) {
 			case BOX -> {

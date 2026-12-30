@@ -7,7 +7,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -48,7 +48,7 @@ public final class Trail {
 	}
 
 	/** Экранная точка (sx, sy) — мировая (wx, wz). */
-	public static void draw(GuiGraphics g, float sx, float sy, double wx, double wz, float scale, int layer, int x1, int y1, int x2, int y2) {
+	public static void draw(GuiGraphicsExtractor g, float sx, float sy, double wx, double wz, float scale, int layer, int x1, int y1, int x2, int y2) {
 		if (MapScanner.settings == null || !MapScanner.settings.trail.on() || MapStorage.shown != null) return;
 		List<P> l = points();
 		int acc = Theme.get(Theme.Slot.ACCENT);

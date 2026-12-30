@@ -4,7 +4,7 @@ import kz.alish.aurorahud.gui.UiScreen;
 import kz.alish.aurorahud.map.Projector;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -70,7 +70,7 @@ public class SortScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		Draw.gradientH(g, 0, 0, 230, height, 0xC0000000, 0x00000000);
 	}
 
@@ -92,7 +92,7 @@ public class SortScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		if (System.currentTimeMillis() - refreshed > 1000) {
 			cands = ChestSorter.candidates(minecraft);
 			refreshed = System.currentTimeMillis();

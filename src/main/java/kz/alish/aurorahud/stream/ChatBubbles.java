@@ -4,7 +4,7 @@ import kz.alish.aurorahud.map.Projector;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -72,7 +72,7 @@ public final class ChatBubbles {
 		return out;
 	}
 
-	public static void renderHud(GuiGraphics g, Projector proj, Minecraft mc) {
+	public static void renderHud(GuiGraphicsExtractor g, Projector proj, Minecraft mc) {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on() || mc.player == null) return;
 		WorldPanels.render(g, proj, mc);
@@ -106,7 +106,7 @@ public final class ChatBubbles {
 	}
 
 	/** Стопка карточек: новые снизу. world=true — якорь внизу по центру карточки, иначе слева вверху. */
-	private static void drawStack(GuiGraphics g, List<Bubble> show, int ax, int ay, float k, long now, long life, boolean world) {
+	private static void drawStack(GuiGraphicsExtractor g, List<Bubble> show, int ax, int ay, float k, long now, long life, boolean world) {
 		g.pose().pushMatrix();
 		g.pose().translate(ax, ay);
 		g.pose().scale(k, k);
@@ -131,7 +131,7 @@ public final class ChatBubbles {
 		Draw.alpha = 1f;
 	}
 
-	private static void card(GuiGraphics g, Bubble b, int x, int y, long now, long life, boolean centered) {
+	private static void card(GuiGraphicsExtractor g, Bubble b, int x, int y, long now, long life, boolean centered) {
 		long age = now - b.born;
 		float a = Math.min(1f, age / 180f) * Math.min(1f, (life - age) / 700f);
 		if (a <= 0.02f) return;

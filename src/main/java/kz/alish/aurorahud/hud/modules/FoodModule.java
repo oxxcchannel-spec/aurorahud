@@ -7,7 +7,7 @@ import kz.alish.aurorahud.hud.HudContext;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 
@@ -60,7 +60,7 @@ public class FoodModule extends BarModule {
 	}
 
 	@Override
-	protected void overlay(GuiGraphics g, HudContext ctx, int x, int y, int w, int h, float frac) {
+	protected void overlay(GuiGraphicsExtractor g, HudContext ctx, int x, int y, int w, int h, float frac) {
 		if (!saturation.on()) return;
 		float sat = ctx.editing && !isActive(ctx) ? 9 : ctx.player.getFoodData().getSaturationLevel();
 		if (sat <= 0) return;

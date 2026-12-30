@@ -10,7 +10,7 @@ import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -103,7 +103,7 @@ public class TargetModule extends BarModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		int ns = nameSpace();
 		if (showName.on()) {
 			String name;
@@ -121,7 +121,7 @@ public class TargetModule extends BarModule {
 		}
 		g.pose().pushMatrix();
 		g.pose().translate(0, ns);
-		super.render(g, ctx);
+		super.extractRenderState(g, ctx);
 		g.pose().popMatrix();
 
 		// цифры урона

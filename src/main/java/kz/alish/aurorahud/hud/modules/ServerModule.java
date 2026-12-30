@@ -7,7 +7,7 @@ import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Draw;
 import kz.alish.aurorahud.render.Theme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
 /** Пинг с полосками сигнала, TPS сервера (оценка по ходу игрового времени), онлайн, адрес. */
@@ -70,7 +70,7 @@ public class ServerModule extends HudModule {
 	}
 
 	@Override
-	public void render(GuiGraphics g, HudContext ctx) {
+	public void render(GuiGraphicsExtractor g, HudContext ctx) {
 		if (panel.on()) Draw.panel(g, 0, 0, width(ctx), height(ctx));
 		int x = panel.on() ? 4 : 0, y = 3;
 		if (ping.on()) {

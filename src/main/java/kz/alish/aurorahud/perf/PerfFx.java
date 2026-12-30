@@ -68,7 +68,7 @@ public final class PerfFx {
 	public static boolean cullBlockEntity(net.minecraft.world.level.block.entity.BlockEntity be) {
 		if (!on() || settings.blockEntityRange.i() >= 128) return false;
 		if (be instanceof net.minecraft.world.level.block.entity.BeaconBlockEntity) return false;
-		Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+		Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		double r = settings.blockEntityRange.i();
 		return be.getBlockPos().distToCenterSqr(cam) > r * r;
 	}
@@ -88,7 +88,7 @@ public final class PerfFx {
 		Minecraft mc = Minecraft.getInstance();
 		int lim = -1;
 		if (settings.fpsUnfocused.i() > 0 && !mc.isWindowActive()) lim = settings.fpsUnfocused.i();
-		else if (settings.fpsMenu.i() > 0 && mc.screen != null && mc.level != null) lim = settings.fpsMenu.i();
+		else if (settings.fpsMenu.i() > 0 && mc.gui.screen() != null && mc.level != null) lim = settings.fpsMenu.i();
 		else if (mc.level != null && afk()) lim = settings.fpsAfk.i();
 		if (lim < 0) return -1;
 		return Math.min(lim, vanilla);
@@ -98,7 +98,7 @@ public final class PerfFx {
 	public static boolean skipParticle(double x, double y, double z) {
 		if (!on()) return false;
 		if (settings.particleDensity.f() < 0.999f && ThreadLocalRandom.current().nextFloat() > settings.particleDensity.f()) return true;
-		Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+		Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
 		double r = settings.particleRange.i();
 		double dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
 		return dx * dx + dy * dy + dz * dz > r * r;

@@ -30,7 +30,7 @@ public final class FreelookFx {
 	public static void tick(Minecraft mc) {
 		if (settings == null || key == null) return;
 		boolean want;
-		if (!settings.enabled.on() || mc.player == null || mc.screen != null || !HudManager.get().masterOn()) want = false;
+		if (!settings.enabled.on() || mc.player == null || mc.gui.screen() != null || !HudManager.get().masterOn()) want = false;
 		else if (settings.toggle.on()) {
 			while (key.consumeClick()) toggled = !toggled;
 			want = toggled;

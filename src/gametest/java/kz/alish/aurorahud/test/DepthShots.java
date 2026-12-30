@@ -69,7 +69,7 @@ public class DepthShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				mc.options.renderDistance().set(4);
 				mc.options.framerateLimit().set(20);
-				mc.resizeDisplay();
+				mc.resizeGui();
 			});
 			w.getServer().runCommand("gamemode spectator @a");
 			// гора с тремя этажами ходов: y 2, 20 и 40
@@ -158,11 +158,11 @@ public class DepthShots implements FabricClientGameTest {
 			c.runOnClient(mc -> {
 				var e = MapWorlds.all().stream().filter(o -> o.id.equals("mp_nether.test")).findFirst().orElseThrow();
 				MapView v = new MapView(e, "minecraft:the_nether");
-				mc.setScreen(new MapScreen(v));
+				mc.gui.setScreen(new MapScreen(v));
 			});
 			c.waitTicks(40);
 			c.takeScreenshot("d6_old_nether");
-			check("старый Незер открылся на своём слое", c.computeOnClient(mc -> ((MapScreen) mc.screen).shownLayer()) == 2);
+			check("старый Незер открылся на своём слое", c.computeOnClient(mc -> ((MapScreen) mc.gui.screen()).shownLayer()) == 2);
 			var dir = c.computeOnClient(mc -> kz.alish.aurorahud.hud.HudManager.get().dataDir().resolve("maps/mp_nether.test/minecraft_the_nether"));
 			System.out.println("MAPTEST старый Незер: " + List.of(dir.toFile().list()));
 			check("старый Незер разложен по слоям, исходник сохранён", Files.exists(dir.resolve("y32/r.0.0.bin")) && Files.exists(dir.resolve("old/r.0.0.bin")) && !Files.exists(dir.resolve("r.0.0.bin")));

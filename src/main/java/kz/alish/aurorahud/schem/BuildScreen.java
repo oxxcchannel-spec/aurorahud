@@ -1,9 +1,10 @@
 package kz.alish.aurorahud.schem;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.gui.UiScreen;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -67,7 +68,7 @@ public class BuildScreen extends UiScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
 		Draw.rect(g, 0, 0, width, height, 0x50000000);
 	}
 
@@ -77,7 +78,7 @@ public class BuildScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		int x = wx(), y = wy(), w = ww(), h = wh();
 		int acc = accent();
 		Draw.round(g, x, y, x + w, y + h, 6, UI_BG);
@@ -113,7 +114,7 @@ public class BuildScreen extends UiScreen {
 	}
 
 	// ---------------- схемы
-	private void drawList(GuiGraphics g, int x, int y, int w, int h) {
+	private void drawList(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		if (BuildFx.schem != null) {
 			Draw.round(g, x + 10, y, x + w - 10, y + 30, 4, Colors.withAlpha(accent(), 45));
 			Draw.text(g, "Сейчас: " + BuildFx.schem.name, x + 16, y + 4, UI_TEXT);
@@ -165,7 +166,7 @@ public class BuildScreen extends UiScreen {
 	}
 
 	// ---------------- сохранение
-	private void drawSave(GuiGraphics g, int x, int y, int w) {
+	private void drawSave(GuiGraphicsExtractor g, int x, int y, int w) {
 		wrappedText(g, "Наведи прицел на угол постройки и нажми «Точка 1», потом на противоположный угол — «Точка 2». "
 				+ "Удобнее клавишами (Управление → Aurora HUD), не открывая это окно.", x + 14, y, w - 28, UI_DIM);
 		y += 30;
@@ -203,7 +204,7 @@ public class BuildScreen extends UiScreen {
 	}
 
 	// ---------------- размещение
-	private void drawPlace(GuiGraphics g, int x, int y, int w) {
+	private void drawPlace(GuiGraphicsExtractor g, int x, int y, int w) {
 		if (BuildFx.schem == null) {
 			wrappedText(g, "Сначала загрузи схему во вкладке «Схемы».", x + 14, y + 4, w - 28, UI_DIM);
 			return;
@@ -272,7 +273,7 @@ public class BuildScreen extends UiScreen {
 
 	private static boolean hasShift() {
 		long win = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-		return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+		return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.InputConstants.KEY_LSHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
 	}
 
 	// ---------------- материалы
@@ -287,7 +288,7 @@ public class BuildScreen extends UiScreen {
 		return st == 0 ? String.valueOf(n) : n + " (" + st + " ст" + (r > 0 ? " + " + r : "") + ")";
 	}
 
-	private void drawMats(GuiGraphics g, int x, int y, int w, int h) {
+	private void drawMats(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		if (BuildFx.schem == null) {
 			wrappedText(g, "Сначала загрузи схему во вкладке «Схемы».", x + 14, y + 4, w - 28, UI_DIM);
 			return;
@@ -314,7 +315,7 @@ public class BuildScreen extends UiScreen {
 			if (ry > y - 18 && ry < bottom) {
 				if (left == 0) Draw.round(g, x + 10, ry, x + w - 10, ry + 17, 3, 0x2030C070);
 				else if (lack > 0) Draw.round(g, x + 10, ry, x + w - 10, ry + 17, 3, 0x22FF4060);
-				g.renderItem(st, x + 12, ry);
+				g.item(st, x + 12, ry);
 				String nm = st.getHoverName().getString();
 				if (nm.length() > 18) nm = nm.substring(0, 17) + "…";
 				Draw.text(g, nm, x + 32, ry + 5, left == 0 ? dim : UI_TEXT);

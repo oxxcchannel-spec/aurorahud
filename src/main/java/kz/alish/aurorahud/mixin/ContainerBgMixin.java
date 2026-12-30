@@ -1,7 +1,7 @@
 package kz.alish.aurorahud.mixin;
 
 import kz.alish.aurorahud.ui.UiStyle;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 		AbstractFurnaceScreen.class, BrewingStandScreen.class, InventoryScreen.class})
 public abstract class ContainerBgMixin {
 	@Inject(method = "renderBg", at = @At("HEAD"), cancellable = true, require = 0)
-	private void aurora$bg(GuiGraphics g, float pt, int mx, int my, CallbackInfo ci) {
+	private void aurora$bg(GuiGraphicsExtractor g, float pt, int mx, int my, CallbackInfo ci) {
 		if (UiStyle.containerBg((AbstractContainerScreen<?>) (Object) this, g, mx, my)) ci.cancel();
 	}
 }

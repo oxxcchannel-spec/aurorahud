@@ -11,7 +11,7 @@ import kz.alish.aurorahud.render.Theme;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -94,9 +94,9 @@ public final class Markers {
 	private static String zoneTitle;
 	private static int zoneColor;
 
-	public static void renderHud(GuiGraphics g) {
+	public static void renderHud(GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null || mc.gui.hud.isHidden()) return;
 		PROJ.setup(mc, g.guiWidth(), g.guiHeight());
 		Draw.alpha = 1f;
 		kz.alish.aurorahud.hud.modules.NearbyModule.renderLabels(g, PROJ);
@@ -157,7 +157,7 @@ public final class Markers {
 	}
 
 	/** Заголовок «Вы вошли в зону» при пересечении границы. */
-	private static void zoneTitle(GuiGraphics g, Minecraft mc) {
+	private static void zoneTitle(GuiGraphicsExtractor g, Minecraft mc) {
 		if (settings == null || !settings.zoneTitle.on() || kz.alish.aurorahud.stream.Filming.map()) return;
 		String dim = MapStorage.get().dimension();
 		Zone z = dim == null ? null : Zones.get().at(dim, mc.player.getX(), mc.player.getZ());

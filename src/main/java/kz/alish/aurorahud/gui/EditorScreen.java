@@ -1,16 +1,16 @@
 package kz.alish.aurorahud.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.aurorahud.hud.HudContext;
 import kz.alish.aurorahud.hud.HudManager;
 import kz.alish.aurorahud.hud.HudModule;
 import kz.alish.aurorahud.render.Colors;
 import kz.alish.aurorahud.render.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,12 +57,12 @@ public class EditorScreen extends UiScreen {
 	public void onClose() {
 		hud().editing = false;
 		hud().save();
-		if (minecraft != null) minecraft.setScreen(parent);
+		if (minecraft != null) minecraft.gui.setScreen(parent);
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics g, int mx, int my, float partial) {
-		if (minecraft == null || minecraft.level == null) super.renderBackground(g, mx, my, partial);
+	public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float partial) {
+		if (minecraft == null || minecraft.level == null) super.extractBackground(g, mx, my, partial);
 		else Draw.rect(g, 0, 0, width, height, 0x30000000);
 	}
 
@@ -93,7 +93,7 @@ public class EditorScreen extends UiScreen {
 	}
 
 	@Override
-	protected void draw(GuiGraphics g) {
+	protected void draw(GuiGraphicsExtractor g) {
 		hud().general.applyToDraw();
 		int accent = hud().general.editorColor.c() | 0xFF000000;
 
@@ -133,7 +133,7 @@ public class EditorScreen extends UiScreen {
 		drawToolbar(g, accent);
 	}
 
-	private void dashed(GuiGraphics g, int x1, int y1, int x2, int y2, int c, boolean solid) {
+	private void dashed(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int c, boolean solid) {
 		if (solid) {
 			Draw.outline(g, x1, y1, x2, y2, 0, c);
 			return;
@@ -148,7 +148,7 @@ public class EditorScreen extends UiScreen {
 		}
 	}
 
-	private void drawToolbar(GuiGraphics g, int accent) {
+	private void drawToolbar(GuiGraphicsExtractor g, int accent) {
 		// нижняя панель: скрытые модули + кнопки
 		List<HudModule> hidden = new ArrayList<>();
 		for (HudModule m : hud().modules()) if (!m.enabled.on() && m.positionable()) hidden.add(m);
@@ -213,7 +213,7 @@ public class EditorScreen extends UiScreen {
 		}
 		int bw = (barW - 24) / 3;
 		button(g, bx + 8, y, bw, 14, showHelp ? "Скрыть подсказки" : "Подсказки", false, () -> showHelp = !showHelp);
-		button(g, bx + 12 + bw, y, bw, 14, "Все настройки", false, () -> minecraft.setScreen(new ConfigScreen(this)));
+		button(g, bx + 12 + bw, y, bw, 14, "Все настройки", false, () -> minecraft.gui.setScreen(new ConfigScreen(this)));
 		button(g, bx + 16 + bw * 2, y, bw, 14, "Готово", true, this::onClose);
 	}
 
@@ -235,7 +235,7 @@ public class EditorScreen extends UiScreen {
 		}
 		if (button == 1) {
 			hud().save();
-			minecraft.setScreen(new ConfigScreen(this, m.id));
+			minecraft.gui.setScreen(new ConfigScreen(this, m.id));
 			return true;
 		}
 		return false;
@@ -346,22 +346,22 @@ public class EditorScreen extends UiScreen {
 		int key = e.key();
 		HudModule target = selectedModule != null ? selectedModule : moduleAt(mouseX, mouseY);
 		switch (key) {
-			case GLFW.GLFW_KEY_S -> {
+			case InputConstants.KEY_S -> {
 				hud().general.snap.toggle();
 				return true;
 			}
-			case GLFW.GLFW_KEY_G -> {
+			case InputConstants.KEY_G -> {
 				gridOn = !gridOn;
 				return true;
 			}
-			case GLFW.GLFW_KEY_DELETE, GLFW.GLFW_KEY_BACKSPACE -> {
+			case InputConstants.KEY_DELETE, InputConstants.KEY_BACKSPACE -> {
 				if (target != null) {
 					target.enabled.set(false);
 					if (target == selectedModule) selectedModule = null;
 				}
 				return true;
 			}
-			case GLFW.GLFW_KEY_R -> {
+			case InputConstants.KEY_R -> {
 				if (target != null) {
 					target.anchor.reset();
 					target.offX.reset();
@@ -370,10 +370,10 @@ public class EditorScreen extends UiScreen {
 				}
 				return true;
 			}
-			case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN -> {
+			case InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_UP, InputConstants.KEY_DOWN -> {
 				if (target != null) {
-					int dx = key == GLFW.GLFW_KEY_LEFT ? -1 : key == GLFW.GLFW_KEY_RIGHT ? 1 : 0;
-					int dy = key == GLFW.GLFW_KEY_UP ? -1 : key == GLFW.GLFW_KEY_DOWN ? 1 : 0;
+					int dx = key == InputConstants.KEY_LEFT ? -1 : key == InputConstants.KEY_RIGHT ? 1 : 0;
+					int dy = key == InputConstants.KEY_UP ? -1 : key == InputConstants.KEY_DOWN ? 1 : 0;
 					target.offX.set(target.offX.i() + dx);
 					target.offY.set(target.offY.i() + dy);
 				}
