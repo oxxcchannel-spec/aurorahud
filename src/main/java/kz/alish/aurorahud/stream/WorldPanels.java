@@ -238,6 +238,17 @@ public final class WorldPanels {
 		Vec3 now = mc.player.getPosition(pt);
 		float look = mc.player.getViewYRot(pt);
 		if (base == null) {
+			// панели остались сбоку, сзади или далеко — собираем их перед собой, остальных не трогаем
+			Vec3 eye = mc.player.getEyePosition(pt);
+			for (Panel p : ALL) if (p.target != null && p != held) {
+				Vec3 to = p.target.subtract(eye);
+				float side = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - look);
+				if (Math.abs(side) > 50 || to.length() > settings.distance.f() + 4) {
+					p.target = null;
+					place(mc, p);
+				}
+			}
+			catching = false;
 			base = now;
 			baseYaw = look;
 			return;
