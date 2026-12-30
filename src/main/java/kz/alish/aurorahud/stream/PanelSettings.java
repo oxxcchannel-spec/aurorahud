@@ -56,7 +56,6 @@ public final class PanelSettings extends SettingsGroup {
 	public final FloatSetting size = add(new FloatSetting("size", "Размер", 1f, 0.5f, 2.5f, 0.05f).percent());
 	public final FloatSetting opacity = add(new FloatSetting("opacity", "Плотность фона", 0.92f, 0.2f, 1f, 0.05f).percent());
 	public final FloatSetting levitate = add(new FloatSetting("levitate", "Сила левитации", 1f, 0f, 3f, 0.1f).percent().hint("0 — панель висит неподвижно."));
-	public final BoolSetting turn = add(new BoolSetting("turn", "Поворачивается ко мне лицом", true).hint("С места не двигается, только поворачивается."));
 	public final IntSetting leash = add(new IntSetting("leash", "Возвращать ко мне, если ушёл дальше", 24, 0, 200).suffix(" бл.").hint("0 — остаётся там, где висела. Позвать все панели к себе — клавиша →."));
 	public final BoolSetting answerButton = add(new BoolSetting("answer_button", "Кнопка «Ответить» рядом с «Убрать»", true));
 	public final IntSetting answerSeconds = add(new IntSetting("answer_seconds", "Сколько секунд висит мой ответ", 12, 3, 60).suffix(" с"));

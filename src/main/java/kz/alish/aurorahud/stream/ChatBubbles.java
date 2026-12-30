@@ -15,7 +15,7 @@ import java.util.List;
 
 /** Сообщения из чата Twitch — карточками рядом с игроком в мире (и/или на экране). */
 public final class ChatBubbles {
-	private record Bubble(TwitchChat.Msg msg, List<String> lines, long born) {
+	private record Bubble(TwitchChat.Msg msg, List<net.minecraft.util.FormattedCharSequence> lines, long born) {
 	}
 
 	private static final List<Bubble> BUBBLES = new ArrayList<>();
@@ -28,7 +28,7 @@ public final class ChatBubbles {
 		var s = TwitchChat.settings;
 		if (s == null || !s.chat.on()) return;
 		if (s.world.on() && !question) {
-			BUBBLES.add(new Bubble(m, wrap(m.text(), MAX_W, 5), System.currentTimeMillis()));
+			BUBBLES.add(new Bubble(m, ChatText.lines(ChatText.comp(m.text(), 0xF2ECFF), MAX_W, 5), System.currentTimeMillis()));
 			while (BUBBLES.size() > 12) BUBBLES.remove(0);
 		}
 		long now = System.currentTimeMillis();
@@ -42,34 +42,6 @@ public final class ChatBubbles {
 
 	static void erase(java.util.function.Predicate<TwitchChat.Msg> bad) {
 		BUBBLES.removeIf(b -> bad.test(b.msg));
-	}
-
-	static List<String> wrap(String text, int maxW, int max) {
-		List<String> out = new ArrayList<>();
-		StringBuilder line = new StringBuilder();
-		for (String word : text.split(" ")) {
-			while (Draw.width(word) > maxW && word.length() > 1) {
-				// очень длинное слово — режем
-				int cut = word.length();
-				while (cut > 1 && Draw.width(word.substring(0, cut)) > maxW) cut--;
-				if (!line.isEmpty()) {
-					out.add(line.toString());
-					line.setLength(0);
-				}
-				out.add(word.substring(0, cut));
-				word = word.substring(cut);
-			}
-			String test = line.isEmpty() ? word : line + " " + word;
-			if (Draw.width(test) > maxW && !line.isEmpty()) {
-				out.add(line.toString());
-				line = new StringBuilder(word);
-			} else line = new StringBuilder(test);
-			if (out.size() >= max) break;
-		}
-		if (out.size() < max) {
-			if (!line.isEmpty()) out.add(line.toString());
-		} else out.set(max - 1, out.get(max - 1) + "…");
-		return out;
 	}
 
 	public static void renderHud(GuiGraphicsExtractor g, Projector proj, Minecraft mc) {
@@ -136,9 +108,10 @@ public final class ChatBubbles {
 		float a = Math.min(1f, age / 180f) * Math.min(1f, (life - age) / 700f);
 		if (a <= 0.02f) return;
 		float slide = (1f - Math.min(1f, age / 220f)) * 10f;
-		String nick = b.msg.nick();
-		int tw = Draw.width(nick);
-		for (String l : b.lines) tw = Math.max(tw, Draw.width(l));
+		String prefix = b.msg.broadcaster() ? "★ " : b.msg.mod() ? "⚔ " : "";
+		var nick = ChatText.one(prefix + b.msg.nick(), b.msg.color(), MAX_W);
+		int tw = Draw.font().width(nick);
+		for (var l : b.lines) tw = Math.max(tw, Draw.font().width(l));
 		int w = tw + 14, h = 14 + b.lines.size() * 10;
 		int x0 = centered ? x - w / 2 : x;
 		int y0 = (int) (y + slide);
@@ -146,11 +119,10 @@ public final class ChatBubbles {
 		Draw.round(g, x0, y0, x0 + w, y0 + h, 5, 0xD8120A1E);
 		Draw.round(g, x0, y0, x0 + 3, y0 + h, 2, b.msg.color());
 		Draw.outline(g, x0, y0, x0 + w, y0 + h, 5, Colors.withAlpha(b.msg.color(), 110));
-		String prefix = b.msg.broadcaster() ? "★ " : b.msg.mod() ? "⚔ " : "";
-		Draw.text(g, prefix + nick, x0 + 8, y0 + 3, b.msg.color());
+		ChatText.draw(g, nick, x0 + 8, y0 + 3);
 		int ly = y0 + 14;
-		for (String l : b.lines) {
-			Draw.text(g, l, x0 + 8, ly, 0xFFF2ECFF);
+		for (var l : b.lines) {
+			ChatText.draw(g, l, x0 + 8, ly);
 			ly += 10;
 		}
 		if (centered) {

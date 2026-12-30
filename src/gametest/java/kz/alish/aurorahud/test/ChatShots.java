@@ -314,6 +314,51 @@ public class ChatShots implements FabricClientGameTest {
 			key(c, InputConstants.KEY_X);
 			key(c, InputConstants.KEY_X);
 			check("X по кругу", WorldPanels.settings.follow.e() == PanelSettings.Follow.AUTO);
+			// как у Алиша: широкий обзор, смайлы и «красивые» ники
+			c.runOnClient(mc -> {
+				Questions.clear();
+				mc.options.fov().set(103);
+				mc.player.setYRot(0);
+				mc.player.setXRot(0);
+				WorldPanels.settings.gifts.set(true);
+			});
+			c.waitTicks(10);
+			tt.send(tt("chat", "𝚝𝚝𝙺𝚘𝚏𝚎𝚢𝚘𝚌𝚑𝚎𝚔", "привет 😂😂🔥 ты с какого города? 🇰🇿❤️"));
+			tt.send(tt("chat", "🎄𝐓𝐖𝐈𝐗_𝟎𝟏𝟒🇷🇺", "а можно с вами играть? я уже давно смотрю тебя и строю похожий дом, но у меня не получается крыша, подскажи пожалуйста как её сделать ровной 🥺🙏"));
+			tt.send(tt("gift", "꧁༒♛Bogdan♛༒꧂", ""));
+			tt.send(tt("chat", "raccoon🎄", "[laughwithtears] [heart] топ"));
+			tt.send(tt("chat", "Дима👨‍👩‍👧👍🏽", "+++"));
+			tt.send(tt("emote", "стикерщик", "[стикер]"));
+			c.waitTicks(30);
+			check("стикер дошёл", StreamFeed.LOG.stream().anyMatch(m -> m.nick().equals("стикерщик")));
+			check("буквы ника: " + ChatText.clean("𝚝𝚝𝙺𝚘𝚏𝚎𝚢"), ChatText.clean("𝚝𝚝𝙺𝚘𝚏𝚎𝚢").equals("ttKofey"));
+			check("флаг — один знак", ChatText.clean("🇰🇿").length() == 1 && ChatText.clean("👨‍👩‍👧").length() == 1 && ChatText.clean("👍🏽").length() == 1);
+			check("обычный текст не меняется", ChatText.clean("Привет, как дела? Қазақша №5 ёй <3 100%").equals("Привет, как дела? Қазақша №5 ёй <3 100%"));
+			c.takeScreenshot("d1_front");
+			for (int i = 1; i < 4; i++) {
+				int y = i * 17;
+				c.runOnClient(mc -> mc.player.setYRot(y));
+				c.waitTicks(8);
+				c.takeScreenshot("d2_turn" + i);
+			}
+			var dp = c.computeOnClient(mc -> WorldPanels.ALL.getFirst());
+			look(c, dp, 60, 40);
+			c.takeScreenshot("d3_aim");
+			look(c, dp, 30, -12);
+			c.takeScreenshot("d4_button");
+			c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			c.waitTicks(8);
+			check("«Убрать» при широком обзоре", !WorldPanels.ALL.contains(dp));
+			check("список игроков безопасен", c.computeOnClient(mc -> {
+				for (var fl : net.minecraft.client.multiplayer.ClientPacketListener.class.getDeclaredFields()) if (fl.getName().equals("playerInfoMap")) try {
+					fl.setAccessible(true);
+					return fl.get(mc.getConnection()) instanceof ConcurrentHashMap;
+				} catch (ReflectiveOperationException e) {
+					return false;
+				}
+				return false;
+			}));
+			c.runOnClient(mc -> mc.options.fov().set(70));
 			// без панели под прицелом мышь работает как обычно
 			c.runOnClient(mc -> Questions.clear());
 			w.getServer().runCommand("gamemode creative @a");

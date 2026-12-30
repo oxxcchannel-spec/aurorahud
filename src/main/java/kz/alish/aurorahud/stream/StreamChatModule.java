@@ -20,8 +20,9 @@ public class StreamChatModule extends HudModule {
 	private record Row(TwitchChat.Msg msg, FormattedCharSequence seq, boolean first) {
 	}
 
-	private final IntSetting lines = add(new IntSetting("lines", "Сколько строк видно", 9, 3, 24));
+	private final IntSetting lines = add(new IntSetting("lines2", "Сколько строк видно", 15, 3, 40));
 	private final IntSetting wide = add(new IntSetting("width", "Ширина", 165, 100, 320).suffix("px"));
+	private final IntSetting each = add(new IntSetting("each", "Строк на одно сообщение", 3, 1, 10).hint("Длинное сообщение не выталкивает остальные. Целиком оно есть в окне чата."));
 	private final IntSetting hide = add(new IntSetting("hide_after", "Прятать сообщение через", 0, 0, 600).suffix(" с").hint("0 — не прятать никогда."));
 	private final FloatSetting back = add(new FloatSetting("back", "Плотность фона", 0.55f, 0f, 1f, 0.05f).percent());
 	private final BoolSetting mark = add(new BoolSetting("mark_questions", "Выделять вопросы и подарки", true));
@@ -99,8 +100,8 @@ public class StreamChatModule extends HudModule {
 
 	private void build(HudContext ctx) {
 		boolean edit = ctx.editing;
-		// на маленьком экране не занимаем больше трети высоты
-		int max = Math.max(3, Math.min(lines.i(), Math.round(ctx.screenH * 0.34f / effScale() / 10)));
+		// на маленьком экране не занимаем больше половины высоты
+		int max = Math.max(3, Math.min(lines.i(), Math.round(ctx.screenH * 0.5f / effScale() / 11)));
 		long now = System.currentTimeMillis();
 		if (builtVersion == StreamFeed.version && builtW == wide.i() && builtLines == max && builtFont == Draw.smoothFont && builtEdit == edit && now - builtAt < 500) return;
 		builtVersion = StreamFeed.version;
@@ -114,7 +115,7 @@ public class StreamChatModule extends HudModule {
 		for (int i = src.size() - 1; i >= 0 && rows.size() < max; i--) {
 			TwitchChat.Msg m = src.get(i);
 			if (!edit && hide.i() > 0 && now - m.time() > hide.i() * 1000L) break;
-			List<FormattedCharSequence> l = Draw.font().split(line(m), wide.i() - 14);
+			List<FormattedCharSequence> l = ChatText.lines(line(m), wide.i() - 16, each.i());
 			// длинное сообщение новее остальных — показываем с начала
 			int from = Math.min(l.size(), max - rows.size());
 			boolean cut = from < l.size();
@@ -126,7 +127,7 @@ public class StreamChatModule extends HudModule {
 	static Component line(TwitchChat.Msg m) {
 		String badge = m.broadcaster() ? "★ " : m.mod() ? "⚔ " : "";
 		int c = m.event() ? 0xFFD66B : 0xF2ECFF;
-		return Draw.ui(badge + m.nick()).copy().withColor(m.color() & 0xFFFFFF).append(Draw.ui((m.event() ? " " : ": ") + m.text()).copy().withColor(c));
+		return ChatText.comp(badge + m.nick(), m.color()).append(Draw.ui(m.event() ? " " : ": ").copy().withColor(c)).append(ChatText.comp(m.text(), c));
 	}
 
 	@Override
@@ -142,11 +143,18 @@ public class StreamChatModule extends HudModule {
 		return wide.i();
 	}
 
+	/** Просветы между сообщениями. */
+	private int gaps() {
+		int n = 0;
+		for (int i = 1; i < rows.size(); i++) if (rows.get(i).first) n++;
+		return n * 2;
+	}
+
 	@Override
 	public int height(HudContext ctx) {
 		build(ctx);
 		int top = counters(null, counts(ctx.editing));
-		return (messages.on() ? Math.max(top > 0 ? 0 : 1, rows.size()) * 10 : 0) + (top > 0 ? top + 1 + (messages.on() && !rows.isEmpty() ? 3 : 0) : 6);
+		return (messages.on() ? Math.max(top > 0 ? 0 : 1, rows.size()) * 10 + gaps() : 0) + (top > 0 ? top + 1 + (messages.on() && !rows.isEmpty() ? 3 : 0) : 6);
 	}
 
 	@Override
@@ -161,6 +169,7 @@ public class StreamChatModule extends HudModule {
 		int y = top > 0 ? top + 4 : 3;
 		float old = Draw.alpha;
 		for (Row r : rows) {
+			if (r.first && r != rows.getFirst()) y += 2;
 			long age = now - r.msg.time();
 			if (!ctx.editing && !r.msg.past()) Draw.alpha = old * Math.min(1f, 0.15f + age / 200f);
 			if (mark.on()) {
@@ -168,7 +177,7 @@ public class StreamChatModule extends HudModule {
 				else if (r.msg.event() && r.msg.text().startsWith("подарил")) Draw.rect(g, 3, y - 1, w - 3, y + 9, 0x3CFF7AB8);
 			}
 			Draw.rect(g, 4, y - (r.first ? 0 : 1), 6, y + 9, Colors.withAlpha(r.msg.src().color, 0xD0));
-			g.text(Draw.font(), r.seq, 10, y, Draw.col(0xFFFFFFFF), Draw.textShadow && !Draw.smoothFont);
+			ChatText.draw(g, r.seq, 10, y);
 			Draw.alpha = old;
 			y += 10;
 		}

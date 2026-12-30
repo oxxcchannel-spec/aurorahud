@@ -25,6 +25,17 @@ public final class Projector {
 		return new Vec3(fx, fy, fz);
 	}
 
+	/** Точек экрана на единицу наклона луча: чем шире обзор, тем меньше. */
+	public double focal() {
+		return f * h / 2.0;
+	}
+
+	/** Место в мире под точкой экрана, которая на (ox, oy) от центра, на глубине d. */
+	public Vec3 at(double ox, double oy, double d) {
+		double a = ox / focal(), b = -oy / focal();
+		return new Vec3(camX + (fx + rx * a + ux * b) * d, camY + (fy + ry * a + uy * b) * d, camZ + (fz + rz * a + uz * b) * d);
+	}
+
 	public void setup(Minecraft mc, int w, int h) {
 		this.w = w;
 		this.h = h;

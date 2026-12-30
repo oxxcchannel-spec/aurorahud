@@ -13,6 +13,7 @@
 		"GameRendererFovMixin",
 		"MouseScrollMixin",
 		"PanelClickMixin",
+    "PlayerListRaceMixin",
 		"FpsLimitMixin",
 		"ParticleLimitMixin",
 		"EntityCullMixin",

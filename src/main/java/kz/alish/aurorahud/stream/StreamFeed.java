@@ -11,7 +11,7 @@ import java.util.Set;
 
 /** Общая лента: сюда приходит всё из Twitch и TikTok, отсюда — в угловой чат, вопросы, карточки и озвучку. */
 public final class StreamFeed {
-	private static final int KEEP = 300;
+	private static final int KEEP = 600;
 	/** Все сообщения, старые первыми. Только игровой поток. */
 	public static final List<TwitchChat.Msg> LOG = new ArrayList<>();
 	private static final LinkedHashSet<String> SEEN = new LinkedHashSet<>();
@@ -22,7 +22,7 @@ public final class StreamFeed {
 	}
 
 	static void accept(Minecraft mc, TwitchChat.Msg m) {
-		if (!m.id().isEmpty()) {
+		if (m.id().length() > 1) {
 			if (!SEEN.add(m.src() + m.id())) return;   // то же сообщение после переподключения
 			if (SEEN.size() > 1000) SEEN.remove(SEEN.iterator().next());
 		} else if (m.past() && LOG.stream().anyMatch(o -> o.nick().equals(m.nick()) && o.text().equals(m.text()))) return;

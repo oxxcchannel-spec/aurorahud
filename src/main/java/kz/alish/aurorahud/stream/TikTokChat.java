@@ -176,7 +176,7 @@ public final class TikTokChat {
 		String user = str(d, "uniqueId"), nick = str(d, "nickname");
 		if (nick.isBlank()) nick = user.isBlank() ? "Зритель" : user;
 		String text = switch (ev) {
-			case "chat" -> str(d, "comment").strip();
+			case "chat", "emote" -> str(d, "comment").strip();
 			case "follow" -> "подписался";
 			case "share" -> "поделился эфиром";
 			case "gift" -> {
@@ -189,7 +189,7 @@ public final class TikTokChat {
 		};
 		if (text.isEmpty()) return;
 		long at = d.has("at") ? d.get("at").getAsLong() : 0;
-		boolean chat = ev.equals("chat");
+		boolean chat = ev.equals("chat") || ev.equals("emote");
 		String id = str(d, "msgId");
 		TwitchChat.INBOX.add(new TwitchChat.Msg(nick, TwitchChat.parseColor(null, user.isEmpty() ? nick : user), text, at > 0 ? at : System.currentTimeMillis(), false, false,
 				StreamFeed.Source.TIKTOK, id, user, !chat, str(d, "ask").equals("true"), at > 0));
@@ -216,7 +216,7 @@ public final class TikTokChat {
 				}
 				case "offline" -> live = false;
 				case "room", "viewers", "like" -> live = true;
-				case "chat", "follow", "share", "gift" -> {
+				case "chat", "emote", "follow", "share", "gift" -> {
 					live = true;
 					event(ev, d);
 				}
