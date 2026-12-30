@@ -22,8 +22,11 @@ public class CombatModule extends HudModule {
 	final BoolSetting hideIdle = add(new BoolSetting("hide_idle", "Прятать вне боя", false)
 			.hint("Панель появляется после удара и исчезает через 10 секунд."));
 
-	private static final ItemStack PEARL = new ItemStack(Items.ENDER_PEARL), CHORUS = new ItemStack(Items.CHORUS_FRUIT),
-			SHIELD = new ItemStack(Items.SHIELD), WIND = new ItemStack(Items.WIND_CHARGE), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+	/** Предметы можно создавать только после запуска игры, поэтому отдельный класс. */
+	private static final class Icons {
+		private static final ItemStack PEARL = new ItemStack(Items.ENDER_PEARL), CHORUS = new ItemStack(Items.CHORUS_FRUIT),
+				SHIELD = new ItemStack(Items.SHIELD), WIND = new ItemStack(Items.WIND_CHARGE), TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+	}
 
 	public CombatModule() {
 		super("combat_hud", "Панель боя", "Дистанция удара, CPS, тотемы и перезарядка — всё в одной панели.",
@@ -55,7 +58,7 @@ public class CombatModule extends HudModule {
 	private int activeCooldowns(Minecraft mc) {
 		if (mc.player == null) return 0;
 		int n = 0;
-		for (ItemStack s : new ItemStack[]{PEARL, CHORUS, SHIELD, WIND}) if (mc.player.getCooldowns().getCooldownPercent(s, 0) > 0) n++;
+		for (ItemStack s : new ItemStack[]{Icons.PEARL, Icons.CHORUS, Icons.SHIELD, Icons.WIND}) if (mc.player.getCooldowns().getCooldownPercent(s, 0) > 0) n++;
 		return n;
 	}
 
@@ -91,14 +94,14 @@ public class CombatModule extends HudModule {
 				var inv = mc.player.getInventory();
 				for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(Items.TOTEM_OF_UNDYING)) n += inv.getItem(i).getCount();
 			}
-			icon(g, TOTEM, 3, y - 2);
+			icon(g, Icons.TOTEM, 3, y - 2);
 			Draw.text(g, "Тотемы", 15, y, dim);
 			Draw.textRight(g, "×" + n, w - 5, y, n == 0 ? Theme.get(Theme.Slot.BAD) : txt);
 			y += 11;
 		}
 		if (cooldowns.on() && mc.player != null) {
 			String[] names = {"Жемчуг", "Хорус", "Щит", "Ветрозаряд"};
-			ItemStack[] st = {PEARL, CHORUS, SHIELD, WIND};
+			ItemStack[] st = {Icons.PEARL, Icons.CHORUS, Icons.SHIELD, Icons.WIND};
 			for (int i = 0; i < st.length; i++) {
 				float p = mc.player.getCooldowns().getCooldownPercent(st[i], mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
 				if (p <= 0) continue;
@@ -115,7 +118,7 @@ public class CombatModule extends HudModule {
 				float a = Math.min(1, (7000 - (now - p.at())) / 1000f);
 				float old = Draw.alpha;
 				Draw.alpha = old * Math.max(0, a);
-				icon(g, TOTEM, 3, y - 2);
+				icon(g, Icons.TOTEM, 3, y - 2);
 				String n = p.name().length() > 11 ? p.name().substring(0, 10) + "…" : p.name();
 				Draw.text(g, n, 15, y, Theme.get(Theme.Slot.WARN));
 				Draw.textRight(g, "−1 (" + p.total() + ")", w - 5, y, txt);
