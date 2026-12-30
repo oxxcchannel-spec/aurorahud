@@ -14,6 +14,7 @@
   "key.aurorahud.voice_effect": "Cycle voice effect",
   "key.aurorahud.soundboard": "Soundboard",
   "key.aurorahud.question_done": "Question: dismiss",
+  "key.aurorahud.question_follow": "Questions: toggle follow mode",
   "key.aurorahud.question_recall": "Questions: bring panels to me",
   "key.aurorahud.question_undo": "Questions: undo dismiss",
   "key.aurorahud.question_answer": "Question: type an answer",

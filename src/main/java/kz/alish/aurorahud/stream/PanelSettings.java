@@ -26,12 +26,28 @@ public final class PanelSettings extends SettingsGroup {
 		}
 	}
 
+	public enum Follow implements Labeled {
+		STAY("Стоят на месте"), AUTO("Летят за мной, когда я еду или лечу"), ALWAYS("Всегда рядом со мной");
+		private final String l;
+
+		Follow(String l) {
+			this.l = l;
+		}
+
+		@Override
+		public String label() {
+			return l;
+		}
+	}
+
 	public final BoolSetting questions = add(new BoolSetting("questions", "Вопросы появляются в мире", true)
 			.hint("Панель парит на месте. Наведи прицел на «Перетащить», зажми кнопку мыши и веди. Колёсико — ближе и дальше."));
 	public final BoolSetting onlyMark = add(new BoolSetting("only_mark", "Только сообщения со знаком «?»", true)
 			.hint("Выключи — тогда вопросы без «?» («как дела») тоже станут панелями.").showIf(questions::on));
 	public final BoolSetting gifts = add(new BoolSetting("gifts", "Подарки тоже появляются в мире", true));
 	public final IntSetting giftSeconds = add(new IntSetting("gift_seconds", "Сколько секунд висит подарок", 12, 3, 120).suffix(" с").showIf(gifts::on));
+	public final EnumSetting<Follow> follow = add(new EnumSetting<>("follow", "Следовать за мной", Follow.AUTO)
+			.hint("Еду или лечу — это лодка, вагонетка, лошадь, элитры и полёт в креативе. Переключать в игре — клавиша X."));
 	public final EnumSetting<Spot> spot = add(new EnumSetting<>("spot", "Где появляется новая панель", Spot.FRONT));
 	public final FloatSetting distance = add(new FloatSetting("distance", "На каком расстоянии", 3.2f, 1.5f, 10f, 0.1f).suffix(" бл."));
 	public final FloatSetting height = add(new FloatSetting("height", "Насколько выше глаз", 0.7f, -1f, 3f, 0.1f).suffix(" бл."));

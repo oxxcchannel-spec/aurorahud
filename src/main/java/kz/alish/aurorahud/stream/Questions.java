@@ -30,7 +30,7 @@ public final class Questions {
 	/** Последний убранный — чтобы вернуть. */
 	private static Question removed;
 	private static int removedAt;
-	public static KeyMapping doneKey, recallKey, undoKey, answerKey, listKey;
+	public static KeyMapping doneKey, recallKey, undoKey, answerKey, listKey, followKey;
 
 	private Questions() {
 	}
@@ -160,6 +160,7 @@ public final class Questions {
 			mc.gui.setOverlayMessage(Component.literal(LIST.isEmpty() ? "✔ Вопросов больше нет" : "✔ Убрал. Осталось вопросов: " + LIST.size()), false);
 		}
 		while (recallKey.consumeClick()) if (free) WorldPanels.recall(mc);
+		while (followKey.consumeClick()) if (free) WorldPanels.nextFollow(mc);
 		while (undoKey.consumeClick()) if (free) undo();
 		while (answerKey.consumeClick()) if (free && WorldPanels.focus() != null) ask(mc, WorldPanels.focus(), null);
 		while (listKey.consumeClick()) if (free) mc.setScreen(new StreamChatScreen(null));

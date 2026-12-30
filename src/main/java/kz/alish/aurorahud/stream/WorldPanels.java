@@ -114,6 +114,7 @@ public final class WorldPanels {
 
 	/** Позвать все панели к себе. */
 	public static void recall(Minecraft mc) {
+		base = null;
 		for (Panel p : ALL) p.target = null;
 		for (Panel p : ALL) place(mc, p);
 	}
@@ -170,6 +171,7 @@ public final class WorldPanels {
 		}
 		if (level != mc.level) {   // другой мир или измерение
 			level = mc.level;
+			base = null;
 			for (Panel p : ALL) p.pos = null;
 			recall(mc);
 		}
@@ -194,6 +196,61 @@ public final class WorldPanels {
 			if (of(q) != null) continue;
 			add(new Panel(q, q.msg));
 			n++;
+		}
+	}
+
+	// ---- следование ----
+
+	private static Vec3 base;
+	private static float baseYaw;
+
+	/** Летят ли панели сейчас за игроком. */
+	public static boolean following(Minecraft mc) {
+		var p = mc.player;
+		return p != null && switch (settings.follow.e()) {
+			case STAY -> false;
+			case ALWAYS -> true;
+			case AUTO -> p.isPassenger() || p.isFallFlying() || p.getAbilities().flying;
+		};
+	}
+
+	/** Переключить режим клавишей. */
+	static void nextFollow(Minecraft mc) {
+		var v = PanelSettings.Follow.values();
+		settings.follow.set(v[(settings.follow.e().ordinal() + 1) % v.length]);
+		mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("Панели: " + settings.follow.e().label().toLowerCase(java.util.Locale.ROOT)), false);
+		kz.alish.aurorahud.hud.HudManager.get().save();
+	}
+
+	private static Vec3 spin(Vec3 v, Vec3 c, double cos, double sin) {
+		double x = v.x - c.x, z = v.z - c.z;
+		return new Vec3(c.x + x * cos - z * sin, v.y, c.z + x * sin + z * cos);
+	}
+
+	/** Сдвигаем панели вместе с игроком каждый кадр; отвернулся сильно — плавно доворачиваем их следом. */
+	private static void follow(Minecraft mc, float dt) {
+		if (!following(mc)) {
+			base = null;
+			return;
+		}
+		float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		Vec3 now = mc.player.getPosition(pt);
+		float look = mc.player.getViewYRot(pt);
+		if (base == null) {
+			base = now;
+			baseYaw = look;
+			return;
+		}
+		Vec3 d = now.subtract(base);
+		base = now;
+		float turn = 0, off = Mth.wrapDegrees(look - baseYaw);
+		if (Math.abs(off) > 40 && held == null) turn = (off - Math.signum(off) * 40) * (float) (1 - Math.exp(-dt * 6));
+		baseYaw += turn;
+		double cos = Math.cos(Math.toRadians(turn)), sin = Math.sin(Math.toRadians(turn));
+		for (Panel p : ALL) {
+			if (p.pos != null) p.pos = spin(p.pos.add(d), now, cos, sin);
+			if (p.target != null) p.target = spin(p.target.add(d), now, cos, sin);
+			p.yaw += turn;
 		}
 	}
 
@@ -298,6 +355,7 @@ public final class WorldPanels {
 		hotAct = Act.MOVE;
 		hotAt = now;
 		if (!TwitchChat.settings.chat.on() || ALL.isEmpty() || level != mc.level) return;
+		follow(mc, dt);
 		Vec3 cam = new Vec3(pr.camX, pr.camY, pr.camZ), look = pr.look();
 		if (held != null) {
 			// лицом к игроку и точно под прицелом той точкой, за которую взяли

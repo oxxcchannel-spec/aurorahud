@@ -212,6 +212,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.stream.Questions.undoKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_undo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, category));
 		kz.alish.aurorahud.stream.Questions.answerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, category));
 		kz.alish.aurorahud.stream.Questions.listKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, category));
+		kz.alish.aurorahud.stream.Questions.followKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.question_follow", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, category));
 		KeyMapping playerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 		KeyMapping playKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 		KeyMapping nextKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
