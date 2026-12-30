@@ -1,0 +1,64 @@
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: как дела
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: привет как тебя зовут
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: а во что играешь
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: лол?
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: ты откуда
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: играешь ли ты в бедварс
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: красавчик
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: топ стрим
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: привет финик
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: ???
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: что
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    связь с TikTok, без Origin
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch: строки по порядку 4
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch подключён: подключён к #finioxx ✔
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    раннее сообщение пришло
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в чате всё: 8
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    счётчики: 12415 2358 57 5
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопросы только со знаком ?: 2
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    панелей с подарком 3: 3
+[08:06:54] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    стёртое модератором пропало
+[08:06:55] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не следует за мной
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.7836123 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094880075780401, -57.26525000715256, -0.3098603590908753)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.78361 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094882878089975, -57.26525000715256, -0.30986009277657645)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.7836094 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094882878089975, -57.26525000715256, -0.30986009277657645)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    взял прицелом
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    перенёс: 5.93
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    осталась, где поставил
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS: на игровой сцене молчим
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 168 88 из 198 97, прицел ANSWER yaw 7.4642105 pitch -1.4806434 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026596023, -57.802985187582394, 0.9564095022627388) точка (3.5261772608087694, -58.18623518758239, 0.9323008443702601)
+[08:06:59] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 167 87 из 198 97, прицел ANSWER yaw 7.4646835 pitch -1.4807673 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595927, -57.80298518758257, 0.9564095022614503) точка (3.5261813073602006, -58.18623518758257, 0.9321796121474729)
+[08:06:59] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 167 86 из 198 97, прицел ANSWER yaw 7.4647675 pitch -1.4807911 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595919, -57.80298518758258, 0.9564095022613451) точка (3.526181871269612, -58.186235187582575, 0.9321627659390671)
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Ответить» открывает ввод
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ответ записан
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS получил ответ
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 38 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 39 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 41 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 106 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 107 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 108 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Убрать» убирает
+[08:07:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ← возвращает
+[08:07:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ушёл далеко — вопросы вернулись ко мне
+[08:07:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    сразу не больше четырёх: 4
+[08:07:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ↓ убирает
+[08:07:10] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в лодке — режим «за мной»
+[08:07:13] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    лодка: панель проехала 5.8, расстояние 3.3 → 3.3
+[08:07:14] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вышел — снова стоят
+[08:07:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    пешком не следуют
+[08:07:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X переключает: ALWAYS
+[08:07:16] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ПЛОХО «всегда»: сдвинулась на 11.4
+[08:07:18] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    развернулся — панель снова впереди
+[08:07:18] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X по кругу
+[08:07:19] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    блоки ломаются как раньше
+[08:07:20] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    250 сообщений залпом дошли
+[08:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    после обрыва оба чата вернулись
+[08:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ранний вопрос не задвоился
+[08:07:24] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Z открывает список
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «чат» → stream_chat
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «тикток» → stream
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «вопросы» → stream_panels
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «лайки» → stream_chat
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «подарки» → stream_panels
+[08:07:37] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ошибок 1

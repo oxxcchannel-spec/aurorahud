@@ -1,0 +1,400 @@
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zmf000$fabric-client-gametest-api-v1$onRun(Minecraft.java:8164)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[08:06:36] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[08:06:36] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[08:06:36] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[08:06:37] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[08:06:38] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
+[08:06:38] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[08:06:40] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, aurorahud, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, immediatelyfast, iris, modmenu, sodium, voicechat
+[08:06:40] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[08:06:40] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[08:06:40] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[08:06:41] [Render thread/ERROR] (Minecraft) Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:292)
+	at knot//com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at knot//net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:119)
+	at knot//net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at knot//net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at knot//net.minecraft.server.packs.resources.SimplePreparableReloadListener.method_18790(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at knot//net.minecraft.server.packs.resources.SimpleReloadInstance.method_67574(SimpleReloadInstance.java:59)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:169)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:143)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:124)
+	at knot//net.minecraft.client.Minecraft.runTick(Minecraft.java:1339)
+	at knot//net.minecraft.client.Minecraft.run$mixinextras$wrapped$305(Minecraft.java:966)
+	at knot//net.minecraft.client.Minecraft.mixinextras$bridge$run$mixinextras$wrapped$305$306(Minecraft.java)
+	at knot//net.minecraft.client.Minecraft.wrapMethod$zmf000$fabric-client-gametest-api-v1$onRun(Minecraft.java:8164)
+	at knot//net.minecraft.client.Minecraft.run(Minecraft.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[08:06:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: как дела
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: привет как тебя зовут
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: а во что играешь
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: лол?
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: ты откуда
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: играешь ли ты в бедварс
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: красавчик
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: топ стрим
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: привет финик
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: ???
+[08:06:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: что
+[08:06:46] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
+[08:06:46] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
+[08:06:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@66ab562
+[08:06:46] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 1.086 ms
+[08:06:46] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[08:06:46] [Server thread/INFO] (Minecraft) Generating keypair
+[08:06:46] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[08:06:47] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[08:06:47] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:06:47] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[08:06:47] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 42466
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:47] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
+[08:06:48] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Server thread/INFO] (Minecraft) Time elapsed: 1726 ms
+[08:06:48] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:48] [Server thread/INFO] (Minecraft) Player0[local:E:d39d384e] logged in with entity id 1 at (0.5, -60.0, -3.5)
+[08:06:48] [Server thread/INFO] (Minecraft) Player0 присоединился к игре
+[08:06:48] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:48] [Server thread/INFO] (Minecraft) Changing view distance to 3, from 10
+[08:06:48] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[08:06:48] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:06:49] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[08:06:49] [VoicechatSoundManagerThread/WARN] (voicechat) [voicechat/SoundManager] Failed to open audio device '', falling back to default
+[08:06:49] [VoicechatSoundManagerThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open default audio device
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:171)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48)
+	at knot//de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:108)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[08:06:49] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[08:06:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Динамик недоступен
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:06:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:49] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[08:06:49] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[08:06:49] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[08:06:49] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[08:06:49] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[08:06:49] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:49] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 1ms
+[08:06:49] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[08:06:49] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:42466'
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[08:06:49] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:06:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Нажмите V для настройки
+[08:06:49] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:49] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:06:49] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:06:49] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[08:06:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:49] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@172c59c3
+[08:06:50] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:06:50] [Server thread/INFO] (Minecraft) Установлено время: 6000
+[08:06:50] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:06:50] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:06:50] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:50] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:06:50] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:06:50] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:06:50] [MicrophoneThread/DEBUG] (voicechat) [voicechat/OpenALVersion] OpenAL version: 1.1 ALSOFT 1.23.1
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[08:06:50] [MicrophoneThread/WARN] (voicechat) [voicechat/ALMicrophone] Failed to open microphone '', falling back to default microphone
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[08:06:50] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+[08:06:50] [MicrophoneThread/WARN] (voicechat) [voicechat/MicrophoneManager] Falling back to Java microphone implementation
+[08:06:50] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:50] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:50] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:06:50] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2008ms or 40 ticks behind
+[08:06:50] [MicrophoneThread/WARN] (voicechat) [voicechat/JavaxMicrophone] Failed to open microphone '', falling back to default microphone
+[08:06:50] [MicrophoneThread/ERROR] (voicechat) [voicechat/ClientVoicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:149)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:419)
+	at knot//de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131)
+	... 6 more
+[08:06:50] [MicrophoneThread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Микрофон недоступен
+[08:06:50] [MicrophoneThread/ERROR] (voicechat) [voicechat/VoicechatUncaughtExceptionHandler] Uncaught exception in thread MicrophoneThread
+java.lang.IllegalStateException: Close the existing render pass before performing additional commands
+	at knot//com.mojang.blaze3d.opengl.GlCommandEncoder.writeToTexture(GlCommandEncoder.java:368)
+	at knot//net.minecraft.client.gui.font.providers.BitmapProvider$Glyph$1.upload(BitmapProvider.java:221)
+	at knot//net.minecraft.client.gui.font.FontTexture.add(FontTexture.java:45)
+	at knot//net.minecraft.client.gui.font.GlyphStitcher.stitch(GlyphStitcher.java:39)
+	at knot//net.minecraft.client.gui.font.FontSet$2.stitch(FontSet.java:51)
+	at knot//net.minecraft.client.gui.font.providers.BitmapProvider$Glyph.bake(BitmapProvider.java:198)
+	at knot//net.minecraft.client.gui.font.FontSet$DelayedBake.get(FontSet.java:205)
+	at knot//net.minecraft.client.gui.font.FontSet$DelayedBake.get(FontSet.java:194)
+	at knot//net.minecraft.client.gui.font.FontSet$Source.getGlyph(FontSet.java:230)
+	at knot//net.minecraft.client.gui.Font.method_27516(Font.java:49)
+	at knot//net.minecraft.client.StringSplitter$LineBreakFinder.accept(StringSplitter.java:166)
+	at knot//net.minecraft.util.StringDecomposer.feedChar(StringDecomposer.java:17)
+	at knot//net.minecraft.util.StringDecomposer.iterateFormatted(StringDecomposer.java:120)
+	at knot//net.minecraft.client.StringSplitter.splitLines(StringSplitter.java:394)
+	at knot//net.minecraft.client.gui.components.ComponentRenderUtils.wrapComponents(ComponentRenderUtils.java:32)
+	at knot//net.minecraft.client.GuiMessage.splitLines(GuiMessage.java:27)
+	at knot//net.minecraft.client.gui.components.ChatComponent.addMessageToDisplayQueue(ChatComponent.java:274)
+	at knot//net.minecraft.client.gui.components.ChatComponent.addMessage(ChatComponent.java:257)
+	at knot//net.minecraft.client.gui.components.ChatComponent.addMessage(ChatComponent.java:251)
+	at knot//de.maxhenkel.voicechat.voice.client.ChatUtils.sendPlayerMessage(ChatUtils.java:45)
+	at knot//de.maxhenkel.voicechat.voice.client.ChatUtils.sendModErrorMessage(ChatUtils.java:22)
+	at knot//de.maxhenkel.voicechat.voice.client.ChatUtils.sendModErrorMessage(ChatUtils.java:26)
+	at knot//de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$startMicThread$6(ClientVoicechat.java:161)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:152)
+	at knot//de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:70)
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    связь с TikTok, без Origin
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch: строки по порядку 4
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch подключён: подключён к #finioxx ✔
+[08:06:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    раннее сообщение пришло
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в чате всё: 8
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    счётчики: 12415 2358 57 5
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопросы только со знаком ?: 2
+[08:06:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    панелей с подарком 3: 3
+[08:06:53] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[08:06:54] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    стёртое модератором пропало
+[08:06:54] [Server thread/INFO] (Minecraft) Player0 телепортирован в точку 4.500000, -60.000000, -6.500000
+[08:06:55] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не следует за мной
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.7836123 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094880075780401, -57.26525000715256, -0.3098603590908753)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.78361 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094882878089975, -57.26525000715256, -0.30986009277657645)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 21 6 из 198 97, прицел MOVE yaw 40.620865 pitch -7.7836094 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (-1.380912835363699, -57.68000000715256, -0.9111455794232315) точка (-0.8094882878089975, -57.26525000715256, -0.30986009277657645)
+[08:06:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    взял прицелом
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    перенёс: 5.93
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    осталась, где поставил
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS: на игровой сцене молчим
+[08:06:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 168 88 из 198 97, прицел ANSWER yaw 7.4642105 pitch -1.4806434 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026596023, -57.802985187582394, 0.9564095022627388) точка (3.5261772608087694, -58.18623518758239, 0.9323008443702601)
+[08:06:59] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 167 87 из 198 97, прицел ANSWER yaw 7.4646835 pitch -1.4807673 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595927, -57.80298518758257, 0.9564095022614503) точка (3.5261813073602006, -58.18623518758257, 0.9321796121474729)
+[08:06:59] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 167 86 из 198 97, прицел ANSWER yaw 7.4647675 pitch -1.4807911 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595919, -57.80298518758258, 0.9564095022613451) точка (3.526181871269612, -58.186235187582575, 0.9321627659390671)
+[08:06:59] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:06:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:06:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:06:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Ответить» открывает ввод
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ответ записан
+[08:07:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS получил ответ
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 38 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 39 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 41 из 198 115, прицел мимо yaw -1.223526 pitch -5.813703 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.659546559932775, -57.61923518758258, 0.9701164545909032)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 106 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 107 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 31 108 из 198 115, прицел REMOVE yaw -3.6284256 pitch -0.7587006 глаз (4.5, -58.37999999523163, -6.5) камера (4.5, -58.38000011444092, -6.5) панель (4.250276026595918, -57.802985187582586, 0.9564095022613307) точка (4.974370047064515, -58.280735187582586, 0.9806602655817359)
+[08:07:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Убрать» убирает
+[08:07:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ← возвращает
+[08:07:03] [Server thread/INFO] (Minecraft) Player0 телепортирован в точку 40.000000, -60.000000, 0.000000
+[08:07:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ушёл далеко — вопросы вернулись ко мне
+[08:07:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    сразу не больше четырёх: 4
+[08:07:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ↓ убирает
+[08:07:09] [Server thread/INFO] (Minecraft) Сущность «Дубовая лодка» создана
+[08:07:09] [Server thread/INFO] (Minecraft) Player0 теперь сидит на Дубовая лодка
+[08:07:10] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в лодке — режим «за мной»
+[08:07:13] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    лодка: панель проехала 5.8, расстояние 3.3 → 3.3
+[08:07:13] [Server thread/INFO] (Minecraft) Player0 больше не сидит на Дубовая лодка
+[08:07:13] [Server thread/INFO] (Minecraft) Дубовая лодка убит
+[08:07:14] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вышел — снова стоят
+[08:07:14] [Server thread/INFO] (Minecraft) Player0 телепортирован в точку 43.000000, -60.000000, 9.022277
+[08:07:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    пешком не следуют
+[08:07:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X переключает: ALWAYS
+[08:07:15] [Server thread/INFO] (Minecraft) Player0 телепортирован в точку 48.000000, -60.000000, 14.022277
+[08:07:16] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ПЛОХО «всегда»: сдвинулась на 11.4
+[08:07:18] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    развернулся — панель снова впереди
+[08:07:18] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X по кругу
+[08:07:18] [Server thread/INFO] (Minecraft) Режим игры игрока Player0 изменён на Творческий режим
+[08:07:18] [Server thread/INFO] (Minecraft) Player0 телепортирован в точку 0.000000, -60.000000, 0.000000
+[08:07:18] [Render thread/INFO] (Minecraft) [System] [CHAT] Ваш режим игры изменён на Творческий режим
+[08:07:19] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    блоки ломаются как раньше
+[08:07:20] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    250 сообщений залпом дошли
+[08:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    после обрыва оба чата вернулись
+[08:07:23] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ранний вопрос не задвоился
+[08:07:24] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Z открывает список
+[08:07:24] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2078ms or 41 ticks behind
+[08:07:29] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:07:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:07:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:07:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «чат» → stream_chat
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «тикток» → stream
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «вопросы» → stream_panels
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «лайки» → stream_chat
+[08:07:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «подарки» → stream_panels
+[08:07:35] [Server thread/INFO] (Minecraft) Player0 lost connection: Отключение
+[08:07:35] [Server thread/INFO] (Minecraft) Player0 покинул игру
+[08:07:35] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:07:35] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:07:35] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:07:35] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:07:35] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:07:35] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:07:36] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:07:36] [Server thread/INFO] (Minecraft) Stopping server
+[08:07:36] [Server thread/INFO] (Minecraft) Saving players
+[08:07:36] [Server thread/INFO] (Minecraft) Saving worlds
+[08:07:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:07:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:07:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:07:36] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (Новый мир): All chunks are saved
+[08:07:36] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[08:07:36] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[08:07:36] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[08:07:36] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:07:37] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ошибок 1
+[08:07:37] [Test thread/ERROR] (fabric-client-gametest-api-v1) Client gametests failed with an exception
+java.lang.AssertionError: ошибок: 1
+	at knot//kz.alish.aurorahud.test.ChatShots.runTest(ChatShots.java:364)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[08:07:37] [Render thread/ERROR] (FabricLoader) Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: ошибок: 1
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:519)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.AssertionError: ошибок: 1
+	at knot//kz.alish.aurorahud.test.ChatShots.runTest(ChatShots.java:364)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+> Task :runClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798617971846.json
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':runClientGameTest' (registered by plugin 'fabric-loom').
+> Process 'command 'xvfb-run'' finished with non-zero exit value 1
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 1m 26s
+11 actionable tasks: 8 executed, 3 up-to-date
+game rc=1
