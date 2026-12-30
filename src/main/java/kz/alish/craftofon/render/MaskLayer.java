@@ -28,11 +28,11 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 	private void cube(String tex, int color, int l, float x, float y, float z, float w, float h, float d, float rx, float ry, float rz) {
 		ps.pushPose();
 		ps.translate(x, y, z);
-		if (rz != 0) ps.mulPose(Axis.ZP.rotationDegrees(rz));
-		if (ry != 0) ps.mulPose(Axis.YP.rotationDegrees(ry));
-		if (rx != 0) ps.mulPose(Axis.XP.rotationDegrees(rx));
+		if (rz != 0) ps.rotate(Axis.ZP.rotationDegrees(rz));
+		if (ry != 0) ps.rotate(Axis.YP.rotationDegrees(ry));
+		if (rx != 0) ps.rotate(Axis.XP.rotationDegrees(rx));
 		float u = Math.min(1, w / 8), v = Math.min(1, h / 8);
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(Phone3D.block(tex)), (p, c) -> Phone3D.box(c, p, -w / 2, -h / 2, -d / 2, w / 2, h / 2, d / 2, 0, 0, u, v, color, l));
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(Phone3D.block(tex)), (p, c) -> Phone3D.box(c, p, -w / 2, -h / 2, -d / 2, w / 2, h / 2, d / 2, 0, 0, u, v, color, l));
 		ps.popPose();
 	}
 
@@ -50,7 +50,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		ps.pushPose();
 		ps.translate(x, y, z);
 		ps.scale(k, k, k);
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(Phone3D.block("white_concrete")), (p, c) -> {
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(Phone3D.block("white_concrete")), (p, c) -> {
 			for (int j = 0; j < HEART.length; j++) for (int i = 0; i < 7; i++) if (HEART[j].charAt(i) == 'X') Phone3D.box(c, p, i - 3.5f, 2 - j, -0.6f, i - 2.5f, 3 - j, 0.6f, 0, 0, 0.2f, 0.2f, color, L);
 		});
 		ps.popPose();
@@ -104,7 +104,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			case 4 -> {
 				for (int i = 0; i < 4; i++) {
 					ps.pushPose();
-					ps.mulPose(Axis.YP.rotationDegrees(i * 90));
+					ps.rotate(Axis.YP.rotationDegrees(i * 90));
 					cube("gold_block", WHITE, 0, 8.9f, 4.5f, 10, 2, 1);
 					for (int k = -1; k <= 1; k++) cube("gold_block", WHITE, k * 3.4f, 10.7f + (k == 0 ? 0.5f : 0), 4.5f, 1.6f, 2 + (k == 0 ? 1 : 0), 1);
 					cube(i % 2 == 0 ? "redstone_block" : "diamond_block", WHITE, L, 0, 9, 5, 1.6f, 1.2f, 0.7f, 0, 0, 45);
@@ -151,7 +151,7 @@ public final class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 					int side = i / 4;
 					float o = -3.6f + i % 4 * 2.4f;
 					ps.pushPose();
-					ps.mulPose(Axis.YP.rotationDegrees(side * 90));
+					ps.rotate(Axis.YP.rotationDegrees(side * 90));
 					cube("oak_leaves", 0xFF58B03A, o, 7.6f, 4.5f, 2.4f, 1.4f, 1);
 					cube(f[i % 5], WHITE, light, o, 8 + i % 2 * 0.5f, 5.1f, 1.8f, 1.8f, 0.7f, 0, 0, 20 * i);
 					cube("gold_block", WHITE, o, 8 + i % 2 * 0.5f, 5.6f, 0.7f, 0.7f, 0.4f);

@@ -1,5 +1,6 @@
 package kz.alish.craftofon.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.craftofon.net.Clip;
 import kz.alish.craftofon.render.Mc;
 import kz.alish.craftofon.voice.Memo;
@@ -50,7 +51,7 @@ public final class ClipRec {
 	}
 
 	private static boolean down(Minecraft mc, int key) {
-		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key);
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(key);
 	}
 
 	static void tick() {

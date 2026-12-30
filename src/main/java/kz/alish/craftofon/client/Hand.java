@@ -46,7 +46,7 @@ public final class Hand {
 	}
 
 	private static boolean mini() {
-		return (PhoneState.call != null || Cam.clipping()) && Cfg.get().overlay && !Minecraft.getInstance().options.hideGui;
+		return (PhoneState.call != null || Cam.clipping()) && Cfg.get().overlay && !Minecraft.getInstance().gui.hud.isHidden();
 	}
 
 	/** Нужен ли телефон в руке (или он ещё опускается). */
@@ -100,10 +100,10 @@ public final class Hand {
 		int h = gh;
 		p.pushPose();
 		p.translate((cx * 2 - 1) * aspect * half, (1 - cy * 2) * half, -1);
-		if (PhoneState.ringing() && !gui()) p.mulPose(Axis.ZP.rotationDegrees(System.currentTimeMillis() / 700 % 2 == 0 ? 2.5f * (float) Math.sin(System.currentTimeMillis() / 18.0) : 0));
-		p.mulPose(Axis.YP.rotationDegrees(yaw));
-		p.mulPose(Axis.XP.rotationDegrees(pitch));
-		p.mulPose(Axis.ZP.rotationDegrees(roll));
+		if (PhoneState.ringing() && !gui()) p.rotate(Axis.ZP.rotationDegrees(System.currentTimeMillis() / 700 % 2 == 0 ? 2.5f * (float) Math.sin(System.currentTimeMillis() / 18.0) : 0));
+		p.rotate(Axis.YP.rotationDegrees(yaw));
+		p.rotate(Axis.XP.rotationDegrees(pitch));
+		p.rotate(Axis.ZP.rotationDegrees(roll));
 		p.scale(s, s, s);
 		Phone3D.body(p, n, light, h);
 		screen(p, n, h);
@@ -115,10 +115,10 @@ public final class Hand {
 		Identifier skin = pl.getSkin().body().texturePath();
 		p.pushPose();
 		p.translate(6, -h * 0.26f, -Phone3D.DEPTH - 58);
-		p.mulPose(new Quaternionf().rotationTo(0, 1, 0, 0.42f, 0.86f, -0.3f));
+		p.rotate(new Quaternionf().rotationTo(0, 1, 0, 0.42f, 0.86f, -0.3f));
 		p.scale(470, 470, 470);
 		p.translate(-6 / 16f, -10.5f / 16f, 0);
-		d.getPlayerRenderer(pl).renderLeftHand(p, n, light, skin, pl.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+		((net.minecraft.client.renderer.entity.player.AvatarRenderer<?>) (Object) d.getRenderer(pl)).renderLeftHand(p, n, light, skin, pl.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
 		p.popPose();
 	}
 
@@ -148,7 +148,7 @@ public final class Hand {
 			if (c == null || o.id.equals(PhoneState.HELPER)) Phone3D.picture(p, n, Phone3D.block("note_block"), 16, 16, -40, cy - 40, 40, cy + 40, 3, 0xFFFFFFFF);
 			else {
 				Identifier s = Face.skin(c).body().texturePath();
-				n.submitCustomGeometry(p, RenderTypes.entityCutoutNoCull(s), (q, v) -> {
+				n.submitCustomGeometry(p, RenderTypes.entityCutout(s), (q, v) -> {
 					Phone3D.face(v, q, -40, cy - 40, 40, cy + 40, 3, 8 / 64f, 8 / 64f, 16 / 64f, 16 / 64f, 0xFFFFFFFF, Phone3D.BRIGHT);
 					Phone3D.face(v, q, -40, cy - 40, 40, cy + 40, 4, 40 / 64f, 8 / 64f, 48 / 64f, 16 / 64f, 0xFFFFFFFF, Phone3D.BRIGHT);
 				});

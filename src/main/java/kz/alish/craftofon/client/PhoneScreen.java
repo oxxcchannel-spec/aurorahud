@@ -1,5 +1,6 @@
 package kz.alish.craftofon.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.craftofon.net.Clip;
 import kz.alish.craftofon.net.Keys;
 import kz.alish.craftofon.net.PhoneNet;
@@ -20,7 +21,6 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -473,7 +473,7 @@ public class PhoneScreen extends Screen {
 			var key = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(m);
 			// пробел в камере — это спуск, а не прыжок
 			boolean on = w && key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD && key.getValue() > 0 && !(page == Page.CAMERA && free() && m == o.keyJump);
-			m.setDown(on && com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key.getValue()));
+			m.setDown(on && com.mojang.blaze3d.platform.InputConstants.isKeyDown(key.getValue()));
 		}
 	}
 
@@ -1985,7 +1985,7 @@ public class PhoneScreen extends Screen {
 				String t = input();
 				if (!t.isEmpty()) {
 					int n = t.offsetByCodePoints(t.length(), -1);
-					if ((e.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0) n = Math.max(0, t.stripTrailing().lastIndexOf(' ') + 1);
+					if (e.hasControlDown()) n = Math.max(0, t.stripTrailing().lastIndexOf(' ') + 1);
 					input(t.substring(0, n));
 				}
 				return true;

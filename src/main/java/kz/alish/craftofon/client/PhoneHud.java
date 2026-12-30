@@ -62,7 +62,7 @@ final class PhoneHud {
 	/** Метка: стрелка, куда идти, и сколько осталось. */
 	private static void way(GuiGraphicsExtractor g, Minecraft mc) {
 		PhoneState.Mark m = PhoneState.mark;
-		if (m == null || mc.options.hideGui) return;
+		if (m == null || mc.gui.hud.isHidden()) return;
 		int cx = g.guiWidth() / 2, y = 42;
 		String s;
 		if (!mc.player.level().dimension().identifier().toString().equals(m.world())) s = m.who() + ": в другом мире";

@@ -3,6 +3,7 @@ package kz.alish.craftofon.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -28,7 +29,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.OptionalInt;
+import java.util.Optional;
+
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -256,8 +258,10 @@ public final class Cam {
 		clean = m == 1 || shot != null || f != 0;
 		try {
 			mc.options.setCameraType(m == 1 ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
-			r.updateCamera(t);
-			r.renderLevel(t);
+			// полный кадр, но без интерфейса (см. GuiMixin); следом игра рисует свой обычный кадр поверх
+			r.update(t);
+			r.extract(t, true);
+			r.render();
 			if (shot == null) call();
 			else {
 				var win = mc.getWindow();
@@ -270,7 +274,6 @@ public final class Cam {
 		} finally {
 			selfie = clean = filming = false;
 			mc.options.setCameraType(old);
-			r.updateCamera(t);
 		}
 	}
 
@@ -279,14 +282,14 @@ public final class Cam {
 		Minecraft mc = Minecraft.getInstance();
 		RenderTarget main = mc.gameRenderer.mainRenderTarget();
 		if (main.getColorTexture() == null) return;
-		RenderTarget t = TARGETS.computeIfAbsent(w * 10000 + h, k -> new TextureTarget("craftofon " + w, w, h, false));
+		RenderTarget t = TARGETS.computeIfAbsent(w * 10000 + h, k -> new TextureTarget("craftofon " + w, w, h, GpuFormat.RGBA8_UNORM, null));
 		BUSY.incrementAndGet();
 		try {
 			// без смешивания: у неба прозрачность кадра бывает нулевой, и оно стало бы чёрным
-			try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "craftofon camera", t.getColorTextureView(), OptionalInt.empty())) {
-				p.setPipeline(RenderPipelines.TRACY_BLIT);
-				p.bindTexture("InSampler", main.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-				p.draw(0, 3);
+			try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "craftofon camera", t.getColorTextureView(), Optional.empty())) {
+				p.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+				p.setUniform("InSampler", main.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+				p.draw(3, 1, 0, 0);
 			}
 			Screenshot.takeScreenshot(t, img -> {
 				int[] px;

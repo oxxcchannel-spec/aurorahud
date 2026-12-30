@@ -62,7 +62,7 @@ public final class Phone3D {
 	/** Корпус: рамка, скос, боковые кнопки, камера и эмблема сзади. */
 	public static void body(PoseStack ps, SubmitNodeCollector n, int light, int h) {
 		float t = h / 2f, x = W / 2f;
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(PLAIN), (p, c) -> {
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(PLAIN), (p, c) -> {
 			box(c, p, -x, -t, -DEPTH, x, t, 0, 0, 0, 1, 1, 0xFFE4E4E4, light);
 			// скос рамки, как у окон игры
 			face(c, p, -x, t - 5, x, t, 0.4f, 0, 0, 1, 0.1f, 0xFFFFFFFF, light);
@@ -81,18 +81,18 @@ public final class Phone3D {
 			box(c, p, 24, t - 60, -DEPTH - 10, 44, t - 42, -DEPTH - 7, 0, 0, 1, 1, 0xFF101014, light);
 			box(c, p, 52, t - 32, -DEPTH - 8, 64, t - 20, -DEPTH - 7, 0, 0, 1, 1, 0xFFFFF4C0, BRIGHT);
 		});
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(block("emerald_block")), (p, c) -> box(c, p, -20, -22, -DEPTH - 3, 20, 18, -DEPTH, 0, 0, 1, 1, 0xFFFFFFFF, light));
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(block("emerald_block")), (p, c) -> box(c, p, -20, -22, -DEPTH - 3, 20, 18, -DEPTH, 0, 0, 1, 1, 0xFFFFFFFF, light));
 	}
 
 	/** Картинка на экране; tw, th — её размер, лишнее обрезается по краям. */
 	public static void picture(PoseStack ps, SubmitNodeCollector n, Identifier tex, int tw, int th, float x1, float y1, float x2, float y2, float z, int color) {
 		float k = Math.max((x2 - x1) / tw, (y2 - y1) / th), u = (x2 - x1) / k / tw / 2, v = (y2 - y1) / k / th / 2;
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(tex), (p, c) -> face(c, p, x1, y1, x2, y2, z, 0.5f - u, 0.5f - v, 0.5f + u, 0.5f + v, color, BRIGHT));
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(tex), (p, c) -> face(c, p, x1, y1, x2, y2, z, 0.5f - u, 0.5f - v, 0.5f + u, 0.5f + v, color, BRIGHT));
 	}
 
 	/** Экран, выложенный блоком. */
 	public static void wall(PoseStack ps, SubmitNodeCollector n, String block, float x1, float y1, float x2, float y2, float z, int color) {
-		n.submitCustomGeometry(ps, RenderTypes.entityCutoutNoCull(block(block)), (p, c) -> {
+		n.submitCustomGeometry(ps, RenderTypes.entityCutout(block(block)), (p, c) -> {
 			for (float y = y1; y < y2; y += 32) for (float x = x1; x < x2; x += 32) {
 				float w = Math.min(32, x2 - x), h = Math.min(32, y2 - y);
 				face(c, p, x, y, x + w, y + h, z, 0, 0, w / 32, h / 32, color, BRIGHT);

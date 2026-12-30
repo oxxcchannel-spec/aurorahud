@@ -28,7 +28,7 @@ public final class PhoneLayer extends RenderLayer<AvatarRenderState, PlayerModel
 		ps.pushPose();
 		getParentModel().translateToHand(s, HumanoidArm.LEFT, ps);
 		ps.translate(1 / 16f, 9.6f / 16f, -4.2f / 16f);
-		ps.mulPose(TURN);
+		ps.rotate(TURN);
 		float k = 5f / 16 / Phone3D.W;
 		ps.scale(k, k, k);
 		Phone3D.body(ps, n, light, 250);

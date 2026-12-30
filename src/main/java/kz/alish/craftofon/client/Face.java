@@ -73,6 +73,6 @@ public final class Face {
 			Mc.block(g, id.equals(PhoneState.HELPER) ? "note_block" : "stone", x, y, size, 0xFFFFFFFF);
 			return;
 		}
-		PlayerFaceExtractor.draw(g, me ? mc.player.getSkin() : skin(c), x, y, size, dim ? 0xFF707070 : 0xFFFFFFFF);
+		PlayerFaceExtractor.extractRenderState(g, me ? mc.player.getSkin() : skin(c), x, y, size, dim ? 0xFF707070 : 0xFFFFFFFF);
 	}
 }
