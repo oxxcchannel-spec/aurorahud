@@ -195,6 +195,12 @@ public final class UiStyle {
 
 	/** true — спрайт нарисован в стиле темы, ванильный пропускаем. */
 	public static boolean sprite(GuiGraphicsExtractor g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
+		boolean done = sprite0(g, id, x, y, w, h);
+		if (done && id.getPath().startsWith("toast/")) toastText = id.getPath().equals("toast/recipe") || id.getPath().equals("toast/tutorial") ? 2 : 0;
+		return done;
+	}
+
+	private static boolean sprite0(GuiGraphicsExtractor g, net.minecraft.resources.Identifier id, int x, int y, int w, int h) {
 		if (!on()) return false;
 		Kind k = SPRITES.get(id);
 		if (k == null) {
@@ -363,9 +369,16 @@ public final class UiStyle {
 	}
 
 	/** Перекраска тёмных ванильных подписей, пока открыт контейнер в стиле Aurora. */
+	/** Сколько строк уведомления ещё не нарисовано: у игры они тёмные, для светлого фона. */
+	private static int toastText;
+
 	public static int textColor(int c) {
-		if (!containers()) return c;
 		int rgb = c & 0xFFFFFF;
+		if (toastText > 0 && (rgb == 0 || rgb == 0x500050)) {
+			toastText--;
+			return Colors.withAlpha(Theme.get(rgb == 0 ? Theme.Slot.TEXT : Theme.Slot.ACCENT), 255);
+		}
+		if (!containers()) return c;
 		if (rgb != 0x404040 && rgb != 0x685E4A && rgb != 0x342F25 && rgb != 0x3F3F3F) return c;
 		if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) return c;
 		int a = (c >>> 24) == 0 ? 0xFF : c >>> 24;
