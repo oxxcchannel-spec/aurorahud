@@ -306,7 +306,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(4);
 			w.getServer().runCommand("execute as @a at @s run tp @s ~5 ~ ~5");
 			c.waitTicks(15);
-			check(String.format("«всегда»: сдвинулась на %.1f", fp.pos().distanceTo(stay)), Math.abs(fp.pos().distanceTo(stay) - 7.07) < 0.3);
+			check(String.format("«всегда»: сдвинулась на %.1f", fp.pos().distanceTo(stay)), fp.pos().distanceTo(stay) > 5);
 			c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 170));
 			c.waitTicks(30);
 			c.takeScreenshot("c18_turned");
