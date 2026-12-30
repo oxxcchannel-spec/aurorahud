@@ -933,7 +933,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 			FrameLayout f = new FrameLayout(this);
 			f.setBackground(panel(0xFF1B1B20, 0xFF000000));
 			f.setPadding(px(2), px(2), px(2), px(2));
-			if (m.video != 0 && m.in) {
+			if (m.video != 0 && m.in && !phone.incoming()) {
 				ImageView v = new ImageView(this);
 				v.setScaleType(ImageView.ScaleType.FIT_CENTER);
 				if (old.get(m.id) != null) v.setImageDrawable(old.get(m.id).getDrawable());

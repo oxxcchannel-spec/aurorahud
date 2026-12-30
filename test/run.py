@@ -90,7 +90,8 @@ ck('не падало','FATAL EXCEPTION' not in L)
 try:
     import glob
     B=sorted(glob.glob(os.environ['ANDROID_HOME']+'/build-tools/*'))[-1]
-    subprocess.run([B+'/apksigner','sign','--ks',os.path.expanduser('~/.android/debug.keystore'),'--ks-pass','pass:android','--out','/tmp/rel.apk',glob.glob('app/build/outputs/apk/release/*.apk')[0]],check=True)
+    subprocess.run('keytool -genkeypair -keystore /tmp/t.p12 -storepass android -alias a -keyalg RSA -keysize 2048 -dname CN=t',shell=True,check=True)
+    subprocess.run([B+'/apksigner','sign','--ks','/tmp/t.p12','--ks-pass','pass:android','--out','/tmp/rel.apk',glob.glob('app/build/outputs/apk/release/*.apk')[0]],check=True)
     adb('uninstall','kz.alish.craftofon'); say(adb('install','-g','/tmp/rel.apk',t=200)); adb('logcat','-c'); adb('shell','am','start','-n','kz.alish.craftofon/kz.alish.craftofon.app.MainActivity'); time.sleep(4)
     tap('Имя'); adb('shell','input','text',ME+'r'); time.sleep(1); adb('shell','input','keyevent','4'); time.sleep(1); tap('Начать'); ck('сборка для телефона: на связи',seen('на связи',40)); tap('Видео Проверка связи'); ck('и звонит',seen('0:*',15)); time.sleep(3); shot('release'); ck('и не падает','FATAL EXCEPTION' not in adb('logcat','-d'))
 except Exception as e: ck('сборка для телефона '+repr(e),False)
