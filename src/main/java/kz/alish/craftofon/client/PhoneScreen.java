@@ -1871,14 +1871,21 @@ public class PhoneScreen extends Screen {
 	// ---------- ввод ----------
 
 	@Override
+	protected void init() {
+		super.init();
+		// без этого игра не присылает набранные буквы
+		minecraft.textInputManager().onTextInputFocusChange(this, true);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
 		int x = (int) Math.floor((e.x() - ox) / k), y = (int) Math.floor((e.y() - oy) / k);
-		boolean right = e.button() == 1;
+		boolean right = e.button() == InputConstants.MOUSE_BUTTON_RIGHT;
 		mx = x;
 		my = y;
 		pressX = right ? Integer.MIN_VALUE : x;
 		pressY = y;
-		if (e.button() > 1) return super.mouseClicked(e, dbl);
+		if (!right && e.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(e, dbl);
 		for (int i = regions.size() - 1; i >= 0; i--) {
 			Region r = regions.get(i);
 			if (x < r.x1 || x >= r.x2 || y < r.y1 || y >= r.y2) continue;

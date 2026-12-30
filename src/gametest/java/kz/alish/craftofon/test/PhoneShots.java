@@ -229,6 +229,7 @@ public class PhoneShots implements FabricClientGameTest {
 		c.getInput().pressKey(InputConstants.KEY_I);
 		c.waitTicks(15);
 		check("клавиша I открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof PhoneScreen));
+		check("включён ввод букв", c.computeOnClient(mc -> org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(mc.getWindow().handle())));
 		shot("p01_home");
 		close();
 		c.runOnClient(mc -> mc.gui.setScreen(new PhoneScreen()));
@@ -442,20 +443,20 @@ public class PhoneShots implements FabricClientGameTest {
 		f.run(() -> f.n.best(560));
 		c.waitTicks(6);
 		mouse(140, 26);
-		c.getInput().pressMouse(0);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(3);
 		shot("p06t_tops");
 		check("рекорд друга виден", cl(() -> PhoneState.CONTACTS.get(a).best == 560));
-		c.getInput().pressMouse(0);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(3);
 		mouse(X(1), 196);
-		c.getInput().holdMouse(0);
+		c.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(2);
 		// фигура 2×2 в правый нижний угол: закрывает нижний ряд
 		mouse(24 + 7 * 16, 38 + 8 * 16 + 4);
 		c.waitTicks(2);
 		shot("p06c_drag");
-		c.getInput().releaseMouse(0);
+		c.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(2);
 		shot("p06d_clear");
 		int s1 = c.computeOnClient(mc -> PhoneScreen.score());
@@ -484,10 +485,10 @@ public class PhoneShots implements FabricClientGameTest {
 		c.runOnClient(mc -> PhoneScreen.test(new Games.Mines(), "mines"));
 		c.waitTicks(1);
 		mouse(80, 130);
-		c.getInput().pressMouse(0);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(3);
 		mouse(14, 48);
-		c.getInput().pressMouse(1);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
 		c.waitTicks(3);
 		shot("g5_mines");
 		f.run(() -> f.n.play(me, "ask", "abc123", ""));
@@ -506,7 +507,7 @@ public class PhoneShots implements FabricClientGameTest {
 		c.waitTicks(4);
 		screen("PLAY", null);
 		mouse(6 + 5 + 22 * 2 + 8, 150);
-		c.getInput().pressMouse(0);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(6);
 		check("мой ход дошёл", Pkt.s(f.last("play").o(), "m").equals("32"));
 		f.run(() -> f.n.play(me, "state", "abc123", "323231"));
@@ -530,7 +531,7 @@ public class PhoneShots implements FabricClientGameTest {
 		mouse(60, 70);
 		c.waitTicks(3);
 		shot("p06e_hover");
-		c.getInput().pressMouse(0);
+		c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		c.waitTicks(3);
 		check("нажал на имя — пошёл звонок", cl(() -> PhoneState.call != null && !PhoneState.call.video && PhoneState.mine().in));
 		c.runOnClient(mc -> PhoneState.hangup());
