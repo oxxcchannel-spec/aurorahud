@@ -227,13 +227,13 @@ public class EditorScreen extends UiScreen {
 			return false;
 		}
 		selectedModule = m;
-		if (button == 0) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			dragging = m;
 			grabX = (float) x - m.screenX;
 			grabY = (float) y - m.screenY;
 			return true;
 		}
-		if (button == 1) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 			hud().save();
 			minecraft.gui.setScreen(new ConfigScreen(this, m.id));
 			return true;

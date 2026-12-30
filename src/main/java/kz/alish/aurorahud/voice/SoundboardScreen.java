@@ -69,6 +69,7 @@ public class SoundboardScreen extends UiScreen {
 	@Override
 	protected void init() {
 		super.init();
+		minecraft.textInputManager().onTextInputFocusChange(this, true);
 		search = new EditBox(font, 0, 0, 130, 12, Component.literal("Поиск"));
 		search.setBordered(false);
 		search.setHint(Draw.ui("Найти звук: смех, bruh…"));

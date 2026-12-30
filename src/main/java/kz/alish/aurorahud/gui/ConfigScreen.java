@@ -212,6 +212,7 @@ public class ConfigScreen extends UiScreen {
 	@Override
 	protected void init() {
 		super.init();
+		minecraft.textInputManager().onTextInputFocusChange(this, true);
 		if (!query0.isEmpty()) query = query0;
 		query0 = "";
 		layout();
@@ -1279,7 +1280,7 @@ public class ConfigScreen extends UiScreen {
 	public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
 		if (waiting != null) {
 			// боковые кнопки мыши тоже подходят
-			if (e.button() > 1) bind(waiting, com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(e.button()));
+			if (e.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && e.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) bind(waiting, com.mojang.blaze3d.platform.InputConstants.Type.MOUSE.getOrCreate(e.button()));
 			waiting = null;
 			return true;
 		}

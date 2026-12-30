@@ -462,12 +462,12 @@ public class MapScreen extends UiScreen {
 			return true;
 		}
 		if (view != null) {
-			dragging = button == 0;
+			dragging = button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 			lastMx = x;
 			lastMy = y;
 			return true;
 		}
-		if (button == 0) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			if (hoveredWp != null) {
 				minecraft.gui.setScreen(MarkEditScreen.waypoint(this, hoveredWp, false));
 				return true;
@@ -488,7 +488,7 @@ public class MapScreen extends UiScreen {
 			lastMy = y;
 			return true;
 		}
-		if (button == 1) {
+		if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
 			if (hoveredWp != null) {
 				toast("Метка «" + hoveredWp.name + "» удалена");
 				if (kz.alish.aurorahud.map.Route.isTarget(hoveredWp)) kz.alish.aurorahud.map.Route.clear();

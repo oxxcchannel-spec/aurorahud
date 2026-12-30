@@ -225,16 +225,16 @@ public abstract class UiScreen extends Screen {
 		for (int i = regions.size() - 1; i >= 0; i--) {
 			Region r = regions.get(i);
 			if (!r.contains(x, y)) continue;
-			if (button == 0 && r.drag != null) {
+			if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && r.drag != null) {
 				activeDrag = r.drag;
 				activeDrag.accept(x);
 				return true;
 			}
-			if (button == 0 && r.left != null) {
+			if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && r.left != null) {
 				r.left.run();
 				return true;
 			}
-			if (button == 1 && r.right != null) {
+			if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && r.right != null) {
 				r.right.run();
 				return true;
 			}

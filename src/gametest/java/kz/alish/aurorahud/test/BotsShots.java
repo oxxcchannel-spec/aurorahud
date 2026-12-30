@@ -234,7 +234,7 @@ public class BotsShots implements FabricClientGameTest {
 				if (d.equals("setup")) {
 					c.getInput().setCursorPos(682, 498);
 					c.waitTicks(3);
-					c.getInput().pressMouse(0);
+					c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 					c.waitTicks(100);
 					c.takeScreenshot("p32_from_menu");
 					me("aurorabot leave");

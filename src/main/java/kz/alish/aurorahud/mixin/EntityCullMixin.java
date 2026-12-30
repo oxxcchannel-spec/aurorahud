@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderer.class)
 public class EntityCullMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-	private void aurora$cull(Entity entity, Frustum frustum, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> cir) {
+	private void aurora$cull(Entity entity, Frustum frustum, double camX, double camY, double camZ, float pt, CallbackInfoReturnable<Boolean> cir) {
 		if (PerfFx.cullEntity(entity, camX, camY, camZ)) cir.setReturnValue(false);
 	}
 }

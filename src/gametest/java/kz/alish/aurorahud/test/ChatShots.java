@@ -170,6 +170,17 @@ public class ChatShots implements FabricClientGameTest {
 			w.getServer().runCommand("time set noon");
 			for (int i = 0; i < 200 && (tt.clients.isEmpty() || irc.clients.isEmpty()); i++) c.waitTicks(4);
 			c.waitTicks(20);
+			c.runOnClient(mc -> kz.alish.aurorahud.extras.ExtrasFx.settings.time.set(kz.alish.aurorahud.extras.ExtrasSettings.TimeMode.NIGHT));
+			c.waitTicks(4);
+			check("своё время: ночь", c.computeOnClient(mc -> mc.level.getOverworldClockTime()) == 18000);
+			c.takeScreenshot("c0_night");
+			c.runOnClient(mc -> kz.alish.aurorahud.extras.ExtrasFx.settings.time.set(kz.alish.aurorahud.extras.ExtrasSettings.TimeMode.OFF));
+			c.runOnClient(mc -> mc.gui.setScreen(new kz.alish.aurorahud.gui.ConfigScreen(null)));
+			c.waitTicks(3);
+			check("в меню включён ввод букв", c.computeOnClient(mc -> org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(mc.getWindow().handle())));
+			c.runOnClient(mc -> mc.gui.setScreen(null));
+			c.waitTicks(3);
+			check("в игре ввод букв выключен", !c.computeOnClient(mc -> org.lwjgl.sdl.SDLKeyboard.SDL_TextInputActive(mc.getWindow().handle())));
 			check("связь с TikTok, без Origin", tt.clients.size() == 1 && !tt.origin);
 			check("Twitch: строки по порядку " + irc.got.size(), irc.got.size() == 4 && irc.got.get(0).startsWith("CAP") && irc.got.get(3).startsWith("JOIN #finioxx"));
 			check("Twitch подключён: " + TwitchChat.status(), TwitchChat.status().contains("✔"));
@@ -210,7 +221,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(10);
 			look(c, first, 20, 9);
 			c.takeScreenshot("c3_aim");
-			c.getInput().holdMouse(0);
+			c.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 			c.waitTicks(4);
 			check("взял прицелом", WorldPanels.held() == first);
 			c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() - 45));
@@ -218,7 +229,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.getInput().scroll(-3);
 			c.waitTicks(12);
 			c.takeScreenshot("c4_drag");
-			c.getInput().releaseMouse(0);
+			c.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 			c.waitTicks(4);
 			var put = first.pos();
 			check("перенёс: " + String.format("%.2f", put.distanceTo(was)), WorldPanels.held() == null && put.distanceTo(was) > 2);
@@ -229,7 +240,7 @@ public class ChatShots implements FabricClientGameTest {
 			check("OBS: на игровой сцене молчим", tt.got.isEmpty());
 			tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🗨 Разговоры\",\"kind\":\"ask\",\"cur\":null,\"q\":[]}}");
 			look(c, first, -30, -12);
-			c.getInput().pressMouse(1);
+			c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
 			c.waitTicks(5);
 			check("«Ответить» открывает ввод", c.computeOnClient(mc -> mc.gui.screen() instanceof kz.alish.aurorahud.gui.TextInputScreen));
 			c.getInput().typeChars("Скоро узнаете!");
@@ -243,7 +254,7 @@ public class ChatShots implements FabricClientGameTest {
 			look(c, first, 30, -12);
 			c.takeScreenshot("c6_remove");
 			int n = Questions.LIST.size();
-			c.getInput().pressMouse(0);
+			c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 			c.waitTicks(8);
 			check("«Убрать» убирает", Questions.LIST.size() == n - 1 && !Questions.LIST.contains(first.question));
 			key(c, InputConstants.KEY_LEFT);
@@ -309,7 +320,7 @@ public class ChatShots implements FabricClientGameTest {
 			w.getServer().runCommand("tp @a ~ ~ ~ 0 60");
 			c.waitTicks(10);
 			var hit = c.computeOnClient(mc -> ((net.minecraft.world.phys.BlockHitResult) mc.hitResult).getBlockPos());
-			c.getInput().pressMouse(0);
+			c.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 			c.waitTicks(5);
 			check("блоки ломаются как раньше", c.computeOnClient(mc -> mc.level.getBlockState(hit).isAir()));
 			c.runOnClient(mc -> mc.player.setXRot(0));
