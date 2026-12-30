@@ -4,8 +4,7 @@ import kz.alish.craftofon.net.Clip;
 import kz.alish.craftofon.render.Mc;
 import kz.alish.craftofon.voice.Memo;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -30,7 +29,7 @@ public final class ClipRec {
 		enter = back = true;
 		Memo.start();
 		Cam.clipStart();
-		Minecraft.getInstance().setScreen(null);
+		Minecraft.getInstance().gui.setScreen(null);
 	}
 
 	public static void cancel() {
@@ -70,8 +69,8 @@ public final class ClipRec {
 	/** Клавиши проверяются каждый кадр: быстрое нажатие короче игрового такта. Пока открыт чат или меню, не слушаются. */
 	private static void keys() {
 		Minecraft mc = Minecraft.getInstance();
-		boolean e = down(mc, GLFW.GLFW_KEY_ENTER) || down(mc, GLFW.GLFW_KEY_KP_ENTER), b = down(mc, GLFW.GLFW_KEY_BACKSPACE);
-		if (mc.screen == null) {
+		boolean e = down(mc, InputConstants.KEY_RETURN) || down(mc, InputConstants.KEY_NUMPADENTER), b = down(mc, InputConstants.KEY_BACKSPACE);
+		if (mc.gui.screen() == null) {
 			if (e && !enter) send();
 			else if (b && !back) cancel();
 		}
@@ -80,7 +79,7 @@ public final class ClipRec {
 	}
 
 	/** Дуга вокруг кружка: какая часть прошла. */
-	static void ring(GuiGraphics g, float cx, float cy, float r, float part, int color) {
+	static void ring(GuiGraphicsExtractor g, float cx, float cy, float r, float part, int color) {
 		int n = Math.round(r * 2.6f);
 		for (int i = 0; i < n * part; i++) {
 			double a = i * 2 * Math.PI / n - Math.PI / 2;
@@ -90,7 +89,7 @@ public final class ClipRec {
 	}
 
 	/** Поверх игры: что сейчас видит камера, время и подсказки. */
-	static void hud(GuiGraphics g) {
+	static void hud(GuiGraphicsExtractor g) {
 		if (Cam.clipping()) keys();
 		if (!Cam.clipping()) return;
 		int ms = Cam.clipTime(), s = Math.max(64, Math.min(110, g.guiHeight() / 4)), x = 12, y = 12;

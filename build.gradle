@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
 base {
@@ -16,9 +16,8 @@ repositories {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// Кодек Opus на чистой Java, входит в мод
 	implementation "io.github.jaredmdobson:concentus:1.0.2"
@@ -29,7 +28,7 @@ dependencies {
 	include("de.maxhenkel.rnnoise4j:rnnoise4j:2.1.3") { transitive = false }
 
 	// Моды для проверки совместимости: папка есть только на сервере сборки
-	if (file("compat").isDirectory()) modRuntimeOnly fileTree(dir: "compat", include: "*.jar")
+	if (file("compat").isDirectory()) runtimeOnly fileTree(dir: "compat", include: "*.jar")
 }
 
 fabricApi {
@@ -52,10 +51,11 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = "UTF-8"
-	it.options.release = 21
+	it.options.compilerArgs += ["-Xmaxerrs", "5000", "-Xdiags:compact"]
+	it.options.release = 25
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }

@@ -11,14 +11,13 @@ import kz.alish.craftofon.voice.Voice;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.Connection;
-import org.lwjgl.glfw.GLFW;
 
 import java.net.InetSocketAddress;
 import java.util.ArrayList;
@@ -38,10 +37,10 @@ public class PhoneClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		KeyMapping.Category cat = KeyMapping.Category.register(Craftofon.id("main"));
-		open = key("open", GLFW.GLFW_KEY_I, cat);
-		accept = key("accept", GLFW.GLFW_KEY_UNKNOWN, cat);
-		hangup = key("hangup", GLFW.GLFW_KEY_UNKNOWN, cat);
-		mute = key("mute", GLFW.GLFW_KEY_UNKNOWN, cat);
+		open = key("open", InputConstants.KEY_I, cat);
+		accept = key("accept", InputConstants.UNKNOWN.getValue(), cat);
+		hangup = key("hangup", InputConstants.UNKNOWN.getValue(), cat);
+		mute = key("mute", InputConstants.UNKNOWN.getValue(), cat);
 		Cfg.get().apply();
 		ClientLifecycleEvents.CLIENT_STARTED.register(this::start);
 		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
@@ -64,7 +63,7 @@ public class PhoneClient implements ClientModInitializer {
 			net.tick();
 			PhoneState.tick();
 			if (mc.player == null) return;
-			while (open.consumeClick()) if (mc.screen == null) mc.setScreen(new PhoneScreen());
+			while (open.consumeClick()) if (mc.gui.screen() == null) mc.gui.setScreen(new PhoneScreen());
 			while (accept.consumeClick()) PhoneState.accept(PhoneState.call != null && PhoneState.call.video);
 			while (hangup.consumeClick()) PhoneState.hangup();
 			while (mute.consumeClick()) {
@@ -128,6 +127,6 @@ public class PhoneClient implements ClientModInitializer {
 	}
 
 	private static KeyMapping key(String n, int k, KeyMapping.Category c) {
-		return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.craftofon." + n, InputConstants.Type.KEYSYM, k, c));
+		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.craftofon." + n, InputConstants.Type.KEYBOARD, k, c));
 	}
 }

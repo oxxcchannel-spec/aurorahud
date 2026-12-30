@@ -35,7 +35,7 @@ public final class Holding {
 
 	private static int me() {
 		if (Cam.clipping()) return Cam.mode() == 1 ? 2 + Fx.pose : 1;
-		if (Minecraft.getInstance().screen instanceof PhoneScreen s) return s.selfie() ? 2 + Fx.pose : PhoneState.streaming() == 1 ? 2 : 1;
+		if (Minecraft.getInstance().gui.screen() instanceof PhoneScreen s) return s.selfie() ? 2 + Fx.pose : PhoneState.streaming() == 1 ? 2 : 1;
 		return PhoneState.call == null || !Cfg.get().overlay ? 0 : PhoneState.streaming() == 1 ? 2 : 1;
 	}
 

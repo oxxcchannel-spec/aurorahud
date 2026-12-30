@@ -2,7 +2,7 @@ package kz.alish.craftofon.client;
 
 import kz.alish.craftofon.render.Mc;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Поверх игры: входящий звонок, маленький телефон в руке и уведомления — как родные уведомления игры. */
 final class PhoneHud {
@@ -12,16 +12,16 @@ final class PhoneHud {
 	private PhoneHud() {
 	}
 
-	private static void toast(GuiGraphics g, int x, int y, int w) {
+	private static void toast(GuiGraphicsExtractor g, int x, int y, int w) {
 		Mc.sprite(g, "toast/advancement", x, y, w, 32);
 	}
 
-	static void render(GuiGraphics g) {
+	static void render(GuiGraphicsExtractor g) {
 		long now = System.nanoTime();
 		float dt = Math.min(0.1f, (now - last) / 1e9f);
 		last = now;
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.screen instanceof PhoneScreen) {
+		if (mc.player == null || mc.gui.screen() instanceof PhoneScreen) {
 			ring = note = 0;
 			return;
 		}
@@ -60,7 +60,7 @@ final class PhoneHud {
 	}
 
 	/** Метка: стрелка, куда идти, и сколько осталось. */
-	private static void way(GuiGraphics g, Minecraft mc) {
+	private static void way(GuiGraphicsExtractor g, Minecraft mc) {
 		PhoneState.Mark m = PhoneState.mark;
 		if (m == null || mc.options.hideGui) return;
 		int cx = g.guiWidth() / 2, y = 42;
@@ -83,7 +83,7 @@ final class PhoneHud {
 	}
 
 	/** Разговор во время игры: маленький телефон в левой руке. Управлять — открыв его. */
-	private static void mini(GuiGraphics g, int w, int h, String key) {
+	private static void mini(GuiGraphicsExtractor g, int w, int h, String key) {
 		if (!Cfg.get().overlay) return;
 		if (Minecraft.getInstance().options.getCameraType().isFirstPerson() && Hand.drawn()) {
 			String w1 = PhoneState.warning();

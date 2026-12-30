@@ -8,7 +8,7 @@ import kz.alish.craftofon.render.Mc;
 import kz.alish.craftofon.voice.Memo;
 import kz.alish.craftofon.voice.Voice;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -224,7 +224,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- примитивы ----------
 
-	static void wall(GuiGraphics g, int x1, int y1, int x2, int y2) {
+	static void wall(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
 		Cam.Tex t = Album.wallpaper();
 		if (t == null) {
 			Mc.tile(g, WALLS[Cfg.get().wallpaper], x1, y1, x2, y2, 0xFF8E8E8E);
@@ -247,14 +247,14 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Цветная кнопка с надписью. */
-	private void button(GuiGraphics g, String s, int x1, int y, int x2, int color, boolean on, Runnable r) {
+	private void button(GuiGraphicsExtractor g, String s, int x1, int y, int x2, int color, boolean on, Runnable r) {
 		Mc.bevel(g, x1, y, x2, y + 20, on ? color : 0xFF3A3A40, on && over(x1, y, x2, y + 20));
 		Mc.text(g, Mc.fit(s, x2 - x1 - 6), (x1 + x2) / 2, y + 6, on ? 0xFFFFFFFF : 0xFF8A8A8A, 1, true);
 		if (on) hit(x1, y, x2, y + 20, r);
 	}
 
 	/** Квадратная кнопка со значком. */
-	private void icon(GuiGraphics g, String icon, int x, int y, int size, int color, boolean off, String name, Runnable r) {
+	private void icon(GuiGraphicsExtractor g, String icon, int x, int y, int size, int color, boolean off, String name, Runnable r) {
 		boolean h = over(x, y, x + size, y + size);
 		Mc.bevel(g, x, y, x + size, y + size, color, h);
 		if (off) Icon.off(g, icon, x + size / 2, y + size / 2, 0xFFFFFFFF);
@@ -264,29 +264,29 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Кнопка звонка: значок и подпись под ним. */
-	private void round(GuiGraphics g, String icon, String name, int cx, int y, int color, boolean off, Runnable r) {
+	private void round(GuiGraphicsExtractor g, String icon, String name, int cx, int y, int color, boolean off, Runnable r) {
 		icon(g, icon, cx - 14, y, 28, color, off, "", r);
 		Mc.white(g, name, cx, y + 31, 1);
 	}
 
-	private void clip(GuiGraphics g, int y1, int y2) {
+	private void clip(GuiGraphicsExtractor g, int y1, int y2) {
 		g.enableScissor(X1, y1, X2, y2);
 		clip1 = y1;
 		clip2 = y2;
 	}
 
-	private void unclip(GuiGraphics g) {
+	private void unclip(GuiGraphicsExtractor g) {
 		g.disableScissor();
 		clip1 = 0;
 		clip2 = 9999;
 	}
 
-	private void header(GuiGraphics g, String title) {
+	private void header(GuiGraphicsExtractor g, String title) {
 		g.fill(X1, TOP, X2, TOP + 20, 0xB0000000);
 		Mc.white(g, Mc.fit(title, 126), X1 + 8, TOP + 6, 0);
 	}
 
-	private boolean line(GuiGraphics g, int y, int h) {
+	private boolean line(GuiGraphicsExtractor g, int y, int h) {
 		boolean o = over(X1 + 3, y, X2 - 3, y + h);
 		g.fill(X1 + 3, y, X2 - 3, y + h, o ? 0xC0484850 : 0xA0101014);
 		return o;
@@ -304,11 +304,11 @@ public class PhoneScreen extends Screen {
 	// ---------- кадр ----------
 
 	@Override
-	public void renderBackground(GuiGraphics g, int x, int y, float p) {
+	public void extractBackground(GuiGraphicsExtractor g, int x, int y, float p) {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
 		long now = System.nanoTime();
 		// точка телефона — всегда целое число точек экрана: и шрифт, и картинки чёткие при любом масштабе
 		var win = Minecraft.getInstance().getWindow();
@@ -396,7 +396,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Верхняя строка: время, связь, непрочитанное. Во время звонка — возврат к нему. */
-	private void status(GuiGraphics g, boolean calling) {
+	private void status(GuiGraphicsExtractor g, boolean calling) {
 		g.nextStratum();
 		boolean back = PhoneState.call != null && !calling;
 		g.fill(X1, Y1, X2, TOP, back ? 0xFF2E8A2A : 0xB0000000);
@@ -413,7 +413,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Кнопки корпуса: назад и домой. */
-	private void nav(GuiGraphics g) {
+	private void nav(GuiGraphicsExtractor g) {
 		key(g, "back", MID - 40, "Назад", () -> {
 			if (!free()) onClose();
 			else back();
@@ -424,7 +424,7 @@ public class PhoneScreen extends Screen {
 		});
 	}
 
-	private void key(GuiGraphics g, String i, int x, String name, Runnable r) {
+	private void key(GuiGraphicsExtractor g, String i, int x, String name, Runnable r) {
 		int y = B + 3;
 		boolean h = over(x, y, x + 36, y + 14);
 		Mc.inset(g, x, y, x + 36, y + 14, h ? 0xFFE8E8E8 : 0xFF9A9A9A);
@@ -434,7 +434,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- главный экран ----------
 
-	private void app(GuiGraphics g, String icon, String name, int i, int y, int color, int badge, Runnable r) {
+	private void app(GuiGraphicsExtractor g, String icon, String name, int i, int y, int color, int badge, Runnable r) {
 		int cx = X1 + 29 + i * 53, x = cx - 17;
 		boolean h = over(x - 4, y - 2, x + 38, y + 46);
 		int up = h ? 1 : 0;
@@ -470,14 +470,14 @@ public class PhoneScreen extends Screen {
 		walked = w;
 		var o = mc.options;
 		for (var m : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keySprint)) {
-			var key = net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(m);
+			var key = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(m);
 			// пробел в камере — это спуск, а не прыжок
-			boolean on = w && key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM && key.getValue() > 0 && !(page == Page.CAMERA && free() && m == o.keyJump);
+			boolean on = w && key.getType() == com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD && key.getValue() > 0 && !(page == Page.CAMERA && free() && m == o.keyJump);
 			m.setDown(on && com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key.getValue()));
 		}
 	}
 
-	private void home(GuiGraphics g) {
+	private void home(GuiGraphicsExtractor g) {
 		LocalDateTime d = LocalDateTime.now();
 		Mc.big(g, d.format(HM), MID, 24, 3, 0xFFFFFFFF);
 		Mc.white(g, DAYS[d.getDayOfWeek().getValue() - 1] + ", " + d.getDayOfMonth() + " " + MONTHS[d.getMonthValue() - 1], MID, 49, 1);
@@ -531,19 +531,19 @@ public class PhoneScreen extends Screen {
 
 	// ---------- звонки: книжка и недавние ----------
 
-	private void tabs(GuiGraphics g, boolean first) {
+	private void tabs(GuiGraphicsExtractor g, boolean first) {
 		tab(g, "Книжка", X1, MID, first, () -> to(Page.BOOK));
 		tab(g, "Недавние", MID, X2, !first, () -> to(Page.RECENT));
 	}
 
-	private void tab(GuiGraphics g, String s, int x1, int x2, boolean on, Runnable r) {
+	private void tab(GuiGraphicsExtractor g, String s, int x1, int x2, boolean on, Runnable r) {
 		g.fill(x1, TOP, x2, TOP + 20, on ? 0xE0202028 : over(x1, TOP, x2, TOP + 20) ? 0xB0404048 : 0x90000000);
 		if (on) g.fill(x1 + 6, TOP + 18, x2 - 6, TOP + 20, LIME);
 		Mc.text(g, s, (x1 + x2) / 2, TOP + 6, on ? 0xFFFFFFFF : GRAY, 1, true);
 		hit(x1, TOP, x2, TOP + 20, r);
 	}
 
-	private void book(GuiGraphics g) {
+	private void book(GuiGraphicsExtractor g) {
 		tabs(g, true);
 		int top = TOP + 24, low = B - 26, x1 = X1 + 4, x2 = X2 - 4, y = top + 5 - scroll;
 		// лист книги
@@ -608,7 +608,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Последние звонки из всех переписок. */
-	private void recent(GuiGraphics g) {
+	private void recent(GuiGraphicsExtractor g) {
 		tabs(g, false);
 		record Row(String peer, PhoneState.Msg m) {
 		}
@@ -634,7 +634,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Карточка человека. */
-	private void person(GuiGraphics g) {
+	private void person(GuiGraphicsExtractor g) {
 		PhoneState.Contact c = PhoneState.CONTACTS.get(peer);
 		if (c == null) {
 			page = Page.BOOK;
@@ -677,7 +677,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Чёрный список: каждого можно вернуть отдельно. */
-	private void blocked(GuiGraphics g) {
+	private void blocked(GuiGraphicsExtractor g) {
 		header(g, "Заблокированные");
 		int top = TOP + 22, low = B - 26, y = top - scroll;
 		List<PhoneState.Blocked> l = List.copyOf(PhoneState.BLOCKED);
@@ -708,7 +708,7 @@ public class PhoneScreen extends Screen {
 		Mc.text(g, "не пишут и не звонят", MID, low + 14, GRAY, 1, true);
 	}
 
-	private void field(GuiGraphics g, String s, String hint, int x1, int y, int x2) {
+	private void field(GuiGraphicsExtractor g, String s, String hint, int x1, int y, int x2) {
 		Mc.sprite(g, "widget/text_field_highlighted", x1, y, x2 - x1, 20);
 		while (Mc.width(s) > x2 - x1 - 14 && s.length() > 1) s = s.substring(1);
 		if (s.isEmpty()) Mc.text(g, hint, x1 + 6, y + 6, 0xFF808080, 0, true);
@@ -716,7 +716,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Добавить того, кто на другом сервере: по нику или номеру. */
-	private void add(GuiGraphics g) {
+	private void add(GuiGraphicsExtractor g) {
 		header(g, "Добавить друга");
 		field(g, query, "Ник или номер", X1 + 4, 44, X2 - 4);
 		button(g, "Отправить запрос", X1 + 4, 67, X2 - 4, GREEN, !query.isBlank(), this::ask);
@@ -724,7 +724,7 @@ public class PhoneScreen extends Screen {
 		PhoneState.Toast t = PhoneState.toast;
 		if (t != null && t.peer() == null && System.currentTimeMillis() - t.at() < 4000) Mc.text(g, Mc.fit(t.text(), 154), MID, y, LIME, 1, true);
 		else for (FormattedCharSequence q : Mc.wrap("Другу нужен этот же мод. Он увидит запрос в своей книжке.", 152)) {
-			g.drawString(font, q, X1 + 6, y, 0xFFE0E0E0, true);
+			g.text(font, q, X1 + 6, y, 0xFFE0E0E0, true);
 			y += 10;
 		}
 		y = 119;
@@ -762,7 +762,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- переписка ----------
 
-	private void chats(GuiGraphics g) {
+	private void chats(GuiGraphicsExtractor g) {
 		header(g, "Сообщения");
 		icon(g, "people", X2 - 24, TOP, 20, TEAL, false, "Новая группа", this::newGroup);
 		int top = TOP + 22, y = top - scroll;
@@ -796,7 +796,7 @@ public class PhoneScreen extends Screen {
 		maxScroll = Math.max(0, y + scroll - B);
 	}
 
-	private void chatPage(GuiGraphics g) {
+	private void chatPage(GuiGraphicsExtractor g) {
 		PhoneState.Contact c = PhoneState.CONTACTS.get(peer);
 		PhoneState.Group gr = PhoneState.GROUPS.get(peer);
 		if (c == null && gr == null) {
@@ -907,7 +907,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Сообщения снизу вверх; прокрутка считается от последнего. */
-	private void messages(GuiGraphics g, int top, int low) {
+	private void messages(GuiGraphicsExtractor g, int top, int low) {
 		PhoneState.Chat c = PhoneState.CHATS.get(peer);
 		if (c == null || c.msgs.isEmpty()) {
 			Mc.text(g, "Напиши первым", MID, (top + low) / 2, GRAY, 1, true);
@@ -987,7 +987,7 @@ public class PhoneScreen extends Screen {
 				}
 				int ly = ny + 5;
 				for (FormattedCharSequence q : lines) {
-					g.drawString(font, q, x + 6 + (place ? 19 : voice ? 78 : 0), ly, 0xFFFFFFFF, true);
+					g.text(font, q, x + 6 + (place ? 19 : voice ? 78 : 0), ly, 0xFFFFFFFF, true);
 					ly += 10;
 				}
 			}
@@ -1013,7 +1013,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- группы ----------
 
-	private void group(GuiGraphics g) {
+	private void group(GuiGraphicsExtractor g) {
 		PhoneState.Group gr = PhoneState.GROUPS.get(peer);
 		if (gr == null) {
 			page = Page.CHATS;
@@ -1051,7 +1051,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Список людей с галочками: группа, добавить в звонок, кому отправить фото. */
-	private void select(GuiGraphics g) {
+	private void select(GuiGraphicsExtractor g) {
 		boolean play = choose.equals("play"), send = choose.equals("photo"), join = choose.equals("join"), fresh = choose.equals("group");
 		header(g, play ? "С кем играть" : send ? "Кому отправить" : join ? "Позвать в звонок" : fresh ? "Новая группа" : "Добавить в группу");
 		int top = TOP + 22, low = send || join || play ? B : B - 24;
@@ -1118,7 +1118,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- камера и альбом ----------
 
-	private void camera(GuiGraphics g) {
+	private void camera(GuiGraphicsExtractor g) {
 		Cam.finder(selfie ? 1 : 2);
 		Cam.Tex t = Cam.get("frame" + PhoneState.me());
 		g.fill(X1, Y1, X2, B, 0xFF000000);
@@ -1153,7 +1153,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Полка с масками, фильтрами и позами. */
-	private void tray(GuiGraphics g, int y, boolean face) {
+	private void tray(GuiGraphicsExtractor g, int y, boolean face) {
 		g.nextStratum();
 		g.fill(X1, y, X2, y + 62, 0xE0101018);
 		hit(X1, y, X2, y + 62, () -> {
@@ -1200,7 +1200,7 @@ public class PhoneScreen extends Screen {
 		ClipRec.start(peer);
 	}
 
-	private void clipPage(GuiGraphics g) {
+	private void clipPage(GuiGraphicsExtractor g) {
 		int ms = Cam.clipTime();
 		boolean face = Cam.clipMode == 1;
 		g.fill(X1, TOP, X2, B, 0xC8000000);
@@ -1252,7 +1252,7 @@ public class PhoneScreen extends Screen {
 		if (c.sound().length > 0) Memo.play(-2 - id, c.sound());
 	}
 
-	private void clipBubble(GuiGraphics g, PhoneState.Msg m, int x, int y) {
+	private void clipBubble(GuiGraphicsExtractor g, PhoneState.Msg m, int x, int y) {
 		long id = m.id();
 		Clip c = CLIPS.get(id);
 		if (c == null && !CLIPS.containsKey(id)) {
@@ -1304,7 +1304,7 @@ public class PhoneScreen extends Screen {
 		});
 	}
 
-	private void album(GuiGraphics g) {
+	private void album(GuiGraphicsExtractor g) {
 		// из переписки альбом открывается, чтобы сразу отправить снимок
 		String who = peer != null && known(peer) ? peer : null;
 		header(g, who == null ? "Альбом" : "Выбери фото");
@@ -1348,7 +1348,7 @@ public class PhoneScreen extends Screen {
 		Snd.play("sent", 0.6f);
 	}
 
-	private void photo(GuiGraphics g) {
+	private void photo(GuiGraphicsExtractor g) {
 		boolean mine = shot != null;
 		g.fill(X1, TOP, X2, B, 0xFF000000);
 		Cam.Tex t = mine ? Album.picture(shot) : PhoneState.photo(shotMsg);
@@ -1395,7 +1395,7 @@ public class PhoneScreen extends Screen {
 
 	/** Открыта ли сейчас игра с другом. */
 	static boolean playing() {
-		return Minecraft.getInstance().screen instanceof PhoneScreen s && page == Page.PLAY && play == Games.row && s.free();
+		return Minecraft.getInstance().gui.screen() instanceof PhoneScreen s && page == Page.PLAY && play == Games.row && s.free();
 	}
 
 	private void open(Games.Game p, String name) {
@@ -1421,7 +1421,7 @@ public class PhoneScreen extends Screen {
 		};
 	}
 
-	private void game(GuiGraphics g, int i, int top, String name, String record, String tex, int tint, String item, Runnable r) {
+	private void game(GuiGraphicsExtractor g, int i, int top, String name, String record, String tex, int tint, String item, Runnable r) {
 		int x = X1 + 4 + i % 2 * 79, y = top + i / 2 * 58;
 		boolean h = over(x, y, x + 77, y + 56);
 		g.fill(x, y, x + 77, y + 56, h ? 0xFFFFFFFF : 0xFF000000);
@@ -1438,7 +1438,7 @@ public class PhoneScreen extends Screen {
 		hit(x, y, x + 77, y + 56, r);
 	}
 
-	private void games(GuiGraphics g) {
+	private void games(GuiGraphicsExtractor g) {
 		header(g, "Игры");
 		int top = TOP + 24;
 		Games.Invite v = Games.invite;
@@ -1476,7 +1476,7 @@ public class PhoneScreen extends Screen {
 
 	private boolean counted;
 
-	private void play(GuiGraphics g) {
+	private void play(GuiGraphicsExtractor g) {
 		if (play == null) {
 			page = Page.GAMES;
 			return;
@@ -1543,7 +1543,7 @@ public class PhoneScreen extends Screen {
 		return game;
 	}
 
-	private void blocks(GuiGraphics g) {
+	private void blocks(GuiGraphicsExtractor g) {
 		Blocks b = game();
 		g.fill(X1, TOP, X2, TOP + 18, 0xB0000000);
 		Mc.white(g, "Счёт " + b.score, X1 + 5, TOP + 6, 0);
@@ -1611,7 +1611,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Рекорды: я и люди из книжки. */
-	private void tops(GuiGraphics g, int best) {
+	private void tops(GuiGraphicsExtractor g, int best) {
 		record Row(String id, String name, int best) {
 		}
 		List<Row> l = new ArrayList<>(List.of(new Row(PhoneState.me(), "Ты", best)));
@@ -1633,7 +1633,7 @@ public class PhoneScreen extends Screen {
 
 	private static final long base = System.currentTimeMillis();
 
-	private static void draw(GuiGraphics g, Blocks.Piece p, int x, int y, int s, int tint) {
+	private static void draw(GuiGraphicsExtractor g, Blocks.Piece p, int x, int y, int s, int tint) {
 		for (int j = 0; j < p.h(); j++) for (int i = 0; i < p.w(); i++) if (p.at(i, j)) Mc.block(g, Blocks.TEX[p.color()], x + i * s, y + j * s, s, tint);
 	}
 
@@ -1676,7 +1676,7 @@ public class PhoneScreen extends Screen {
 
 	// ---------- настройки ----------
 
-	private void settings(GuiGraphics g) {
+	private void settings(GuiGraphicsExtractor g) {
 		header(g, "Опции");
 		Cfg c = Cfg.get();
 		int top = TOP + 21;
@@ -1720,7 +1720,7 @@ public class PhoneScreen extends Screen {
 		maxScroll = Math.max(0, end + scroll - B);
 	}
 
-	private void title(GuiGraphics g, String s) {
+	private void title(GuiGraphicsExtractor g, String s) {
 		Mc.text(g, s, X1 + 7, row + 4, 0xFFE8E8E8, 0, true);
 		row += 14;
 	}
@@ -1730,7 +1730,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Строка настройки: да/нет показывается переключателем. */
-	private void option(GuiGraphics g, String s, String v, boolean on, Runnable r) {
+	private void option(GuiGraphicsExtractor g, String s, String v, boolean on, Runnable r) {
 		int y = row;
 		line(g, y, 19);
 		Mc.white(g, s, X1 + 8, y + 6, 0);
@@ -1747,7 +1747,7 @@ public class PhoneScreen extends Screen {
 		row += 20;
 	}
 
-	private void slider(GuiGraphics g, String name, float v, float max, Consumer<Float> set) {
+	private void slider(GuiGraphicsExtractor g, String name, float v, float max, Consumer<Float> set) {
 		int y = row, x1 = X1 + 8, w = X2 - 8 - x1;
 		boolean h = line(g, y, 27);
 		Mc.white(g, name, x1, y + 4, 0);
@@ -1765,13 +1765,13 @@ public class PhoneScreen extends Screen {
 
 	// ---------- звонок ----------
 
-	private void ended(GuiGraphics g) {
+	private void ended(GuiGraphicsExtractor g) {
 		if (known(PhoneState.endId)) Face.head(g, PhoneState.endId, MID - 24, 70, 48, true);
 		Mc.white(g, Mc.fit(PhoneState.endName, 150), MID, 128, 1);
 		Mc.text(g, PhoneState.endText, MID, 141, GRAY, 1, true);
 	}
 
-	private void call(GuiGraphics g) {
+	private void call(GuiGraphicsExtractor g) {
 		PhoneState.Member me = PhoneState.mine(), o = PhoneState.other();
 		boolean many = PhoneState.others().size() > 1, stage = PhoneState.talking() && (CallView.hasVideo() || many) || many && !PhoneState.ringing();
 		int low = B - (stage ? 58 : 0);
@@ -1863,7 +1863,7 @@ public class PhoneScreen extends Screen {
 	}
 
 	/** Полоска под микрофоном: слышно ли меня. */
-	private static void level(GuiGraphics g, PhoneState.Member me, int x, int y) {
+	private static void level(GuiGraphicsExtractor g, PhoneState.Member me, int x, int y) {
 		g.fill(x, y, x + 24, y + 2, 0xFF000000);
 		if (PhoneState.talking() && !me.muted) g.fill(x, y, x + Math.round(24 * Voice.level), y + 2, LIME);
 	}
@@ -1976,12 +1976,12 @@ public class PhoneScreen extends Screen {
 		int c = e.key();
 		if (page == Page.PLAY && play != null && free() && !play.over && play.key(c)) return true;
 		if (typing()) {
-			if (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_KP_ENTER) {
+			if (c == InputConstants.KEY_RETURN || c == InputConstants.KEY_NUMPADENTER) {
 				if (page == Page.ADD) ask();
 				else if (page == Page.CHAT) sendDraft();
 				return true;
 			}
-			if (c == GLFW.GLFW_KEY_BACKSPACE) {
+			if (c == InputConstants.KEY_BACKSPACE) {
 				String t = input();
 				if (!t.isEmpty()) {
 					int n = t.offsetByCodePoints(t.length(), -1);
@@ -1997,11 +1997,11 @@ public class PhoneScreen extends Screen {
 		} else if (PhoneClient.open.matches(e)) {
 			onClose();
 			return true;
-		} else if (page == Page.CAMERA && free() && (c == GLFW.GLFW_KEY_ENTER || c == GLFW.GLFW_KEY_SPACE)) {
+		} else if (page == Page.CAMERA && free() && (c == InputConstants.KEY_RETURN || c == InputConstants.KEY_SPACE)) {
 			snap();
 			return true;
 		}
-		if (c == GLFW.GLFW_KEY_ESCAPE && free() && parent() != null) {
+		if (c == InputConstants.KEY_ESCAPE && free() && parent() != null) {
 			back();
 			return true;
 		}

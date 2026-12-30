@@ -411,7 +411,7 @@ public final class PhoneState {
 			c.myRead = m.id;
 			return;
 		}
-		if (Minecraft.getInstance().screen instanceof PhoneScreen ps && ps.watching(peer)) {
+		if (Minecraft.getInstance().gui.screen() instanceof PhoneScreen ps && ps.watching(peer)) {
 			markRead(peer);
 			Snd.play("message", 0.35f * Cfg.get().ringVolume);
 			return;

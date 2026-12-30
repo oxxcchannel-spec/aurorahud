@@ -42,7 +42,7 @@ public final class Hand {
 	}
 
 	private static boolean gui() {
-		return System.nanoTime() - guiAt < 250_000_000L && Minecraft.getInstance().screen instanceof PhoneScreen;
+		return System.nanoTime() - guiAt < 250_000_000L && Minecraft.getInstance().gui.screen() instanceof PhoneScreen;
 	}
 
 	private static boolean mini() {

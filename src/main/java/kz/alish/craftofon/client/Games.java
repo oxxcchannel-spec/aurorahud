@@ -1,9 +1,9 @@
 package kz.alish.craftofon.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.craftofon.net.Keys;
 import kz.alish.craftofon.render.Mc;
-import net.minecraft.client.gui.GuiGraphics;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -25,7 +25,7 @@ public final class Games {
 		/** Игра ждёт первого нажатия. */
 		public boolean ready = true;
 
-		abstract void draw(GuiGraphics g, int mx, int my);
+		abstract void draw(GuiGraphicsExtractor g, int mx, int my);
 
 		void press(int x, int y, boolean right) {
 		}
@@ -51,10 +51,10 @@ public final class Games {
 	/** 0 — вверх, 1 — вправо, 2 — вниз, 3 — влево, −1 — другая клавиша. */
 	private static int dir(int k) {
 		return switch (k) {
-			case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> 0;
-			case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> 1;
-			case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> 2;
-			case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A -> 3;
+			case InputConstants.KEY_UP, InputConstants.KEY_W -> 0;
+			case InputConstants.KEY_RIGHT, InputConstants.KEY_D -> 1;
+			case InputConstants.KEY_DOWN, InputConstants.KEY_S -> 2;
+			case InputConstants.KEY_LEFT, InputConstants.KEY_A -> 3;
 			default -> -1;
 		};
 	}
@@ -117,7 +117,7 @@ public final class Games {
 		}
 
 		@Override
-		void draw(GuiGraphics g, int mx, int my) {
+		void draw(GuiGraphicsExtractor g, int mx, int my) {
 			long now = System.currentTimeMillis();
 			if (ready) next = now;
 			for (int i = 0; i < 3 && !over && !ready && now >= next; i++) {
@@ -245,7 +245,7 @@ public final class Games {
 		}
 
 		@Override
-		void draw(GuiGraphics g, int mx, int my) {
+		void draw(GuiGraphicsExtractor g, int mx, int my) {
 			int s = 38, ox = 6, oy = 14;
 			g.fill(ox - 3, oy - 3, ox + s * 4 + 3, oy + s * 4 + 3, 0xFF2A1E12);
 			for (int i = 0; i < 16; i++) g.fill(ox + i % 4 * s + 1, oy + i / 4 * s + 1, ox + i % 4 * s + s - 1, oy + i / 4 * s + s - 1, 0xFF4A3826);
@@ -322,7 +322,7 @@ public final class Games {
 		}
 
 		@Override
-		void draw(GuiGraphics g, int mx, int my) {
+		void draw(GuiGraphicsExtractor g, int mx, int my) {
 			long now = System.nanoTime();
 			float dt = Math.min(0.1f, (now - last) / 1e9f);
 			last = now;
@@ -377,7 +377,7 @@ public final class Games {
 
 		@Override
 		boolean key(int k) {
-			if (k != GLFW.GLFW_KEY_SPACE && dir(k) != 0) return false;
+			if (k != InputConstants.KEY_SPACE && dir(k) != 0) return false;
 			flap();
 			return true;
 		}
@@ -467,7 +467,7 @@ public final class Games {
 		}
 
 		@Override
-		void draw(GuiGraphics g, int mx, int my) {
+		void draw(GuiGraphicsExtractor g, int mx, int my) {
 			int[] col = {0, 0xFF55AAFF, 0xFF55FF55, 0xFFFF5555, 0xFFCC66FF, 0xFFFFAA00, 0xFF55FFFF, 0xFFFFFFFF, 0xFFAAAAAA};
 			int left = BOMBS;
 			for (int i = 0; i < CW * CH; i++) {
@@ -564,7 +564,7 @@ public final class Games {
 		}
 
 		@Override
-		void draw(GuiGraphics g, int mx, int my) {
+		void draw(GuiGraphicsExtractor g, int mx, int my) {
 			int s = 22, ox = 5, oy = 42;
 			String t = !note.isEmpty() ? note : !on ? "Жду согласия…" : mine() ? "Твой ход" : peer == null ? "Думаю…" : "Ходит " + PhoneState.nameOf(peer);
 			Mc.text(g, Mc.fit(t, 150), W / 2, 8, mine() ? 0xFF55FF55 : 0xFFFFFF55, 1, true);
@@ -590,7 +590,7 @@ public final class Games {
 			return false;
 		}
 
-		private static void disc(GuiGraphics g, int v, int x, int y, int tint) {
+		private static void disc(GuiGraphicsExtractor g, int v, int x, int y, int tint) {
 			Mc.block(g, v == 1 ? "redstone_block" : "gold_block", x, y, 18, tint);
 		}
 

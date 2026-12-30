@@ -1,6 +1,6 @@
 package kz.alish.craftofon.render;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,7 +52,7 @@ public final class Icon {
 	private Icon() {
 	}
 
-	private static void put(GuiGraphics g, String[] r, int x, int y, int k, int c) {
+	private static void put(GuiGraphicsExtractor g, String[] r, int x, int y, int k, int c) {
 		for (int j = 0; j < r.length; j++) {
 			String s = r[j];
 			for (int i = 0; i < s.length(); ) {
@@ -69,7 +69,7 @@ public final class Icon {
 	}
 
 	/** Значок серединой в (cx, cy), k — во сколько раз крупнее, с тенью, как у шрифта игры. */
-	public static void draw(GuiGraphics g, String name, int cx, int cy, int k, int color) {
+	public static void draw(GuiGraphicsExtractor g, String name, int cx, int cy, int k, int color) {
 		String[] r = ALL.get(name);
 		int w = 0;
 		for (String s : r) w = Math.max(w, s.length());
@@ -79,7 +79,7 @@ public final class Icon {
 	}
 
 	/** Перечёркнутый значок: выключено. */
-	public static void off(GuiGraphics g, String name, int cx, int cy, int color) {
+	public static void off(GuiGraphicsExtractor g, String name, int cx, int cy, int color) {
 		draw(g, name, cx, cy, 1, color);
 		for (int i = -6; i <= 6; i++) {
 			g.fill(cx + i, cy + i, cx + i + 2, cy + i + 1, 0xFF000000);

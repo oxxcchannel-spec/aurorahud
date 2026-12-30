@@ -6,8 +6,8 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import kz.alish.craftofon.render.Mc;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -51,7 +51,7 @@ public final class Face {
 	}
 
 	/** Голова в рамке, как ячейка инвентаря. */
-	public static void head(GuiGraphics g, String id, int x, int y, int size, boolean dim) {
+	public static void head(GuiGraphicsExtractor g, String id, int x, int y, int size, boolean dim) {
 		g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF000000);
 		PhoneState.Group gr = PhoneState.GROUPS.get(id);
 		if (gr != null) {
@@ -64,7 +64,7 @@ public final class Face {
 		face(g, id, x, y, size, dim);
 	}
 
-	private static void face(GuiGraphics g, String id, int x, int y, int size, boolean dim) {
+	private static void face(GuiGraphicsExtractor g, String id, int x, int y, int size, boolean dim) {
 		PhoneState.Contact c = PhoneState.CONTACTS.get(id);
 		if (c == null) for (PhoneState.Blocked b : PhoneState.BLOCKED) if (b.c().id.equals(id)) c = b.c();
 		Minecraft mc = Minecraft.getInstance();
@@ -73,6 +73,6 @@ public final class Face {
 			Mc.block(g, id.equals(PhoneState.HELPER) ? "note_block" : "stone", x, y, size, 0xFFFFFFFF);
 			return;
 		}
-		PlayerFaceRenderer.draw(g, me ? mc.player.getSkin() : skin(c), x, y, size, dim ? 0xFF707070 : 0xFFFFFFFF);
+		PlayerFaceExtractor.draw(g, me ? mc.player.getSkin() : skin(c), x, y, size, dim ? 0xFF707070 : 0xFFFFFFFF);
 	}
 }

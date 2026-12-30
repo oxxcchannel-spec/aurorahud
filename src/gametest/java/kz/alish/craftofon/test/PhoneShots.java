@@ -1,5 +1,6 @@
 package kz.alish.craftofon.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import kz.alish.craftofon.Pkt;
 import kz.alish.craftofon.client.*;
 import kz.alish.craftofon.net.PhoneNet;
@@ -8,7 +9,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
-import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.util.List;
@@ -102,7 +102,7 @@ public class PhoneShots implements FabricClientGameTest {
 	private void screen(String page, String who) {
 		c.runOnClient(mc -> {
 			PhoneScreen.go(page, who);
-			mc.setScreen(new PhoneScreen());
+			mc.gui.setScreen(new PhoneScreen());
 		});
 		c.waitTicks(14);
 	}
@@ -112,13 +112,13 @@ public class PhoneShots implements FabricClientGameTest {
 	}
 
 	private void mouse(int x, int y) {
-		double[] a = c.computeOnClient(mc -> ((PhoneScreen) mc.screen).at(x, y));
+		double[] a = c.computeOnClient(mc -> ((PhoneScreen) mc.gui.screen()).at(x, y));
 		c.getInput().setCursorPos(a[0], a[1]);
 		c.waitTicks(1);
 	}
 
 	private void close() {
-		c.runOnClient(mc -> mc.setScreen(null));
+		c.runOnClient(mc -> mc.gui.setScreen(null));
 		c.waitTicks(6);
 	}
 
@@ -226,12 +226,12 @@ public class PhoneShots implements FabricClientGameTest {
 	private void run() throws Exception {
 		String helper = PhoneState.HELPER, me = PhoneState.me();
 		Friend f = new Friend("Sasasako");
-		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.getInput().pressKey(InputConstants.KEY_I);
 		c.waitTicks(15);
-		check("клавиша I открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().screen instanceof PhoneScreen));
+		check("клавиша I открывает телефон", cl(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof PhoneScreen));
 		shot("p01_home");
 		close();
-		c.runOnClient(mc -> mc.setScreen(new PhoneScreen()));
+		c.runOnClient(mc -> mc.gui.setScreen(new PhoneScreen()));
 		c.waitTicks(2);
 		c.takeScreenshot("p00_rise");
 		close();
@@ -276,7 +276,7 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p03_selfie");
 		c.runOnClient(mc -> Fx.pose = 2);
 		c.waitTicks(10);
-		c.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+		c.getInput().pressKey(InputConstants.KEY_SPACE);
 		check("селфи в альбоме", soon(() -> Album.list().size() == 1));
 		c.waitTicks(10);
 		shot("p03b_photo");
@@ -341,7 +341,7 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p03c_pick");
 		screen("CHAT", a);
 		c.getInput().typeChars("Привет, го на базу?");
-		c.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		c.getInput().pressKey(InputConstants.KEY_RETURN);
 		c.waitTicks(8);
 		check("сообщение дошло", f.last("msg") != null && Pkt.s(f.last("msg").o(), "text").equals("Привет, го на базу?"));
 		f.run(() -> f.n.text(me, "Иду! Я нашёл алмазы"));
@@ -372,30 +372,30 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("p05v_voice");
 		// кружок
 		c.runOnClient(mc -> {
-			((PhoneScreen) mc.screen).clip("start");
+			((PhoneScreen) mc.gui.screen()).clip("start");
 		});
 		c.waitTicks(3);
-		check("телефон убран, запись идёт", cl(() -> net.minecraft.client.Minecraft.getInstance().screen == null && Cam.clipping()));
+		check("телефон убран, запись идёт", cl(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() == null && Cam.clipping()));
 		c.runOnClient(mc -> Fx.mask = 1);
 		double x0 = c.computeOnClient(mc -> mc.player.getZ());
-		c.getInput().holdKey(GLFW.GLFW_KEY_W);
+		c.getInput().holdKey(InputConstants.KEY_W);
 		c.waitTicks(20);
 		shot("p41_clip_walk");
-		c.getInput().releaseKey(GLFW.GLFW_KEY_W);
+		c.getInput().releaseKey(InputConstants.KEY_W);
 		double x1 = c.computeOnClient(mc -> mc.player.getZ());
 		check("во время кружка можно идти: " + (x1 - x0), Math.abs(x1 - x0) > 1);
-		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.getInput().pressKey(InputConstants.KEY_I);
 		c.waitTicks(16);
 		shot("p41_clip_rec");
-		c.getInput().holdKey(GLFW.GLFW_KEY_S);
+		c.getInput().holdKey(InputConstants.KEY_S);
 		c.waitTicks(20);
-		c.getInput().releaseKey(GLFW.GLFW_KEY_S);
+		c.getInput().releaseKey(InputConstants.KEY_S);
 		check("и с открытым телефоном тоже", Math.abs(c.computeOnClient(mc -> mc.player.getZ()) - x1) > 0.7);
-		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.getInput().pressKey(InputConstants.KEY_I);
 		c.waitTicks(6);
-		c.getInput().holdKey(GLFW.GLFW_KEY_ENTER);
+		c.getInput().holdKey(InputConstants.KEY_RETURN);
 		c.waitTicks(4);
-		c.getInput().releaseKey(GLFW.GLFW_KEY_ENTER);
+		c.getInput().releaseKey(InputConstants.KEY_RETURN);
 		c.waitTicks(3);
 		check("после кружка маска снята", Fx.mask == 0 && !Cam.clipping());
 		screen("CHAT", a);
@@ -407,7 +407,7 @@ public class PhoneShots implements FabricClientGameTest {
 		check("кружок от друга", soon(() -> PhoneState.CHATS.get(a).msgs.getLast().type().equals("clip") && PhoneState.CHATS.get(a).msgs.getLast().from().equals(a)));
 		c.waitTicks(10);
 		shot("p42_clip_chat");
-		c.runOnClient(mc -> ((PhoneScreen) mc.screen).clip("play"));
+		c.runOnClient(mc -> ((PhoneScreen) mc.gui.screen()).clip("play"));
 		c.waitTicks(20);
 		shot("p43_clip_play");
 		screen("CHATS", null);
@@ -465,19 +465,19 @@ public class PhoneShots implements FabricClientGameTest {
 		shot("g1_games");
 		c.runOnClient(mc -> PhoneScreen.test(new Games.Snake(), "snake"));
 		screen("PLAY", null);
-		c.getInput().pressKey(GLFW.GLFW_KEY_UP);
+		c.getInput().pressKey(InputConstants.KEY_UP);
 		c.waitTicks(8);
 		shot("g2_snake");
 		c.waitTicks(50);
 		shot("g2_snake_over");
 		Games.Game mg = c.computeOnClient(mc -> PhoneScreen.test(new Games.Merge(), "merge"));
-		for (int i = 0; i < 60; i++) c.getInput().pressKey(new int[]{GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_DOWN}[i % 4]);
+		for (int i = 0; i < 60; i++) c.getInput().pressKey(new int[]{InputConstants.KEY_LEFT, InputConstants.KEY_DOWN, InputConstants.KEY_RIGHT, InputConstants.KEY_DOWN}[i % 4]);
 		c.waitTicks(4);
 		shot("g3_merge");
 		check("2048 считает: " + mg.score, mg.score > 50);
 		c.runOnClient(mc -> PhoneScreen.test(new Games.Chicken(), "chicken"));
 		for (int i = 0; i < 4; i++) {
-			c.getInput().pressKey(GLFW.GLFW_KEY_SPACE);
+			c.getInput().pressKey(InputConstants.KEY_SPACE);
 			c.waitTicks(13);
 		}
 		shot("g4_chicken");
@@ -601,7 +601,7 @@ public class PhoneShots implements FabricClientGameTest {
 		check("звучит мелодия", soon(() -> Snd.current().startsWith("ring")));
 		c.waitTicks(10);
 		shot("p08_ring_hud");
-		c.getInput().pressKey(GLFW.GLFW_KEY_I);
+		c.getInput().pressKey(InputConstants.KEY_I);
 		c.waitTicks(14);
 		shot("p09_ring_phone");
 		c.runOnClient(mc -> PhoneState.accept(true));
@@ -668,7 +668,7 @@ public class PhoneShots implements FabricClientGameTest {
 		screen("BOOK", null);
 		shot("p12_back_camera");
 		c.runOnClient(mc -> {
-			mc.setScreen(null);
+			mc.gui.setScreen(null);
 			PhoneState.state(0, false);
 			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		});

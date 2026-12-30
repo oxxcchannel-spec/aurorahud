@@ -3,7 +3,7 @@ package kz.alish.craftofon.client;
 import kz.alish.craftofon.render.Icon;
 import kz.alish.craftofon.render.Mc;
 import kz.alish.craftofon.voice.Voice;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.util.List;
 
@@ -16,7 +16,7 @@ final class CallView {
 		return PhoneState.call != null && PhoneState.call.members.stream().anyMatch(m -> m.video != 0);
 	}
 
-	static void tile(GuiGraphics g, PhoneState.Member m, int x, int y, int w, int h, boolean label) {
+	static void tile(GuiGraphicsExtractor g, PhoneState.Member m, int x, int y, int w, int h, boolean label) {
 		if (m.video != 0 && m.in) {
 			g.fill(x, y, x + w, y + h, 0xFF000000);
 			Cam.Tex t = Cam.get("frame" + m.id);
@@ -36,7 +36,7 @@ final class CallView {
 		} else if (m.muted && w > 60) Icon.off(g, "mic", x + 10, y + h - 10, 0xFFFFFFFF);
 	}
 
-	static void stage(GuiGraphics g, int x, int y, int w, int h) {
+	static void stage(GuiGraphicsExtractor g, int x, int y, int w, int h) {
 		List<PhoneState.Member> o = PhoneState.others();
 		int n = o.size(), cols = n < 3 ? 1 : 2, rows = (n + cols - 1) / cols;
 		for (int i = 0; i < n; i++) {

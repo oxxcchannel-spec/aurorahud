@@ -3,9 +3,9 @@ package kz.alish.craftofon.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import kz.alish.craftofon.Craftofon;
 import kz.alish.craftofon.Pkt;
 import kz.alish.craftofon.net.Clip;
@@ -277,7 +277,7 @@ public final class Cam {
 	/** Снять главный экран в размере w×h; done — в отдельном потоке. */
 	private static void grab(int w, int h, Consumer<int[]> done) {
 		Minecraft mc = Minecraft.getInstance();
-		RenderTarget main = mc.getMainRenderTarget();
+		RenderTarget main = mc.gameRenderer.mainRenderTarget();
 		if (main.getColorTexture() == null) return;
 		RenderTarget t = TARGETS.computeIfAbsent(w * 10000 + h, k -> new TextureTarget("craftofon " + w, w, h, false));
 		BUSY.incrementAndGet();
