@@ -214,7 +214,7 @@ public class ShotsTest implements FabricClientGameTest {
 			});
 			w.getServer().runCommand("time set 1500");
 			c.waitTicks(20);
-			c.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));
+			c.runOnClient(mc -> mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), false));
 			c.waitTicks(3);
 			shot(c, "swing");
 

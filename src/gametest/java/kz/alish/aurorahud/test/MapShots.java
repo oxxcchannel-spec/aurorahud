@@ -21,7 +21,7 @@ public class MapShots implements FabricClientGameTest {
 		c.runOnClient(mc -> kz.alish.aurorahud.map.MapScanner.settings.enabled.set(false));
 		w.getServer().runOnServer(s -> {
 			var lv = s.overworld();
-			BlockState[] top = {Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState()};
+			BlockState[] top = {Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.BRICKS.defaultBlockState()};
 			for (int x = -56; x < 56; x++) for (int z = -56; z < 56; z++) {
 				int h = (int) (6 + 4 * Math.sin((x + n * 37) / (5.0 + n)) + 4 * Math.cos((z - n * 53) / (6.0 - n)));
 				for (int y = 0; y < 16; y++) {

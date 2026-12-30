@@ -96,7 +96,7 @@ public class MenuShots implements FabricClientGameTest {
 			}));
 			c.setScreen(() -> null);
 			c.waitTicks(3);
-			c.getInput().pressKey(org.lwjgl.glfw.InputConstants.KEY_U);
+			c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_U);
 			c.waitTicks(5);
 			check("U открывает звуки", c.computeOnClient(mc -> mc.gui.screen() instanceof SoundboardScreen));
 
@@ -153,7 +153,7 @@ public class MenuShots implements FabricClientGameTest {
 			});
 			c.setScreen(SoundboardScreen::new);
 			c.waitTicks(10);
-			c.getInput().pressKey(org.lwjgl.glfw.InputConstants.KEY_1);
+			c.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_1);
 			c.waitTicks(6);
 			check("клавиша 1 играет избранное: " + VoiceFx.playingName, l.getFirst().name().equals(VoiceFx.playingName));
 			c.takeScreenshot("z2_favorites");
