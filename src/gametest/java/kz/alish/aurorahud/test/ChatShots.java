@@ -299,6 +299,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 170));
 			c.waitTicks(30);
 			c.takeScreenshot("c18_turned");
+			check("развернулся — панель снова впереди", c.computeOnClient(mc -> fp.pos().subtract(mc.player.getEyePosition()).multiply(1, 0, 1).normalize().dot(mc.player.getLookAngle())) > 0.9);
 			key(c, GLFW.GLFW_KEY_X);
 			key(c, GLFW.GLFW_KEY_X);
 			check("X по кругу", WorldPanels.settings.follow.e() == PanelSettings.Follow.AUTO);

@@ -203,6 +203,7 @@ public final class WorldPanels {
 
 	private static Vec3 base;
 	private static float baseYaw;
+	private static boolean catching;
 
 	/** Летят ли панели сейчас за игроком. */
 	public static boolean following(Minecraft mc) {
@@ -244,7 +245,10 @@ public final class WorldPanels {
 		Vec3 d = now.subtract(base);
 		base = now;
 		float turn = 0, off = Mth.wrapDegrees(look - baseYaw);
-		if (Math.abs(off) > 40 && held == null) turn = (off - Math.signum(off) * 40) * (float) (1 - Math.exp(-dt * 6));
+		// отвернулся сильно — панели едут следом, пока не встанут прямо перед глазами
+		if (Math.abs(off) > 50) catching = true;
+		if (Math.abs(off) < 3 || held != null) catching = false;
+		if (catching) turn = off * (float) (1 - Math.exp(-dt * 5));
 		baseYaw += turn;
 		double cos = Math.cos(Math.toRadians(turn)), sin = Math.sin(Math.toRadians(turn));
 		for (Panel p : ALL) {
