@@ -146,15 +146,20 @@ public final class Voice implements PhoneNet.Media {
 		}
 	}
 
+	private static OpusEncoder coder() throws Exception {
+		OpusEncoder e = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
+		e.setBitrate(40000);
+		e.setComplexity(8);
+		// каждый кадр несёт запасную копию предыдущего: одиночные потери не слышны
+		e.setUseInbandFEC(true);
+		e.setPacketLossPercent(10);
+		return e;
+	}
+
 	private void mic(int s) {
 		OpusEncoder enc;
 		try {
-			enc = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
-			enc.setBitrate(40000);
-			enc.setComplexity(8);
-			// каждый кадр несёт запасную копию предыдущего: одиночные потери не слышны
-			enc.setUseInbandFEC(true);
-			enc.setPacketLossPercent(10);
+			enc = coder();
 		} catch (Exception e) {
 			micError = "Не запустился кодек";
 			return;
@@ -197,7 +202,14 @@ public final class Voice implements PhoneNet.Media {
 				}
 				was = true;
 				mineAt = System.currentTimeMillis();
-				int n = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
+				int n;
+				try {
+					n = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
+				} catch (AssertionError | RuntimeException e) {
+					// кодек изредка спотыкается на странном звуке: пропускаем кадр и начинаем заново
+					enc = coder();
+					continue;
+				}
 				if (n > 1) {
 					out.accept(Arrays.copyOf(buf, n));
 					sent++;
