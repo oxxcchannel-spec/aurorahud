@@ -223,6 +223,7 @@ final class Look {
 	static TextView title(Context c, String s, float size, int color) {
 		TextView t = text(c, s, size, color);
 		t.setTypeface(pixel);
+		t.setTextSize(size * 0.86f);
 		t.setShadowLayer(0.01f, px(1.5f), px(1.5f), 0xFF000000);
 		return t;
 	}
@@ -245,6 +246,18 @@ final class Look {
 	static LinearLayout row(Context c) {
 		LinearLayout l = new LinearLayout(c);
 		l.setGravity(Gravity.CENTER_VERTICAL);
+		return l;
+	}
+
+	/** Столбик, который занимает не больше места, чем его содержимое. */
+	static LinearLayout tight(Context c) {
+		LinearLayout l = new LinearLayout(c) {
+			@Override
+			protected LayoutParams generateDefaultLayoutParams() {
+				return new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+			}
+		};
+		l.setOrientation(LinearLayout.VERTICAL);
 		return l;
 	}
 

@@ -64,11 +64,12 @@ try:
     tap('Сообщение'); adb('shell','input','text','hello_from_phone'); tap('Отправить',5); ck('ответ дошёл',until(lambda s:'hello_from_phone' in json.dumps(s.get('msg',{})),20)); time.sleep(1); shot('chat')
     adb('shell','input','keyevent','4'); time.sleep(1); 
     if find('Назад'): tap('Назад')
+    adb('shell','am','start','--ez','fake','true','-n','kz.alish.craftofon/kz.alish.craftofon.app.MainActivity'); time.sleep(1)
     # звоню я
     tap('Звонок '+PEER); time.sleep(2); shot('dial'); ck('у друга звонит',until(lambda s:s.get('call',{}).get('from') not in (None,s['me']) ,20)); peer('zero x'); peer('accept audio')
-    ck('разговор идёт',until(lambda s:s['mic'],25)); ck('таймер на экране',seen('0:*',20)); time.sleep(5); shot('talk'); say('  друг слышит кадров',peer()['voice'])
+    ck('разговор идёт',until(lambda s:s['mic'],25)); ck('таймер на экране',seen('0:*',20)); time.sleep(5); shot('talk'); s=peer(); ck('друг слышит голос: %d'%s['voice'],s['voice']>100)
     peer('video x'); time.sleep(4); shot('friend_video'); tap('Камера'); time.sleep(7); shot('both_video'); s=peer(); ck('друг видит камеру: %d'%s['frames'],s['frames']>10)
-    tap('Микрофон'); time.sleep(1); ck('друг видит «без звука»',until(lambda s:'"muted": true' in json.dumps(s['call']),10)); shot('muted'); tap('Включить звук')
+    tap('Микрофон'); time.sleep(1); ck('друг видит «без звука»',until(lambda s:'"muted": true' in json.dumps(s['call']),10)); shot('muted'); tap('Без звука')
     tap('Завершить'); ck('конец у друга',until(lambda s:not s['mic'],15)); time.sleep(1)
     # звонят мне, приложение свёрнуто и экран погашен
     adb('shell','input','keyevent','3'); time.sleep(1); adb('shell','input','keyevent','26'); time.sleep(4)
@@ -84,5 +85,6 @@ try:
 except Exception as e:
     import traceback; say(traceback.format_exc()); bad+=1
 L=adb('logcat','-d',t=60); open(OUT+'logcat.log','w').write('\n'.join(l for l in L.split('\n') if 'Craftofon' in l or 'AndroidRuntime' in l or 'craftofon' in l)[-60000:])
+nums=re.findall(r'отправлено (\d+), сыграно (\d+)',L)+re.findall(r'(видео): отправлено \d+, принято (\d+)',L); say(nums); ck('я слышу голос',any(int(b)>200 for a,b in nums if a!='видео')); ck('я вижу видео друга',any(int(b)>20 for a,b in nums if a=='видео'))
 ck('не падало','FATAL EXCEPTION' not in L)
 say('ошибок',bad)

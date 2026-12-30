@@ -50,7 +50,7 @@ public class Peer {
 			byte[] b = new byte[1000];
 			long k = 0, at = System.nanoTime();
 			while (true) try {
-				for (int i = 0; i < 960; i++, k++) s[i] = (short) (9000 * Math.sin(k * 2 * Math.PI * (300 + 200 * Math.sin(k / 9000.0)) / 48000));
+				for (int i = 0; i < 960; i++, k++) s[i] = (short) (k / 9600 % 3 == 2 ? 0 : 3000 * Math.sin(k * 0.03) + 1500 * Math.sin(k * 0.07));
 				int l = enc.encode(s, 0, 960, b, 0, 1000);
 				if (mic) n.voice(Arrays.copyOf(b, l));
 				if (mic && k / 960 % 4 == 0) {
@@ -68,7 +68,7 @@ public class Peer {
 				at += 20_000_000;
 				long w = (at - System.nanoTime()) / 1_000_000;
 				if (w > 0) Thread.sleep(w);
-			} catch (Exception e) { e.printStackTrace(); }
+			} catch (Throwable e) { e.printStackTrace(); }
 		});
 		t.setDaemon(true);
 		t.start();

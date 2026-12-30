@@ -55,6 +55,8 @@ final class Audio implements PhoneNet.Media {
 	/** Что не так со звуком; null — всё хорошо. */
 	volatile String error;
 	volatile int sent, played;
+	/** Только в отладочной сборке: вместо микрофона — ровный голос-пищалка. */
+	volatile boolean fake;
 
 	Audio(Context c, Consumer<byte[]> out) {
 		am = c.getSystemService(AudioManager.class);
@@ -161,6 +163,15 @@ final class Audio implements PhoneNet.Media {
 		t.start();
 	}
 
+	private static OpusEncoder encoder() throws Exception {
+		OpusEncoder e = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
+		e.setBitrate(40000);
+		e.setComplexity(5);
+		e.setUseInbandFEC(true);
+		e.setPacketLossPercent(10);
+		return e;
+	}
+
 	@SuppressLint("MissingPermission")
 	private void mic(int s) {
 		int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
@@ -181,24 +192,22 @@ final class Audio implements PhoneNet.Media {
 		if (aec != null) aec.setEnabled(true);
 		if (ns != null) ns.setEnabled(true);
 		try {
-			OpusEncoder enc = new OpusEncoder(RATE, 1, OpusApplication.OPUS_APPLICATION_VOIP);
-			enc.setBitrate(40000);
-			enc.setComplexity(5);
-			enc.setUseInbandFEC(true);
-			enc.setPacketLossPercent(10);
+			OpusEncoder enc = encoder();
 			Level lvl = new Level(0.4f, 8);
 			short[] pcm = new short[FRAME];
 			byte[] buf = new byte[1000];
 			boolean was = false;
+			long k = 0;
 			r.startRecording();
 			while (s == session) {
 				int n = 0;
 				while (n < FRAME && s == session) {
-					int k = r.read(pcm, n, FRAME - n);
-					if (k < 0) throw new IllegalStateException("микрофон " + k);
-					n += k;
+					int got = r.read(pcm, n, FRAME - n);
+					if (got < 0) throw new IllegalStateException("микрофон " + got);
+					n += got;
 				}
 				if (n < FRAME) break;
+				if (fake) for (int i = 0; i < FRAME; i++, k++) pcm[i] = (short) (k / 9600 % 3 == 2 ? 0 : 3000 * Math.sin(k * 0.03) + 1500 * Math.sin(k * 0.07));
 				lvl.process(pcm, FRAME, 1, true, 1);
 				if (!lvl.speech) {
 					if (was) out.accept(END);
@@ -207,7 +216,14 @@ final class Audio implements PhoneNet.Media {
 				}
 				was = true;
 				mineAt = System.currentTimeMillis();
-				int len = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
+				int len;
+				try {
+					len = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
+				} catch (Exception | AssertionError e) {
+					// кодек иногда спотыкается на странном звуке: начинаем с чистого, а не молчим до конца звонка
+					enc = encoder();
+					continue;
+				}
 				if (len > 1) {
 					out.accept(Arrays.copyOf(buf, len));
 					sent++;
@@ -243,7 +259,7 @@ final class Audio implements PhoneNet.Media {
 				if (o.next() == null) t.jitter.hungry();
 				t.dec.decode(null, 0, 0, t.pcm, 0, FRAME, false);
 			}
-		} catch (Exception e) {
+		} catch (Exception | AssertionError e) {
 			return false;
 		}
 		t.lvl.process(t.pcm, FRAME, 1, true, 1);

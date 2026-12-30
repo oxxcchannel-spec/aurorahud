@@ -94,6 +94,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 	}
 
 	private void intent(Intent i) {
+		if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) phone.audio.fake |= i.getBooleanExtra("fake", false);   // проверка без микрофона
 		if (phone.name().isEmpty()) return;
 		if (PhoneService.ANSWER.equals(i.getAction()) && phone.incoming()) accept(phone.call.video);
 		else if (phone.call != null) call();
@@ -675,7 +676,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 		}
 		for (Phone.Msg m : c.msgs) {
 			boolean my = m.from.equals(phone.me);
-			LinearLayout b = col(this);
+			LinearLayout b = tight(this);
 			b.setPadding(px(11), px(8), px(11), px(7));
 			boolean call = m.type.equals("call");
 			b.setBackground(panel(call ? 0xFF202026 : my ? 0xFF2D6B2D : PANEL, 0xFF000000));
@@ -894,7 +895,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 		if (phone.incoming()) s = c.video ? "Видеозвонок" : "Звонит тебе";
 		else if (c.started != 0) {
 			long t = (System.currentTimeMillis() - c.started) / 1000;
-			s = String.format(Locale.ROOT, "%d:%02d", t / 60, t % 60) + (c.mode == 1 ? " · напрямую" : c.mode == 2 ? " · через почту" : " · восстанавливаю связь…");
+			s = String.format(Locale.ROOT, "%d:%02d", t / 60, t % 60) + (c.mode == 1 ? " · напрямую" : c.mode == 2 ? " · запасной путь" : " · восстанавливаю связь…");
 			if (phone.audio.error != null) s += " · " + phone.audio.error;
 		} else s = c.linking ? "Соединяю…" : c.ringing ? "Звоню, у него звонит" : "Звоню…";
 		callState.setText(s);
@@ -969,7 +970,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 			if (c.video) big("video", PURPLE, "С видео", () -> accept(true));
 			big("phone", GREEN, "Ответить", () -> accept(false));
 		} else {
-			big("mic", me.muted ? RED : GRAY, me.muted ? "Включить звук" : "Микрофон", () -> phone.tell(n -> n.state(me.video, !me.muted)));
+			big("mic", me.muted ? RED : GRAY, me.muted ? "Без звука" : "Микрофон", () -> phone.tell(n -> n.state(me.video, !me.muted)));
 			big("speaker", phone.audio.loud() ? GREEN : GRAY, "Динамик", () -> {
 				phone.audio.loud(!phone.audio.loud());
 				layout = "";
