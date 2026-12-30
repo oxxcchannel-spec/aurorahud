@@ -87,7 +87,7 @@ public final class ChatText {
 			if (e != 0) b.append(e);
 			else if (fancy(c)) b.append(Normalizer.normalize(s.substring(i, i + n), Normalizer.Form.NFKC));
 			else if (c >= 0x1F130 && c <= 0x1F189) b.append((char) ('A' + (c - 0x1F130) % 32 % 26));
-			else if (!mark(c) && Character.getType(c) != Character.FORMAT && !Character.isISOControl(c) && c != 0x3164) b.appendCodePoint(c);
+			else if (!mark(c) && Character.getType(c) != Character.FORMAT && !Character.isISOControl(c) && c != 0x3164 && !(c >= 0x0F00 && c <= 0x0FFF) && !(c >= 0xA980 && c <= 0xA9DF)) b.appendCodePoint(c);
 			i += n;
 		}
 		return b.toString().strip();

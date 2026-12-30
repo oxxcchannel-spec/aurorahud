@@ -266,6 +266,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.waitTicks(30);
 			check("сразу не больше четырёх: " + WorldPanels.ALL.size(), WorldPanels.ALL.stream().filter(p -> p.question != null).count() == 4 && Questions.LIST.size() == 7);
 			c.takeScreenshot("c13_many");
+			check("четыре панели не налезают", c.computeOnClient(mc -> WorldPanels.overlaps()) == 0);
 			key(c, InputConstants.KEY_DOWN);
 			check("↓ убирает", Questions.LIST.size() == 6);
 			c.runOnClient(mc -> mc.player.setYRot(180));
@@ -335,6 +336,7 @@ public class ChatShots implements FabricClientGameTest {
 			check("флаг — один знак", ChatText.clean("🇰🇿").length() == 1 && ChatText.clean("👨‍👩‍👧").length() == 1 && ChatText.clean("👍🏽").length() == 1);
 			check("обычный текст не меняется", ChatText.clean("Привет, как дела? Қазақша №5 ёй <3 100%").equals("Привет, как дела? Қазақша №5 ёй <3 100%"));
 			c.takeScreenshot("d1_front");
+			check("панели не налезают", c.computeOnClient(mc -> WorldPanels.overlaps()) == 0);
 			for (int i = 1; i < 4; i++) {
 				int y = i * 17;
 				c.runOnClient(mc -> mc.player.setYRot(y));

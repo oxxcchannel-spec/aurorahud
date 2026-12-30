@@ -94,15 +94,20 @@ public final class WorldPanels {
 		Vec3 best = null;
 		measure(p);
 		double u = unit(d), low = settings.height.f() - 0.7 + (p.h / 2.0 + 14) * u;   // низ панели — чуть выше прицела
-		for (int n = 0; n < 21 * 12; n++) {   // от центра в стороны, не дальше края экрана; нет места — ряд выше
-			int i = n % 21, row = n / 21;
-			double r = Math.toRadians(base + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * 4);
+		double top = (mc.getWindow().getGuiScaledHeight() / 2.0 - 12 - p.h / 2.0) * u, cost = 1e9;
+		for (int row = 0; row < 16; row++) for (int i = -10; i <= 10; i++) {   // ближе к центру — лучше; справа внизу чат, туда в последнюю очередь
+			double c = Math.abs(i) * (i > 0 ? 9 : 4) + row * 5;
+			if (c >= cost || row > 0 && low + row * 0.25 > top) continue;
+			double r = Math.toRadians(base + i * 4);
 			Vec3 at = eye.add(-Math.sin(r) * d, low + row * 0.25, Math.cos(r) * d);
 			boolean free = true;
 			for (Panel o : ALL) if (o != p && o.closing == 0 && o.target != null
-					&& Math.hypot(o.target.x - at.x, o.target.z - at.z) < ((o.w + p.w) / 2.0 + 5) * u && Math.abs(o.target.y - at.y) < ((o.h + p.h) / 2.0 - 10) * u) free = false;
-			if (best == null || free) best = at;
-			if (free) break;
+					&& Math.hypot(o.target.x - at.x, o.target.z - at.z) < ((o.w + p.w) / 2.0 + 5) * u && Math.abs(o.target.y - at.y) < ((o.h + p.h) / 2.0 - 12) * u) free = false;
+			if (best == null) best = at;
+			if (free) {
+				best = at;
+				cost = c;
+			}
 		}
 		p.target = best;
 		if (p.pos == null) p.pos = best.add(0, -0.35, 0);
@@ -323,6 +328,13 @@ public final class WorldPanels {
 		return proj.at(p.sx + dx * p.k - proj.w / 2.0, p.sy + dy * p.k - proj.h / 2.0, p.depth);
 	}
 
+	/** Сколько пар панелей закрывают друг друга (для проверок). */
+	public static int overlaps() {
+		int n = 0;
+		for (Panel a : ALL) for (Panel b : ALL) if (a != b && a.seen && b.seen && Math.abs(a.sx - b.sx) < (a.w + b.w) / 2f * a.k && Math.abs(a.sy - b.sy) < ((a.h + b.h) / 2f - BAR - FOOT) * a.k) n++;
+		return n / 2;
+	}
+
 	/** Панель, которую сейчас тащат (для проверок). */
 	public static Panel held() {
 		return held;
@@ -339,9 +351,10 @@ public final class WorldPanels {
 		return k * settings.size.f();
 	}
 
-	/** Блоков в одной точке панели на расстоянии d. */
+	/** Блоков в одной точке панели на расстоянии d — по обычному обзору, без зума и бега. */
 	private static double unit(double d) {
-		return scale(d) * d / (proj == null ? 200 : proj.focal());
+		Minecraft mc = Minecraft.getInstance();
+		return scale(d) * d * Math.tan(Math.toRadians(mc.options.fov().get() / 2.0)) / (mc.getWindow().getGuiScaledHeight() / 2.0);
 	}
 
 	/** Точка под прицелом в координатах панели (от её середины). */

@@ -251,6 +251,10 @@ public final class TwitchChat {
 			g += (int) ((255 - g) * k);
 			b += (int) ((255 - b) * k);
 		}
+		// мягче: чистые красный и зелёный режут глаз
+		r = Math.min(255, r) + (255 - Math.min(255, r)) * 3 / 10;
+		g = Math.min(255, g) + (255 - Math.min(255, g)) * 3 / 10;
+		b = Math.min(255, b) + (255 - Math.min(255, b)) * 3 / 10;
 		return 0xFF000000 | Math.min(255, r) << 16 | Math.min(255, g) << 8 | Math.min(255, b);
 	}
 
