@@ -25,7 +25,7 @@ public class PortShots implements FabricClientGameTest {
 		});
 		c.waitTicks(30);
 		c.takeScreenshot("v01_title");
-		c.runOnClient(mc -> mc.gui.setScreen(new OptionsScreen(mc.gui.screen(), mc.options, false)));
+		c.runOnClient(mc -> mc.gui.setScreen(new OptionsScreen(mc.gui.screen(), mc.options)));
 		c.waitTicks(10);
 		c.takeScreenshot("v02_options");
 		c.runOnClient(mc -> mc.gui.setScreen(new TitleScreen()));
