@@ -704,6 +704,7 @@ public class PhoneShots implements FabricClientGameTest {
 			int i = 0;
 			for (String n : new String[]{"Sasasako", "Danik"}) {
 				var o = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes(n.getBytes()), n));
+				o.setId(90000 + i);
 				o.setPos(-0.6 + 2.2 * i++, -60, 3.4);
 				o.setYRot(150);
 				o.setYHeadRot(150);
