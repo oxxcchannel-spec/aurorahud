@@ -195,6 +195,7 @@ public class MainActivity extends Activity implements Phone.Watcher {
 			}
 			case "nocall" -> {
 				callId = null;
+				views.clear();
 				stopCam();
 				near(false);
 				showLocked(false);
@@ -335,12 +336,13 @@ public class MainActivity extends Activity implements Phone.Watcher {
 		for (Phone.Chat x : phone.chats.values()) unread += x.unread(phone.me);
 		for (int i = 0; i < 3; i++) {
 			int k = i;
-			TextView b = button(this, n[i] + (i == 1 && unread > 0 ? " · " + unread : ""), tab == i ? GREEN : GRAY, v -> {
+			TextView b = button(this, n[i] + (i == 1 && unread > 0 ? " " + unread : ""), tab == i ? GREEN : GRAY, v -> {
 				tab = k;
 				screen = "";
 				main();
 			});
-			b.setPadding(px(4), px(11), px(4), px(11));
+			b.setPadding(px(4), px(12), px(4), px(12));
+			b.setTextSize(13);
 			one(b);
 			bar.addView(b, lp(0, WRAP, 1, 3, 0, 3, 0));
 		}

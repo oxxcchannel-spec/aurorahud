@@ -60,7 +60,7 @@ try:
     ck('приложение на связи',seen('на связи',40)); ck('друг на связи',until(lambda s:s['online'],30))
     peer('add '+ME); ck('просьба друга пришла',seen('Принять '+PEER,40)); shot('request'); tap('Принять '+PEER)
     ck('в книжке, в игре',seen('в игре',40)); shot('book'); ck('друг видит телефон',until(lambda s:s['online2'],40))
-    peer('text Привет из игры! Как дела?'); ck('сообщение видно',seen('Недавние · 1',20)); tap('Чат '+PEER); time.sleep(1.5)
+    peer('text Привет из игры! Как дела?'); ck('сообщение видно',seen('Недавние 1',20)); tap('Чат '+PEER); time.sleep(1.5)
     tap('Сообщение'); adb('shell','input','text','hello_from_phone'); tap('Отправить',5); ck('ответ дошёл',until(lambda s:'hello_from_phone' in json.dumps(s.get('msg',{})),20)); time.sleep(1); shot('chat')
     adb('shell','input','keyevent','4'); time.sleep(1); 
     if find('Назад'): tap('Назад')
@@ -87,4 +87,11 @@ except Exception as e:
 L=adb('logcat','-d',t=60); open(OUT+'logcat.log','w').write('\n'.join(l for l in L.split('\n') if 'Craftofon' in l or 'AndroidRuntime' in l or 'craftofon' in l)[-60000:])
 nums=re.findall(r'отправлено (\d+), сыграно (\d+)',L)+re.findall(r'(видео): отправлено \d+, принято (\d+)',L); say(nums); ck('я слышу голос',any(int(b)>200 for a,b in nums if a!='видео')); ck('я вижу видео друга',any(int(b)>20 for a,b in nums if a=='видео'))
 ck('не падало','FATAL EXCEPTION' not in L)
+try:
+    import glob
+    B=sorted(glob.glob(os.environ['ANDROID_HOME']+'/build-tools/*'))[-1]
+    subprocess.run([B+'/apksigner','sign','--ks',os.path.expanduser('~/.android/debug.keystore'),'--ks-pass','pass:android','--out','/tmp/rel.apk',glob.glob('app/build/outputs/apk/release/*.apk')[0]],check=True)
+    adb('uninstall','kz.alish.craftofon'); say(adb('install','-g','/tmp/rel.apk',t=200)); adb('logcat','-c'); adb('shell','am','start','-n','kz.alish.craftofon/kz.alish.craftofon.app.MainActivity'); time.sleep(4)
+    tap('Имя'); adb('shell','input','text',ME+'r'); time.sleep(1); adb('shell','input','keyevent','4'); time.sleep(1); tap('Начать'); ck('сборка для телефона: на связи',seen('на связи',40)); tap('Видео Проверка связи'); ck('и звонит',seen('0:*',15)); time.sleep(3); shot('release'); ck('и не падает','FATAL EXCEPTION' not in adb('logcat','-d'))
+except Exception as e: ck('сборка для телефона '+repr(e),False)
 say('ошибок',bad)

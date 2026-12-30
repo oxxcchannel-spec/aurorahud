@@ -53,7 +53,7 @@ public final class Phone {
 
 		int unread(String me) {
 			int n = 0;
-			for (Msg m : msgs) if (m.id > myRead && !m.from.equals(me)) n++;
+			for (Msg m : msgs) if (m.id > myRead && !m.from.equals(me) && (!m.type.equals("call") || m.text.startsWith("missed"))) n++;
 			return n;
 		}
 	}

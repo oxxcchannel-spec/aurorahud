@@ -152,7 +152,8 @@ public class PhoneService extends Service implements Phone.Watcher {
 	private void ringing() {
 		if (ring != null) return;
 		String who = phone.nameOf(phone.call.main);
-		nm.notify(CALL, new Notification.Builder(this, "calls").setSmallIcon(R.drawable.note).setContentTitle(who).setContentText(phone.call.video ? "Видеозвонок из Майнкрафта" : "Звонок из Майнкрафта")
+		// приложение открыто — экран звонка и так перед глазами
+		if (!MainActivity.visible) nm.notify(CALL, new Notification.Builder(this, "calls").setSmallIcon(R.drawable.note).setContentTitle(who).setContentText(phone.call.video ? "Видеозвонок из Майнкрафта" : "Звонок из Майнкрафта")
 				.setCategory(Notification.CATEGORY_CALL).setOngoing(true).setColor(0xFF3CA03C).setFullScreenIntent(open("ring", null, 2), true).setContentIntent(open("ring", null, 2))
 				.addAction(new Notification.Action.Builder(null, "Отклонить", decline()).build())
 				.addAction(new Notification.Action.Builder(null, "Ответить", open(ANSWER, null, 4)).build()).build());
