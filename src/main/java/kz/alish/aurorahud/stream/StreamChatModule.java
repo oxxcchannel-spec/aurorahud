@@ -39,23 +39,26 @@ public class StreamChatModule extends HudModule {
 			new TwitchChat.Msg("kotik_mur", 0xFF7FD3FF, "во что играем сегодня?", 0, false, false, StreamFeed.Source.TWITCH, "", "", false, false, false),
 			new TwitchChat.Msg("Данияр", 0xFFFFD166, "подписался", 0, false, false, StreamFeed.Source.TIKTOK, "", "", true, false, false));
 
-	private void build(boolean edit) {
+	private void build(HudContext ctx) {
+		boolean edit = ctx.editing;
+		// на маленьком экране не занимаем больше трети высоты
+		int max = Math.max(3, Math.min(lines.i(), Math.round(ctx.screenH * 0.34f / effScale() / 10)));
 		long now = System.currentTimeMillis();
-		if (builtVersion == StreamFeed.version && builtW == wide.i() && builtLines == lines.i() && builtFont == Draw.smoothFont && builtEdit == edit && now - builtAt < 500) return;
+		if (builtVersion == StreamFeed.version && builtW == wide.i() && builtLines == max && builtFont == Draw.smoothFont && builtEdit == edit && now - builtAt < 500) return;
 		builtVersion = StreamFeed.version;
 		builtW = wide.i();
-		builtLines = lines.i();
+		builtLines = max;
 		builtFont = Draw.smoothFont;
 		builtEdit = edit;
 		builtAt = now;
 		rows.clear();
 		List<TwitchChat.Msg> src = edit && StreamFeed.LOG.isEmpty() ? DEMO : StreamFeed.LOG;
-		for (int i = src.size() - 1; i >= 0 && rows.size() < lines.i(); i--) {
+		for (int i = src.size() - 1; i >= 0 && rows.size() < max; i--) {
 			TwitchChat.Msg m = src.get(i);
 			if (!edit && hide.i() > 0 && now - m.time() > hide.i() * 1000L) break;
 			List<FormattedCharSequence> l = Draw.font().split(line(m), wide.i() - 14);
 			// длинное сообщение новее остальных — показываем с начала
-			int from = Math.min(l.size(), lines.i() - rows.size());
+			int from = Math.min(l.size(), max - rows.size());
 			boolean cut = from < l.size();
 			if (cut && !rows.isEmpty()) break;
 			for (int k = from - 1; k >= 0; k--) rows.addFirst(new Row(m, l.get(k), k == 0));
@@ -72,7 +75,7 @@ public class StreamChatModule extends HudModule {
 	public boolean isActive(HudContext ctx) {
 		if (ctx.editing) return true;
 		if (TwitchChat.settings == null || !TwitchChat.settings.chat.on()) return false;
-		build(false);
+		build(ctx);
 		return !rows.isEmpty();
 	}
 
@@ -83,13 +86,13 @@ public class StreamChatModule extends HudModule {
 
 	@Override
 	public int height(HudContext ctx) {
-		build(ctx.editing);
+		build(ctx);
 		return Math.max(1, rows.size()) * 10 + 6;
 	}
 
 	@Override
 	public void render(GuiGraphics g, HudContext ctx) {
-		build(ctx.editing);
+		build(ctx);
 		int w = width(ctx), h = height(ctx);
 		if (back.f() > 0.01f) Draw.round(g, 0, 0, w, h, 6, Colors.withAlpha(0x120A1E, Math.round(back.f() * 255)));
 		long now = System.currentTimeMillis();

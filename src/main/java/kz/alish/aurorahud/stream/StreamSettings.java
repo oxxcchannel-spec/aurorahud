@@ -40,7 +40,7 @@ public final class StreamSettings extends SettingsGroup {
 	public final BoolSetting commands = add(new BoolSetting("viewer_commands", "Команды зрителей: !снег !салют !сердечки !тотем", true)
 			.hint("Зрители пишут команду в чат — у тебя в игре появляется эффект (видишь только ты и стрим, на сервер не влияет)."));
 	public final IntSetting commandCooldown = add(new IntSetting("command_cooldown", "Пауза между одинаковыми командами", 30, 5, 300).suffix(" с").showIf(commands::on));
-	public final EnumSetting<Side> side = add(new EnumSetting<>("side", "С какой стороны вопросы", Side.RIGHT).showIf(chat::on));
+	public final EnumSetting<Side> side = add(new EnumSetting<>("question_side", "С какой стороны вопросы", Side.LEFT).showIf(chat::on));
 	public final IntSetting count = add(new IntSetting("count", "Сколько обычных сообщений в мире", 4, 1, 8).showIf(() -> chat.on() && world.on()));
 	public final IntSetting seconds = add(new IntSetting("seconds", "Сколько секунд они висят", 14, 4, 60).suffix(" с").showIf(() -> chat.on() && world.on()));
 	public final FloatSetting scale = add(new FloatSetting("scale", "Размер карточек в мире", 1f, 0.6f, 1.8f, 0.05f).percent().showIf(chat::on));

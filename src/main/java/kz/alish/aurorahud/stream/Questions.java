@@ -228,8 +228,8 @@ public final class Questions {
 		for (String l : ans) w = Math.max(w, Draw.width(l) + 26);
 		w = Math.max(w, Math.round(Draw.width(hints) * 0.75f) + 16);
 		int h = 20 + lines.size() * 10 + (ans.isEmpty() ? 0 : ans.size() * 10 + 9) + 4;
-		int full = h + (hints.isEmpty() ? 0 : 11);
-		float k = a[2];
+		int full = h + (hints.isEmpty() ? 0 : 13);
+		float k = Math.min(a[2], g.guiWidth() * 0.36f / w);
 		// карточка не уезжает за край экрана, даже если смотришь вниз или вверх
 		float x = Math.max(4, Math.min(g.guiWidth() - w * k - 4, a[0] - w * k / 2)), y = Math.max(30, Math.min(g.guiHeight() - 52 - full * k, a[1] - h * k));
 		float in = Math.min(1f, (System.currentTimeMillis() - q.born) / 220f);
@@ -265,7 +265,11 @@ public final class Questions {
 				ly += 10;
 			}
 		}
-		if (!hints.isEmpty()) Draw.textScaled(g, hints, w / 2f, h + 3, 0.75f, 0xFFE4DBF5, true);
+		if (!hints.isEmpty()) {
+			int hw = Math.round(Draw.width(hints) * 0.75f / 2) + 6;
+			Draw.round(g, w / 2 - hw, h + 2, w / 2 + hw, h + 12, 5, 0xB0140C22);
+			Draw.textScaled(g, hints, w / 2f, h + 4, 0.75f, 0xFFE4DBF5, true);
+		}
 		g.pose().popMatrix();
 		Draw.alpha = 1f;
 	}

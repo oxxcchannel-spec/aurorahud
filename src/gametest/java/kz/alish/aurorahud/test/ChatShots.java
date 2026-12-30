@@ -138,6 +138,7 @@ public class ChatShots implements FabricClientGameTest {
 		c.runOnClient(mc -> {
 			TikTokChat.address = tt.url();
 			TwitchChat.address = irc.url();
+			TwitchChat.settings.channel.set("");
 			mc.options.guiScale().set(2);
 			mc.options.renderDistance().set(3);
 			mc.options.framerateLimit().set(30);
@@ -145,6 +146,7 @@ public class ChatShots implements FabricClientGameTest {
 			mc.reloadResourcePacks();
 		});
 		c.waitTicks(80);
+		c.runOnClient(mc -> TwitchChat.settings.channel.set("finioxx"));
 		String[] yes = {"как дела", "привет как тебя зовут", "а во что играешь", "лол?", "ты откуда", "играешь ли ты в бедварс"}, no = {"красавчик", "топ стрим", "привет финик", "???", "что"};
 		for (String s : yes) check("вопрос: " + s, StreamFeed.isAsk(s));
 		for (String s : no) check("не вопрос: " + s, !StreamFeed.isAsk(s));
