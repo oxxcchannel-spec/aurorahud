@@ -52,7 +52,7 @@ public final class Face {
 
 	/** Голова в рамке, как ячейка инвентаря. */
 	public static void head(GuiGraphicsExtractor g, String id, int x, int y, int size, boolean dim) {
-		g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0xFF000000);
+		g.fill(x - 1, y - 1, x + size + 1, y + size + 1, 0x70000000);
 		PhoneState.Group gr = PhoneState.GROUPS.get(id);
 		if (gr != null) {
 			// группа: лица первых четырёх

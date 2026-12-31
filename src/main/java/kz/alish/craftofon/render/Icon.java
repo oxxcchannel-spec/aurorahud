@@ -46,6 +46,9 @@ public final class Icon {
 		add("play", "XX......./XXXX...../XXXXXX.../XXXXXXXX./XXXXXX.../XXXX...../XX.......");
 		add("stop", "XXXXXXX/XXXXXXX/XXXXXXX/XXXXXXX/XXXXXXX/XXXXXXX/XXXXXXX");
 		add("x", "XX.....XX/XXX...XXX/.XXX.XXX./..XXXXX../...XXX.../..XXXXX../.XXX.XXX./XXX...XXX/XX.....XX");
+		add("bell", "....XXX..../...XXXXX.../..XXXXXXX../..XXXXXXX../..XXXXXXX../.XXXXXXXXX./XXXXXXXXXXX/.........../....XXX....");
+		add("paint", "...XXXXX.../.XXXXXXXXX./XX..XX..XXX/XX..XX..XXX/XXXXXXXXXXX/XX..XXXXXX./XX..XX...../XXXXXX.XX../.XXXXXXXX../...XXXXX...");
+		add("size", "XXXX...XXXX/XX.......XX/X.........X/X....X....X/....XXX..../X....X....X/X.........X/XX.......XX/XXXX...XXXX");
 		add("ok", "........XX/.......XXX/......XXX./XX...XXX../XXX.XXX.../.XXXXX..../..XXX...../...X......");
 	}
 

@@ -48,7 +48,7 @@ final class CallView {
 		if (m.video == 0) return;
 		g.nextStratum();
 		int sw = w * 2 / 7, sh = sw * 4 / 3, sx = x + w - sw - 4, sy = y + 4;
-		g.fill(sx - 1, sy - 1, sx + sw + 1, sy + sh + 1, 0xFFFFFFFF);
+		Mc.rr(g, sx - 2, sy - 2, sx + sw + 2, sy + sh + 2, 3, 0xFFFFFFFF);
 		tile(g, m, sx, sy, sw, sh, false);
 		g.nextStratum();
 	}

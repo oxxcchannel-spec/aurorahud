@@ -77,7 +77,7 @@ final class PhoneHud {
 			s = "↑↗→↘↓↙←↖".charAt(Math.floorMod(Math.round((float) turn / 45), 8)) + " " + m.who() + ": " + Math.round(d) + " м";
 		}
 		int w = Mc.width(s) + 24;
-		g.fill(cx - w / 2, y, cx + w / 2, y + 18, 0x90000000);
+		Mc.rr(g, cx - w / 2 - 2, y, cx + w / 2 + 2, y + 18, 6, 0xA0101018);
 		Mc.item(g, "compass", cx - w / 2 + 1, y + 1);
 		Mc.white(g, s, cx - w / 2 + 20, y + 5, 0);
 	}
@@ -91,16 +91,17 @@ final class PhoneHud {
 			return;
 		}
 		int bw = Math.max(60, Math.min(72, h / 5)), bh = bw * 17 / 10, x = 14 + bw / 5, y = h - bh - 34, foot = 26;
-		Mc.panel(g, x, y, x + bw, y + bh);
-		Mc.inset(g, x + 6, y + 6, x + bw - 6, y + bh - foot, 0xFF000000);
+		Mc.grad(g, x, y, x + bw, y + bh, 8, Mc.shade(Look.body(), 0.1f), Mc.shade(Look.body(), -0.12f));
+		Mc.ring(g, x, y, x + bw, y + bh, 8, Mc.shade(Look.body(), 0.4f));
+		g.fill(x + 5, y + 5, x + bw - 5, y + bh - foot + 1, 0xFF08080B);
 		if (PhoneState.talking()) CallView.stage(g, x + 6, y + 6, bw - 12, bh - foot - 6);
 		else {
 			PhoneScreen.wall(g, x + 6, y + 6, x + bw - 6, y + bh - foot);
 			Face.head(g, PhoneState.other().id, x + bw / 2 - 16, y + (bh - foot) / 2 - 12, 32, false);
 		}
 		g.nextStratum();
-		Mc.text(g, Mc.fit(PhoneState.title(), bw - 10), x + bw / 2, y + bh - 22, 0xFF404040, 1, false);
-		Mc.text(g, Mc.fit(PhoneState.status() + " [" + key + "]", bw - 8), x + bw / 2, y + bh - 12, 0xFF1E7A1E, 1, false);
+		Mc.text(g, Mc.fit(PhoneState.title(), bw - 10), x + bw / 2, y + bh - 22, Look.ink(), 1, false);
+		Mc.text(g, Mc.fit(PhoneState.status() + " [" + key + "]", bw - 8), x + bw / 2, y + bh - 12, Look.ink() == 0xFFFFFFFF ? 0xFF7DF59A : 0xFF1E7A1E, 1, false);
 		if (PhoneState.mine().muted) {
 			Mc.item(g, "goat_horn", x + 7, y + 7);
 			g.nextStratum();

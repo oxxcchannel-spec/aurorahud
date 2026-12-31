@@ -433,6 +433,39 @@ public class PhoneShots implements FabricClientGameTest {
 		noise();
 		screen("SETTINGS", null);
 		shot("p06_settings");
+		// новый вид: шторка, живые обои, цвета корпуса и темы
+		screen("HOME", null);
+		mouse(40, 11);
+		c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		c.waitTicks(3);
+		shot("n0_quick");
+		boolean was = cl(() -> Cfg.get().silent);
+		mouse(30, 45);
+		c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		c.waitTicks(2);
+		check("шторка: без звука переключается", cl(() -> Cfg.get().silent) != was);
+		c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		c.waitTicks(2);
+		c.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		c.waitTicks(3);
+		check("Esc закрывает только шторку", cl(() -> net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof PhoneScreen));
+		for (int i = 0; i < 8; i++) {
+			int n = i;
+			c.runOnClient(mc -> {
+				Cfg.get().wallpaper = n;
+				Cfg.get().body = n % 6;
+				Cfg.get().theme = n % 6;
+				mc.gui.setScreen(null);
+				mc.gui.setScreen(new PhoneScreen());
+			});
+			c.waitTicks(14);
+			shot("n1_look" + i);
+		}
+		c.runOnClient(mc -> {
+			Cfg.get().wallpaper = 4;
+			Cfg.get().body = Cfg.get().theme = 0;
+			Cfg.get().save();
+		});
 		c.runOnClient(mc -> {
 			Cfg.get().blocks = "137 2 1100220011002200000333000000300044000000440055000000550066666600 13:0 9:4 3:7";
 			Cfg.get().best = 420;

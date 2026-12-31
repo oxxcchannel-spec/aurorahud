@@ -59,24 +59,24 @@ public final class Phone3D {
 		v(c, p, x1, y1, z2, u1, v1, k, l, 0, -1, 0);
 	}
 
-	/** Корпус: рамка, скос, боковые кнопки, камера и эмблема сзади. */
-	public static void body(PoseStack ps, SubmitNodeCollector n, int light, int h) {
+	/** Коробка со скруглёнными углами: несколько вложенных, как лесенка из точек. */
+	private static void soft(VertexConsumer c, PoseStack.Pose p, float x, float t, float z1, float z2, int k, int l) {
+		for (int[] s : new int[][]{{0, 5}, {1, 3}, {2, 2}, {3, 1}, {5, 0}}) box(c, p, -x + s[0], -t + s[1], z1, x - s[0], t - s[1], z2, 0, 0, 1, 1, k, l);
+	}
+
+	/** Корпус: скруглённая рамка, боковые кнопки, камера и эмблема сзади. */
+	public static void body(PoseStack ps, SubmitNodeCollector n, int light, int h, int color) {
 		float t = h / 2f, x = W / 2f;
 		n.submitCustomGeometry(ps, RenderTypes.entityCutout(PLAIN), (p, c) -> {
-			box(c, p, -x, -t, -DEPTH, x, t, 0, 0, 0, 1, 1, 0xFFE4E4E4, light);
-			// скос рамки, как у окон игры
-			face(c, p, -x, t - 5, x, t, 0.4f, 0, 0, 1, 0.1f, 0xFFFFFFFF, light);
-			face(c, p, -x, -t, -x + 5, t, 0.4f, 0, 0, 0.1f, 1, 0xFFFFFFFF, light);
-			face(c, p, -x, -t, x, -t + 5, 0.5f, 0, 0, 1, 0.1f, 0xFF707070, light);
-			face(c, p, x - 5, -t, x, t - 5, 0.5f, 0, 0, 0.1f, 1, 0xFF707070, light);
-			// тёмный поясок посередине боков
-			box(c, p, -x - 0.6f, -t - 0.6f, -DEPTH * 0.62f, x + 0.6f, t + 0.6f, -DEPTH * 0.38f, 0, 0, 1, 1, 0xFF5A5A62, light);
+			soft(c, p, x, t, -DEPTH, 0, color, light);
+			// блестящий поясок посередине боков
+			soft(c, p, x + 0.6f, t + 0.6f, -DEPTH * 0.62f, -DEPTH * 0.38f, Mc.shade(color, 0.35f), light);
 			// кнопки громкости и питания
-			box(c, p, x, t - 62, -17, x + 5, t - 36, -7, 0, 0, 1, 1, 0xFF9A9AA2, light);
-			box(c, p, -x - 5, t - 50, -17, -x, t - 34, -7, 0, 0, 1, 1, 0xFF9A9AA2, light);
-			box(c, p, -x - 5, t - 72, -17, -x, t - 56, -7, 0, 0, 1, 1, 0xFF9A9AA2, light);
+			box(c, p, x, t - 62, -17, x + 5, t - 36, -7, 0, 0, 1, 1, Mc.shade(color, -0.2f), light);
+			box(c, p, -x - 5, t - 50, -17, -x, t - 34, -7, 0, 0, 1, 1, Mc.shade(color, -0.2f), light);
+			box(c, p, -x - 5, t - 72, -17, -x, t - 56, -7, 0, 0, 1, 1, Mc.shade(color, -0.2f), light);
 			// блок камер
-			box(c, p, 18, t - 66, -DEPTH - 7, 74, t - 12, -DEPTH, 0, 0, 1, 1, 0xFF3A3A42, light);
+			box(c, p, 18, t - 66, -DEPTH - 7, 74, t - 12, -DEPTH, 0, 0, 1, 1, Mc.shade(color, -0.35f), light);
 			box(c, p, 24, t - 36, -DEPTH - 10, 44, t - 18, -DEPTH - 7, 0, 0, 1, 1, 0xFF101014, light);
 			box(c, p, 24, t - 60, -DEPTH - 10, 44, t - 42, -DEPTH - 7, 0, 0, 1, 1, 0xFF101014, light);
 			box(c, p, 52, t - 32, -DEPTH - 8, 64, t - 20, -DEPTH - 7, 0, 0, 1, 1, 0xFFFFF4C0, BRIGHT);

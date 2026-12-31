@@ -105,7 +105,7 @@ public final class Hand {
 		p.rotate(Axis.XP.rotationDegrees(pitch));
 		p.rotate(Axis.ZP.rotationDegrees(roll));
 		p.scale(s, s, s);
-		Phone3D.body(p, n, light, h);
+		Phone3D.body(p, n, light, h, Look.body());
 		screen(p, n, h);
 		if (!pl.isInvisible()) hand(p, n, pl, d, light, h);
 		p.popPose();
@@ -159,14 +159,15 @@ public final class Hand {
 			Phone3D.picture(p, n, Phone3D.block("white_concrete"), 16, 16, 28, low + 5, 76, low + 69, 5, 0xFFFFFFFF);
 			Phone3D.picture(p, n, m.id(), m.w(), m.h(), 30, low + 7, 74, low + 67, 6, 0xFFFFFFFF);
 		}
-		text(p, n, Mc.fit(PhoneState.title(), 96), -t + 36, 1.6f, 0xFF303030);
+		text(p, n, Mc.fit(PhoneState.title(), 96), -t + 36, 1.6f, Look.ink());
 		String key = PhoneClient.open.getTranslatedKeyMessage().getString();
-		text(p, n, Mc.fit(PhoneState.ringing() ? "Ответить: " + key : PhoneState.status() + " [" + key + "]", 112), -t + 18, 1.35f, 0xFF1E7A1E);
+		text(p, n, Mc.fit(PhoneState.ringing() ? "Ответить: " + key : PhoneState.status() + " [" + key + "]", 112), -t + 18, 1.35f, Look.ink() == 0xFFFFFFFF ? 0xFF7DF59A : 0xFF1E7A1E);
 	}
 
 	private static void back(PoseStack p, SubmitNodeCollector n, float x1, float y1, float x2, float y2) {
 		Cam.Tex t = Album.wallpaper();
 		if (t != null) Phone3D.picture(p, n, t.id(), t.w(), t.h(), x1, y1, x2, y2, 1, 0xFFA0A0A0);
+		else if (Look.live()) Phone3D.wall(p, n, "white_concrete", x1, y1, x2, y2, 1, Look.flat());
 		else Phone3D.wall(p, n, PhoneScreen.wall(), x1, y1, x2, y2, 1, 0xFF8E8E8E);
 	}
 

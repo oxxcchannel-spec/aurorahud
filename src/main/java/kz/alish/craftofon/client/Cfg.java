@@ -18,7 +18,12 @@ public final class Cfg {
 	public String mic = "";
 	/** 0 — экономно, 1 — средне, 2 — чётко. */
 	public int video = 1;
-	public int wallpaper = 0;
+	/** 0–3 — блоки, 4–7 — живые обои. */
+	public int wallpaper = 4;
+	/** Цвет корпуса и цвет темы. */
+	public int body = 0, theme = 0;
+	/** Какой вид уже показывали: 2 — новый, с живыми обоями. */
+	public int look = 0;
 	/** Насколько далеко камера в селфи, кружках и видеозвонке, в блоках. */
 	public float dist = 2.4f;
 	/** Размер телефона: 0 — мелкий, 1 — средний, 2 — крупный. */
@@ -45,7 +50,13 @@ public final class Cfg {
 			}
 			if (inst == null) inst = new Cfg();
 			inst.ringtone = Math.floorMod(inst.ringtone, 4);
-			inst.wallpaper = Math.floorMod(inst.wallpaper, 4);
+			if (inst.look < 2) {   // первый запуск с новым видом: обычный серый фон меняем на живой, своё фото и выбранные обои не трогаем
+				inst.look = 2;
+				if (inst.wallpaper == 0) inst.wallpaper = 4;
+			}
+			inst.wallpaper = Math.floorMod(inst.wallpaper, 8);
+			inst.body = Math.floorMod(inst.body, Look.BODY_NAMES.length);
+			inst.theme = Math.floorMod(inst.theme, Look.THEME_NAMES.length);
 			inst.video = Math.max(0, Math.min(2, inst.video));
 			inst.size = Math.max(0, Math.min(2, inst.size));
 			if (inst.records == null) inst.records = new java.util.HashMap<>();

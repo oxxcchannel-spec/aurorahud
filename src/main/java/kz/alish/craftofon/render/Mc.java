@@ -34,15 +34,76 @@ public final class Mc {
 		g.fill(x1, y1, x2, y2, c);
 	}
 
-	/** Выпуклая панель, как у сундука. */
-	public static void panel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
-		g.fill(x1 + 1, y1, x2 - 1, y2, 0xFF000000);
-		g.fill(x1, y1 + 1, x2, y2 - 1, 0xFF000000);
-		g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, 0xFFC6C6C6);
-		g.fill(x1 + 1, y1 + 1, x2 - 2, y1 + 3, 0xFFFFFFFF);
-		g.fill(x1 + 1, y1 + 1, x1 + 3, y2 - 2, 0xFFFFFFFF);
-		g.fill(x1 + 2, y2 - 3, x2 - 1, y2 - 1, 0xFF555555);
-		g.fill(x2 - 3, y1 + 2, x2 - 1, y2 - 1, 0xFF555555);
+	/** На сколько точек срезан ряд у скруглённого угла. */
+	public static int cut(int r, int row) {
+		double d = r - row - 0.5;
+		return (int) Math.round(r - Math.sqrt(r * r - d * d));
+	}
+
+	/** Прямоугольник со скруглёнными углами. */
+	public static void rr(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
+		grad(g, x1, y1, x2, y2, r, c, c);
+	}
+
+	private static int mix(int a, int b, float t) {
+		int r = 0;
+		for (int s = 0; s < 32; s += 8) r |= Math.round((a >>> s & 255) + ((b >>> s & 255) - (a >>> s & 255)) * t) << s;
+		return r;
+	}
+
+	/** То же с переходом цвета сверху вниз. */
+	public static void grad(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int top, int low) {
+		int h = y2 - y1;
+		if (h <= 0 || x2 <= x1) return;
+		r = Math.min(r, Math.min(h, x2 - x1) / 2);
+		for (int i = 0; i < r; ) {
+			int c = cut(r, i), e = i + 1;
+			while (e < r && cut(r, e) == c) e++;
+			g.fill(x1 + c, y1 + i, x2 - c, y1 + e, top == low ? top : mix(top, low, (i + e) / 2f / h));
+			g.fill(x1 + c, y2 - e, x2 - c, y2 - i, top == low ? top : mix(top, low, 1 - (i + e) / 2f / h));
+			i = e;
+		}
+		if (y2 - r <= y1 + r) return;
+		if (top == low) g.fill(x1, y1 + r, x2, y2 - r, top);
+		else g.fillGradient(x1, y1 + r, x2, y2 - r, mix(top, low, r / (float) h), mix(top, low, 1 - r / (float) h));
+	}
+
+	/** Тонкая рамка по скруглённому краю. */
+	public static void ring(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
+		r = Math.min(r, Math.min(y2 - y1, x2 - x1) / 2);
+		int at = r == 0 ? 0 : cut(r, 0);
+		g.fill(x1 + at, y1, x2 - at, y1 + 1, c);
+		g.fill(x1 + at, y2 - 1, x2 - at, y2, c);
+		for (int i = 1; i < r; i++) {
+			int a = cut(r, i), b = Math.max(cut(r, i - 1), a + 1);
+			g.fill(x1 + a, y1 + i, x1 + b, y1 + i + 1, c);
+			g.fill(x2 - b, y1 + i, x2 - a, y1 + i + 1, c);
+			g.fill(x1 + a, y2 - i - 1, x1 + b, y2 - i, c);
+			g.fill(x2 - b, y2 - i - 1, x2 - a, y2 - i, c);
+		}
+		int m = Math.max(1, r);
+		g.fill(x1, y1 + m, x1 + 1, y2 - m, c);
+		g.fill(x2 - 1, y1 + m, x2, y2 - m, c);
+	}
+
+	/** Закрасить уголки снаружи скругления: картинка под ними кажется скруглённой. */
+	public static void corners(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int r, int c) {
+		for (int i = 0; i < r; i++) {
+			int a = cut(r, i);
+			if (a == 0) break;
+			g.fill(x1, y1 + i, x1 + a, y1 + i + 1, c);
+			g.fill(x2 - a, y1 + i, x2, y1 + i + 1, c);
+			g.fill(x1, y2 - i - 1, x1 + a, y2 - i, c);
+			g.fill(x2 - a, y2 - i - 1, x2, y2 - i, c);
+		}
+	}
+
+	/** Корпус телефона: скруглённая рамка с бликом и чёрным экраном внутри; b — толщина рамки. */
+	public static void phone(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int b, int c) {
+		grad(g, x1, y1, x2, y2, 8, shade(c, 0.12f), shade(c, -0.16f));
+		ring(g, x1, y1, x2, y2, 8, shade(c, 0.4f));
+		ring(g, x1 + 1, y1 + 1, x2 - 1, y2 - 1, 8, shade(c, -0.3f));
+		rr(g, x1 + b - 2, y1 + b - 2, x2 - b + 2, y2 - b + 2, 8, 0xFF08080B);
 	}
 
 	/** Вдавленная рамка, как у ячейки: внутри x1…x2, y1…y2. */
@@ -76,17 +137,18 @@ public final class Mc {
 		return c & 0xFF000000 | (int) (r + (t - r) * a) << 16 | (int) (g + (t - g) * a) << 8 | (int) (b + (t - b) * a);
 	}
 
-	/** Цветная выпуклая кнопка в духе игры. */
+	/** Цветная кнопка: скруглённая, с мягким переходом и бликом сверху. */
 	public static void bevel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int c, boolean hover) {
-		if (hover) c = shade(c, 0.18f);
-		g.fill(x1 + 1, y1, x2 - 1, y2, 0xFF000000);
-		g.fill(x1, y1 + 1, x2, y2 - 1, 0xFF000000);
-		g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, c);
-		g.fill(x1 + 1, y1 + 1, x2 - 1, y1 + 2, shade(c, 0.35f));
-		g.fill(x1 + 1, y1 + 1, x1 + 2, y2 - 1, shade(c, 0.2f));
-		g.fill(x1 + 1, y2 - 3, x2 - 1, y2 - 1, shade(c, -0.3f));
-		g.fill(x2 - 2, y1 + 2, x2 - 1, y2 - 1, shade(c, -0.2f));
-		if (hover) frame(g, x1, y1, x2, y2, 0xFFFFFFFF);
+		bevel(g, x1, y1, x2, y2, c, hover, Math.max(2, Math.min(8, Math.min(x2 - x1, y2 - y1) / 4)));
+	}
+
+	public static void bevel(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int c, boolean hover, int r) {
+		if (hover) c = shade(c, 0.14f);
+		grad(g, x1, y1, x2, y2, r, shade(c, 0.17f), shade(c, -0.17f));
+		int a = cut(Math.min(r, (y2 - y1) / 2), 0);
+		g.fill(x1 + a, y1, x2 - a, y1 + 1, 0x48FFFFFF);
+		g.fill(x1 + a, y2 - 1, x2 - a, y2, 0x40000000);
+		if (hover) ring(g, x1, y1, x2, y2, r, 0xD0FFFFFF);
 	}
 
 	/** Блок 16×16 с подкраской; size — размер на экране. */
