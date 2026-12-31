@@ -31,7 +31,7 @@ public final class PhoneLayer extends RenderLayer<AvatarRenderState, PlayerModel
 		ps.rotate(TURN);
 		float k = 5f / 16 / Phone3D.W;
 		ps.scale(k, k, k);
-		Phone3D.body(ps, n, light, 250);
+		Phone3D.body(ps, n, light, 250, Holding.mine(s.id) ? kz.alish.craftofon.client.Look.body() : 0xFF2C2C34);
 		Phone3D.wall(ps, n, "amethyst_block", -78, -92, 78, 115, 1, 0xFFFFFFFF);
 		ps.popPose();
 	}
