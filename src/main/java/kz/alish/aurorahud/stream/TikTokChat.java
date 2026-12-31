@@ -93,6 +93,8 @@ public final class TikTokChat {
 		}
 	}
 	private static volatile JsonObject state;
+	/** Когда накладка последний раз сообщила своё состояние. */
+	static volatile long stateAt;
 	private static CompletableFuture<?> tail = CompletableFuture.completedFuture(null);
 
 	private TikTokChat() {
@@ -209,10 +211,16 @@ public final class TikTokChat {
 			}
 			stats(ev, d);
 			switch (ev) {
-				case "state" -> state = d;
+				case "state" -> {
+					state = d;
+					stateAt = System.currentTimeMillis();
+				}
 				case "ui" -> {
 					// накладка сообщает своё состояние этой же командой
-					if (str(d, "a").equals("state") && d.get("s") instanceof JsonObject st) state = st;
+					if (str(d, "a").equals("state") && d.get("s") instanceof JsonObject st) {
+						state = st;
+						stateAt = System.currentTimeMillis();
+					}
 				}
 				case "offline" -> live = false;
 				case "room", "viewers", "like" -> live = true;

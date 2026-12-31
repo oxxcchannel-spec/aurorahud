@@ -139,6 +139,66 @@ public class ChatShots implements FabricClientGameTest {
 		}
 	}
 
+	private void poll(ClientGameTestContext c, Ws tt, Ws irc) {
+		// накладка открыта: опрос уходит в OBS той же командой, что из пульта
+		tt.got.clear();
+		key(c, InputConstants.KEY_O);
+		check("O открывает опрос", c.computeOnClient(mc -> mc.gui.screen() instanceof PollScreen));
+		c.takeScreenshot("p1_form");
+		c.getInput().typeChars("Куда идём?");
+		key(c, InputConstants.KEY_RETURN);
+		c.getInput().typeChars("Незер");
+		key(c, InputConstants.KEY_RETURN);
+		c.getInput().typeChars("Край");
+		c.waitTicks(4);
+		c.takeScreenshot("p2_typed");
+		key(c, InputConstants.KEY_RETURN);
+		c.waitTicks(6);
+		check("в OBS ушло: " + tt.got, tt.got.stream().anyMatch(x -> x.contains("\"a\":\"poll\"") && x.contains("Куда идём?") && x.contains("\"x\":\"Незер\"") && x.contains("\"y\":\"Край\"") && x.contains("\"sec\":\"60\"")));
+		tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🎮 Игра\",\"kind\":\"poll\",\"q\":[],\"poll\":{\"q\":\"Куда идём?\",\"o\":[\"Незер\",\"Край\"],\"n\":[9,4],\"left\":48,\"end\":false}}}");
+		c.waitTicks(30);
+		c.takeScreenshot("p3_running");
+		check("голоса видны", c.computeOnClient(mc -> Polls.view().votes()) == 13 && c.computeOnClient(mc -> Polls.view().left()) < 48);
+		c.runOnClient(mc -> mc.gui.setScreen(null));
+		c.waitTicks(10);
+		c.takeScreenshot("p4_hud");
+		c.runOnClient(mc -> Polls.more());
+		c.runOnClient(mc -> Polls.end());
+		c.waitTicks(6);
+		check("+30 и завершить", tt.got.stream().anyMatch(x -> x.contains("pollmore")) && tt.got.stream().anyMatch(x -> x.contains("pollend")));
+		tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🎮 Игра\",\"kind\":\"poll\",\"q\":[],\"poll\":{\"q\":\"Куда идём?\",\"o\":[\"Незер\",\"Край\"],\"n\":[9,4],\"left\":0,\"end\":true}}}");
+		c.runOnClient(mc -> mc.gui.setScreen(new PollScreen(null)));
+		c.waitTicks(30);
+		c.takeScreenshot("p5_end");
+		tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🎮 Игра\",\"kind\":\"game\",\"q\":[],\"poll\":null,\"game\":{\"k\":\"raf\",\"n\":5}}}");
+		c.waitTicks(10);
+		c.takeScreenshot("p6_games");
+		check("розыгрыш виден", c.computeOnClient(mc -> Polls.raffle()));
+		c.runOnClient(mc -> mc.gui.setScreen(null));
+		// OBS закрыт: считаем сами по обоим чатам
+		tt.drop();
+		c.waitTicks(4);
+		check("накладки нет", !c.computeOnClient(mc -> Polls.onStream()));
+		check("одного варианта мало", c.computeOnClient(mc -> Polls.start("x", List.of("a", " "), 60)) != null);
+		c.runOnClient(mc -> Polls.start("Дом или замок?", List.of("Дом", "Замок", "Мост"), 60));
+		for (int i = 0; i < 200 && tt.clients.isEmpty(); i++) c.waitTicks(4);
+		c.waitTicks(10);
+		tt.send(tt("chat", "Аня", "1"));
+		tt.send(tt("chat", "Боря", "2 замок"));
+		tt.send(tt("chat", "Вика", "12"));
+		tt.send(tt("chat", "Аня", "2"));
+		irc.send(":gosha!k@k PRIVMSG #finioxx :3");
+		c.waitTicks(12);
+		int[] n = c.computeOnClient(mc -> Polls.view().n().clone());
+		check("голоса сами: " + Arrays.toString(n), n[0] == 0 && n[1] == 2 && n[2] == 1);
+		c.runOnClient(mc -> Polls.end());
+		c.waitTicks(4);
+		check("итог", c.computeOnClient(mc -> Polls.view().end() && Polls.view().best().equals(List.of("Замок"))));
+		c.runOnClient(mc -> Polls.hide());
+		check("убрал", c.computeOnClient(mc -> Polls.view() == null));
+		check("недавние помнит", c.computeOnClient(mc -> Polls.recent().getFirst().q().equals("Дом или замок?")));
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext c) {
 		Ws tt, irc;
@@ -394,6 +454,7 @@ public class ChatShots implements FabricClientGameTest {
 			for (int i = 0; i < 250; i++) tt.send(tt("chat", "Зритель" + i % 9, "сообщение номер " + i));
 			c.waitTicks(20);
 			check("250 сообщений залпом дошли", StreamFeed.LOG.stream().filter(m -> m.text().startsWith("сообщение номер")).count() == 250);
+			poll(c, tt, irc);
 			tt.send("{\"event\":\"chat\",\"data\":{\"nickname\":null}}");
 			tt.send("мусор");
 			tt.drop();
@@ -432,7 +493,7 @@ public class ChatShots implements FabricClientGameTest {
 			c.runOnClient(mc -> Questions.clear());
 			c.waitTicks(10);
 			c.takeScreenshot("c12_none");
-			for (String[] q : new String[][]{{"чат", "stream"}, {"тикток", "stream"}, {"вопросы", "stream_panels"}, {"лайки", "stream_chat"}, {"подарки", "stream"}}) {
+			for (String[] q : new String[][]{{"чат", "stream"}, {"тикток", "stream"}, {"вопросы", "stream_panels"}, {"лайки", "stream_chat"}, {"подарки", "stream"}, {"опрос", "stream_poll"}}) {
 				String b = c.computeOnClient(mc -> best(q[0]));
 				check("поиск «" + q[0] + "» → " + b, b.startsWith(q[1]));
 			}

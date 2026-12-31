@@ -13,6 +13,8 @@ public final class UiMemory {
 	public List<String> recent = new ArrayList<>();
 	/** Клавиша панели звуков уже назначалась: если её убрали, назад не возвращать. */
 	public boolean soundKey;
+	/** Последние опросы, чтобы повторить одним нажатием. */
+	public List<kz.alish.aurorahud.stream.Polls.Saved> polls = new ArrayList<>();
 	private static UiMemory inst;
 
 	private static Path file() {
@@ -27,6 +29,8 @@ public final class UiMemory {
 			}
 			if (inst == null) inst = new UiMemory();
 			if (inst.recent == null) inst.recent = new ArrayList<>();
+			if (inst.polls == null) inst.polls = new ArrayList<>();
+			inst.polls.removeIf(p -> p == null || p.q() == null || p.o() == null);
 		}
 		return inst;
 	}

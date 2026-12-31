@@ -71,6 +71,7 @@ public class StreamChatScreen extends UiScreen {
 		String st = "TikTok: " + TikTokChat.status() + " · Twitch: " + TwitchChat.status();
 		Draw.textScaled(g, Draw.fit(st, Math.round((ww - 60) / 0.78f)), wx + 14, wy + 27, 0.78f, UI_DIM, false);
 		iconButton(g, "close", wx + ww - 20, wy + 20, 9, false, UI_TEXT, "Закрыть (Esc)", this::onClose);
+		button(g, wx + ww - 100, wy + 11, 62, 18, Polls.view() == null ? "Опрос" : "Опрос идёт", true, () -> minecraft.gui.setScreen(new PollScreen(this)));
 		int x = tabChip(g, wx + 12, wy + 42, "Вопросы · " + Questions.LIST.size(), !chat, false);
 		tabChip(g, x, wy + 42, "Весь чат · " + StreamFeed.LOG.size(), chat, true);
 		if (!chat) {

@@ -39,6 +39,7 @@ public final class StreamFeed {
 			if (!m.text().startsWith("!")) Questions.onMessage(mc, m);
 			return;
 		}
+		if (Polls.onMessage(m)) return;   // голос в опросе
 		if (ChatEffects.onMessage(mc, m)) return;   // команда зрителя — эффект вместо карточки
 		boolean q = Questions.onMessage(mc, m);
 		ChatBubbles.onMessage(mc, m, q);

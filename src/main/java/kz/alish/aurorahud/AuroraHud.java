@@ -69,6 +69,7 @@ public class AuroraHud implements ClientModInitializer {
 		hud.register(new kz.alish.aurorahud.combat.CombatModule());
 		hud.register(new kz.alish.aurorahud.voice.VoiceModule());
 		hud.register(new kz.alish.aurorahud.stream.StreamChatModule());
+		hud.register(new kz.alish.aurorahud.stream.PollModule());
 		hud.register(new kz.alish.aurorahud.schem.BuildModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.ServerModule());
 		hud.register(new kz.alish.aurorahud.hud.modules.PerformanceModule());
@@ -220,6 +221,7 @@ public class AuroraHud implements ClientModInitializer {
 		kz.alish.aurorahud.stream.Questions.answerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_answer", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, category));
 		kz.alish.aurorahud.stream.Questions.listKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.stream_chat", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, category));
 		kz.alish.aurorahud.stream.Questions.followKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.question_follow", InputConstants.Type.KEYBOARD, InputConstants.KEY_X, category));
+		kz.alish.aurorahud.stream.Polls.key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.stream_poll", InputConstants.Type.KEYBOARD, kz.alish.aurorahud.stream.Polls.DEFAULT_KEY, category));
 		KeyMapping playerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music", InputConstants.Type.KEYBOARD, InputConstants.KEY_J, category));
 		KeyMapping playKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_play", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
 		KeyMapping nextKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aurorahud.music_next", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
@@ -294,6 +296,7 @@ public class AuroraHud implements ClientModInitializer {
 			kz.alish.aurorahud.schem.BuildFx.tick(mc);
 			kz.alish.aurorahud.stream.TwitchChat.tick(mc);
 			kz.alish.aurorahud.stream.Questions.tick(mc);
+			kz.alish.aurorahud.stream.Polls.tick(mc);
 			kz.alish.aurorahud.stream.Tts.tick();
 			kz.alish.aurorahud.stream.AvatarBridge.tick(mc);
 			while (ttsSkipKey.consumeClick()) kz.alish.aurorahud.stream.Tts.skip();
