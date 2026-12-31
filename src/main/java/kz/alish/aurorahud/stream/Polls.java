@@ -204,5 +204,5 @@ public final class Polls {
 		return !l.isEmpty() ? l : List.of(new Saved("Во что играем дальше?", List.of("Выживание", "PvP", "Бедварс"), 60), new Saved("Идём в Незер?", List.of("Да", "Нет"), 60), new Saved("Что построить?", List.of("Дом", "Ферму", "Замок", "Мост"), 120));
 	}
 
-	public static final int DEFAULT_KEY = InputConstants.KEY_O;
+	public static final int DEFAULT_KEY = InputConstants.KEY_COMMA;
 }

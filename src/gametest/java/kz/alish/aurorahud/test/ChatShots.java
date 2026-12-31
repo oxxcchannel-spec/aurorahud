@@ -142,8 +142,8 @@ public class ChatShots implements FabricClientGameTest {
 	private void poll(ClientGameTestContext c, Ws tt, Ws irc) {
 		// накладка открыта: опрос уходит в OBS той же командой, что из пульта
 		tt.got.clear();
-		key(c, InputConstants.KEY_O);
-		check("O открывает опрос", c.computeOnClient(mc -> mc.gui.screen() instanceof PollScreen));
+		key(c, InputConstants.KEY_COMMA);
+		check("клавиша открывает опрос", c.computeOnClient(mc -> mc.gui.screen() instanceof PollScreen));
 		c.takeScreenshot("p1_form");
 		c.getInput().typeChars("Куда идём?");
 		key(c, InputConstants.KEY_RETURN);

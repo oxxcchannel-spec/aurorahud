@@ -18,7 +18,7 @@ public class PollModule extends HudModule {
 	private final FloatSetting back = add(new FloatSetting("back", "Плотность фона", 0.6f, 0f, 1f, 0.05f).percent());
 
 	public PollModule() {
-		super("stream_poll", "Опрос на экране", "Идущий опрос: вопрос, голоса и время. Запустить опрос — клавиша O.", true, Anchor.CENTER_LEFT, 4, 0);
+		super("stream_poll", "Опрос на экране", "Идущий опрос: вопрос, голоса и время. Запустить опрос — клавиша Б (запятая).", true, Anchor.CENTER_LEFT, 4, 0);
 	}
 
 	private Polls.View view(HudContext ctx) {
