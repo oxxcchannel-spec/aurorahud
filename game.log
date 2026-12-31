@@ -1,0 +1,891 @@
+Picked up JAVA_TOOL_OPTIONS: -Dfabric.client.gametest.disableNetworkSynchronizer=true
+> Configure project :
+Fabric Loom: 1.19.7
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileGametestJava
+> Task :deleteGameTestRunDir
+> Task :acceptGameTestEula
+> Task :generateLog4jConfig
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :downloadAssets
+> Task :configureClientLaunch
+> Task :processGametestResources
+> Task :gametestClasses
+> Task :runClientGameTest
+Picked up JAVA_TOOL_OPTIONS: -Dfabric.client.gametest.disableNetworkSynchronizer=true
+[12:38:01] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 26.3 with Fabric Loader 0.20.1
+[12:38:01] [main/INFO] (FabricLoader/Mappings) Mappings not present!
+[12:38:02] [main/INFO] (FabricLoader) Loading 66 mods:
+	- craftofon 4.4.0+26.3
+	- craftofon-test 1.0.0
+	- entity_model_features 3.3.17
+	- entity_texture_features 7.2.11
+	- fabric-advancement-api-v1 1.0.4+12f409e25d
+	- fabric-api 0.169.4+26.3
+	- fabric-api-base 2.1.1+83db0abb5d
+	- fabric-api-lookup-api-v1 2.0.27+3434d6d95d
+	- fabric-biome-api-v1 20.2.4+423307765d
+	- fabric-block-api-v1 3.1.3+12f409e25d
+	- fabric-block-getter-api-v2 2.0.12+ac417a8a5d
+	- fabric-client-gametest-api-v1 6.0.16+131f8d475d
+	- fabric-command-api-v2 3.1.5+12f409e25d
+	- fabric-content-registries-v0 15.0.11+842b7aa45d
+	- fabric-convention-tags-v2 4.10.8+187b64905d
+	- fabric-crash-report-info-v1 1.0.9+fcdff87f5d
+	- fabric-creative-tab-api-v1 5.0.25+12f409e25d
+	- fabric-data-attachment-api-v1 2.2.39+af2d4d095d
+	- fabric-data-generation-api-v1 27.4.7+187b64905d
+	- fabric-debug-api-v1 1.0.8+5af7744b5d
+	- fabric-dimensions-v1 5.1.23+12f409e25d
+	- fabric-entity-events-v1 6.0.7+12f409e25d
+	- fabric-events-interaction-v0 5.3.14+12f409e25d
+	- fabric-game-rule-api-v1 4.0.13+3434d6d95d
+	- fabric-gametest-api-v1 4.0.40+3434d6d95d
+	- fabric-item-api-v1 14.8.4+12f409e25d
+	- fabric-key-mapping-api-v1 2.1.2+eef706a05d
+	- fabric-lifecycle-events-v1 4.1.12+12f409e25d
+	- fabric-loot-api-v3 4.0.12+12f409e25d
+	- fabric-menu-api-v1 2.0.35+ed66f0a35d
+	- fabric-message-api-v1 7.1.3+12f409e25d
+	- fabric-mod-protocol-api-v1 1.0.3+35b73b605d
+	- fabric-model-loading-api-v1 8.1.4+54bb04825d
+	- fabric-networking-api-v1 6.4.5+4db312d15d
+	- fabric-object-builder-api-v1 24.1.17+12f409e25d
+	- fabric-particles-v1 5.0.32+12f409e25d
+	- fabric-permission-api-v1 1.0.12+79ffa0b75d
+	- fabric-recipe-api-v1 10.0.16+12f409e25d
+	- fabric-registry-sync-v0 8.0.9+12f409e25d
+	- fabric-renderer-api-v1 17.0.22+79385d0b5d
+	- fabric-renderer-indigo 9.1.30+b9d63e335d
+	- fabric-rendering-fluids-v1 6.0.9+3434d6d95d
+	- fabric-rendering-v1 27.3.4+12f409e25d
+	- fabric-resource-conditions-api-v1 6.2.3+fd3b1d565d
+	- fabric-resource-loader-v0 3.3.30+4fc5413f5d
+	- fabric-resource-loader-v1 3.1.3+67333dbc5d
+	- fabric-screen-api-v1 5.2.7+12f409e25d
+	- fabric-serialization-api-v1 2.0.10+bb0d41e65d
+	- fabric-sound-api-v1 2.0.9+3434d6d95d
+	- fabric-tag-api-v1 2.1.14+fcdff87f5d
+	- fabric-transfer-api-v1 8.0.30+c8357e785d
+	- fabric-transitive-access-wideners-v1 8.1.19+e2f63d3e5d
+	- fabricloader 0.20.1
+	- io_github_douira_glsl-transformer 3.0.0-pre3
+	- iris 1.12.3+mc26.3
+	- java 25
+	- lithium 0.26.6+mc26.3
+	- minecraft 26.3
+	- mixinextras 0.5.5
+	- modmenu 21.0.3
+	- org_anarres_jcpp 1.4.14
+	- org_antlr_antlr4-runtime 4.13.1
+	- placeholder-api 3.2.0+26.3
+	- sodium 0.9.4+mc26.3
+	- voicechat 2.6.28+26.3
+	   \-- voicechat_api 2.6.27
+[12:38:02] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[12:38:02] [main/INFO] (Lithium) Loaded configuration file for Lithium: 170 options available, 0 override(s) found.
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[12:38:02] [main/INFO] (Sodium) Loaded configuration file for Sodium: 37 options available, 1 override(s) found
+[12:38:03] [main/WARN] (Sodium) Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[12:38:03] [main/INFO] (Sodium-GraphicsAdapterProbe) Searching for graphics cards...
+[12:38:03] [main/WARN] (Sodium-GraphicsAdapterProbe) Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[12:38:03] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[12:38:03] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[12:38:03] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:38:06] [Datafixer Bootstrap #0/INFO] (Minecraft) 307 Datafixer optimizations took 618 milliseconds
+[12:38:12] [Render thread/INFO] (Minecraft) Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:38:12] [Render thread/INFO] (Minecraft) Setting user: Player0
+[12:38:12] [Render thread/WARN] (voicechat) [voicechat/Voicechat] Running in debug mode - Don't leave this enabled in production!
+[12:38:12] [Render thread/INFO] (voicechat) [voicechat/Voicechat] Compatibility version 20
+[12:38:12] [Render thread/INFO] (voicechat) [voicechat/PluginManager] Loading plugins
+[12:38:12] [Render thread/INFO] (voicechat) [voicechat/PluginManager] Loaded 0 plugin(s)
+[12:38:12] [Render thread/INFO] (voicechat) [voicechat/PluginManager] Initializing plugins
+[12:38:12] [Render thread/INFO] (voicechat) [voicechat/PluginManager] Initialized 0 plugin(s)
+[12:38:12] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
+[12:38:12] [Render thread/INFO] (Entity Texture Features) Loading Entity Texture Features, :)
+[12:38:12] [Render thread/INFO] (Entity Texture Features) [ETF]: Modifying ETF Render State constructor because: for EMF
+[12:38:12] [Render thread/INFO] (EMF) Loading Entity Model Features, ,serutaeF ledoM ytitnE gnidoaL
+[12:38:13] [Render thread/INFO] (Entity Texture Features) [ETF]: 6 new ETF Random Properties registered by entity_model_features
+[12:38:13] [Render thread/INFO] (Mod Menu/Update Checker) Checking mod updates...
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Initializing Opus
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Successfully initialized Opus
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Initializing RNNoise
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Successfully initialized RNNoise
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Initializing Speex
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Successfully initialized Speex
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Initializing LAME
+[12:38:13] [Render thread/INFO] (voicechat) [voicechat/NativeValidator] Successfully initialized LAME
+[12:38:13] [Download-1/INFO] (Mod Menu/Update Checker) Update available for 'fabric-api@0.169.4+26.3', (-> 0.170.0+26.3)
+[12:38:13] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[12:38:13] [Render thread/INFO] (Sodium) Setting exclusive fullscreen to true by default, as the user is not on Windows and the language cannot be guessed.
+[12:38:13] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.4.3-snapshot
+[12:38:14] [ForkJoinPool.commonPool-worker-1/WARN] (Iris) [Iris Update Check] This version doesn't have an update index, skipping.
+[12:38:14] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App name: Minecraft
+[12:38:14] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App version: 26.3
+[12:38:14] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: App ID: com.mojang.minecraft
+[12:38:14] [Render thread/INFO] (Minecraft) SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[12:38:14] [Render thread/INFO] (Iris) Debug functionality is disabled.
+[12:38:14] [Render thread/INFO] (Iris) OpenGL 4.5 detected, enabling DSA.
+[12:38:14] [Render thread/INFO] (Iris) Shaders are disabled because no valid shaderpack is selected
+[12:38:14] [Render thread/INFO] (Minecraft) Using graphics backend OpenGL, using drivers: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[12:38:14] [Render thread/INFO] (Minecraft) Using graphics device: llvmpipe (LLVM 22.1.2, 256 bits) (Mesa)
+[12:38:14] [Render thread/INFO] (Minecraft) Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[12:38:14] [Render thread/INFO] (Minecraft) Created window using SDL video driver: x11
+[W][12:38:14.770190] pw.conf      | [          conf.c: 1182 try_load_conf()] can't load config client.conf: No such file or directory
+[E][12:38:14.770278] pw.conf      | [          conf.c: 1215 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+[12:38:15] [Render thread/INFO] (Iris) Hardware information:
+[12:38:15] [Render thread/INFO] (Iris) CPU: 4x AMD EPYC 7763 64-Core Processor
+[12:38:15] [Render thread/INFO] (Iris) GPU: llvmpipe (LLVM 22.1.2, 256 bits) (OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
+[12:38:15] [Render thread/INFO] (Iris) OS: Linux (7.0.0-1024-azure)
+[12:38:15] [Render thread/WARN] (Iris) Pair already assigned: minecraft:pipeline/armor_translucent
+[12:38:15] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[12:38:15] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at knot//net.minecraft.client.Minecraft.<init>(Minecraft.java:740)
+	at knot//net.minecraft.client.main.Main.main(Main.java:278)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 9 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 12 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 12 more
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 12 more
+[12:38:15] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, vanilla, craftofon, entity_model_features, entity_texture_features, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-mod-protocol-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, lithium, modmenu, placeholder-api, sodium, voicechat
+[12:38:16] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[12:38:16] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[12:38:16] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[12:38:17] [Render thread/INFO] (Sodium-GlSurface) Thread[#3,Render thread,5,main]
+[12:38:17] [Render thread/INFO] (Sodium-GlSurface) OpenGL Vendor: Mesa
+[12:38:17] [Render thread/INFO] (Sodium-GlSurface) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[12:38:17] [Render thread/INFO] (Sodium-GlSurface) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[12:38:19] [Render thread/INFO] (Minecraft) OpenAL initialized on device Null Output
+[12:38:19] [Render thread/INFO] (Minecraft) Sound engine started
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[12:38:19] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[12:38:20] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[12:38:20] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[12:38:20] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[12:38:20] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[12:38:20] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[12:38:20] [Render thread/INFO] (Entity Texture Features) [ETF]: reloading ETF data.
+[12:38:20] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[12:38:20] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
+[12:38:20] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[12:38:25] [Worker-Main-3/INFO] (Minecraft) Loaded 1866 advancements
+[12:38:25] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@4418d0d7
+[12:38:25] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[12:38:25] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 1.385 ms
+[12:38:25] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[12:38:25] [Server thread/INFO] (Minecraft) Generating keypair
+[12:38:26] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[12:38:27] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[12:38:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:38:27] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:38:27] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:38:27] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:38:27] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[12:38:27] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 46641
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[12:38:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Server thread/INFO] (Minecraft) Time elapsed: 1765 ms
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Server thread/INFO] (Minecraft) Player0[local:E:0aec2e74] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[12:38:28] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[12:38:28] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:28] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[12:38:28] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:38:28] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[12:38:28] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[12:38:28] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:38:28] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:28] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[12:38:28] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[12:38:28] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[12:38:28] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[12:38:28] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[12:38:28] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:28] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:38:28] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:38:28] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[12:38:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[12:38:29] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[12:38:29] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[12:38:29] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 1ms
+[12:38:29] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[12:38:29] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:46641'
+[12:38:29] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[12:38:29] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[12:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Press V to set up
+[12:38:29] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:38:29] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[12:38:29] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:29] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[12:38:30] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[12:38:30] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:30] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[12:38:30] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[12:38:30] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:38:30] [MicrophoneThread/DEBUG] (voicechat) [voicechat/OpenALVersion] OpenAL version: 1.1 ALSOFT 1.25.2
+[12:38:30] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:30] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@438fab1
+[12:38:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to 3000 tick(s)
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Creative Mode
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Successfully filled 135 block(s)
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Successfully filled 105 block(s)
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Successfully filled 16 block(s)
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Changed the block at 2, -60, -4
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Changed the block at -2, -60, -5
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Summoned new Cat
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Changed the block at 2, -60, 6
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Successfully filled 64 block(s)
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Sword]
+[12:38:30] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[12:38:30] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 2
+[12:38:30] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Creative Mode
+[12:38:30] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:38:30] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[12:38:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2014ms or 40 ticks behind
+[12:38:34] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   клавиша I открывает телефон
+[12:38:34] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   включён ввод букв
+[12:38:37] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   кого нет в списке игроков — нет в книжке
+[12:38:39] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   все трое появились сами
+[12:38:39] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   просьба с другого сервера
+[12:38:41] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг с другого сервера в книжке
+[12:38:46] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[12:38:47] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   селфи в альбоме
+[12:38:48] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST селфи 43971 байт
+[12:38:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2495ms or 49 ticks behind
+[12:39:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4983ms or 99 ticks behind
+[12:39:21] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Cover Me with Diamonds]
+[12:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Helmet]
+[12:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Chestplate]
+[12:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Leggings]
+[12:39:21] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Boots]
+[12:39:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Cover Me with Diamonds]
+[12:39:21] [Render thread/INFO] (Minecraft) Loaded 9 advancements
+[12:39:24] [Server thread/INFO] (Minecraft) System chat: Removed 5 item(s) from player Player0
+[12:39:24] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Diamond Sword]
+[12:39:26] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   сообщение дошло
+[12:39:27] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   селфи дошло
+[12:39:30] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3114ms or 62 ticks behind
+[12:39:31] [Render thread/INFO] (Minecraft) [STDOUT]: PHONETEST голосовое: 2 с, 2627 байт, null
+[12:39:31] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   голосовое дошло
+[12:39:32] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   голосовое играет
+[12:39:33] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   телефон убран, запись идёт
+[12:39:35] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   во время кружка можно идти: 5.136875278936468
+[12:39:37] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   и с открытым телефоном тоже
+[12:39:38] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   после кружка маска снята
+[12:39:39] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   кружок дошёл
+[12:39:39] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST кружок: 212928 байт, кадров 67, 4807 мс, звук 3990
+[12:39:40] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   кружок от друга
+[12:39:46] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   заблокирован
+[12:39:48] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   разблокирован и снова виден
+PHONETEST шум только речь: громкость 638 -> 631, речь передана 83 из 83, лишнего 165 из 165
+PHONETEST шум только шум: громкость 700 -> 0, речь передана 0 из 83, лишнего 0 из 165
+PHONETEST шум речь с шумом: громкость 951 -> 590, речь передана 83 из 83, лишнего 165 из 165
+PHONETEST шум тихая речь: громкость 127 -> 125, речь передана 83 из 83, лишнего 165 из 165
+[12:39:48] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   шумоподавление работает
+[12:39:48] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2212ms or 44 ticks behind
+[12:39:51] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   быстрый ответ ушёл
+[12:39:52] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   шторка: без звука переключается
+[12:39:53] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   Esc закрывает только шторку
+[12:40:03] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   рекорд друга виден
+[12:40:04] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   фигура поставлена мышкой, ряд исчез: 137 -> 171
+[12:40:13] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   2048 считает: 444
+[12:40:17] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг зовёт играть
+[12:40:19] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг узнал о согласии
+[12:40:20] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   мой ход дошёл
+[12:40:22] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   компьютер ответил
+[12:40:24] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   нажал на имя — пошёл звонок
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:27] [Server thread/INFO] (Minecraft) System chat: Summoned new Firework Rocket
+[12:40:29] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   фейерверки не роняют игру
+[12:40:30] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   сообщения группы пришли
+[12:40:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2037ms or 40 ticks behind
+[12:40:37] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   звонок втроём
+[12:40:38] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST звуки у друга: [minecraft:block.anvil.land|0.44|1.00]
+[12:40:38] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг слышит наковальню рядом со мной
+[12:40:39] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   двое остались говорить без меня
+[12:40:42] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   гудки
+[12:40:44] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   абонент ответил
+[12:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   кадры лица идут
+[12:40:48] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST звук: отправлено 218, сыграно 98, микрофон null, вывод null
+[12:40:52] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   входящий звонок
+[12:40:52] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   звучит мелодия
+[12:40:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2013ms or 40 ticks behind
+[12:40:54] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   соединились запасным путём
+[12:40:56] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   оба согласились — напрямую
+[12:40:58] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг видит моё лицо
+[12:41:01] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST видео: кадров в секунду 18, игра 18
+[12:41:03] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   переключил камеру — маска снята
+[12:41:03] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST кадр лица 12265 байт, отправлено 191
+[12:41:05] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   видно друга
+[12:41:06] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   голос друга сыгран: 100 из 100
+[12:41:06] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   мой голос у друга: 265
+[12:41:08] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   вид из глаз передаётся
+[12:41:10] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг видит телефон у меня в руке
+[12:41:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2212ms or 44 ticks behind
+[12:41:13] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   друг ушёл — конец
+[12:41:25] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   звонок перед выходом
+[12:41:25] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[12:41:25] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[12:41:25] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[12:41:25] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[12:41:25] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[12:41:25] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[12:41:25] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[12:41:25] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[12:41:25] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[12:41:25] [Server thread/INFO] (Minecraft) Stopping server
+[12:41:25] [Server thread/INFO] (Minecraft) Saving players
+[12:41:25] [Server thread/INFO] (Minecraft) Saving worlds
+[12:41:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[12:41:26] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[12:41:26] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[12:41:26] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[12:41:26] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[12:41:26] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[12:41:27] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   вышел из мира — звонок закончился
+[12:41:27] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   и у друга тоже
+[12:41:28] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST ок   в главном меню не звонят
+[12:41:28] [Test thread/INFO] (Minecraft) [STDOUT]: PHONETEST итог: ошибок 0
+[12:41:28] [Render thread/INFO] (Minecraft) Stopping!
+[12:41:28] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[12:41:28] [Render thread/INFO] (Iris) Destroying pipeline minecraft:overworld
+---- Minecraft Crash Report ----
+// Don't be sad. I'll do better next time, I promise!
+Time: 2026-12-31 12:41:44
+Description: Client shutdown from post-main
+java.lang.Error: Watchdog (Client shutdown from post-main)
+	at knot//net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:83)
+	at knot//com.mojang.blaze3d.platform.ClientShutdownWatchdog.lambda$startShutdownWatchdog$0(ClientShutdownWatchdog.java:44)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+-- Head --
+Thread: Client shutdown watchdog #1
+Stacktrace:
+	at knot//net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:83)
+-- Thread Dump --
+Details:
+	Threads: 
+"DestroyJavaVM" prio=5 Id=158 RUNNABLE
+"pool-5-thread-1" prio=5 Id=108 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@78dbc927
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@78dbc927
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"pool-6-thread-1" prio=5 Id=109 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7dd5d8c
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7dd5d8c
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"pool-7-thread-1" prio=5 Id=110 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7aec18ce
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7aec18ce
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"pool-8-thread-1" prio=5 Id=111 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2fb178f6
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@2fb178f6
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Client shutdown watchdog #1" daemon prio=5 Id=156 RUNNABLE
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpThreads0(Native Method)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:505)
+	at java.management@25.0.5.1/sun.management.ThreadImpl.dumpAllThreads(ThreadImpl.java:493)
+	at knot//net.minecraft.util.Util.dumpThreadInfo(Util.java:500)
+	at knot//net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:79)
+	at knot//com.mojang.blaze3d.platform.ClientShutdownWatchdog.lambda$startShutdownWatchdog$0(ClientShutdownWatchdog.java:44)
+	at knot//com.mojang.blaze3d.platform.ClientShutdownWatchdog$$Lambda/0x000000002bc58948.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"HttpClient-1-SelectorManager" daemon prio=5 Id=52 RUNNABLE (in native)
+	at java.base@25.0.5.1/sun.nio.ch.EPoll.wait(Native Method)
+	at java.base@25.0.5.1/sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:117)
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+	-  locked sun.nio.ch.Util$2@2018a54b
+	-  locked sun.nio.ch.EPollSelectorImpl@1624bb31
+	at java.base@25.0.5.1/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+	at platform/java.net.http@25.0.5.1/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1338)
+"Notification Thread" daemon prio=9 Id=21 RUNNABLE
+"Reference Handler" daemon prio=10 Id=13 RUNNABLE
+	at java.base@25.0.5.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method)
+	at java.base@25.0.5.1/java.lang.ref.Reference.processPendingReferences(Reference.java:246)
+	at java.base@25.0.5.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:208)
+"Signal Dispatcher" daemon prio=9 Id=15 RUNNABLE
+"VirtualThread-unblocker" daemon prio=5 Id=49 RUNNABLE
+	at java.base@25.0.5.1/java.lang.VirtualThread.takeVirtualThreadListToUnblock(Native Method)
+	at java.base@25.0.5.1/java.lang.VirtualThread.unblockVirtualThreads(VirtualThread.java:1519)
+	at java.base@25.0.5.1/java.lang.VirtualThread$$Lambda/0x000000002b03fa70.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"ConfigSaver" daemon prio=5 Id=45 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@63793cb2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@63793cb2
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Fabric event invoker generator" daemon prio=1 Id=42 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7c5d2bc8
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@7c5d2bc8
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Finalizer" daemon prio=8 Id=14 WAITING on java.lang.ref.ReferenceQueue$Lock@869bc49
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@869bc49
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:137)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:215)
+	at java.base@25.0.5.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:165)
+"Java Sound Event Dispatcher" daemon prio=5 Id=118 WAITING on com.sun.media.sound.EventDispatcher@7ee95d6a
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on com.sun.media.sound.EventDispatcher@7ee95d6a
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.desktop@25.0.5.1/com.sun.media.sound.EventDispatcher.dispatchEvents(EventDispatcher.java:173)
+	at java.desktop@25.0.5.1/com.sun.media.sound.EventDispatcher.run(EventDispatcher.java:212)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Java2D Disposer" daemon prio=10 Id=113 WAITING on java.lang.ref.ReferenceQueue$Lock@9851ed6
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@9851ed6
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:351)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:137)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:215)
+	at java.desktop@25.0.5.1/sun.java2d.Disposer.run(Disposer.java:133)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Sound engine" daemon prio=5 Id=155 WAITING on java.lang.String@5a3bfc89
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.lang.String@5a3bfc89
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:223)
+	at knot//net.minecraft.client.sounds.SoundEngineExecutor.waitForTasks(SoundEngineExecutor.java:58)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:158)
+	at knot//net.minecraft.client.sounds.SoundEngineExecutor.run(SoundEngineExecutor.java:51)
+	at knot//net.minecraft.client.sounds.SoundEngineExecutor$$Lambda/0x000000002b2cee30.run(Unknown Source)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"test-hub" daemon prio=5 Id=79 WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@57c6d031
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@57c6d031
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:369)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:520)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:4364)
+	at java.base@25.0.5.1/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:4310)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1752)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:435)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Cleaner-0" daemon prio=8 Id=55 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@3c1289eb
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@3c1289eb
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"Cleaner-1" daemon prio=8 Id=56 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@594551df
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@594551df
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"Cleaner-2" daemon prio=8 Id=58 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@4c7d9470
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@4c7d9470
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"Cleaner-3" daemon prio=8 Id=60 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@7fb353fd
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@7fb353fd
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"Common-Cleaner" daemon prio=8 Id=22 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@12a1a342
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@12a1a342
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at java.base@25.0.5.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:146)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	at java.base@25.0.5.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:148)
+"Download-7" daemon prio=5 Id=114 TIMED_WAITING on java.util.concurrent.SynchronousQueue$Transferer@64d90357
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.SynchronousQueue$Transferer@64d90357
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:408)
+	at java.base@25.0.5.1/java.util.concurrent.LinkedTransferQueue$DualNode.await(LinkedTransferQueue.java:452)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue$Transferer.xferLifo(SynchronousQueue.java:194)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.xfer(SynchronousQueue.java:235)
+	at java.base@25.0.5.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:338)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1015)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"JNA Cleaner" daemon prio=5 Id=36 TIMED_WAITING on java.lang.ref.ReferenceQueue$Lock@3a5f3fa1
+	at java.base@25.0.5.1/java.lang.Object.wait0(Native Method)
+	-  waiting on java.lang.ref.ReferenceQueue$Lock@3a5f3fa1
+	at java.base@25.0.5.1/java.lang.Object.wait(Object.java:389)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove0(ReferenceQueue.java:123)
+	at java.base@25.0.5.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:201)
+	at knot//com.sun.jna.internal.Cleaner$CleanerThread.run(Cleaner.java:154)
+"Minecraft Services Discovery" daemon prio=5 Id=39 TIMED_WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39135357
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@39135357
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at java.base@25.0.5.1/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1803)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1166)
+	at java.base@25.0.5.1/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:883)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1016)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1076)
+	at java.base@25.0.5.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+"Netty Local IO #0" daemon prio=5 Id=92 TIMED_WAITING on io.netty.channel.local.LocalIoHandler@4806644
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on io.netty.channel.local.LocalIoHandler@4806644
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at knot//io.netty.channel.local.LocalIoHandler.run(LocalIoHandler.java:63)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	Number of locked synchronizers = 1
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@24feb8bf
+"Netty Local IO #1" daemon prio=5 Id=93 TIMED_WAITING on io.netty.channel.local.LocalIoHandler@6ff2d2
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on io.netty.channel.local.LocalIoHandler@6ff2d2
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at knot//io.netty.channel.local.LocalIoHandler.run(LocalIoHandler.java:63)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	Number of locked synchronizers = 1
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@6149f192
+"Netty Local IO #2" daemon prio=5 Id=94 TIMED_WAITING on io.netty.channel.local.LocalIoHandler@56b07702
+	at java.base@25.0.5.1/jdk.internal.misc.Unsafe.park(Native Method)
+	-  waiting on io.netty.channel.local.LocalIoHandler@56b07702
+	at java.base@25.0.5.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:271)
+	at knot//io.netty.channel.local.LocalIoHandler.run(LocalIoHandler.java:63)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.runIo(SingleThreadIoEventLoop.java:225)
+	at knot//io.netty.channel.SingleThreadIoEventLoop.run(SingleThreadIoEventLoop.java:196)
+	at knot//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1204)
+	at knot//io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base@25.0.5.1/java.lang.Thread.runWith(Thread.java:1487)
+	at java.base@25.0.5.1/java.lang.Thread.run(Thread.java:1474)
+	Number of locked synchronizers = 1
+	- java.util.concurrent.locks.ReentrantLock$NonfairSync@51059920
+"Timer hack thread" daemon prio=5 Id=37 TIMED_WAITING
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos0(Native Method)
+	at java.base@25.0.5.1/java.lang.Thread.sleepNanos(Thread.java:509)
+	at java.base@25.0.5.1/java.lang.Thread.sleep(Thread.java:540)
+	at knot//net.minecraft.util.Util$9.run(Util.java:1009)
+Stacktrace:
+	at knot//net.minecraft.server.dedicated.ServerWatchdog.createWatchdogCrashReport(ServerWatchdog.java:83)
+	at knot//com.mojang.blaze3d.platform.ClientShutdownWatchdog.lambda$startShutdownWatchdog$0(ClientShutdownWatchdog.java:44)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+-- Client watchdog shutdown details --
+Details:
+	Modules: 
+Stacktrace:
+	at knot//com.mojang.blaze3d.platform.ClientShutdownWatchdog.lambda$startShutdownWatchdog$0(ClientShutdownWatchdog.java:44)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Linux (amd64) version 7.0.0-1024-azure
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 366190184 bytes (349 MiB) / 736100352 bytes (702 MiB) up to 4190109696 bytes (3996 MiB)
+	Memory (heap): init: 250MiB, used: 352MiB, committed: 702MiB, max: 3996MiB
+	Memory (non-heap): init: 007MiB, used: 236MiB, committed: 257MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: AuthenticAMD
+	Processor Name: AMD EPYC 7763 64-Core Processor
+	Identifier: AuthenticAMD Family 25 Model 1 Stepping 1
+	Microarchitecture: Zen 3
+	Frequency (GHz): -0.00
+	Number of physical packages: 1
+	Number of physical CPUs: 2
+	Number of logical CPUs: 4
+	Graphics card #0 name: hyperv_drmdrmfb
+	Graphics card #0 vendor: unknown
+	Graphics card #0 VRAM (MiB): 0.00
+	Graphics card #0 deviceId: unknown
+	Graphics card #0 versionInfo: unknown
+	Virtual memory max (MiB): 11063.50
+	Virtual memory used (MiB): 4286.26
+	Swap memory total (MiB): 3072.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 85968.29, total: 147813.48
+	Space in storage for workdir (MiB): available: 85968.29, total: 147813.48
+	Operating System Version: GNU/Linux Ubuntu 26.04.1 LTS (Resolute Raccoon) build 7.0.0-1024-azure
+	Process Elevated: false
+	Process Loads: Uptime: 224s, user: 403s (179.82%), kernel: 7s (3.31%), total: 410s (183.13%)
+	Process Virtual Size (MiB): 9881.33
+	Process Resident Size (MiB): 2317.62
+	JVM Flags: 1 total; -XX:StackShadowPages=32
+	Debug Flags: 0 total; 
+	Fabric Mods: 
+		craftofon: Крафтофон 4.4.0+26.3
+		craftofon-test: Крафтофон test 1.0.0
+		entity_model_features: Entity Model Features 3.3.17
+		entity_texture_features: Entity Texture Features 7.2.11
+		fabric-advancement-api-v1: Fabric Advancement API (v1) 1.0.4+12f409e25d
+		fabric-api: Fabric API 0.169.4+26.3
+		fabric-api-base: Fabric API Base 2.1.1+83db0abb5d
+		fabric-api-lookup-api-v1: Fabric API Lookup API (v1) 2.0.27+3434d6d95d
+		fabric-biome-api-v1: Fabric Biome API (v1) 20.2.4+423307765d
+		fabric-block-api-v1: Fabric Block API (v1) 3.1.3+12f409e25d
+		fabric-block-getter-api-v2: Fabric BlockGetter API (v2) 2.0.12+ac417a8a5d
+		fabric-client-gametest-api-v1: Fabric Client Game Test API (v1) 6.0.16+131f8d475d
+		fabric-command-api-v2: Fabric Command API (v2) 3.1.5+12f409e25d
+		fabric-content-registries-v0: Fabric Content Registries (v0) 15.0.11+842b7aa45d
+		fabric-convention-tags-v2: Fabric Convention Tags (v2) 4.10.8+187b64905d
+		fabric-crash-report-info-v1: Fabric Crash Report Info (v1) 1.0.9+fcdff87f5d
+		fabric-creative-tab-api-v1: Fabric Creative Tab API (v1) 5.0.25+12f409e25d
+		fabric-data-attachment-api-v1: Fabric Data Attachment API (v1) 2.2.39+af2d4d095d
+		fabric-data-generation-api-v1: Fabric Data Generation API (v1) 27.4.7+187b64905d
+		fabric-debug-api-v1: Fabric Debug API (v1) 1.0.8+5af7744b5d
+		fabric-dimensions-v1: Fabric Dimensions API (v1) 5.1.23+12f409e25d
+		fabric-entity-events-v1: Fabric Entity Events (v1) 6.0.7+12f409e25d
+		fabric-events-interaction-v0: Fabric Events Interaction (v0) 5.3.14+12f409e25d
+		fabric-game-rule-api-v1: Fabric Game Rule API (v1) 4.0.13+3434d6d95d
+		fabric-gametest-api-v1: Fabric Game Test API (v1) 4.0.40+3434d6d95d
+		fabric-item-api-v1: Fabric Item API (v1) 14.8.4+12f409e25d
+		fabric-key-mapping-api-v1: Fabric Key Mapping API (v1) 2.1.2+eef706a05d
+		fabric-lifecycle-events-v1: Fabric Lifecycle Events (v1) 4.1.12+12f409e25d
+		fabric-loot-api-v3: Fabric Loot API (v3) 4.0.12+12f409e25d
+		fabric-menu-api-v1: Fabric Menu API (v1) 2.0.35+ed66f0a35d
+		fabric-message-api-v1: Fabric Message API (v1) 7.1.3+12f409e25d
+		fabric-mod-protocol-api-v1: Fabric Mod Protocol API (v1) 1.0.3+35b73b605d
+		fabric-model-loading-api-v1: Fabric Model Loading API (v1) 8.1.4+54bb04825d
+		fabric-networking-api-v1: Fabric Networking API (v1) 6.4.5+4db312d15d
+		fabric-object-builder-api-v1: Fabric Object Builder API (v1) 24.1.17+12f409e25d
+		fabric-particles-v1: Fabric Particles (v1) 5.0.32+12f409e25d
+		fabric-permission-api-v1: Fabric Permission API (v1) 1.0.12+79ffa0b75d
+		fabric-recipe-api-v1: Fabric Recipe API (v1) 10.0.16+12f409e25d
+		fabric-registry-sync-v0: Fabric Registry Sync (v0) 8.0.9+12f409e25d
+		fabric-renderer-api-v1: Fabric Renderer API (v1) 17.0.22+79385d0b5d
+		fabric-renderer-indigo: Fabric Renderer - Indigo 9.1.30+b9d63e335d
+		fabric-rendering-fluids-v1: Fabric Rendering Fluids (v1) 6.0.9+3434d6d95d
+		fabric-rendering-v1: Fabric Rendering (v1) 27.3.4+12f409e25d
+		fabric-resource-conditions-api-v1: Fabric Resource Conditions API (v1) 6.2.3+fd3b1d565d
+		fabric-resource-loader-v0: Fabric Resource Loader (v0) 3.3.30+4fc5413f5d
+		fabric-resource-loader-v1: Fabric Resource Loader (v1) 3.1.3+67333dbc5d
+		fabric-screen-api-v1: Fabric Screen API (v1) 5.2.7+12f409e25d
+		fabric-serialization-api-v1: Fabric Serialization API (v1) 2.0.10+bb0d41e65d
+		fabric-sound-api-v1: Fabric Sound API (v1) 2.0.9+3434d6d95d
+		fabric-tag-api-v1: Fabric Tag API (v1) 2.1.14+fcdff87f5d
+		fabric-transfer-api-v1: Fabric Transfer API (v1) 8.0.30+c8357e785d
+		fabric-transitive-access-wideners-v1: Fabric Transitive Access Wideners (v1) 8.1.19+e2f63d3e5d
+		fabricloader: Fabric Loader 0.20.1
+		io_github_douira_glsl-transformer: glsl-transformer 3.0.0-pre3
+		iris: Iris 1.12.3+mc26.3
+		java: OpenJDK 64-Bit Server VM 25
+		lithium: Lithium 0.26.6+mc26.3
+		minecraft: Minecraft 26.3
+		mixinextras: MixinExtras 0.5.5
+		modmenu: Mod Menu 21.0.3
+		org_anarres_jcpp: jcpp 1.4.14
+		org_antlr_antlr4-runtime: antlr4-runtime 4.13.1
+		placeholder-api: Placeholder API 3.2.0+26.3
+		sodium: Sodium 0.9.4+mc26.3
+		voicechat: Simple Voice Chat 2.6.28+26.3
+			voicechat_api: Simple Voice Chat API 2.6.27
+	Loaded Shaderpack: (off)
+	Launched Version: Fabric
+	Backend library: LWJGL version 3.4.3-snapshot
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: Linux
+	Graphics Device: llvmpipe (LLVM 22.1.2, 256 bits)
+	Graphics Backend: OpenGL
+	Graphics Vendor: Mesa
+	Graphics Drivers: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+	Graphics Device Extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+	Graphics Device Type: CPU
+	Graphics Device Features: DeviceFeatures[wireframeFillMode=true, shaderDrawParameters=true, multiDrawDirectInterleaved=false, multiDrawDirectSeparate=true, multiDrawIndirect=true, drawIndirect=true, nonZeroFirstInstance=true, persistentMapping=true]
+	GL debug messages: 
+	Is Modded: Definitely; Client brand changed to 'fabric'
+	Universe: 404
+	Type: Client
+	Locale: en
+	System encoding: UTF-8
+	File encoding: UTF-8
+	CPU: 4x AMD EPYC 7763 64-Core Processor
+#@!@# Game crashed! Crash report saved to: #@!@# /home/runner/work/aurorahud/aurorahud/build/run/clientGameTest/crash-reports/crash-2026-12-31_12.41.44-client.txt
+> Task :runClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798720671606.json
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':runClientGameTest' (registered by plugin 'fabric-loom').
+> Process 'command 'xvfb-run'' finished with non-zero exit value 248
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 3m 53s
+10 actionable tasks: 8 executed, 2 up-to-date
+game rc=1
