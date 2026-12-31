@@ -202,7 +202,7 @@ public class PollScreen extends UiScreen {
 		y += 10;
 		List<Polls.Saved> l = new ArrayList<>(Polls.recent());
 		boolean games = Polls.onStream();
-		int room = (bottom - y - (games ? 96 : 0)) / 21;
+		int room = (bottom - y - (games ? 117 : 0)) / 21;
 		for (Polls.Saved s : l.subList(0, Math.min(l.size(), Math.min(5, Math.max(1, room))))) {
 			button(g, x, y, w, 18, s.q(), false, () -> {
 				sec = s.sec();
@@ -215,11 +215,13 @@ public class PollScreen extends UiScreen {
 			y += 21;
 		}
 		if (!games) return;
-		y = bottom - 90;
+		y = bottom - 111;
 		String now = Polls.game();
 		Draw.textScaled(g, Draw.fit(now == null ? "Игры с чатом" : now, Math.round(w / 0.85f)), x, y, 0.85f, now == null ? UI_DIM : 0xFFFFD98A, false);
 		y += 11;
 		int hw = (w - 4) / 2;
+		button(g, x, y, w, 18, "Все игры с чатом", true, () -> minecraft.gui.setScreen(new GamesScreen(this)));
+		y += 21;
 		boolean raf = Polls.raffle();
 		button(g, x, y, w, 18, raf ? "Выбрать победителя" : "Розыгрыш", raf, () -> Polls.remote(raf ? "raffleend" : "raffle"));
 		button(g, x, y + 21, hw, 18, "Число", false, () -> Polls.remote("guess", "x", "100"));

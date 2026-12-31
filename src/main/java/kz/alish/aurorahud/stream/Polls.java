@@ -123,13 +123,14 @@ public final class Polls {
 		}
 	}
 
-	/** Что ещё идёт на накладке: «Розыгрыш: участвуют 5». */
+	/** Что ещё идёт на накладке: «Розыгрыш, участвуют 5». Ответ не показываем: окно игры видят зрители. */
 	public static String game() {
 		JsonObject s = TikTokChat.state();
 		if (s == null || !(s.get("game") instanceof JsonObject g) || !g.has("k")) return null;
+		if (g.has("t") && !g.get("t").getAsString().isEmpty()) return g.get("t").getAsString() + (g.has("win") && !g.get("win").getAsString().isEmpty() ? ", победил " + g.get("win").getAsString() : "");
 		return switch (g.get("k").getAsString()) {
 			case "raf" -> "Розыгрыш, участвуют: " + (g.has("n") ? g.get("n").getAsInt() : 0);
-			case "num" -> "Угадай число" + (g.has("x") ? ", ответ " + g.get("x").getAsInt() : "");
+			case "num" -> "Угадай число";
 			default -> "Монетка";
 		};
 	}

@@ -174,6 +174,17 @@ public class ChatShots implements FabricClientGameTest {
 		c.waitTicks(10);
 		c.takeScreenshot("p6_games");
 		check("розыгрыш виден", c.computeOnClient(mc -> Polls.raffle()));
+		c.runOnClient(mc -> mc.gui.setScreen(new kz.alish.aurorahud.stream.GamesScreen(null)));
+		c.waitTicks(20);
+		c.takeScreenshot("p7_together");
+		tt.got.clear();
+		c.runOnClient(mc -> Polls.remote("play", "x", "boss"));
+		c.waitTicks(6);
+		check("игра ушла в OBS: " + tt.got, tt.got.stream().anyMatch(x -> x.contains("\"a\":\"play\"") && x.contains("\"x\":\"boss\"")));
+		tt.send("{\"event\":\"state\",\"data\":{\"scene\":\"🎮 Игра\",\"kind\":\"game\",\"q\":[],\"poll\":null,\"game\":{\"k\":\"play\",\"id\":\"quiz\",\"t\":\"Викторина\",\"n\":0,\"x\":\"2: Крипер\",\"win\":\"\"}}}");
+		c.waitTicks(10);
+		check("ответ не виден: " + c.computeOnClient(mc -> Polls.game()), c.computeOnClient(mc -> Polls.game()).equals("Викторина"));
+		c.takeScreenshot("p8_quiz");
 		c.runOnClient(mc -> mc.gui.setScreen(null));
 		// OBS закрыт: считаем сами по обоим чатам
 		tt.drop();
