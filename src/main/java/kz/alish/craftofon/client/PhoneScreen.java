@@ -429,6 +429,7 @@ public class PhoneScreen extends Screen {
 
 	/** Кнопки корпуса: назад и домой. */
 	private void nav(GuiGraphicsExtractor g) {
+		g.fill(X1, B, X2, END, 0x58000000);
 		key(g, "back", MID - 40, "Назад", () -> {
 			if (!free()) onClose();
 			else back();
@@ -545,8 +546,8 @@ public class PhoneScreen extends Screen {
 		Mc.rr(g, X1 + 5, y, X2 - 5, y + 26, 7, h ? 0x90303040 : 0x70101018);
 		long t = mc.level.getOverworldClockTime();
 		int hour = (int) ((t / 1000 + 6) % 24), min = (int) (t % 1000 * 60 / 1000);
-		boolean night = hour < 6 || hour >= 19, rain = mc.level.isRaining();
-		Mc.item(g, rain ? "water_bucket" : night ? "clock" : "sunflower", X1 + 9, y + 5);
+		boolean rain = mc.level.isRaining();
+		Mc.item(g, rain ? "water_bucket" : "clock", X1 + 9, y + 5);
 		Mc.white(g, "День " + (t / 24000 + 1) + ", " + String.format("%02d:%02d", hour, min), X1 + 30, y + 4, 0);
 		Mc.text(g, mc.player.getBlockX() + " " + mc.player.getBlockY() + " " + mc.player.getBlockZ(), X1 + 30, y + 15, GRAY, 0, true);
 		long near = PhoneState.CONTACTS.values().stream().filter(c -> c.here && !c.id.equals(PhoneState.HELPER)).count();
@@ -574,7 +575,7 @@ public class PhoneScreen extends Screen {
 		hit(X1 + 3, top, X2 - 3, low, () -> {
 		});
 		Cfg c = Cfg.get();
-		fast(g, 0, top + 6, "bell", "Без звука", c.silent, "Звонки и сообщения без звука", () -> c.silent = !c.silent);
+		fast(g, 0, top + 6, "bell", "Тишина", c.silent, "Звонки и сообщения без звука", () -> c.silent = !c.silent);
 		fast(g, 1, top + 6, "mic", "Шумодав", c.denoise, "Убирать шум моего микрофона", () -> c.denoise = !c.denoise);
 		fast(g, 2, top + 6, "world", "Мой мир", c.share, "Собеседник слышит звуки вокруг меня", () -> c.share = !c.share);
 		fast(g, 0, top + 48, "phone", "В руке", c.overlay, "Показывать телефон в руке во время звонка", () -> c.overlay = !c.overlay);

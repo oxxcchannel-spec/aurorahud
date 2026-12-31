@@ -83,7 +83,7 @@ public final class Look {
 			case 1 -> {
 				g.fillGradient(x1, y1, x2, y2, 0xFF080B22, 0xFF353A78);
 				stars(g, x1, y1, x2, y2, 40, 0.75f);
-				int s = Math.max(6, w / 9), mx = x2 - s - w / 8, my = y1 + h / 7;
+				int s = Math.max(6, w / 11), mx = x1 + w / 14, my = y1 + h / 11;
 				g.fill(mx - 2, my - 2, mx + s + 2, my + s + 2, 0x28FFFFFF);
 				g.fill(mx, my, mx + s, my + s, 0xFFF2EED8);
 				g.fill(mx + s / 4, my + s / 3, mx + s / 2, my + s / 2, 0xFFD5CFB4);

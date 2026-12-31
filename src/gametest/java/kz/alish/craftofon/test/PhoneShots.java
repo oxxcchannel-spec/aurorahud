@@ -433,6 +433,19 @@ public class PhoneShots implements FabricClientGameTest {
 		noise();
 		screen("SETTINGS", null);
 		shot("p06_settings");
+		// быстрые ответы
+		String pal = c.computeOnClient(mc -> PhoneState.CONTACTS.values().stream().filter(x -> x.name.equals("Sasasako")).findFirst().orElseThrow().id);
+		screen("CHAT", pal);
+		mouse(19, 215);
+		c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		c.waitTicks(3);
+		shot("n2_replies");
+		int had = c.computeOnClient(mc -> PhoneState.CHATS.get(pal).msgs.size());
+		mouse(25, 167);
+		c.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		c.waitTicks(5);
+		check("быстрый ответ ушёл", c.computeOnClient(mc -> PhoneState.CHATS.get(pal).msgs.size() == had + 1 && PhoneState.CHATS.get(pal).msgs.getLast().text().equals("Иду!")));
+		shot("n3_sent");
 		// новый вид: шторка, живые обои, цвета корпуса и темы
 		screen("HOME", null);
 		mouse(40, 11);
