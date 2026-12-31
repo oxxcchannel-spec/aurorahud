@@ -38,6 +38,10 @@ jobs:
           export SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1
           xvfb-run -a -s "-screen 0 1920x1080x24" glxinfo -B > /tmp/out/glx.txt 2>&1 || true
           (while sleep 5; do grep -q "Failed to create backend Vulkan" /tmp/game.log 2>/dev/null && pkill -f KnotClient; done) &
+          mv compat /tmp/compat; mkdir -p /tmp/clean
+          AURORA_CLEAN=1 LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 700 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/clean.log 2>&1 || echo "clean rc=$?" >> /tmp/clean.log
+          find . -path "*screenshots*" -name "*.png" -exec mv {} /tmp/clean/ \; || true
+          mv /tmp/compat compat
           for try in 1 2 3; do
           LP_NUM_THREADS=2 LIBGL_ALWAYS_SOFTWARE=1 timeout 1300 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClientGameTest --no-configuration-cache > /tmp/game.log 2>&1 || echo "game rc=$?" >> /tmp/game.log
           grep -q 'Timeout loading world' /tmp/game.log || break
@@ -46,7 +50,8 @@ jobs:
         if: always()
         run: |
           grep -aE 'MENUTEST|MAPTEST|ixin' /tmp/game.log > /tmp/out/test.log || true
-          cp /tmp/pulse.log /tmp/out/ || true
+          cp /tmp/pulse.log /tmp/out/ || true; cp -r /tmp/clean /tmp/out/ || true
+          grep -aE 'CLEANTEST|clean rc|ixin.*(fail|error)|/ERROR|Exception' /tmp/clean.log | head -80 > /tmp/out/clean.log || true
           [ -f /tmp/game.log ] && grep -vE "Downloading|^$|resource path" /tmp/game.log | tail -900 > /tmp/out/game.log || true
           find . -path "*screenshots*" -name "*.png" -exec cp {} /tmp/out/ \; || true
           cd /tmp/out && git init -q -b aurora263-out && git config user.name ci && git config user.email ci@users.noreply.github.com && git add -A && git commit -qm out

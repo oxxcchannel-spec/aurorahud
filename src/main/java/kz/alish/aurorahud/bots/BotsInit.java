@@ -20,10 +20,18 @@ import java.util.List;
 
 /** Серверная часть Aurora: боты-игроки и редактор наборов (работает в одиночной игре и на LAN). */
 public final class BotsInit implements ModInitializer {
+	/** Боты и наборы — хозяину мира и операторам. Гостям LAN — только на карте для тренировок, иначе в выживании можно взять вещи даром. */
+	private static boolean allowed(net.minecraft.commands.CommandSourceStack s) {
+		if (!(s.getEntity() instanceof ServerPlayer p)) return true;
+		var srv = s.getServer();
+		return srv.isSingleplayerOwner(p.nameAndId()) || srv.getPlayerList().isOp(p.nameAndId())
+				|| srv.getPackRepository().getSelectedIds().stream().anyMatch(i -> i.contains("aurora_pvp"));
+	}
+
 	@Override
 	public void onInitialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, reg, env) -> {
-			dispatcher.register(Commands.literal("aurorabot")
+			dispatcher.register(Commands.literal("aurorabot").requires(BotsInit::allowed)
 					.then(Commands.literal("spawn")
 							.then(Commands.argument("kit", StringArgumentType.word())
 									.executes(c -> spawn(c, "normal", "duel", 1))
@@ -68,7 +76,7 @@ public final class BotsInit implements ModInitializer {
 					})))
 					.then(Commands.literal("count").executes(c -> BotManager.count())));
 
-			dispatcher.register(Commands.literal("aurorakit")
+			dispatcher.register(Commands.literal("aurorakit").requires(BotsInit::allowed)
 					.then(Commands.literal("apply").then(Commands.argument("kit", StringArgumentType.word()).executes(c -> {
 						if (!(c.getSource().getEntity() instanceof ServerPlayer p)) return 0;
 						return KitLayouts.apply(p, StringArgumentType.getString(c, "kit")) ? 1 : 0;

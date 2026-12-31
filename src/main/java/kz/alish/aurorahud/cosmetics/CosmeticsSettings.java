@@ -87,8 +87,8 @@ public final class CosmeticsSettings extends SettingsGroup {
 	}
 
 	public final BoolSetting enabled = add(new BoolSetting("enabled", "Косметика включена", true)
-			.hint("Твою косметику видят все, у кого стоит Aurora HUD (если включено «Делиться»). Остальные игроки её не видят."));
-	public final BoolSetting share = add(new BoolSetting("share", "Делиться косметикой с игроками Aurora", true)
+			.hint("Твою косметику видишь ты. Включи «Делиться», и её увидят игроки с Aurora HUD. Остальные игроки её не видят."));
+	public final BoolSetting share = add(new BoolSetting("share", "Делиться косметикой с игроками Aurora", false)
 			.hint("Твой ник, UUID и выбранная косметика публикуются в открытый канал сервиса ntfy.sh, оттуда их берут другие клиенты Aurora. Больше ничего не отправляется."));
 	public final BoolSetting showOthers = add(new BoolSetting("show_others", "Видеть косметику других игроков Aurora", true));
 	public final kz.alish.aurorahud.config.TextSetting channel = add(new kz.alish.aurorahud.config.TextSetting("channel", "Канал (общий или свой код с друзьями)", "public", 40)

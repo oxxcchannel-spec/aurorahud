@@ -212,6 +212,8 @@ public class ChatShots implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c) {
+		if (System.getenv("AURORA_CLEAN") != null) return;
+		c.runOnClient(mc -> TwitchChat.settings.channel.set("finioxx"));
 		Ws tt, irc;
 		try {
 			tt = new Ws(false);

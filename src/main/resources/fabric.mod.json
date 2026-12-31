@@ -3,10 +3,14 @@
 	"id": "aurorahud",
 	"version": "${version}",
 	"name": "Aurora HUD",
-	"description": "Полностью настраиваемый HUD: хотбар, здоровье, прицел, компас, эффекты, титулы биомов и многое другое.",
+	"description": "Настраиваемый HUD, карта мира, музыка с текстом песен, косметика, живой мир и инструменты стримера. / Customizable HUD, world map, music with lyrics, cosmetics, ambience and streamer tools (Russian interface).",
 	"authors": [
-		"Alisher Bexeitov"
+		"finioxx"
 	],
+	"contact": {
+		"sources": "https://github.com/oxxcchannel-spec/aurorahud",
+		"issues": "https://github.com/oxxcchannel-spec/aurorahud/issues"
+	},
 	"license": "MIT",
 	"icon": "assets/aurorahud/icon.png",
 	"environment": "client",

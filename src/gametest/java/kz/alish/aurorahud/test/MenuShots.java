@@ -52,6 +52,7 @@ public class MenuShots implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext c) {
+		if (System.getenv("AURORA_CLEAN") != null) return;
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);
 			mc.options.languageCode = "ru_ru";

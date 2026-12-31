@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 public class PortShots implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext c) {
+		if (System.getenv("AURORA_CLEAN") != null) return;
 		c.getInput().resizeWindow(1366, 768);
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);

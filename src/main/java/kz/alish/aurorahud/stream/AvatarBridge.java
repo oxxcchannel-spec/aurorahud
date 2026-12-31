@@ -175,15 +175,27 @@ public final class AvatarBridge {
 		}
 	}
 
+	/** Свои страницы: файл с диска, OBS (http://absolute) и этот компьютер. Сайты из браузера не слушают. */
+	private static boolean local(String origin) {
+		return origin.isEmpty() || origin.equals("null") || origin.startsWith("file:") || origin.equals("http://absolute") || origin.matches("https?://(localhost|127\\.0\\.0\\.1)(:\\d+)?");
+	}
+
 	private static void handshake(Socket sock) {
 		try {
 			BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.ISO_8859_1));
 			String first = in.readLine();
 			String line;
+			String origin = "";
 			while ((line = in.readLine()) != null && !line.isEmpty()) {
-				// заголовки не нужны
+				if (line.regionMatches(true, 0, "origin:", 0, 7)) origin = line.substring(7).trim().toLowerCase(Locale.ROOT);
 			}
 			OutputStream out = sock.getOutputStream();
+			if (!local(origin)) {
+				out.write("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
+				out.flush();
+				sock.close();
+				return;
+			}
 			String cors = "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Allow-Headers: *\r\n";
 			if (first != null && first.startsWith("OPTIONS")) {
 				out.write(("HTTP/1.1 204 No Content\r\n" + cors + "Content-Length: 0\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));

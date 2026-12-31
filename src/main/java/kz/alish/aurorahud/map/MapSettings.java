@@ -19,7 +19,7 @@ public final class MapSettings extends SettingsGroup {
 	public final BoolSetting trailWorld = add(new BoolSetting("trail_world", "След: огоньки в мире", false)
 			.hint("Огоньки там, где ты прошёл. По ним легко выйти из пещеры. Видишь только ты.").showIf(trail::on));
 	public final BoolSetting deathMarker = add(new BoolSetting("death_marker", "Метка последней смерти", true));
-	public final BoolSetting players = add(new BoolSetting("players_radar", "Радар: игроки (головы)", true)
+	public final BoolSetting players = add(new BoolSetting("players_radar", "Радар: игроки (головы)", false)
 			.hint("Игроки в пределах прорисовки, как в Xaero. На некоторых серверах радар запрещён — проверь правила."));
 	public final BoolSetting playerNames = add(new BoolSetting("player_names", "Радар: ники игроков", true));
 	public final BoolSetting mobs = add(new BoolSetting("mobs", "Радар: враждебные мобы (красные)", true));
