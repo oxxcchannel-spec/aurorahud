@@ -73,7 +73,6 @@ public final class MapRadar {
 
 	/** Лицо игрока из скина (+ второй слой). */
 	public static void head(GuiGraphicsExtractor g, Player p, float x, float y, int size) {
-		Draw.rect(g, Math.round(x) - 1, Math.round(y) - 1, Math.round(x) + size + 1, Math.round(y) + size + 1, 0xFF000000);
 		Identifier tex = null;
 		if (p instanceof AbstractClientPlayer acp) {
 			try {
@@ -81,6 +80,12 @@ public final class MapRadar {
 			} catch (Throwable ignored) {
 			}
 		}
+		head(g, tex, x, y, size);
+	}
+
+	/** Лицо из готовой текстуры скина; null — просто квадрат. */
+	static void head(GuiGraphicsExtractor g, Identifier tex, float x, float y, int size) {
+		Draw.rect(g, Math.round(x) - 1, Math.round(y) - 1, Math.round(x) + size + 1, Math.round(y) + size + 1, 0xFF000000);
 		if (tex == null) {
 			Draw.rect(g, Math.round(x), Math.round(y), Math.round(x) + size, Math.round(y) + size, 0xFF55FFFF);
 			return;

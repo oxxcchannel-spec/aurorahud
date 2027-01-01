@@ -25,6 +25,14 @@ public final class MapSettings extends SettingsGroup {
 	public final BoolSetting mobs = add(new BoolSetting("mobs", "Радар: враждебные мобы (красные)", true));
 	public final BoolSetting animals = add(new BoolSetting("animals", "Радар: животные и жители (зелёные/синие)", true));
 	public final IntSetting radarRange = add(new IntSetting("radar_range", "Радар: дальность", 64, 16, 256).suffix(" бл"));
+	public final kz.alish.aurorahud.config.EnumSetting<WebMap.Mode> web = add(new kz.alish.aurorahud.config.EnumSetting<>("web_mode", "Webcraft: чья карта", WebMap.Mode.SITE)
+			.hint("Только на сервере Webcraft. «С сайта» — большая карта берётся с mc-webcraft.ru/map. «Моя + сайт» — где ты не был, видна карта сайта."));
+	public final BoolSetting webZones = add(new BoolSetting("web_zones", "Webcraft: границы государств", true));
+	public final BoolSetting webPlaces = add(new BoolSetting("web_places", "Webcraft: места с сайта", true));
+	public final BoolSetting webPlayers = add(new BoolSetting("web_players", "Webcraft: игроки с карты сайта", true)
+			.hint("Те же точки, что видят все на карте сайта, обновляются раз в 15 секунд. Только на большой карте."));
+	public final BoolSetting webMini = add(new BoolSetting("web_mini", "Webcraft: карта сайта на миникарте", true)
+			.hint("Там, где ты ещё не был, миникарта показывает карту сайта."));
 	public final BoolSetting grid = add(new BoolSetting("grid_lines", "Сетка чанков на большой карте", false));
 	public final kz.alish.aurorahud.config.FloatSetting relief = add(new kz.alish.aurorahud.config.FloatSetting("relief", "Рельеф (тени склонов)", 1f, 0f, 2f, 0.1f).suffix("×"));
 	public final kz.alish.aurorahud.config.EnumSetting<Layer> layer = add(new kz.alish.aurorahud.config.EnumSetting<>("layer", "Слой большой карты", Layer.NORMAL));

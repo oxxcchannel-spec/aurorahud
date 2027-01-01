@@ -7,6 +7,7 @@
  "entrypoints": {
   "fabric-client-gametest": [
    "kz.alish.aurorahud.test.CleanRun",
+   "kz.alish.aurorahud.test.WebShots",
    "kz.alish.aurorahud.test.PortShots",
    "kz.alish.aurorahud.test.MenuShots",
    "kz.alish.aurorahud.test.ShotsTest",

@@ -267,7 +267,12 @@ public class MapScreen extends UiScreen {
 		layer = picked != null ? picked : view != null ? viewLayer() : MapDepth.current();
 		if (MapScanner.settings != null) MapRegion.setMode(MapScanner.settings.layer.e().mode());
 		g.enableScissor(0, 0, width, height);
-		MapDraw.tiles(g, layer, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
+		web = kz.alish.aurorahud.map.WebMap.available(view != null ? view.entry : kz.alish.aurorahud.map.MapWorlds.live(), MapStorage.get().dimension());
+		var wm = kz.alish.aurorahud.map.WebMap.mode();
+		boolean site = web && layer == MapDepth.SURFACE && wm != kz.alish.aurorahud.map.WebMap.Mode.OWN, plain = MapScanner.settings == null || MapScanner.settings.layer.e() == kz.alish.aurorahud.map.MapSettings.Layer.NORMAL;
+		if (web) kz.alish.aurorahud.map.WebMap.touch(MapScanner.settings.webPlayers.on());
+		if (site) kz.alish.aurorahud.map.WebMap.tiles(g, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height);
+		if (!site || wm == kz.alish.aurorahud.map.WebMap.Mode.MIX || !plain) MapDraw.tiles(g, layer, width / 2f, height / 2f, camX, camZ, scale, 0, 0, width, height, false, 4);
 
 		// сетка чанков/регионов
 		if (MapScanner.settings != null && MapScanner.settings.grid.on()) {
@@ -286,7 +291,11 @@ public class MapScreen extends UiScreen {
 		}
 
 		String dim = MapStorage.get().dimension();
-		if (MapScanner.settings == null || MapScanner.settings.biomeLabels.on()) biomeLabels(g);
+		if ((MapScanner.settings == null || MapScanner.settings.biomeLabels.on()) && !(site && plain && wm == kz.alish.aurorahud.map.WebMap.Mode.SITE)) biomeLabels(g);
+		if (web && MapScanner.settings.webZones.on()) {
+			kz.alish.aurorahud.map.WebMap.zones(g, width / 2f, height / 2f, camX, camZ, scale, 0, 18, width, height - 14, true);
+			kz.alish.aurorahud.map.WebMap.names(g, width / 2f, height / 2f, camX, camZ, scale, MapScanner.settings.webPlayers.on());
+		}
 		if (scale >= 4) {
 			int bx0 = (int) Math.floor(worldX(mouseX)), bz0 = (int) Math.floor(worldZ(mouseY));
 			Draw.outline(g, Math.round(screenX(bx0)), Math.round(screenY(bz0)), Math.round(screenX(bx0 + 1)), Math.round(screenY(bz0 + 1)), 0, 0xC0FFFFFF);
@@ -325,6 +334,10 @@ public class MapScreen extends UiScreen {
 				if (goal.portal()) MapDraw.badge(g, gx, gy, goal.color(), "◎", "Портал → " + goal.name(), true, 1.15f);
 			}
 		}
+		hoveredPlace = web && MapScanner.settings.webPlaces.on() ? kz.alish.aurorahud.map.WebMap.places(g, width / 2f, height / 2f, camX, camZ, scale, mouseX, mouseY) : null;
+		boolean wc = MapScanner.settings != null && MapScanner.settings.webPlayers.on() && kz.alish.aurorahud.map.WebMap.server(view != null ? view.entry : kz.alish.aurorahud.map.MapWorlds.live());
+		if (wc && !web) kz.alish.aurorahud.map.WebMap.touch(true);
+		hoveredOnline = wc ? kz.alish.aurorahud.map.WebMap.players(g, dim, width / 2f, height / 2f, camX, camZ, scale, view == null, mouseX, mouseY) : null;
 		// метки
 		hoveredWp = null;
 		if (dim != null) {
@@ -411,6 +424,7 @@ public class MapScreen extends UiScreen {
 		});
 		}
 		worldBar(g);
+		if (web) webBar(g);
 		depthBar(g);
 		// масштабная линейка
 		int[] steps = {1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000};
@@ -442,7 +456,7 @@ public class MapScreen extends UiScreen {
 				: "Тащи — двигать   ·   колёсико — масштаб   ·   ПКМ — меню   ·   Shift+тащи — зона";
 		Draw.textRight(g, hint, width - 6, height - 11, UI_DIM);
 
-		hoverInfo(g);
+		if (!webInfo(g)) hoverInfo(g);
 		legend(g);
 		if (sidebar) sidebar(g, dim);
 		if (menuOpen) contextMenu(g);
@@ -580,6 +594,75 @@ public class MapScreen extends UiScreen {
 				a.run();
 			}, null);
 		}
+	}
+
+	private boolean web;
+	private kz.alish.aurorahud.map.WebMap.Place hoveredPlace;
+	private kz.alish.aurorahud.map.WebMap.Online hoveredOnline;
+
+	/** Webcraft: чья карта и что с сайта показывать. */
+	private void webBar(GuiGraphicsExtractor g) {
+		var s = MapScanner.settings;
+		int x = 6, y = height - 52;
+		for (var m : kz.alish.aurorahud.map.WebMap.Mode.values()) {
+			int w = Draw.width(m.label()) + 12;
+			button(g, x, y, w, 14, m.label(), s.web.e() == m, () -> {
+				s.web.set(m);
+				kz.alish.aurorahud.hud.HudManager.get().save();
+			});
+			x += w + 2;
+		}
+		x += 6;
+		int n = kz.alish.aurorahud.map.WebMap.online().size();
+		Object[][] t = {{"Игроки" + (n > 0 ? " " + n : ""), s.webPlayers}, {"Государства", s.webZones}, {"Места", s.webPlaces}};
+		for (Object[] o : t) {
+			var b = (kz.alish.aurorahud.config.BoolSetting) o[1];
+			int w = Draw.width((String) o[0]) + 12;
+			button(g, x, y, w, 14, (String) o[0], b.on(), () -> {
+				b.set(!b.on());
+				kz.alish.aurorahud.hud.HudManager.get().save();
+			});
+			x += w + 2;
+		}
+		if (kz.alish.aurorahud.map.WebMap.failed()) Draw.text(g, "Сайт не отвечает, показываю сохранённое", x + 6, y + 3, 0xFFFFD98A);
+	}
+
+	/** Подсказка о государстве, месте или игроке с сайта; false — под курсором ничего такого. */
+	private boolean webInfo(GuiGraphicsExtractor g) {
+		if (!web && hoveredOnline == null || menuOpen || mouseY < 18 || mouseY > height - 54 || hoveredWp != null || hoveredZone != null) return false;
+		var c = web && MapScanner.settings.webZones.on() ? kz.alish.aurorahud.map.WebMap.cityAt(worldX(mouseX), worldZ(mouseY)) : null;
+		java.util.List<String> l = new java.util.ArrayList<>();
+		int col = 0xFFFFFFFF;
+		if (hoveredOnline != null) {
+			l.add(hoveredOnline.name());
+			l.add((int) hoveredOnline.x() + " " + (int) hoveredOnline.z());
+			for (var q : kz.alish.aurorahud.map.WebMap.cities()) if (q.nicks().contains(hoveredOnline.name().toLowerCase(java.util.Locale.ROOT))) {
+				l.add(q.title());
+				col = q.color();
+				break;
+			}
+		} else if (hoveredPlace != null) {
+			l.add(hoveredPlace.title());
+			if (!hoveredPlace.city().isEmpty()) l.add(hoveredPlace.city());
+			l.add(hoveredPlace.x() + " " + hoveredPlace.z());
+			col = hoveredPlace.color();
+		} else if (c != null) {
+			l.add(c.title());
+			if (!c.note().isEmpty()) l.add(c.note());
+			if (!c.leader().isEmpty()) l.add("Глава: " + c.leader());
+			l.add("Жителей: " + c.residents() + (MapScanner.settings.webPlayers.on() ? ", онлайн: " + kz.alish.aurorahud.map.WebMap.onlineOf(c) : ""));
+			if (c.area() > 0) l.add("Площадь: " + String.format(java.util.Locale.ROOT, "%,d", c.area()).replace(',', ' ') + " бл");
+			col = c.color();
+		} else return false;
+		int w = 0;
+		for (String s : l) w = Math.max(w, Draw.width(s));
+		int x = mouseX + 12, y = mouseY + 10, h = l.size() * 10 + 6;
+		if (x + w + 10 > width) x = mouseX - w - 18;
+		if (y + h > height - 54) y = mouseY - h - 6;
+		Draw.round(g, x, y, x + w + 10, y + h, 3, 0xE0101018);
+		Draw.outline(g, x, y, x + w + 10, y + h, 3, Colors.withAlpha(col, 200));
+		for (int i = 0; i < l.size(); i++) Draw.text(g, l.get(i), x + 5, y + 4 + i * 10, i == 0 ? 0xFFFFFFFF : UI_DIM);
+		return true;
 	}
 
 	/** Подсказка под курсором: биом, блок, высота. */

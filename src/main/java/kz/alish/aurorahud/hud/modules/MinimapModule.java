@@ -70,9 +70,16 @@ public class MinimapModule extends HudModule {
 		}
 		// с запасом по краям, чтобы при повороте не было пустых углов
 		int pad = rotate.on() ? s / 2 : 0;
+		boolean web = MapScanner.settings != null && MapScanner.settings.webMini.on() && kz.alish.aurorahud.map.MapDepth.current() == kz.alish.aurorahud.map.MapDepth.SURFACE
+				&& kz.alish.aurorahud.map.WebMap.available(kz.alish.aurorahud.map.MapWorlds.live(), MapStorage.get().dimension());
+		if (web) {
+			kz.alish.aurorahud.map.WebMap.touch(false);
+			kz.alish.aurorahud.map.WebMap.tiles(g, c, c, px, pz, sc, -pad, -pad, s + pad, s + pad);
+		}
 		MapDraw.tiles(g, kz.alish.aurorahud.map.MapDepth.current(), c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, true, 2);
 
 		String dim = MapStorage.get().dimension();
+		if (web && MapScanner.settings.webZones.on()) kz.alish.aurorahud.map.WebMap.zones(g, c, c, px, pz, sc, -pad, -pad, s + pad, s + pad, false);
 		if (dim != null && MapScanner.settings != null && MapScanner.settings.zones.on()) {
 			for (kz.alish.aurorahud.map.Zone z : kz.alish.aurorahud.map.Zones.get().inDimension(dim)) {
 				MapDraw.zone(g, z, c, c, px, pz, sc, MapScanner.settings.zoneNames.on(), 0.7f);
