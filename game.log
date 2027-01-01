@@ -1,0 +1,900 @@
+[08:51:22] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:51:22] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:51:22] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:51:22] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Press V to set up
+[08:51:22] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:51:22] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:22] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[08:51:22] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:22] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[08:51:22] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:51:23] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:51:23] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:51:23] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:51:23] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:51:23] [MicrophoneThread/DEBUG] (voicechat) [voicechat/OpenALVersion] OpenAL version: 1.1 ALSOFT 1.25.2
+[08:51:23] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:51:23] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@32c08167
+[08:51:23] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:51:23] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[08:51:25] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    на чужом мире сайт не трогаем
+[08:51:30] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[08:51:30] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    миникарта: куски есть, игроков не спрашивает
+[08:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    кусков в памяти: 5
+[08:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    государств 2, игроков 3 (наблюдатель скрыт)
+[08:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    граница: внутри и снаружи
+[08:51:35] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    онлайн государства
+[08:51:45] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    одно и то же не качаем снова: 16 → 16
+[08:51:45] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    ошибок связи нет
+[08:51:45] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    данные взяты один раз: 1
+[08:51:45] [Aurora-WebMap/WARN] (Aurora HUD) Карта Webcraft, игроки: java.net.ConnectException
+[08:52:02] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ок    сайт упал — так и сказано
+[08:52:04] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:52:04] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[08:52:04] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[08:52:04] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:52:04] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:52:04] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:52:04] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:52:04] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:04] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:52:04] [Server thread/INFO] (Minecraft) Stopping server
+[08:52:04] [Server thread/INFO] (Minecraft) Saving players
+[08:52:04] [Server thread/INFO] (Minecraft) Saving worlds
+[08:52:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[08:52:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[08:52:04] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[08:52:04] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:52:04] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:04] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:05] [Test thread/INFO] (Minecraft) [STDOUT]: WEBTEST ИТОГ, ошибок: 0
+[08:52:09] [Worker-Main-2/INFO] (Minecraft) Loaded 1866 advancements
+[08:52:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@7246bd1b
+[08:52:09] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:09] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 294.2 μs
+[08:52:09] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[08:52:09] [Server thread/INFO] (Minecraft) Generating keypair
+[08:52:09] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[08:52:09] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[08:52:09] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[08:52:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[08:52:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[08:52:09] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[08:52:09] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[08:52:09] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 36155
+[08:52:09] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[08:52:10] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:10] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [Server thread/INFO] (Minecraft) Time elapsed: 1453 ms
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [Server thread/INFO] (Minecraft) Player0[local:E:00c8a440] logged in with entity id 2 at (0.5, -60.0, 0.5)
+[08:52:11] [Server thread/INFO] (Minecraft) System chat: Player0 joined the game
+[08:52:11] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:11] [Server thread/INFO] (Minecraft) Changing view distance to 5, from 10
+[08:52:11] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[08:52:11] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:52:11] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[08:52:11] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[08:52:11] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[08:52:11] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[08:52:11] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[08:52:11] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[08:52:11] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:52:11] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 0ms
+[08:52:11] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[08:52:11] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:36155'
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[08:52:11] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:52:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Press V to set up
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:52:11] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:11] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:52:11] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:11] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:52:12] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:52:12] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:12] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:52:12] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:52:12] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:12] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@47cf1025
+[08:52:12] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:12] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:12] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Set minecraft:overworld to 6000 tick(s)
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Gave 1 [Diamond Sword] to Player0
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Successfully filled 12 block(s)
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -60, 3
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Changed the block at 2, -60, 3
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Changed the block at 4, -60, 3
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Summoned new Zombie
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Summoned new Cow
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Summoned new Diamond
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 0, -60, 3 with [Diamond Sword]
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 0, -60, 3 with [Golden Apple]
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) at 0, -60, 3 with [Netherite Ingot]
+[08:52:12] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Player0]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 12 block(s)]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 0, -60, 3]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 2, -60, 3]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 4, -60, 3]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Zombie]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cow]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Diamond]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced 1 slot(s) at 0, -60, 3 with [Diamond Sword]]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced 1 slot(s) at 0, -60, 3 with [Golden Apple]]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced 1 slot(s) at 0, -60, 3 with [Netherite Ingot]]
+[08:52:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, -60.000000, 0.500000]
+[08:52:13] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2054ms or 41 ticks behind
+[08:52:17] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST зум 4.0
+[08:52:24] [Server thread/INFO] (Minecraft) System chat: Set Player0's game mode to Survival Mode
+[08:52:24] [Server thread/INFO] (Minecraft) System chat: Applied effect Resistance to Player0
+[08:52:24] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -60, 0
+[08:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] Your game mode has been updated to Survival Mode
+[08:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set Player0's game mode to Survival Mode]
+[08:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Applied effect Resistance to Player0]
+[08:52:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 0, -60, 0]
+[08:52:26] [Server thread/INFO] (Minecraft) System chat: Changed the block at 0, -60, 0
+[08:52:26] [Server thread/INFO] (Minecraft) System chat: Applied effect Fire Resistance to Player0
+[08:52:26] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 0.500000
+[08:52:26] [Server thread/INFO] (Minecraft) System chat: Replaced 1 slot(s) on Player0 with [Bow]
+[08:52:26] [Server thread/INFO] (Minecraft) System chat: Gave 10 [Arrow] to Player0
+[08:52:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 0, -60, 0]
+[08:52:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Applied effect Fire Resistance to Player0]
+[08:52:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, -60.000000, 0.500000]
+[08:52:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced 1 slot(s) on Player0 with [Bow]]
+[08:52:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gave 10 [Arrow] to Player0]
+[08:52:26] [Render thread/INFO] (Minecraft) Loaded 3 advancements
+[08:52:29] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 0.500000, -60.000000, 1.200000
+[08:52:29] [Server thread/INFO] (Minecraft) System chat: Player0 has made the advancement [Diamonds!]
+[08:52:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 0.500000, -60.000000, 1.200000]
+[08:52:29] [Render thread/INFO] (Minecraft) [System] [CHAT] Player0 has made the advancement [Diamonds!]
+[08:52:29] [Render thread/INFO] (Minecraft) Loaded 23 advancements
+[08:52:31] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 2.500000, -60.000000, 1.200000
+[08:52:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 2.500000, -60.000000, 1.200000]
+[08:52:32] [Server thread/INFO] (Minecraft) System chat: Teleported Player0 to 4.500000, -60.000000, 1.200000
+[08:52:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player0 to 4.500000, -60.000000, 1.200000]
+[08:52:35] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:52:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[08:52:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[08:52:35] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[08:52:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2143ms or 42 ticks behind
+[08:52:37] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:52:37] [Server thread/INFO] (Minecraft) Player0 lost connection: Disconnected
+[08:52:37] [Server thread/INFO] (Minecraft) System chat: Player0 left the game
+[08:52:37] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:52:37] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:52:37] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:52:37] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:52:37] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:52:37] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:38] [Server thread/INFO] (Minecraft) Stopping server
+[08:52:38] [Server thread/INFO] (Minecraft) Saving players
+[08:52:38] [Server thread/INFO] (Minecraft) Saving worlds
+[08:52:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[08:52:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[08:52:38] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[08:52:38] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:52:38] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:38] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:39] [Render thread/INFO] (EMF) [EMF]: Clearing data for reload.
+[08:52:39] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, vanilla, aurorahud, entity_model_features, entity_texture_features, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-mod-protocol-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, immediatelyfast, iris, lithium, modmenu, placeholder-api, sodium, voicechat
+[08:52:39] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[08:52:39] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[08:52:39] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[08:52:40] [Render thread/INFO] (Minecraft) OpenAL initialized on device Null Output
+[08:52:40] [Render thread/INFO] (Minecraft) Sound engine started
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[08:52:40] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[08:52:41] [Render thread/INFO] (Entity Texture Features) [ETF]: reloading ETF data.
+[08:52:41] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:44] [Worker-Main-1/INFO] (Minecraft) Loaded 1866 advancements
+[08:52:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@128af450
+[08:52:44] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:52:44] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 227.2 μs
+[08:52:44] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[08:52:44] [Server thread/INFO] (Minecraft) Generating keypair
+[08:52:44] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[08:52:44] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[08:52:44] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:52:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:52:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:52:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:52:44] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[08:52:44] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 50628
+[08:52:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:44] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/INFO] (Minecraft) Time elapsed: 754 ms
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/INFO] (Minecraft) Player0[local:E:062eba5f] logged in with entity id 9 at (0.5, -60.0, 0.5)
+[08:52:45] [Server thread/INFO] (Minecraft) System chat: Player0 присоединился к игре
+[08:52:45] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:45] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[08:52:45] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[08:52:45] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:52:45] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[08:52:45] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[08:52:45] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[08:52:45] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[08:52:45] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[08:52:45] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[08:52:45] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:52:45] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:52:45] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 0ms
+[08:52:45] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[08:52:45] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:50628'
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[08:52:45] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:52:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Нажмите V для настройки
+[08:52:45] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:45] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:52:45] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:45] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@1cc35e69
+[08:52:46] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:52:46] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:52:46] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:52:46] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:46] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:52:46] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:52:46] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:52:46] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:46] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:46] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «прицел» → crosshair
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «ghbwtk» → crosshair
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «лаги» → perf
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «фпс» → perf
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «мемы» → voice
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «крылья» → cosmetics
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «кординаты» → filming
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «координат» → info
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «скорборд» → vanilla_ui
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «погода» → extras
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «зум» → zoom
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «ютуб» → 
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «zvuk» → alerts
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «хитбокс» → combat
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «сундуки» → chest_sort
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «твич» → stream
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «шрифт» → general
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «метка» → markers
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «миникарта» → minimap
+[08:52:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «голос» → voice
+[08:52:49] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:52:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:52:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:52:49] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:52:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2124ms or 42 ticks behind
+[08:53:34] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 27513ms or 550 ticks behind
+[08:53:48] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    клавиша U — звуки
+[08:53:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    U открывает звуки
+[08:53:49] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    популярное с сайта: 72 null
+[08:53:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск на сайте: 36
+[08:53:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вторая страница: 36 → 71
+[08:53:52] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Не скажу»: кадров 31, пик 14717
+[08:53:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Патрик капусточка»: кадров 50, пик 25003
+[08:53:54] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Жирастия»: кадров 51, пик 13939
+[08:53:55] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Оу щит»: кадров 49, пик 4587
+[08:53:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Звук фотоаппарата»: кадров 37, пик 21584
+[08:53:57] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «пердеж»: кадров 17, пик 17884
+[08:53:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «HUSS HUSS HUSS Phonk»: кадров 51, пик 8694
+[08:54:00] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Кто пчёлок уважает Bass Boosted»: кадров 49, пик 15132
+[08:54:01] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Хомяк матерится 1»: кадров 51, пик 19354
+[08:54:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Літить шахед з моторчиком»: кадров 51, пик 5562
+[08:54:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «АЙДА»: кадров 41, пик 11908
+[08:54:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Вы позвонили царю батюшке»: кадров 50, пик 11818
+[08:54:05] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «FAAAH»: кадров 51, пик 17527
+[08:54:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «поцелуй мои роликсы сучкв»: кадров 51, пик 6652
+[08:54:07] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Мелстрой мама птица»: кадров 51, пик 13434
+[08:54:08] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Apple Pay»: кадров 51, пик 6419
+[08:54:09] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Он показывал писюн»: кадров 51, пик 13840
+[08:54:10] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Иди на кот»: кадров 51, пик 10576
+[08:54:11] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Зима не лето, арбуз не котлета»: кадров 51, пик 15497
+[08:54:12] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Снежинка упала мне на яичко»: кадров 51, пик 10513
+[08:54:13] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Фото»: кадров 20, пик 24303
+[08:54:14] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Петрику»: кадров 50, пик 11365
+[08:54:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Мелстрой новый год»: кадров 51, пик 6641
+[08:54:16] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «Фортнайт мячики»: кадров 51, пик 12045
+[08:54:17] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST звук «VINE BOOM SOUND»: кадров 51, пик 18924
+[08:54:17] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    звуки скачиваются и играют в голосовой чат: 25 из 25
+[08:54:19] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    клавиша 1 играет избранное: Не скажу
+[08:54:25] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:54:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:54:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:54:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:54:27] [Server thread/INFO] (Minecraft) Player0 lost connection: Отключение
+[08:54:27] [Server thread/INFO] (Minecraft) System chat: Player0 покинул игру
+[08:54:27] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:54:27] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:54:27] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:54:27] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:54:27] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:54:27] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:54:27] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:54:27] [Server thread/INFO] (Minecraft) Stopping server
+[08:54:27] [Server thread/INFO] (Minecraft) Saving players
+[08:54:27] [Server thread/INFO] (Minecraft) Saving worlds
+[08:54:27] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:54:28] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:54:28] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:54:28] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:54:28] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:54:28] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:54:28] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ИТОГ, ошибок: 0
+[08:54:29] [Worker-Main-5/INFO] (Minecraft) Loaded 1866 advancements
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@14a7fbc9
+[08:54:30] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:54:30] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 226.4 μs
+[08:54:30] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[08:54:30] [Server thread/INFO] (Minecraft) Generating keypair
+[08:54:30] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[08:54:30] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[08:54:30] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:54:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:54:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:54:30] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[08:54:30] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 35244
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 30%
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Server thread/INFO] (Minecraft) Time elapsed: 562 ms
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Server thread/INFO] (Minecraft) Player0[local:E:47328cdc] logged in with entity id 10 at (0.5, -60.0, 0.5)
+[08:54:30] [Server thread/INFO] (Minecraft) System chat: Player0 присоединился к игре
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:30] [Server thread/INFO] (Minecraft) Changing view distance to 2, from 10
+[08:54:30] [Server thread/INFO] (Minecraft) Changing simulation distance to 5, from 0
+[08:54:30] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:54:30] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[08:54:30] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[08:54:30] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:54:30] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:30] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[08:54:30] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[08:54:30] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:30] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:54:30] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:54:31] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[08:54:31] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[08:54:31] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 0ms
+[08:54:31] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[08:54:31] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:35244'
+[08:54:31] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[08:54:31] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Нажмите V для настройки
+[08:54:31] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:54:31] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@6e804bf1
+[08:54:31] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Игровое правило advance_time уже имеет значение false
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Игровое правило advance_weather уже имеет значение false
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Установлено minecraft:overworld на 1500 тактов
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Выдано 1 [Алмазный меч] игроку Player0
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Режим игры игрока Player0 изменён на Режим выживания
+[08:54:31] [Server thread/INFO] (Minecraft) System chat: Применён эффект «Сопротивление» к Player0
+[08:54:31] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 2
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Установлено minecraft:overworld на 1500 тактов]
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Выдано 1 [Алмазный меч] игроку Player0]
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] Ваш режим игры изменён на Режим выживания
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Режим игры игрока Player0 изменён на Режим выживания]
+[08:54:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Применён эффект «Сопротивление» к Player0]
+[08:54:31] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:54:31] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:54:32] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:54:32] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:54:32] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:32] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:54:32] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:54:32] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:54:32] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:32] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:32] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.gameevent.vibrations.VibrationSystem$Listener
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.SmithingTransformRecipeBuilder
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.RecipeProvider
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.chunk.RenderSectionRegion
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.chunk.LevelChunkSection$1BlockCounter
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.block.ComposterBlock$InputContainer
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.tags.BlockItemTagAppender
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.registries.RegistriesDatapackGenerator
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.BrewingRecipeBuilder
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.Swim
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.data.models.ModelProvider
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.EndFlashState
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.state.level.BlockBreakingRenderState
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.LongJumpToRandomPos
+[08:54:41] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.RecipeProvider$1
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanGpuTexture
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.gametest.framework.GameTestServer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.CompoundContainer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.ConnectScreen
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.font.AtlasGlyphProvider$Instance
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.tags.TagAppender$1
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.SimpleCookingRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.SpecialRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.ShapedRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.packs.TransferableSelectionList$PackEntry
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.ServerExplosion
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.entity.state.EntityRenderState$LeashState
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanRenderPipeline
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.feature.BlockModelFeatureRenderer$Submit
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.ShapelessRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.CustomCraftingRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.GiveGiftToHero
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanCommandEncoder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.loot.BlockLootSubProvider
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.saveddata.maps.MapItemSavedData$HoldingPlayer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionList
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementTabType
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementTab
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.registries.RegistryPatchGenerator
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$2
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanQueryPool
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior$RunningPolicy$1
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.block.SculkSpreader
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.HashCache$ProviderCache
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.block.piston.PistonStructureResolver
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.ShufflingList
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanGpuTextureView
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.SmithingTrimRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.SingleItemRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.network.ServerHandshakePacketListenerImpl
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.ChainedJsonException
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanDebug$Enabled
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.VillagerGoalPackages
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.multiplayer.ServerSelectionList$OnlineServerEntry
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.commands.DebugConfigCommand
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.storage.loot.LootPool$Builder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.util.SortedArraySet
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.TransmuteRecipeBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.tags.TagAppender
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.GateBehavior
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.Behavior
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.debug.DebugOptionsScreen$OptionEntry
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.packs.PackSelectionModel
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.multiplayer.ServerStatusPinger$1
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.state.level.PlayerRenderState$ItemActivationRenderState
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.util.ParticleUtils
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen$RuleList$1
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.tags.TagsProvider
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class com.mojang.renderpearl.backend.vulkan.VulkanConst
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.chunk.SectionCompiler
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.block.ComposterBlock$EmptyContainer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.tags.TagBuilder
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.material.FlowingFluid$BlockStatePairKey
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.data.models.ModelProvider$ItemInfoCollector
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.AcquirePoi
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.Main
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.social.PlayerEntry
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.RecipeOutput
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.quickplay.QuickPlay
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.LocateHidingPlace
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.dedicated.ServerWatchdog
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.state.gui.PanoramaRenderState
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.data.models.ModelProvider$BlockStateGeneratorCollector
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.advancements.packs.VanillaAdventureAdvancements
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.debug.ChunkBorderRenderer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.PathNavigationRegion
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.EntityBasedExplosionDamageCalculator
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.renderer.block.MovingBlockRenderState
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.gui.screens.advancements.AdvancementWidget
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.entity.ai.behavior.WorkAtComposter
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.HashCache
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.recipes.BrewingProvider
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.block.ComposterBlock$OutputContainer
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.client.resources.MapTextureManager$MapInstance
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.server.dedicated.DedicatedServerProperties
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.world.level.pathfinder.FlyNodeEvaluator
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.DataProvider
+[08:54:42] [Test thread/INFO] (FabricLoader/Mixin/audit) Force-loading class net.minecraft.data.loot.EntityLootSubProvider
+[08:54:42] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 76.500000, 90.000000, -51.500000
+[08:54:42] [Server thread/INFO] (Minecraft) System chat: Заполнено 1369 блоков
+[08:54:42] [Server thread/INFO] (Minecraft) System chat: Заполнено 36 блоков
+[08:54:42] [Server thread/INFO] (Minecraft) System chat: Заполнено 63 блоков
+[08:54:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Player0 телепортирован в точку 76.500000, 90.000000, -51.500000]
+[08:54:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Заполнено 1369 блоков]
+[08:54:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Заполнено 36 блоков]
+[08:54:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Заполнено 63 блоков]
+[08:54:45] [Test thread/INFO] (Minecraft) [STDOUT]: СВЕТ на сервере: 15, на земле плоского мира 15
+[08:54:45] [Render thread/INFO] (Minecraft) [STDOUT]: КЛИЕНТ: небо 0, выше 15, блок Block{minecraft:grass_block}[snowy=false], у края 15
+[08:54:47] [Render thread/INFO] (Minecraft) [STDOUT]: КЛИЕНТ: небо 0, выше 15, блок Block{minecraft:grass_block}[snowy=false], у края 15
+[08:54:49] [Render thread/INFO] (Minecraft) [STDOUT]: КЛИЕНТ: небо 0, выше 15, блок Block{minecraft:grass_block}[snowy=false], у края 15
+[08:54:51] [Render thread/INFO] (Minecraft) [STDOUT]: КЛИЕНТ: небо 0, выше 15, блок Block{minecraft:grass_block}[snowy=false], у края 15
+[08:54:58] [Render thread/INFO] (Minecraft) [STDOUT]: LRCLIB The Weeknd: строк 37, по словам true, статус «»
+[08:55:03] [Render thread/INFO] (Minecraft) [STDOUT]: LRCLIB Ed Sheeran: строк 90, по словам false, статус «»
+[08:55:08] [Render thread/INFO] (Minecraft) [STDOUT]: LRCLIB Кино: строк 28, по словам true, статус «»
+[08:55:13] [Server thread/INFO] (Minecraft) System chat: Установлено minecraft:overworld на 18000 тактов
+[08:55:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Установлено minecraft:overworld на 18000 тактов]
+НАГРУЗКА всё: HUD 0.31 мир 0.28 тик 0.13
+НАГРУЗКА без караоке: HUD 0.34 мир 0.22 тик 0.18
+НАГРУЗКА без караоке и сияния: HUD 0.33 мир 0.16 тик 0.14
+НАГРУЗКА без новых эффектов: HUD 0.33 мир 0.10 тик 0.14
+[08:55:31] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 74.500000, 89.000000, -60.500000
+[08:55:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Player0 телепортирован в точку 74.500000, 89.000000, -60.500000]
+[08:55:34] [Server thread/INFO] (Minecraft) System chat: Установлено minecraft:overworld на 1500 тактов
+[08:55:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Установлено minecraft:overworld на 1500 тактов]
+[08:55:36] [Render thread/INFO] (Minecraft) [STDOUT]: ПЕРЕНОС ок
+[08:55:36] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:55:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:55:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:55:36] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:55:36] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2079ms or 41 ticks behind
+[08:55:58] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:55:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:55:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:55:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 23399ms or 467 ticks behind
+[08:56:14] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:56:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:56:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:56:14] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:19] [Server thread/INFO] (Minecraft) Player0 lost connection: Отключение
+[08:56:19] [Server thread/INFO] (Minecraft) System chat: Player0 покинул игру
+[08:56:19] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:56:19] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:56:19] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:56:19] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:56:19] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:56:19] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:56:19] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:56:19] [Server thread/INFO] (Minecraft) Stopping server
+[08:56:19] [Server thread/INFO] (Minecraft) Saving players
+[08:56:19] [Server thread/INFO] (Minecraft) Saving worlds
+[08:56:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:56:20] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:56:20] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:20] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:56:20] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:56:20] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:56:20] [Render thread/INFO] (EMF) [EMF]: Clearing data for reload.
+[08:56:20] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, vanilla, aurorahud, entity_model_features, entity_texture_features, fabric-advancement-api-v1, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-getter-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-creative-tab-api-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-debug-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v3, fabric-menu-api-v1, fabric-message-api-v1, fabric-mod-protocol-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-permission-api-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, immediatelyfast, iris, lithium, modmenu, placeholder-api, sodium, voicechat
+[08:56:20] [Worker-Main-6/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[08:56:20] [Worker-Main-5/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[08:56:20] [Worker-Main-6/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[08:56:22] [Render thread/INFO] (Minecraft) OpenAL initialized on device Null Output
+[08:56:22] [Render thread/INFO] (Minecraft) Sound engine started
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[08:56:22] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[08:56:22] [Render thread/INFO] (Entity Texture Features) [ETF]: reloading ETF data.
+[08:56:22] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: как дела
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: привет как тебя зовут
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: а во что играешь
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: лол?
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: ты откуда
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопрос: играешь ли ты в бедварс
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: красавчик
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: топ стрим
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: привет финик
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: ???
+[08:56:25] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    не вопрос: что
+[08:56:25] [Worker-Main-6/INFO] (Minecraft) Loaded 1866 advancements
+[08:56:25] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.GenericMessageScreen@5b0be17
+[08:56:25] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:56:25] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 67 new biomes in 215.7 μs
+[08:56:25] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 26.3
+[08:56:25] [Server thread/INFO] (Minecraft) Generating keypair
+[08:56:25] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[08:56:25] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[08:56:25] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:56:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:56:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:56:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:25] [Server thread/DEBUG] (voicechat) [voicechat/PluginManager] Using default voicechat socket implementation
+[08:56:25] [VoiceChatServerThread/INFO] (voicechat) [voicechat/Server] Voice chat server started at port 42489
+[08:56:25] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/INFO] (Minecraft) Подготовка области возрождения: 16%
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/INFO] (Minecraft) Time elapsed: 685 ms
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: null screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/INFO] (Minecraft) Player0[local:E:daf88fa4] logged in with entity id 12 at (0.5, -60.0, 0.5)
+[08:56:26] [Server thread/INFO] (Minecraft) System chat: Player0 присоединился к игре
+[08:56:26] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Setting default state of Player0: {disabled=false, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:26] [Server thread/INFO] (Minecraft) Changing view distance to 3, from 10
+[08:56:26] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[08:56:26] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:56:26] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Sending secret request to the server
+[08:56:26] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Received secret request of Player0 (20)
+[08:56:26] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Sending initial states to Player0
+[08:56:26] [Server thread/DEBUG] (voicechat) [voicechat/ServerGroupManager] Synchronizing 0 groups with Player0
+[08:56:26] [Server thread/DEBUG] (voicechat) [voicechat/ServerCategoryManager] Synchronizing 0 volume categories with Player0
+[08:56:26] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Sent secret to Player0
+[08:56:26] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:56:26] [Render thread/INFO] (ChunkBuilder) Started 1 worker threads
+[08:56:26] [Render thread/WARN] (Minecraft) Requested post effect does not exist: minecraft:end_of_frame
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Received 1 state(s)
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Reduced cached usernames to save from 1 to 0
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/UsernameCache] Saved username cache in 0ms
+[08:56:26] [Render thread/INFO] (voicechat) [voicechat/ClientManager] Received secret
+[08:56:26] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Connecting to voice chat server: '127.0.0.1:42489'
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/ClientPluginManager] Using default voicechat client socket implementation
+[08:56:26] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to authenticate voice chat connection
+[08:56:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Simple Voice Chat] Нажмите V для настройки
+[08:56:26] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully authenticated player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:56:26] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged authentication
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:26] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=true, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:26] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: net.minecraft.client.gui.screens.LevelLoadingScreen@61c4842c
+[08:56:27] [Render thread/INFO] (fabric-client-gametest-api-v1) World loading finished: ClientLevel screen: null
+[08:56:27] [Server thread/INFO] (Minecraft) System chat: minecraft:overworld теперь на временной отметке minecraft:noon
+[08:56:27] [VoiceChatAuthenticationThread/INFO] (voicechat) [voicechat/AuthThread] Trying to validate voice chat connection
+[08:56:27] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Successfully validated connection of player 2654e3c3-150d-3857-a426-0b141796a4e0
+[08:56:27] [VoiceChatPacketProcessingThread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Set state of Player0 to connected: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:27] [VoiceChatPacketProcessingThread/INFO] (voicechat) [voicechat/ProcessThread] Player Player0 (2654e3c3-150d-3857-a426-0b141796a4e0) successfully connected to voice chat
+[08:56:27] [VoiceChatConnectionThread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Server acknowledged connection check
+[08:56:27] [VoiceChatConnectionThread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:56:27] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:27] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Got state of Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:27] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Got state for Player0: {disabled=true, disconnected=false, uuid=2654e3c3-150d-3857-a426-0b141796a4e0, name=Player0, group=null}
+[08:56:28] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    своё время: ночь
+[08:56:29] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:56:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:56:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:56:29] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в меню включён ввод букв
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в игре ввод букв выключен
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    связь с TikTok, без Origin
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch: строки по порядку 4
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Twitch подключён: подключён к #finioxx ✔
+[08:56:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    раннее сообщение пришло
+[08:56:30] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в чате всё: 8
+[08:56:31] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    счётчики: 12415 2358 57 5
+[08:56:31] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вопросы только со знаком ?: 2
+[08:56:31] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    панелей с подарком 3: 3
+[08:56:32] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    стёртое модератором пропало
+[08:56:32] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 4.500000, -60.000000, -2.500000
+[08:56:33] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    стоит на месте и не поворачивается
+[08:56:33] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 20 9 из 128 73, прицел MOVE yaw 29.391815 pitch -13.109381 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (0.49416493709463616, -57.04377060182433, 3.700000047683716) точка (1.0076504727666205, -56.722842142029336, 3.700000047683716)
+[08:56:34] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 20 9 из 128 73, прицел MOVE yaw 29.391815 pitch -13.109381 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (0.49416493709463616, -57.04377060182433, 3.700000047683716) точка (1.0076504727666205, -56.722842142029336, 3.700000047683716)
+[08:56:34] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 20.0,9.0 → 20 9 из 128 73, прицел MOVE yaw 29.391815 pitch -13.109381 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (0.49416493709463616, -57.04377060182433, 3.700000047683716) точка (1.0076504727666205, -56.722842142029336, 3.700000047683716)
+[08:56:34] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    взял прицелом
+[08:56:35] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    перенёс: 5.40
+[08:56:36] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    осталась, где поставил
+[08:56:36] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS: на игровой сцене молчим
+[08:56:36] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 98 61 из 128 73, прицел ANSWER yaw -9.066032 pitch -7.3641777 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.596885986574975, -57.4803394298244, 4.374135971741523)
+[08:56:36] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 98 61 из 128 73, прицел ANSWER yaw -9.066032 pitch -7.3641777 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.596885986574975, -57.4803394298244, 4.374135971741523)
+[08:56:37] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел -30.0,-12.0 → 98 61 из 128 73, прицел ANSWER yaw -9.066032 pitch -7.3641777 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.596885986574975, -57.4803394298244, 4.374135971741523)
+[08:56:37] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:56:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:56:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:56:37] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:56:37] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Ответить» открывает ввод
+[08:56:38] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ответ записан
+[08:56:38] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    OBS получил ответ
+[08:56:38] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 128 90, прицел мимо yaw -12.133469 pitch -10.501889 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.910462940301451, -57.13607071840795, 4.060559018015047)
+[08:56:39] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 128 90, прицел мимо yaw -12.133469 pitch -10.501889 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.910462940301451, -57.13607071840795, 4.060559018015047)
+[08:56:39] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 128 90, прицел мимо yaw -12.133469 pitch -10.501889 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (5.910462940301451, -57.13607071840795, 4.060559018015047)
+[08:56:39] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 78 из 128 90, прицел REMOVE yaw -14.715614 pitch -6.991618 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (6.158023693243406, -57.579535499215574, 3.812998265073092)
+[08:56:39] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 78 из 128 90, прицел REMOVE yaw -14.715614 pitch -6.991618 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (6.158023693243406, -57.579535499215574, 3.812998265073092)
+[08:56:40] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 78 из 128 90, прицел REMOVE yaw -14.715614 pitch -6.991618 глаз (4.5, -58.37999999523163, -2.5) камера (4.5, -58.38000011444092, -2.5) панель (5.87745483990919, -57.194421347461585, 4.093567118407307) точка (6.158023693243406, -57.579535499215574, 3.812998265073092)
+[08:56:40] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Убрать» убирает
+[08:56:41] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ← возвращает
+[08:56:41] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 40.000000, -60.000000, 0.000000
+[08:56:42] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ушёл далеко — табличка осталась
+[08:56:42] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    → зовёт к себе
+[08:56:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    сразу не больше четырёх: 4
+[08:56:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    четыре панели не налезают
+[08:56:44] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ↓ убирает
+[08:56:46] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    по умолчанию стоят
+[08:56:47] [Server thread/INFO] (Minecraft) System chat: Сущность «Дубовая лодка» создана
+[08:56:47] [Server thread/INFO] (Minecraft) System chat: Player0 теперь сидит на Дубовая лодка
+[08:56:48] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в лодке — режим «за мной»
+[08:56:51] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    лодка: панель проехала 5.9, расстояние 3.3 → 3.3
+[08:56:51] [Server thread/INFO] (Minecraft) System chat: Player0 больше не сидит на Дубовая лодка
+[08:56:51] [Server thread/INFO] (Minecraft) System chat: Дубовая лодка убит
+[08:56:52] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    вышел — снова стоят
+[08:56:52] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 43.000000, -60.000000, 9.122277
+[08:56:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    пешком не следуют
+[08:56:53] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X переключает: ALWAYS
+[08:56:53] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 48.000000, -60.000000, 14.122277
+[08:56:54] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «всегда»: сдвинулась на 11.4
+[08:56:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    развернулся — панель снова впереди
+[08:56:56] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    X по кругу
+[08:56:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    стикер дошёл
+[08:56:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    буквы ника: ttKofey
+[08:56:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    флаг — один знак
+[08:56:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    обычный текст не меняется
+[08:56:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    панели не налезают
+[08:57:00] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 51.000000, -60.000000, 13.122277
+[08:57:00] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 48.000000, -60.000000, 14.122277
+[08:57:01] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 52.000000, -60.000000, 17.122277
+[08:57:01] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 48.000000, -60.000000, 14.122277
+[08:57:02] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 48.000000, -60.000000, 20.622277
+[08:57:02] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 48.000000, -60.000000, 14.122277
+[08:57:02] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    обошёл — не сдвинулась
+[08:57:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 101 73, прицел мимо yaw 1.6879044 pitch -17.098423 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (47.90571207617608, -57.3952150249916, 17.32227671932687)
+[08:57:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 101 73, прицел мимо yaw 1.6879044 pitch -17.098423 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (47.90571207617608, -57.3952150249916, 17.32227671932687)
+[08:57:03] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 60.0,40.0 → 60 40 из 101 73, прицел мимо yaw 1.6879044 pitch -17.098423 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (47.90571207617608, -57.3952150249916, 17.32227671932687)
+[08:57:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 61 из 101 73, прицел REMOVE yaw -9.479073 pitch -9.531893 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (48.53429823500222, -57.8352253361699, 17.32227671932687)
+[08:57:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 61 из 101 73, прицел REMOVE yaw -9.479073 pitch -9.531893 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (48.53429823500222, -57.8352253361699, 17.32227671932687)
+[08:57:04] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST прицел 30.0,-12.0 → 30 61 из 101 73, прицел REMOVE yaw -9.479073 pitch -9.531893 глаз (48.0, -58.37999999523163, 14.122276671643153) камера (48.0, -58.38000011444092, 14.122276671643153) панель (48.104764359804356, -57.32187997312855, 17.32227671932687) точка (48.53429823500222, -57.8352253361699, 17.32227671932687)
+[08:57:05] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    «Убрать» при широком обзоре
+[08:57:05] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    список игроков безопасен
+[08:57:05] [Server thread/INFO] (Minecraft) System chat: Режим игры игрока Player0 изменён на Творческий режим
+[08:57:05] [Server thread/INFO] (Minecraft) System chat: Player0 телепортирован в точку 0.000000, -60.000000, 0.000000
+[08:57:05] [Render thread/INFO] (Minecraft) [System] [CHAT] Ваш режим игры изменён на Творческий режим
+[08:57:06] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    блоки ломаются как раньше
+[08:57:07] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    250 сообщений залпом дошли
+[08:57:07] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 2035ms or 40 ticks behind
+[08:57:07] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    клавиша открывает опрос
+[08:57:11] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    в OBS ушло: [{"event":"ui","data":{"a":"poll","q":"Куда идём?","sec":"60","x":"Незер","y":"Край"}}]
+[08:57:15] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    голоса видны
+[08:57:16] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    +30 и завершить
+[08:57:22] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    розыгрыш виден
+[08:57:26] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    игра ушла в OBS: [{"event":"ui","data":{"a":"play","x":"boss"}}]
+[08:57:27] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ответ не виден: Викторина
+[08:57:28] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    накладки нет
+[08:57:28] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    одного варианта мало
+[08:57:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    голоса сами: [0, 2, 1]
+[08:57:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    итог
+[08:57:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    убрал
+[08:57:29] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    недавние помнит
+[08:57:35] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12792ms or 255 ticks behind
+[08:57:45] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    после обрыва оба чата вернулись
+[08:57:45] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    ранний вопрос не задвоился
+[08:57:46] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    Z открывает список
+[08:57:51] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[08:57:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:57:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:57:51] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:57:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7172ms or 143 ticks behind
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «чат» → stream_chat
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «тикток» → stream
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «вопросы» → stream_panels
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «лайки» → stream_chat
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «подарки» → stream_panels
+[08:57:58] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ок    поиск «опрос» → stream_poll
+[08:57:58] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Clearing audio channels
+[08:57:58] [Server thread/INFO] (Minecraft) Player0 lost connection: Отключение
+[08:57:58] [Server thread/INFO] (Minecraft) System chat: Player0 покинул игру
+[08:57:58] [Server thread/DEBUG] (voicechat) [voicechat/PlayerStateManager] Removing state of Player0
+[08:57:58] [Server thread/INFO] (voicechat) [voicechat/ServerVoiceEvents] Disconnecting client Player0
+[08:57:58] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechat] Stopping microphone thread
+[08:57:58] [Render thread/INFO] (voicechat) [voicechat/ClientVoicechatConnection] Disconnecting voicechat
+[08:57:58] [Render thread/DEBUG] (voicechat) [voicechat/ClientPlayerStateManager] Sent own state to server: disabled=true
+[08:57:58] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[08:57:58] [Server thread/INFO] (Minecraft) Stopping server
+[08:57:58] [Server thread/INFO] (Minecraft) Saving players
+[08:57:58] [Server thread/INFO] (Minecraft) Saving worlds
+[08:57:58] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:overworld
+[08:57:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_end
+[08:57:59] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Новый мир]'/minecraft:the_nether
+[08:57:59] [Render thread/INFO] (ChunkBuilder) Stopping worker threads
+[08:57:59] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:57:59] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:57:59] [Test thread/INFO] (Minecraft) [STDOUT]: MENUTEST ошибок 0
+[08:57:59] [Render thread/INFO] (Minecraft) Stopping!
+[08:57:59] [Render thread/INFO] (Entity Texture Features) [ETF]: emissive suffixes loaded: [_e]
+[08:57:59] [Render thread/INFO] (Iris) Destroying pipeline minecraft:overworld
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798793460645.json
+BUILD SUCCESSFUL in 7m
+10 actionable tasks: 3 executed, 7 up-to-date
